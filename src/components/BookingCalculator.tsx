@@ -3223,13 +3223,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     className="bg-white/85 px-3 py-1 rounded-full border font-sans font-medium flex items-center gap-1.5 shadow-2xs"
                     style={{ borderColor: currentPackagePastelTheme.border, color: currentPackagePastelTheme.text }}
                   >
-                    <User className="w-3.5 h-3.5" style={{ color: currentPackagePastelTheme.accent }} />
-                    {currentPackage.includedPeople} Peserta
-                  </span>
-                  <span
-                    className="bg-white/85 px-3 py-1 rounded-full border font-sans font-medium flex items-center gap-1.5 shadow-2xs"
-                    style={{ borderColor: currentPackagePastelTheme.border, color: currentPackagePastelTheme.text }}
-                  >
                     <ImageIcon className="w-3.5 h-3.5" style={{ color: currentPackagePastelTheme.accent }} />
                     {currentPackage.includedPrints}
                   </span>
