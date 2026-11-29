@@ -834,48 +834,80 @@ export const STUDIO_ROOMS_DATA: StudioRoomData[] = [
 ];
 
 /**
- * Komponen Galeri Tema Background & Hasil Foto Studio
+ * Koleksi Hasil Foto Resmi Alviero Studio (Hasil Pemotretan Asli Klien)
  */
-export const STUDIO_SHOWCASE_IMAGES = [
+export const STUDIO_PHOTO_RESULTS_SHOWCASE = [
   {
-    src: '/images/backdrops/backdrop-5.jpg',
-    caption: 'European Royal Fireplace & Frame — Set Mewah Formal',
-    tag: 'ROYAL FIREPLACE'
+    src: '/images/gallery/graduation-indoor/grad-indoor-1.jpg',
+    caption: 'Wisuda Indoor — Momen Kelulusan Bersejarah',
+    tag: 'HASIL FOTO WISUDA'
   },
   {
-    src: '/images/backdrops/backdrop-1.jpg',
-    caption: 'Mint Modern Aesthetic Sofa Theme — Wisuda & Keluarga',
-    tag: 'MINT AESTHETIC'
+    src: '/images/categories/grad-outdoor.jpg',
+    caption: 'Wisuda Outdoor — Area Kampus & Spot Ikonik',
+    tag: 'WISUDA OUTDOOR'
   },
   {
-    src: '/images/backdrops/backdrop-4.jpg',
-    caption: 'Charcoal Deep Classic Sofa — Elegan & Timeless',
-    tag: 'TIMELESS CLASSIC'
+    src: '/images/categories/prewedding.jpg',
+    caption: 'Prewedding Studio — Nuansa Romantis & Elegan',
+    tag: 'HASIL FOTO PREWEDDING'
   },
   {
-    src: '/images/backdrops/backdrop-6.jpg',
-    caption: 'Warm Beige Classic Armchair — Cozy Editorial Tone',
-    tag: 'COZY EDITORIAL'
+    src: '/images/categories/family.jpg',
+    caption: 'Foto Keluarga — Kehangatan Bersama Orang Tercinta',
+    tag: 'HASIL FOTO KELUARGA'
   },
   {
-    src: '/images/backdrops/backdrop-2.jpg',
-    caption: 'Bohemian Rustic Texture Wall — Natural & Warm',
-    tag: 'BOHEMIAN RUSTIC'
+    src: '/images/categories/group.jpg',
+    caption: 'Group Session — Kompak Bersama Sahabat',
+    tag: 'HASIL FOTO GROUP'
   },
   {
-    src: '/images/backdrops/backdrop-3.jpg',
-    caption: 'Black Arch Window Bar Stool Theme — Bold & Editorial',
-    tag: 'ARCH WINDOW'
+    src: '/images/categories/couple.jpg',
+    caption: 'Couple Portrait — Chemistry Manis Berdua',
+    tag: 'HASIL FOTO COUPLE'
   },
   {
-    src: '/images/backdrops/backdrop-7.jpg',
-    caption: 'White Arch Windows & Grey Minimalist Set',
-    tag: 'MINIMALIST BRIGHT'
+    src: '/images/categories/personal.jpg',
+    caption: 'Personal Portrait — Pose Elegan & Percaya Diri',
+    tag: 'PERSONAL PORTRAIT'
+  },
+  {
+    src: '/images/categories/maternity.jpg',
+    caption: 'Maternity Studio — Keindahan Masa Kehamilan',
+    tag: 'HASIL FOTO MATERNITY'
+  },
+  {
+    src: '/images/categories/birthday.jpg',
+    caption: 'Birthday Theme — Perayaan Ulang Tahun Penuh Ceria',
+    tag: 'HASIL FOTO BIRTHDAY'
+  },
+  {
+    src: '/images/categories/wedding.jpg',
+    caption: 'Wedding Documentation — Abadikan Hari Bahagia',
+    tag: 'HASIL FOTO WEDDING'
+  },
+  {
+    src: '/images/categories/selfphoto.jpg',
+    caption: 'SelfStudio — Bebas Berekspresi dengan Wireless Shutter',
+    tag: 'HASIL FOTO SELFSTUDIO'
+  },
+  {
+    src: '/images/gallery/graduation-indoor/grad-indoor-7.jpg',
+    caption: 'Wisuda Studio — Senyum Hangat Wisudawan',
+    tag: 'HASIL FOTO WISUDA'
+  },
+  {
+    src: '/images/gallery/graduation-indoor/grad-indoor-4.jpg',
+    caption: 'Wisuda Studio — Detail Anggun Kebaya & Toga',
+    tag: 'HASIL FOTO WISUDA'
   }
 ];
 
+export const STUDIO_SHOWCASE_IMAGES = STUDIO_PHOTO_RESULTS_SHOWCASE;
+
 /**
- * Komponen Galeri Tema Background & Hasil Foto Studio
+ * Komponen Galeri Hasil Foto Studio
  */
 export const StudioTourAndEducationShowcase: React.FC<{
   onSelectCategory?: (category: string) => void;
@@ -891,8 +923,10 @@ export const StudioTourAndEducationShowcase: React.FC<{
   const showcaseSlides = useMemo(() => {
     const customShowcase = ((studioConfig as any)?.showcaseImages as any[]);
     if (Array.isArray(customShowcase) && customShowcase.length > 0) {
+      // Hanya sertakan yang benar-benar merupakan hasil foto (bukan background panggung kosong tanpa subjek)
       const active = customShowcase.filter(s => {
         if (s.active === false) return false;
+        if (s.bgId) return false;
         if (selectedBranch && s.branchId && s.branchId !== 'all') {
           return s.branchId === selectedBranch;
         }
@@ -900,7 +934,7 @@ export const StudioTourAndEducationShowcase: React.FC<{
       });
       if (active.length > 0) return active;
     }
-    return STUDIO_SHOWCASE_IMAGES;
+    return STUDIO_PHOTO_RESULTS_SHOWCASE;
   }, [selectedBranch, studioConfig]);
 
   const safeSlideIdx = Math.min(currentSlideIdx, Math.max(0, showcaseSlides.length - 1));
@@ -948,11 +982,14 @@ export const StudioTourAndEducationShowcase: React.FC<{
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold tracking-[0.25em] text-[#6E856C] uppercase bg-[#EBF2EA] px-3.5 py-1 border border-[#A9BCA7]">
           <Sparkles className="w-3.5 h-3.5 text-[#6E856C]" />
-          STUDIO SPACES & BACKGROUNDS
+          HASIL FOTO &amp; PORTFOLIO STUDIO
         </span>
         <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#3A3A3A] tracking-tight">
-          Koleksi Background & Hasil Foto
+          Galeri Hasil Foto Studio
         </h3>
+        <p className="text-xs sm:text-sm text-stone-500 font-sans max-w-lg mx-auto">
+          Koleksi potret asli dan inspirasi pose terbaik dari sesi pemotretan klien Alviero Studio
+        </p>
       </div>
 
       {/* Main Cinematic Visual Stage */}
