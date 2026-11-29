@@ -547,7 +547,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 10,
     "includedPrints": "Cetak Uk 10Rs 2 Foto",
     "softFilesIncluded": true,
-    "price": 295000,
+    "price": 310000,
     "originalPrice": 400000,
     "description": "Unlimited foto Maks 30 menit, 1 background, Edit 6 foto, all file via Googledrive, Cetak Uk 10Rs 2 Foto, Maks 10 orang dalam 1 Frame, Maks 1 Kostum (Potongan 50K khusus 3 anggota keluarga).",
     "highlights": [
