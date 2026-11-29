@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T18:28:25.077Z",
+  "lastUpdated": "2026-11-29T19:10:29.792Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3171,7 +3171,7 @@
         {
           "icon": "👗",
           "label": "Ganti Kostum",
-          "text": "Maksimal 3 Kostum Berbeda"
+          "text": "Maksimal 2 Kostum Berbeda"
         }
       ],
       "note": "*Bebas ganti 3 konsep baju dengan hasil cinematic",
@@ -3190,11 +3190,11 @@
       "name": "Prewed Bundling 1",
       "originalPrice": "",
       "price": "1.400K",
-      "priceUnit": "Paket All-in Studio & MUA",
-      "duration": "60 Menit Sesi Studio",
-      "background": "2 Background Studio",
+      "priceUnit": "Paket All-in Studio & MUA (Paket Aditonal Request konsep untuk harga bisa langsung whatsapp admin)",
+      "duration": "40 Menit Sesi Studio",
+      "background": "1 Background Studio",
       "people": "Pasangan (2 Orang Pengantin)",
-      "edit": "Edit 10 Foto High-Res Cinematic",
+      "edit": "Edit 10 Foto High-Res",
       "print": "Cetak 1 Uk 12R + Frame Minimalis",
       "fileDelivery": "",
       "facilities": [
@@ -3211,17 +3211,17 @@
         {
           "icon": "⏰",
           "label": "Durasi Foto",
-          "text": "60 Menit Sesi Studio"
+          "text": "40 Menit Sesi Studio"
         },
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "2 Background Studio"
+          "text": "1 Background Studio"
         },
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 10 Foto High-Res Cinematic"
+          "text": "Edit 10 Foto High-Res"
         },
         {
           "icon": "🖼️",
@@ -3248,12 +3248,12 @@
       "name": "Prewed Bundling 2",
       "originalPrice": "",
       "price": "1.800K",
-      "priceUnit": "Paket All-in Studio & MUA",
-      "duration": "90 Menit Sesi Studio",
-      "background": "3 Background Studio",
+      "priceUnit": "Paket All-in Studio & MUA (Paket Aditonal Request konsep untuk harga bisa langsung whatsapp admin)",
+      "duration": "55 Menit Sesi Studio",
+      "background": "2 Background Studio",
       "people": "Pasangan (2 Orang Pengantin)",
-      "edit": "Edit 15 Foto High-Res Cinematic",
-      "print": "Cetak 2 Uk 12R + Frame Minimalis Eksklusif",
+      "edit": "Edit 13 Foto High-Res",
+      "print": "Cetak 1 Uk 12R + Frame Minimalis Eksklusif",
       "fileDelivery": "",
       "facilities": [
         {
@@ -3269,30 +3269,30 @@
         {
           "icon": "⏰",
           "label": "Durasi Foto",
-          "text": "90 Menit Sesi Studio"
+          "text": "55 Menit Sesi Studio"
         },
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "3 Background Studio"
+          "text": "2 Background Studio"
         },
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 15 Foto High-Res Cinematic"
+          "text": "Edit 13 Foto High-Res"
         },
         {
           "icon": "🖼️",
           "label": "Jatah Cetak Foto",
-          "text": "Cetak 2 Uk 12R + Frame Minimalis Eksklusif"
+          "text": "Cetak 1 Uk 12R + Frame Minimalis Eksklusif"
         },
         {
           "icon": "👗",
           "label": "Kostum Prewed",
-          "text": "Free Peminjaman 2 Pasang Kostum Lengkap"
+          "text": "Free Peminjaman 1 Pasang Gaun / Jas"
         }
       ],
-      "note": "*Termasuk Make Up premium, 2 pasang kostum & cetak frame besar",
+      "note": "*Termasuk Make Up, Hijab Do / Hair Do, Softlens & Sepasang Kostum",
       "imageUrl": "",
       "imageUrls": [],
       "_origIndex": 31
