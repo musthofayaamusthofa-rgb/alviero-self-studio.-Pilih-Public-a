@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T12:41:20.092Z",
+  "lastUpdated": "2026-11-29T12:42:16.223Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1300,32 +1300,7 @@
       "paragraph2": "Sejak hari pertama berdiri di Malang, komitmen Alviero Studio tetap teguh: memberikan seluruh file asli tanpa biaya tambahan, mengutamakan pengarahan pose yang sabar dan natural, serta menyediakan tata cahaya berstandar profesional yang menonjolkan kecantikan asli setiap klien."
     },
     "milestonesSectionTitle": "Tonggak Perjalanan Alviero Studio",
-    "milestones": [
-      {
-        "id": "milestone-1",
-        "icon": "pin",
-        "title": "Lahirnya Alviero Studio 1 — Junrejo",
-        "badge": "Cabang Pertama (Pusat)",
-        "badgeStyle": "green",
-        "description": "Dibuka di kawasan sejuk Junrejo. Hadir dengan fasilitas ikonik Limbo Putih Seamless (Infinity Curve) tanpa batas sudut lantai, pencahayaan softbox besar berdifuser ganda, dan ruangan berdaya tampung luas yang menjadi favorit wisudawan serta keluarga besar di Malang Raya."
-      },
-      {
-        "id": "milestone-2",
-        "icon": "sparkles",
-        "title": "Ekspansi Alviero Studio 2 — Dinoyo (Gajayana)",
-        "badge": "Cabang Kedua (Pusat Kota)",
-        "badgeStyle": "dark",
-        "description": "Merespons antusiasme ribuan mahasiswa dan keluarga muda di pusat Kota Malang, Alviero Studio membuka cabang kedua di Ruko Gajayana Dinoyo. Menghadirkan teknologi modern Self Studio Nirkabel mandiri tanpa rasa canggung, spotlight pencahayaan warna warni (RGB), serta dekorasi tematik cream yang homey dan berkarakter."
-      },
-      {
-        "id": "milestone-3",
-        "icon": "award",
-        "title": "Lebih dari 10.000++ Momen Berharga Terabadikan",
-        "badge": "Kepercayaan Pelanggan",
-        "badgeStyle": "amber",
-        "description": "Mulai dari wisuda sarjana, pernikahan & prewedding romantis, momen kehamilan ibu (maternity), ulang tahun ceria, hingga potret kebersamaan keluarga dan sahabat. Alviero Studio terus bertumbuh sebagai studio foto terpercaya dengan rating ulasan bintang 5 di Google Maps."
-      }
-    ],
+    "milestones": [],
     "valuesSectionTitle": "Visi, Misi & Nilai Luhur Pelayanan Alviero Studio",
     "values": [
       {
