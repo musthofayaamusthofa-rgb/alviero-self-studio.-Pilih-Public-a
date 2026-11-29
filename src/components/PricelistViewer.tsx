@@ -1,6 +1,6 @@
 import studioConfig from '../data/studioConfig.json';
 import { useStudioConfig, formatPriceDisplay, getActiveLabPrintItems, getActiveLabPrintBanner, getActiveFrameItems, getActiveAlbumItems, getActiveCategories, getActivePackages, getActiveDisclaimer } from '../utils/studioConfigManager';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { PRICELIST_SHEETS, PACKAGES, STUDIO_BRANCHES, BACKGROUNDS } from '../data/pricelistData';
 import { PricelistSheet, StudioBranch } from '../types';
 import {
@@ -38,6 +38,256 @@ interface StudioGalleryPhoto {
   conceptNote: string;
   tags: string[];
 }
+
+/**
+ * Komponen Spotlight Foto Utama Fasilitas & Background
+ * Menampilkan preview foto utama dari setiap bagian (Background, Fasilitas, dan Peralatan Studio)
+ * untuk menarik perhatian klien saat pertama kali membuka menu mobile Alviero Studio.
+ */
+interface StudioFacilitySpotlightBannerProps {
+  selectedBranch: StudioBranch;
+  currentBranchInfo: any;
+  branchBackgroundPhotos: StudioGalleryPhoto[];
+  branchFacilityPhotos: StudioGalleryPhoto[];
+  onOpenGallery: () => void;
+}
+
+const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps> = ({
+  selectedBranch,
+  currentBranchInfo,
+  branchBackgroundPhotos,
+  branchFacilityPhotos,
+  onOpenGallery
+}) => {
+  const [activeSlide, setActiveSlide] = useState<number>(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+  const isHovered = useRef<boolean>(false);
+
+  // Menyusun foto utama dari setiap bagian (1. Background, 2. Fasilitas, 3. Peralatan Pro)
+  const slides = useMemo(() => {
+    // 1. Bagian Background
+    const bgPhoto = selectedBranch === 'cabang-2'
+      ? (branchBackgroundPhotos.find(b => b.title.toLowerCase().includes('cream') || b.title.toLowerCase().includes('coklat') || b.title.toLowerCase().includes('hitam')) || branchBackgroundPhotos[0])
+      : (branchBackgroundPhotos.find(b => b.title.toLowerCase().includes('limbo') || b.title.toLowerCase().includes('putih')) || branchBackgroundPhotos[0]);
+
+    const bgImage = bgPhoto?.imageUrl || (selectedBranch === 'cabang-2'
+      ? '/images/backgrounds/bg_tematik_cream_foto1_1792378159993_1792378162037.jpg'
+      : '/images/gallery/graduation-indoor/grad-indoor-1.jpg');
+
+    // 2. Bagian Fasilitas Ruangan
+    const facPhoto = selectedBranch === 'cabang-2'
+      ? branchFacilityPhotos.find(f => f.title.toLowerCase().includes('multibox') || f.title.toLowerCase().includes('selfstudio') || f.title.toLowerCase().includes('rias'))
+      : branchFacilityPhotos.find(f => f.title.toLowerCase().includes('ac') || f.title.toLowerCase().includes('rias') || f.title.toLowerCase().includes('lounge'));
+
+    const facImage = facPhoto?.imageUrl || 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1000&q=85';
+
+    // 3. Bagian Peralatan & Lighting Pro
+    const eqPhoto = selectedBranch === 'cabang-2'
+      ? branchFacilityPhotos.find(f => f.category === 'peralatan' || f.title.toLowerCase().includes('lighting') || f.title.toLowerCase().includes('remote'))
+      : branchFacilityPhotos.find(f => f.category === 'peralatan' || f.title.toLowerCase().includes('lighting') || f.title.toLowerCase().includes('godox') || f.title.toLowerCase().includes('kamera'));
+
+    const eqImage = eqPhoto?.imageUrl || 'https://images.unsplash.com/photo-1606986628253-33f7f8e5e2c2?auto=format&fit=crop&w=1000&q=85';
+
+    return [
+      {
+        id: 'spotlight-bg',
+        sectionKey: 'background',
+        tabLabel: '🎨 Background',
+        sectionTag: '🎨 Background Studio',
+        badge: selectedBranch === 'cabang-2' ? '5 Latar Resmi & Panggung Tematik' : 'Panggung Limbo & Pilihan Warna',
+        title: bgPhoto?.title ? `Background ${bgPhoto.title}` : (selectedBranch === 'cabang-2' ? 'Pilihan Background Studio 2' : 'Pilihan Background Studio 1'),
+        subtitle: bgPhoto?.description || (selectedBranch === 'cabang-2'
+          ? 'Hitam, Putih, Abu-abu, Coklat Jendela & Tematik Cream estetik'
+          : 'Panggung infinity curve mulus tanpa sudut & setting tematik klasik'),
+        image: bgImage
+      },
+      {
+        id: 'spotlight-fac',
+        sectionKey: 'facility',
+        tabLabel: '🛋️ Fasilitas',
+        sectionTag: '🛋️ Fasilitas Studio',
+        badge: 'Kenyamanan Standar Utama',
+        title: facPhoto?.title || (selectedBranch === 'cabang-2' ? '3 Bilik Simultan & Bilik Self Studio' : 'Ruang Studio Ber-AC & Ruang Rias'),
+        subtitle: facPhoto?.description || (selectedBranch === 'cabang-2'
+          ? 'Ruangan full AC, ruang rias vanity mirror & akses mudah strategis'
+          : 'Ruangan sejuk, ruang ganti privat, vanity LED & lounge santai'),
+        image: facImage
+      },
+      {
+        id: 'spotlight-eq',
+        sectionKey: 'equipment',
+        tabLabel: '💡 Alat Pro',
+        sectionTag: '💡 Alat Studio Pro',
+        badge: 'Peralatan Studio Pro',
+        title: eqPhoto?.title || (selectedBranch === 'cabang-2' ? 'Multi-Setup Lighting Godox & Remote' : 'Godox Lighting & Softbox Diffuser'),
+        subtitle: eqPhoto?.description || (selectedBranch === 'cabang-2'
+          ? 'Pencahayaan terkalibrasi, shutter remote instan & layar live monitor'
+          : 'Diffuser ganda merata (skin tone glowing halus) & kamera hi-res'),
+        image: eqImage
+      }
+    ];
+  }, [selectedBranch, branchBackgroundPhotos, branchFacilityPhotos]);
+
+  // Reset slide saat studio berganti
+  useEffect(() => {
+    setActiveSlide(0);
+  }, [selectedBranch]);
+
+  // Auto-play pergantian foto setiap 4.5 detik
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!isHovered.current) {
+        setActiveSlide(prev => (prev + 1) % slides.length);
+      }
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  const handlePrev = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setActiveSlide(prev => (prev === 0 ? slides.length - 1 : prev - 1));
+  };
+
+  const handleNext = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setActiveSlide(prev => (prev + 1) % slides.length);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const diff = touchStartX.current - touchEndX.current;
+    if (diff > 40) {
+      handleNext();
+    } else if (diff < -40) {
+      handlePrev();
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
+  const currentSlide = slides[activeSlide] || slides[0];
+
+  return (
+    <div
+      className="w-full bg-[#FAF8F5] rounded-2xl border border-[#E8DDD6] p-2 sm:p-2.5 shadow-xs space-y-2 text-left animate-in fade-in duration-300"
+      onMouseEnter={() => { isHovered.current = true; }}
+      onMouseLeave={() => { isHovered.current = false; }}
+    >
+      {/* Top Title & CTA */}
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="flex h-2 w-2 rounded-full bg-[#5C725A] shrink-0 animate-pulse" />
+          <span className="text-[10px] sm:text-[11px] font-serif font-bold uppercase tracking-wider text-[#3A3A3A] truncate">
+            Fasilitas &amp; Background {currentBranchInfo?.shortName || ''}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenGallery}
+          className="text-[10px] font-sans font-bold text-[#5C725A] hover:text-[#3F613E] flex items-center gap-0.5 shrink-0 cursor-pointer transition-colors"
+        >
+          <span>Lihat Semua</span>
+          <ChevronRight className="w-3 h-3" />
+        </button>
+      </div>
+
+      {/* Main Photo Showcase Container */}
+      <div
+        className="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-xl overflow-hidden cursor-pointer group shadow-2xs border border-[#E8DDD6] bg-[#1f2937]"
+        onClick={onOpenGallery}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <img
+          key={currentSlide.image}
+          src={currentSlide.image}
+          alt={currentSlide.title}
+          className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ease-out"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = '/images/backdrops/backdrop-7.jpg';
+          }}
+        />
+
+        {/* Ambient Dark Gradient Scrim */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+
+        {/* Top Badges (Section Tag & Slide Counter) */}
+        <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
+          <span className="bg-black/60 backdrop-blur-xs text-white text-[9px] sm:text-[10px] font-sans font-bold px-2 py-0.5 rounded-full border border-white/20 flex items-center gap-1 shadow-2xs">
+            {currentSlide.sectionTag}
+          </span>
+          <span className="bg-[#5C725A]/90 text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full shadow-2xs">
+            {activeSlide + 1} / {slides.length}
+          </span>
+        </div>
+
+        {/* Bottom Content Overlay */}
+        <div className="absolute bottom-2 left-2.5 right-2.5 text-white space-y-0.5 pointer-events-none">
+          <div className="flex items-center gap-1">
+            <span className="text-[8.5px] sm:text-[9px] font-sans font-extrabold text-[#A9BCA7] uppercase tracking-wider">
+              {currentSlide.badge}
+            </span>
+          </div>
+          <h4 className="font-editorial text-xs sm:text-sm font-bold text-white leading-tight drop-shadow-md truncate">
+            {currentSlide.title}
+          </h4>
+          <p className="text-[9.5px] sm:text-[10px] font-sans text-stone-200 line-clamp-1 opacity-90 drop-shadow-sm">
+            {currentSlide.subtitle}
+          </p>
+        </div>
+
+        {/* Left / Right Chevron Controls */}
+        <button
+          type="button"
+          onClick={handlePrev}
+          className="absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all opacity-75 hover:opacity-100 cursor-pointer z-10 active:scale-90"
+          aria-label="Previous Slide"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleNext}
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-all opacity-75 hover:opacity-100 cursor-pointer z-10 active:scale-90"
+          aria-label="Next Slide"
+        >
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {/* 3 Quick-Selector Tabs */}
+      <div className="grid grid-cols-3 gap-1 pt-0.5">
+        {slides.map((slide, idx) => {
+          const isActive = idx === activeSlide;
+          return (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => setActiveSlide(idx)}
+              className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-sans font-bold flex items-center justify-center gap-1 transition-all cursor-pointer border text-center ${
+                isActive
+                  ? 'bg-[#3A3A3A] text-white border-[#2A2A2A] shadow-xs scale-101'
+                  : 'bg-white hover:bg-[#F2E9E4] text-[#3A3A3A] border-[#E8DDD6]'
+              }`}
+            >
+              <span className="truncate">{slide.tabLabel}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
 export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   onSelectPackageForBooking,
@@ -1822,6 +2072,18 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   <span>📖 Disclaimer</span>
                 </button>
               </div>
+
+              {/* 5. Spotlight Foto Utama pada Setiap Bagian Fasilitas & Background (Tepat di tengah antara switcher & judul) */}
+              <StudioFacilitySpotlightBanner
+                selectedBranch={selectedBranch}
+                currentBranchInfo={currentBranchInfo}
+                branchBackgroundPhotos={branchBackgroundPhotos}
+                branchFacilityPhotos={branchFacilityPhotos}
+                onOpenGallery={() => {
+                  setActiveTab('gallery');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
 
               {/* Title Section (Matching Image 2: Studio Foto Jogja & Solo style) */}
               <div className="w-full pt-1 pb-2 text-center border-b border-stone-200/60">
