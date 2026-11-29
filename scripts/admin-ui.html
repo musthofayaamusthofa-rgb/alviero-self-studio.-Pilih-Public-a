@@ -3955,8 +3955,7 @@
             <span class="filter-label">Bagian Web:</span>
             <button class="pill-btn active" id="secBtnHero" onclick="switchGallerySection('hero', this)">🌟 Banner Utama
               (Hero)</button>
-            <button class="pill-btn" id="secBtnShowcase" onclick="switchGallerySection('showcase', this)">✨ Showcase
-              Background</button>
+            <button class="pill-btn" id="secBtnShowcase" onclick="switchGallerySection('showcase', this)">✨ Galeri Hasil Foto Studio</button>
             <button class="pill-btn" id="secBtnFacility" onclick="switchGallerySection('facility', this)">🛋️ Fasilitas
               Ruangan</button>
             <button class="pill-btn" id="secBtnEquipment" onclick="switchGallerySection('equipment', this)">💡 Peralatan
@@ -9371,58 +9370,6 @@
         }
       });
 
-      // B. SINKRONISASI DARI BACKGROUNDS KE SHOWCASE (masukkan semua background resmi ke showcase):
-      bgs.forEach(bg => {
-        const bName = (bg.name || '').trim();
-        const bBranches = bg.applicableBranches && bg.applicableBranches.length > 0 ? bg.applicableBranches : ['cabang-1'];
-        const bImg = bg.previewImage || (Array.isArray(bg.previewImages) && bg.previewImages[0]) || '';
-
-        bBranches.forEach(branchId => {
-          const targetBranch = branchId === 'all' ? 'cabang-2' : branchId;
-
-          let existing = showcase.find(s => {
-            if (s.bgId && s.bgId === bg.id && (s.branchId === targetBranch || s.branchId === branchId)) return true;
-            const sName = (s.title || s.caption || '').trim().toLowerCase();
-            return sName === bName.toLowerCase() && (s.branchId === targetBranch || s.branchId === branchId);
-          });
-
-          if (existing) {
-            existing.bgId = bg.id;
-            existing.title = bName;
-            existing.caption = bName;
-            existing.branchId = targetBranch;
-            if (bImg && (!existing.src || existing.src.includes('backdrop-') || !existing.imageUrl)) {
-              existing.src = bImg;
-              existing.imageUrl = bImg;
-              existing.image = bImg;
-            }
-            if (bg.active !== undefined) {
-              existing.active = bg.active !== false;
-            }
-            if (bg.description && !existing.subtitle) {
-              existing.subtitle = bg.description;
-            }
-          } else {
-            if (bImg) {
-              showcase.push({
-                id: `showcase-bg-${bg.id}-${targetBranch}`,
-                bgId: bg.id,
-                branchId: targetBranch,
-                src: bImg,
-                imageUrl: bImg,
-                image: bImg,
-                title: bName,
-                subtitle: bg.description || '',
-                caption: bName,
-                tag: bg.applicableTo && bg.applicableTo.includes('self-studio') ? 'SELF STUDIO' : 'STUDIO SHOWCASE',
-                badge: bg.applicableTo && bg.applicableTo.includes('self-studio') ? 'SELF STUDIO' : 'STUDIO SHOWCASE',
-                active: bg.active !== false
-              });
-            }
-          }
-        });
-      });
-
       // Pastikan semua showcase item memiliki title terisi
       showcase.forEach(s => {
         if (!s.title && s.caption) {
@@ -11230,7 +11177,7 @@
 
       const secNames = {
         hero: 'Banner Utama (Hero Slider)',
-        showcase: 'Showcase Background & Hasil Foto',
+        showcase: 'Galeri Hasil Foto Studio',
         facility: 'Fasilitas Ruangan Studio',
         equipment: 'Peralatan Studio Pro'
       };
