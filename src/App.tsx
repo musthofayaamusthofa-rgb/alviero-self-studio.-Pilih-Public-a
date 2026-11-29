@@ -5,13 +5,15 @@ import { PricelistViewer } from './components/PricelistViewer';
 import { PhotoStripCustomizer } from './components/PhotoStripCustomizer';
 import { StudioInfoAndRules } from './components/StudioInfoAndRules';
 import { BookingCalculator } from './components/BookingCalculator';
+import { DisclaimerModal } from './components/DisclaimerModal';
 import { BranchSelectorModal, BranchSelectorLanding } from './components/BranchSelectorModal';
 import { MUAPricelistModal } from './components/MUAPricelistModal';
 import { ExtraCheckoutModal, type ExtraCartItem } from './components/ExtraCheckoutModal';
 import { StudioBranch } from './types';
+import { PACKAGES } from './data/pricelistData';
 import { useAutoHideScrollbar } from './hooks/useAutoHideScrollbar';
 import { useMobileBackButton } from './hooks/useMobileBackButton';
-import { useStudioConfig, getActivePhotoStripConfig } from './utils/studioConfigManager';
+import { useStudioConfig, getActivePhotoStripConfig, getActiveDisclaimer } from './utils/studioConfigManager';
 
 // Nomor WhatsApp Admin Studio 1 dalam format internasional tanpa tanda plus.
 const ADMIN_STUDIO_1_WA = '6287777538164';
@@ -42,10 +44,23 @@ export default function App() {
     }
   }, [activeTab, stripConfig.active]);
   const [isBookingOpen, setIsBookingOpen] = useState<boolean>(false);
+  const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState<boolean>(false);
+  const [pendingBookingPackageId, setPendingBookingPackageId] = useState<string | undefined>();
   const [preselectedPackageId, setPreselectedPackageId] = useState<string | undefined>();
   const [preselectedBackdropId, setPreselectedBackdropId] = useState<string | undefined>();
   const [preselectedFrameId, setPreselectedFrameId] = useState<string | undefined>();
   const [initialPromoCode, setInitialPromoCode] = useState<string | undefined>();
+
+  const activeDisclaimer = useMemo(() => getActiveDisclaimer(studioConfig), [studioConfig]);
+
+  const pendingBookingPackageName = useMemo(() => {
+    if (!pendingBookingPackageId) return undefined;
+    const sp = ((studioConfig as any)?.studioPackages || (studioConfig as any)?.indoorPackages || []) as any[];
+    const bp = ((studioConfig as any)?.bundlingPackages || []) as any[];
+    const op = ((studioConfig as any)?.outdoorPackages || []) as any[];
+    const found = [...PACKAGES, ...sp, ...bp, ...op].find((p: any) => p && p.id === pendingBookingPackageId);
+    return found?.name || found?.title || undefined;
+  }, [pendingBookingPackageId, studioConfig]);
 
   // Controls whether user is on the Branch Landing Page (Gambar 1) or has entered a branch's catalog (Gambar 2)
   const [hasEnteredBranch, setHasEnteredBranch] = useState<boolean>(false);
@@ -282,18 +297,36 @@ export default function App() {
   };
 
   const handleOpenBookingWithPackage = (packageId: string) => {
-    setPreselectedPackageId(packageId);
+    setPendingBookingPackageId(packageId);
+    setIsDisclaimerModalOpen(true);
+  };
+
+  const handleConfirmDisclaimer = () => {
+    setIsDisclaimerModalOpen(false);
+    setPreselectedPackageId(pendingBookingPackageId);
     setIsBookingOpen(true);
   };
 
+  const handleCloseDisclaimer = () => {
+    setIsDisclaimerModalOpen(false);
+    setPendingBookingPackageId(undefined);
+  };
+
   const handleOpenBookingWithPromo = (promoCode?: string, packageId?: string) => {
-    if (packageId) {
-      setPreselectedPackageId(packageId);
-    }
     if (promoCode) {
       setInitialPromoCode(promoCode);
     }
-    setIsBookingOpen(true);
+    if (packageId) {
+      setPendingBookingPackageId(packageId);
+    } else {
+      setPendingBookingPackageId(undefined);
+    }
+    setIsDisclaimerModalOpen(true);
+  };
+
+  const handleDirectOpenBooking = () => {
+    setPendingBookingPackageId(undefined);
+    setIsDisclaimerModalOpen(true);
   };
 
   // =========================================================================
@@ -303,9 +336,11 @@ export default function App() {
   useMobileBackButton(isBeautyModalOpen, () => setIsBeautyModalOpen(false), 'mua-modal');
   // 2. Jika modal Extra Checkout aktif, tutup modal saat ditekan Back
   useMobileBackButton(isExtraCheckoutOpen, () => setIsExtraCheckoutOpen(false), 'extra-checkout-modal');
-  // 3. Jika user sedang membuka katalog cabang, kembali ke halaman utama pemilihan studio
+  // 3. Jika modal Disclaimer aktif, tutup modal saat ditekan Back
+  useMobileBackButton(isDisclaimerModalOpen, handleCloseDisclaimer, 'disclaimer-modal');
+  // 4. Jika user sedang membuka katalog cabang, kembali ke halaman utama pemilihan studio
   useMobileBackButton(hasEnteredBranch, () => handleBackToLanding(), 'branch-catalog');
-  // 4. Jika user sedang membuka tab selain 'katalog' (Strip / Lokasi), kembali ke tab utama katalog
+  // 5. Jika user sedang membuka tab selain 'katalog' (Strip / Lokasi), kembali ke tab utama katalog
   useMobileBackButton(activeTab !== 'katalog', () => setActiveTab('katalog'), 'main-tab');
 
   return (
@@ -316,7 +351,7 @@ export default function App() {
         setActiveTab={setActiveTab}
         selectedBranch={selectedBranch}
         onOpenBranchModal={handleOpenBranchModal}
-        onOpenBooking={() => setIsBookingOpen(true)}
+        onOpenBooking={handleDirectOpenBooking}
         onBackToLanding={handleBackToLanding}
         onNavigateToPricelist={handleNavigateToPricelist}
       />
@@ -358,7 +393,7 @@ export default function App() {
                 setActiveTab(tab);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              onOpenBooking={() => setIsBookingOpen(true)}
+              onOpenBooking={handleDirectOpenBooking}
               onOpenBeautyModal={() => setIsBeautyModalOpen(true)}
             />
           )
@@ -380,11 +415,21 @@ export default function App() {
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        onOpenBooking={() => setIsBookingOpen(true)}
+        onOpenBooking={handleDirectOpenBooking}
         onBackToLanding={handleBackToLanding}
         onNavigateToPricelist={handleNavigateToPricelist}
         extraCartCount={extraCartCount}
         onOpenExtraCheckout={() => setIsExtraCheckoutOpen(true)}
+      />
+
+      {/* Disclaimer Agreement Modal (Wajib membaca sampai bawah & klik Paham sebelum masuk ke Foto 1 / BookingCalculator) */}
+      <DisclaimerModal
+        isOpen={isDisclaimerModalOpen}
+        onClose={handleCloseDisclaimer}
+        onConfirm={handleConfirmDisclaimer}
+        selectedPackageName={pendingBookingPackageName}
+        selectedBranch={selectedBranch}
+        disclaimerData={activeDisclaimer}
       />
 
       {/* Booking Modal */}
