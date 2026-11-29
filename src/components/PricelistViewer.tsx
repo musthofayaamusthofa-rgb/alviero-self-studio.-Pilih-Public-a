@@ -187,10 +187,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
   const getAddOnPriceDisplay = (keywordOrId: string, fallback = ''): string => {
     const addOns = ((studioConfig as any)?.addOns as any[]) || [];
-    const found = addOns.find((a: any) => 
+    const found = addOns.find((a: any) =>
       a && (
-        a.id === keywordOrId || 
-        (typeof a.id === 'string' && a.id.includes(keywordOrId)) || 
+        a.id === keywordOrId ||
+        (typeof a.id === 'string' && a.id.includes(keywordOrId)) ||
         (typeof a.name === 'string' && a.name.toLowerCase().includes(keywordOrId.toLowerCase()))
       )
     );
@@ -445,7 +445,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     }
   }, [initialCategory]);
 
-  // Auto-select tab All saat menu Grad Outdoor dibuka agar semua paket outdoor & bundling langsung tampil
+  // Auto-select tab All saat menu Grad Outdoor dibuka agar paket outdoor & bundling langsung tampil
   React.useEffect(() => {
     if (activeMenuCategory === 'grad-outdoor') {
       setSelectedGradSubTab('all');
@@ -1305,7 +1305,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           return pkg.category === 'grad-indoor' || pkg.category === 'grad-bundling' || pkg.category === 'grad-outdoor';
         }
         if (previewCategory === 'grad-outdoor') {
-          return pkg.category === 'grad-outdoor';
+          return pkg.category === 'grad-outdoor' || pkg.category === 'grad-bundling';
         }
         if (previewCategory === 'selfstudio' || previewCategory === 'self-studio') {
           return pkg.category === 'self-studio';
@@ -1554,8 +1554,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
       idx === 0
         ? 'bg-[#EBF2EA] text-[#3D6345] border-[#CDE0CB]'
         : idx === 1
-        ? 'bg-[#FAF0E6] text-[#8A5A36] border-[#EAD5C3]'
-        : 'bg-[#F0F4F8] text-[#2C4A6F] border-[#D5E1ED]';
+          ? 'bg-[#FAF0E6] text-[#8A5A36] border-[#EAD5C3]'
+          : 'bg-[#F0F4F8] text-[#2C4A6F] border-[#D5E1ED]';
 
     return (
       <div
@@ -1698,33 +1698,30 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
         <div className="bg-[#FAF8F5] p-1.5 flex items-center gap-1.5 w-full sm:w-auto border border-[#E8DDD6] rounded-xl sm:rounded-2xl shadow-xs">
           <button
             onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${
-              isTabActive('menu')
-                ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
-                : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
-            }`}
+            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${isTabActive('menu')
+              ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
+              : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
+              }`}
           >
             <span>📱 Menu Pricelist</span>
           </button>
 
           <button
             onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${
-              isTabActive('gallery')
-                ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
-                : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
-            }`}
+            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${isTabActive('gallery')
+              ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
+              : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
+              }`}
           >
             <span>🏢 Fasilitas &amp; Background</span>
           </button>
 
           <button
             onClick={() => { setActiveTab('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${
-              isTabActive('guide')
-                ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
-                : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
-            }`}
+            className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${isTabActive('guide')
+              ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
+              : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
+              }`}
           >
             <span>📖 Disclaimer</span>
           </button>
@@ -1799,31 +1796,28 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               <div className="w-full lg:hidden bg-[#FAF8F5] p-1.5 rounded-2xl flex items-stretch gap-1.5 border border-[#E8DDD6] shadow-xs">
                 <button
                   onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${
-                    isTabActive('menu')
-                      ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
-                      : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
-                  }`}
+                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${isTabActive('menu')
+                    ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
+                    : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
+                    }`}
                 >
                   <span>📱 Menu</span>
                 </button>
                 <button
                   onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${
-                    isTabActive('gallery')
-                      ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
-                      : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
-                  }`}
+                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${isTabActive('gallery')
+                    ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
+                    : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
+                    }`}
                 >
                   <span>🏢 Fasilitas &amp; Background</span>
                 </button>
                 <button
                   onClick={() => { setActiveTab('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${
-                    isTabActive('guide')
-                      ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
-                      : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
-                  }`}
+                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${isTabActive('guide')
+                    ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
+                    : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
+                    }`}
                 >
                   <span>📖 Disclaimer</span>
                 </button>
@@ -1906,11 +1900,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           }}
                           className="group flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all p-1"
                         >
-                          <div className={`w-13 h-13 sm:w-15 sm:h-15 rounded-full overflow-hidden flex items-center justify-center text-xl sm:text-2xl mb-1.5 transition-all shadow-2xs border relative ${
-                            isSelected
-                              ? 'bg-[#232d38] text-white border-[#55735b] ring-3 ring-[#55735b]/35 scale-105 shadow-md'
-                              : `${item.colorBg} ${item.colorBorder} ${item.colorText} group-hover:scale-105 group-hover:shadow-xs`
-                          }`}>
+                          <div className={`w-13 h-13 sm:w-15 sm:h-15 rounded-full overflow-hidden flex items-center justify-center text-xl sm:text-2xl mb-1.5 transition-all shadow-2xs border relative ${isSelected
+                            ? 'bg-[#232d38] text-white border-[#55735b] ring-3 ring-[#55735b]/35 scale-105 shadow-md'
+                            : `${item.colorBg} ${item.colorBorder} ${item.colorText} group-hover:scale-105 group-hover:shadow-xs`
+                            }`}>
                             {item.img ? (
                               <img
                                 src={item.img}
@@ -1925,9 +1918,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                               <span className="group-hover:scale-110 transition-transform">{item.icon}</span>
                             )}
                           </div>
-                          <span className={`text-[10.5px] sm:text-xs leading-tight line-clamp-2 transition-colors ${
-                            isSelected ? 'text-[#232d38] font-black' : 'font-semibold text-stone-700 group-hover:text-stone-900'
-                          }`}>
+                          <span className={`text-[10.5px] sm:text-xs leading-tight line-clamp-2 transition-colors ${isSelected ? 'text-[#232d38] font-black' : 'font-semibold text-stone-700 group-hover:text-stone-900'
+                            }`}>
                             {item.name}
                           </span>
                         </button>
@@ -1987,15 +1979,14 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               isSelfStudioOnlyMode
                 ? 'w-full block md:col-span-7 lg:col-span-8 xl:col-span-8 animate-in fade-in duration-200'
                 : isMobilePopupOpen
-                ? 'fixed inset-0 z-50 md:static md:col-span-7 lg:col-span-8 xl:col-span-8 bg-slate-950/80 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none flex items-end md:block justify-center p-0 md:p-0 overflow-y-auto md:overflow-visible animate-in fade-in duration-200'
-                : 'hidden md:block md:col-span-7 lg:col-span-8 xl:col-span-8'
+                  ? 'fixed inset-0 z-50 md:static md:col-span-7 lg:col-span-8 xl:col-span-8 bg-slate-950/80 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none flex items-end md:block justify-center p-0 md:p-0 overflow-y-auto md:overflow-visible animate-in fade-in duration-200'
+                  : 'hidden md:block md:col-span-7 lg:col-span-8 xl:col-span-8'
             }
           >
-            <div className={`bg-white text-slate-900 w-full ${
-              isSelfStudioOnlyMode
-                ? 'rounded-2xl shadow-md border border-slate-200 overflow-hidden relative'
-                : 'max-h-[92vh] md:max-h-none rounded-t-[32px] md:rounded-2xl shadow-2xl md:shadow-md flex flex-col md:block overflow-hidden md:overflow-visible border border-slate-200 relative my-auto md:my-0 animate-in slide-in-from-bottom md:animate-none duration-300'
-            }`}>
+            <div className={`bg-white text-slate-900 w-full ${isSelfStudioOnlyMode
+              ? 'rounded-2xl shadow-md border border-slate-200 overflow-hidden relative'
+              : 'max-h-[92vh] md:max-h-none rounded-t-[32px] md:rounded-2xl shadow-2xl md:shadow-md flex flex-col md:block overflow-hidden md:overflow-visible border border-slate-200 relative my-auto md:my-0 animate-in slide-in-from-bottom md:animate-none duration-300'
+              }`}>
 
               {/* Header Khusus Tampilan Desktop & Tablet (Selalu Tampil di PC) */}
               <div className="hidden md:flex bg-[#FAF8F5] px-6 py-4 border-b border-[#E0D9CE] items-center justify-between shadow-2xs">
@@ -2052,31 +2043,28 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   <div className="w-full bg-white p-1 rounded-xl flex items-stretch gap-1 border border-[#E8DDD6] shadow-2xs">
                     <button
                       onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${
-                        isTabActive('menu')
-                          ? 'bg-[#3F613E] text-white shadow-xs'
-                          : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
-                      }`}
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${isTabActive('menu')
+                        ? 'bg-[#3F613E] text-white shadow-xs'
+                        : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
+                        }`}
                     >
                       📱 Menu Paket
                     </button>
                     <button
                       onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${
-                        isTabActive('gallery')
-                          ? 'bg-[#2B5777] text-white shadow-xs'
-                          : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
-                      }`}
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${isTabActive('gallery')
+                        ? 'bg-[#2B5777] text-white shadow-xs'
+                        : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
+                        }`}
                     >
                       🏢 Fasilitas
                     </button>
                     <button
                       onClick={() => { setActiveTab('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${
-                        isTabActive('guide')
-                          ? 'bg-[#A33636] text-white shadow-xs'
-                          : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
-                      }`}
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${isTabActive('guide')
+                        ? 'bg-[#A33636] text-white shadow-xs'
+                        : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
+                        }`}
                     >
                       📖 Disclaimer
                     </button>
@@ -2144,6 +2132,45 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               {/* Scrollable Container Body */}
               <div className="p-4 sm:p-6 lg:p-7 overflow-y-auto lg:overflow-visible space-y-6 flex-1 bg-white">
 
+                {/* Foto hasil sesi sesuai pricelist aktif */}
+                {pricelistPreviewPhotos.length > 0 && (
+                  <section className="animate-in fade-in duration-300 pb-1" aria-label={`Hasil foto ${activeMenuInfo.title}`}>
+                    <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-1 touch-pan-x">
+                      {pricelistPreviewPhotos.map((photo, photoIdx) => (
+                        <div
+                          key={photo.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setPreviewPhotoIndex(photoIdx)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setPreviewPhotoIndex(photoIdx);
+                            }
+                          }}
+                          className="relative shrink-0 w-[78%] sm:w-[42%] lg:w-[31%] aspect-[4/3] snap-start overflow-hidden rounded-2xl bg-slate-900 border border-slate-200 shadow-sm group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:border-[#6E856C] active:scale-[0.98]"
+                          title={`Klik untuk memperbesar foto: ${photo.title}`}
+                        >
+                          <img
+                            src={photo.imageUrl}
+                            alt={`${photo.title} - ${photo.packageName}`}
+                            loading="lazy"
+                            onError={(e) => {
+                              const parent = (e.target as HTMLElement).closest('[role="button"]');
+                              if (parent) (parent as HTMLElement).style.display = 'none';
+                            }}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
+                          />
+
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent px-3 pb-2.5 pt-8">
+                            <p className="text-[10px] sm:text-[11px] text-white font-bold leading-tight line-clamp-2">{photo.title}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {/* 1. UNIFIED LUXURY SELFSTUDIO VIEW (SESUAI ACUAN FOTO MODERN GRADUATION / PERSONAL) */}
                 {/* 100% TERHUBUNG DINAMIS DENGAN DASHBOARD / studioConfig.studioPackages KATEGORI self-studio */}
                 {(activeMenuCategory === 'selfstudio' || activeMenuCategory === 'self-studio') && (
@@ -2178,11 +2205,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           <button
                             key={tab.id}
                             onClick={() => setSelfStudioSubTab(tab.id as any)}
-                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${
-                              isSelected
-                                ? 'bg-[#2A2A2A] text-white shadow-sm'
-                                : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
-                            }`}
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
+                              ? 'bg-[#2A2A2A] text-white shadow-sm'
+                              : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
+                              }`}
                           >
                             <span>{tab.label}</span>
                           </button>
@@ -2224,10 +2250,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                             selfStudioSubTab === 'special'
                               ? 'Kategori Spesial Hemat (Wajib S&K Instagram)'
                               : selfStudioSubTab === 'normal'
-                              ? 'Kategori Normal (Tanpa Syarat & Ketentuan)'
-                              : selfStudioSubTab === 'spotlight'
-                              ? 'Colour Spotlight Packages (Proyektor Sinematik)'
-                              : 'Semua Koleksi Paket Self Studio';
+                                ? 'Kategori Normal (Tanpa Syarat & Ketentuan)'
+                                : selfStudioSubTab === 'spotlight'
+                                  ? 'Colour Spotlight Packages (Proyektor Sinematik)'
+                                  : 'Semua Koleksi Paket Self Studio';
 
                           return (
                             <>
@@ -2256,8 +2282,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                                   const defaultNote = isSpecial
                                     ? '*Wajib follow & tag salah satu akun IG Alviero Studio'
                                     : isSpotlight
-                                    ? '*Dilengkapi lampu spotlight warna untuk nuansa sinematik artistik'
-                                    : '*Tanpa syarat & ketentuan, bebas berekspresi sepuasnya';
+                                      ? '*Dilengkapi lampu spotlight warna untuk nuansa sinematik artistik'
+                                      : '*Tanpa syarat & ketentuan, bebas berekspresi sepuasnya';
 
                                   return renderLuxuryPackageCard(pkg, idx, defaultNote);
                                 })
@@ -2348,7 +2374,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       </div>
                     )}
 
-{/* Subtab 4: Pilihan Grid Cetak Self Studio (100% Dinamis dari Dashboard studioConfig.selfStudioPrintLayouts) */}
+                    {/* Subtab 4: Pilihan Grid Cetak Self Studio (100% Dinamis dari Dashboard studioConfig.selfStudioPrintLayouts) */}
                     {selfStudioSubTab === 'grid' && (
                       <div className="space-y-6 animate-in fade-in duration-300">
                         {(() => {
@@ -2487,7 +2513,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   </div>
                 )}
 
-                    {/* ========================================================================= */}
+                {/* ========================================================================= */}
                 {/* UNIFIED LUXURY CATEGORY VIEWS (SESUAI ACUAN FOTO 1 GRADUATION)           */}
                 {/* 100% TERHUBUNG DINAMIS DENGAN DASHBOARD / studioConfig.studioPackages   */}
                 {/* ========================================================================= */}
@@ -2653,11 +2679,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           <button
                             key={tab.id}
                             onClick={() => setSelectedPrewedSubTab(tab.id as any)}
-                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${
-                              isSelected
-                                ? 'bg-[#2A2A2A] text-white shadow-sm'
-                                : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
-                            }`}
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
+                              ? 'bg-[#2A2A2A] text-white shadow-sm'
+                              : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
+                              }`}
                           >
                             <span>{tab.label}</span>
                           </button>
@@ -2945,11 +2970,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           <button
                             key={tab.id}
                             onClick={() => setSelectedBirthdaySubTab(tab.id as any)}
-                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${
-                              isSelected
-                                ? 'bg-[#2A2A2A] text-white shadow-sm'
-                                : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
-                            }`}
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
+                              ? 'bg-[#2A2A2A] text-white shadow-sm'
+                              : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
+                              }`}
                           >
                             <span>{tab.label}</span>
                           </button>
@@ -3117,11 +3141,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           <button
                             key={tab.id}
                             onClick={() => setSelectedGroupSubTab(tab.id as any)}
-                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${
-                              isSelected
-                                ? 'bg-[#2A2A2A] text-white shadow-sm'
-                                : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
-                            }`}
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
+                              ? 'bg-[#2A2A2A] text-white shadow-sm'
+                              : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
+                              }`}
                           >
                             <span>{tab.label}</span>
                           </button>
@@ -3259,10 +3282,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     </div>
                   </div>
                 )}
-{/* 12. UNIFIED LUXURY GRADUATION VIEW (INDOOR, BUNDLING, OUTDOOR & ADDITIONAL) */}
+                {/* 12. UNIFIED LUXURY GRADUATION VIEW (INDOOR, BUNDLING, OUTDOOR & ADDITIONAL) */}
                 {(activeMenuCategory === 'grad-indoor' || activeMenuCategory === 'grad-outdoor') && (
                   <div className="space-y-6 animate-in fade-in duration-300">
-                    
+
                     {/* Editorial Header */}
                     <div className="space-y-2 border-b border-[#E8DDD6] pb-3">
                       <div className="flex items-center gap-2">
@@ -3301,11 +3324,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           <button
                             key={tab.id}
                             onClick={() => setSelectedGradSubTab(tab.id as any)}
-                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${
-                              isSelected
-                                ? 'bg-[#2A2A2A] text-white shadow-sm'
-                                : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
-                            }`}
+                            className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
+                              ? 'bg-[#2A2A2A] text-white shadow-sm'
+                              : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
+                              }`}
                           >
                             <span>{tab.label}</span>
                           </button>
@@ -3334,62 +3356,62 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         {(() => {
                           const fromStudio = ((studioConfig as any)?.studioPackages || []).filter((p: any) => p.category === 'grad-indoor' && p.active !== false);
                           return (fromStudio.length > 0 ? fromStudio : (studioConfig.indoorPackages || [
-                          {
-                            id: 'grad-indoor-elegant-scholar',
-                            subtitle: 'Graduation Indoor 1',
-                            badge: 'Favorit',
-                            name: 'Elegant Scholar',
-                            originalPrice: 'Rp 350.000',
-                            price: '295K',
-                            priceUnit: 'per sesi • all-in',
-                            duration: '25 Menit Unlimited Foto',
-                            background: '1 Background Studio',
-                            people: '1 Wisudawan + Maks 10 Org',
-                            edit: 'Edit 6 Foto High-Res',
-                            print: 'Cetak 2 Uk 10Rs / 3 Uk 4R',
-                            fileDelivery: 'All File via Google Drive',
-                            note: '*Maksimal 1 kostum wisuda (disediakan oleh klien)'
-                          },
-                          {
-                            id: 'grad-indoor-supreme-scholar',
-                            subtitle: 'Graduation Indoor 2',
-                            badge: '2 Background',
-                            name: 'Supreme Scholar',
-                            originalPrice: 'Rp 480.000',
-                            price: '415K',
-                            priceUnit: 'per sesi • all-in',
-                            duration: '40 Menit Unlimited Foto',
-                            background: '2 Background Studio',
-                            people: '1 Wisudawan + Maks 10 Org',
-                            edit: 'Edit 8 Foto High-Res',
-                            print: 'Cetak 2 Uk 10Rs / 6 Uk 4R',
-                            fileDelivery: 'All File via Google Drive',
-                            note: '*Maksimal 1 kostum wisuda (disediakan oleh klien)'
-                          },
-                          {
-                            id: 'grad-indoor-infinity-scholar',
-                            subtitle: 'Graduation Indoor 3',
-                            badge: '2 Wisudawan',
-                            name: 'Infinity Scholar',
-                            originalPrice: 'Rp 680.000',
-                            price: '595K',
-                            priceUnit: 'per sesi • all-in',
-                            duration: '45 Menit Unlimited Foto',
-                            background: '2 Background Studio',
-                            people: '2 Wisudawan + Maks 10 Org',
-                            edit: 'Edit 12 Foto High-Res',
-                            print: 'Cetak 4 Uk 10Rs / 6 Uk 4R',
-                            fileDelivery: 'All File via Google Drive',
-                            note: '*Maksimal 1 kostum wisuda (disediakan oleh klien)'
-                          }
-                        ]));
+                            {
+                              id: 'grad-indoor-elegant-scholar',
+                              subtitle: 'Graduation Indoor 1',
+                              badge: 'Favorit',
+                              name: 'Elegant Scholar',
+                              originalPrice: 'Rp 350.000',
+                              price: '295K',
+                              priceUnit: 'per sesi • all-in',
+                              duration: '25 Menit Unlimited Foto',
+                              background: '1 Background Studio',
+                              people: '1 Wisudawan + Maks 10 Org',
+                              edit: 'Edit 6 Foto High-Res',
+                              print: 'Cetak 2 Uk 10Rs / 3 Uk 4R',
+                              fileDelivery: 'All File via Google Drive',
+                              note: '*Maksimal 1 kostum wisuda (disediakan oleh klien)'
+                            },
+                            {
+                              id: 'grad-indoor-supreme-scholar',
+                              subtitle: 'Graduation Indoor 2',
+                              badge: '2 Background',
+                              name: 'Supreme Scholar',
+                              originalPrice: 'Rp 480.000',
+                              price: '415K',
+                              priceUnit: 'per sesi • all-in',
+                              duration: '40 Menit Unlimited Foto',
+                              background: '2 Background Studio',
+                              people: '1 Wisudawan + Maks 10 Org',
+                              edit: 'Edit 8 Foto High-Res',
+                              print: 'Cetak 2 Uk 10Rs / 6 Uk 4R',
+                              fileDelivery: 'All File via Google Drive',
+                              note: '*Maksimal 1 kostum wisuda (disediakan oleh klien)'
+                            },
+                            {
+                              id: 'grad-indoor-infinity-scholar',
+                              subtitle: 'Graduation Indoor 3',
+                              badge: '2 Wisudawan',
+                              name: 'Infinity Scholar',
+                              originalPrice: 'Rp 680.000',
+                              price: '595K',
+                              priceUnit: 'per sesi • all-in',
+                              duration: '45 Menit Unlimited Foto',
+                              background: '2 Background Studio',
+                              people: '2 Wisudawan + Maks 10 Org',
+                              edit: 'Edit 12 Foto High-Res',
+                              print: 'Cetak 4 Uk 10Rs / 6 Uk 4R',
+                              fileDelivery: 'All File via Google Drive',
+                              note: '*Maksimal 1 kostum wisuda (disediakan oleh klien)'
+                            }
+                          ]));
                         })().map((pkg: any, idx: number) => {
                           const badgeColorClass =
                             idx === 0
                               ? 'bg-[#EBF2EA] text-[#3D6345] border-[#CDE0CB]'
                               : idx === 1
-                              ? 'bg-[#FAF0E6] text-[#8A5A36] border-[#EAD5C3]'
-                              : 'bg-[#F0F4F8] text-[#2C4A6F] border-[#D5E1ED]';
+                                ? 'bg-[#FAF0E6] text-[#8A5A36] border-[#EAD5C3]'
+                                : 'bg-[#F0F4F8] text-[#2C4A6F] border-[#D5E1ED]';
 
                           return (
                             <div
@@ -3718,7 +3740,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     )}
 
                     {/* SECTION: OUTDOOR SESSIONS */}
-                    {(selectedGradSubTab === 'all' || selectedGradSubTab === 'outdoor') && (
+                    {(selectedGradSubTab === 'all' || selectedGradSubTab === 'outdoor' || (activeMenuCategory === 'grad-outdoor' && selectedGradSubTab !== 'bundling')) && (
                       <div className="space-y-4 pt-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -4365,31 +4387,31 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       const wRates = (Array.isArray(wardrobeCfg?.rentalRates) && wardrobeCfg.rentalRates.length > 0)
                         ? wardrobeCfg.rentalRates
                         : [
-                            {
-                              id: 'rate-personal',
-                              badge: 'Sewa Personal (1 Orang)',
-                              badgeColor: 'green',
-                              title: '1 Set Kebaya / Gaun Wisuda Personal',
-                              price: 'Rp 115.000',
-                              features: [
-                                'Include 1 Baju Kebaya / Gaun Modern Pilihan',
-                                'Include Kain Jarik / Rok Lilit Senada',
-                                'Include Aksesoris Bros Dada / Manset'
-                              ]
-                            },
-                            {
-                              id: 'rate-couple',
-                              badge: 'Sewa Couple (2 Orang)',
-                              badgeColor: 'brown',
-                              title: 'Setelan Couple (Wanita & Pria)',
-                              price: 'Rp 215.000',
-                              features: [
-                                '1 Baju Kebaya Wanita + Kain Jarik / Rok',
-                                '1 Kemeja Batik / Beskap Pria Senada',
-                                'Include Blangkon & Aksesoris Lengkap'
-                              ]
-                            }
-                          ];
+                          {
+                            id: 'rate-personal',
+                            badge: 'Sewa Personal (1 Orang)',
+                            badgeColor: 'green',
+                            title: '1 Set Kebaya / Gaun Wisuda Personal',
+                            price: 'Rp 115.000',
+                            features: [
+                              'Include 1 Baju Kebaya / Gaun Modern Pilihan',
+                              'Include Kain Jarik / Rok Lilit Senada',
+                              'Include Aksesoris Bros Dada / Manset'
+                            ]
+                          },
+                          {
+                            id: 'rate-couple',
+                            badge: 'Sewa Couple (2 Orang)',
+                            badgeColor: 'brown',
+                            title: 'Setelan Couple (Wanita & Pria)',
+                            price: 'Rp 215.000',
+                            features: [
+                              '1 Baju Kebaya Wanita + Kain Jarik / Rok',
+                              '1 Kemeja Batik / Beskap Pria Senada',
+                              'Include Blangkon & Aksesoris Lengkap'
+                            ]
+                          }
+                        ];
                       const wSizeChart = wardrobeCfg?.sizeChart || {
                         title: 'Panduan Ukuran Busana (Kebaya Size Chart)',
                         subtitle: 'Tersedia ukuran S, M, L, XL, hingga XXL dengan fitting room privat di studio',
@@ -4442,9 +4464,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                               return (
                                 <div key={rate.id || rIdx} className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8DDD6] shadow-xs space-y-2 hover:border-[#A9BCA7] transition-all">
                                   <div className="flex items-center justify-between">
-                                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full font-century ${
-                                      isGreen ? 'text-[#5C725A] bg-[#EBF2EA]' : 'text-[#8A5A36] bg-[#FAF0E6]'
-                                    }`}>
+                                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full font-century ${isGreen ? 'text-[#5C725A] bg-[#EBF2EA]' : 'text-[#8A5A36] bg-[#FAF0E6]'
+                                      }`}>
                                       {rate.badge || (isGreen ? 'Sewa Personal (1 Orang)' : 'Sewa Couple (2 Orang)')}
                                     </span>
                                     <span className="text-xl sm:text-2xl font-serif font-black text-[#2A2A2A]">
@@ -4867,31 +4888,28 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           <div className="w-full max-w-lg mx-auto bg-[#FAF8F5] p-1.5 flex items-stretch gap-1.5 border border-[#E8DDD6] shadow-xs rounded-xl sm:rounded-2xl">
             <button
               onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${
-                isTabActive('menu')
-                  ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
-                  : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
-              }`}
+              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('menu')
+                ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
+                : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
+                }`}
             >
               <span>📱 Menu Pricelist</span>
             </button>
             <button
               onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${
-                isTabActive('gallery')
-                  ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
-                  : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
-              }`}
+              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('gallery')
+                ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
+                : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
+                }`}
             >
               <span>🏢 Fasilitas &amp; Background</span>
             </button>
             <button
               onClick={() => { setActiveTab('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${
-                isTabActive('guide')
-                  ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
-                  : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
-              }`}
+              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('guide')
+                ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
+                : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
+                }`}
             >
               <span>📖 Disclaimer</span>
             </button>
@@ -4923,31 +4941,28 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           <div className="w-full max-w-lg mx-auto bg-[#FAF8F5] p-1.5 flex items-stretch gap-1.5 border border-[#E8DDD6] shadow-xs rounded-xl sm:rounded-2xl">
             <button
               onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${
-                isTabActive('menu')
-                  ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
-                  : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
-              }`}
+              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('menu')
+                ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
+                : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
+                }`}
             >
               <span>📱 Menu Pricelist</span>
             </button>
             <button
               onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${
-                isTabActive('gallery')
-                  ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
-                  : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
-              }`}
+              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('gallery')
+                ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
+                : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
+                }`}
             >
               <span>🏢 Fasilitas &amp; Background</span>
             </button>
             <button
               onClick={() => { setActiveTab('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${
-                isTabActive('guide')
-                  ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
-                  : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
-              }`}
+              className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('guide')
+                ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
+                : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
+                }`}
             >
               <span>📖 Disclaimer</span>
             </button>
@@ -5042,9 +5057,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       <span className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] leading-snug">
                         {faq.q}
                       </span>
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-transform ${
-                        isOpen ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] rotate-180' : 'bg-white text-stone-600 border-[#E8DDD6]'
-                      }`}>
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-transform ${isOpen ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] rotate-180' : 'bg-white text-stone-600 border-[#E8DDD6]'
+                        }`}>
                         <ChevronDown className="w-3.5 h-3.5" />
                       </div>
                     </button>
@@ -5186,11 +5200,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         key={img + idx}
                         type="button"
                         onClick={() => setModalImageIndex(idx)}
-                        className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden shrink-0 border transition-all cursor-pointer ${
-                          modalImageIndex === idx
-                            ? 'border-[#A9BCA7] ring-1 ring-[#A9BCA7] opacity-100 scale-105'
-                            : 'border-white/20 opacity-50 hover:opacity-80'
-                        }`}
+                        className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden shrink-0 border transition-all cursor-pointer ${modalImageIndex === idx
+                          ? 'border-[#A9BCA7] ring-1 ring-[#A9BCA7] opacity-100 scale-105'
+                          : 'border-white/20 opacity-50 hover:opacity-80'
+                          }`}
                       >
                         <img src={img} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
                       </button>
