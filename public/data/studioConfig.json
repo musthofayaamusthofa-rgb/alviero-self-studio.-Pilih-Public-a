@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T09:10:01.584Z",
+  "lastUpdated": "2026-11-29T09:13:17.105Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -50,12 +50,12 @@
   "backgrounds": [
     {
       "id": "hitam-list",
-      "name": "Hitam List",
+      "name": "Black Noir",
       "category": "solid-color",
       "hex": "#111827",
       "colorClass": "bg-gray-950",
       "description": "Latar hitam dengan aksen list untuk tampilan elegan dan tegas.",
-      "previewImage": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_black_noir_foto1_1795943499638_1795943500139.jpg",
       "applicableTo": [
         "pro-studio"
       ],
@@ -63,16 +63,21 @@
         "cabang-1"
       ],
       "active": true,
-      "_origIndex": 0
+      "_origIndex": 0,
+      "previewImages": [
+        "/images/backgrounds/bg_black_noir_foto1_1795943499638_1795943500139.jpg",
+        "/images/backgrounds/bg_black_noir_foto2_1795943503118_1795943503475.jpg",
+        "/images/backgrounds/bg_black_noir_foto3_1795943505785_1795943506139.jpg"
+      ]
     },
     {
       "id": "putih-tematik",
-      "name": "Putih Tematik",
+      "name": "Classic White Window",
       "category": "solid-color",
       "hex": "#F5F5F5",
       "colorClass": "bg-slate-50",
       "description": "Latar putih dengan sentuhan tematik untuk foto yang bersih dan cerah.",
-      "previewImage": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_classic_white_window_foto1_1795943558811_1795943559094.jpg",
       "applicableTo": [
         "pro-studio"
       ],
@@ -80,7 +85,12 @@
         "cabang-1"
       ],
       "active": true,
-      "_origIndex": 1
+      "_origIndex": 1,
+      "previewImages": [
+        "/images/backgrounds/bg_classic_white_window_foto1_1795943558811_1795943559094.jpg",
+        "/images/backgrounds/bg_classic_white_window_foto2_1795943576482_1795943576713.jpg",
+        "/images/backgrounds/bg_classic_white_window_foto3_1795943590788_1795943591253.jpg"
+      ]
     },
     {
       "id": "putih-list",
