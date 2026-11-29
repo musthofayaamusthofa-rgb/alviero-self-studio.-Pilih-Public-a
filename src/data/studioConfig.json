@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T10:15:44.369Z",
+  "lastUpdated": "2026-11-29T10:16:31.979Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -441,7 +441,7 @@
         "cabang-1"
       ],
       "applicableTo": [
-        "pro-studio"
+        "self-studio"
       ],
       "active": true,
       "_origIndex": 19
@@ -460,7 +460,7 @@
         "cabang-1"
       ],
       "applicableTo": [
-        "pro-studio"
+        "self-studio"
       ],
       "active": true,
       "_origIndex": 20
