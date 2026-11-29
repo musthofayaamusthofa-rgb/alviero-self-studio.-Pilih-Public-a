@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T09:07:31.393Z",
+  "lastUpdated": "2026-11-29T09:10:01.584Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4506,28 +4506,28 @@
       "id": "hero-1795935335848",
       "image": "/images/gallery/xh2a2029_1795935335209.jpg",
       "title": "Hitam",
-      "theme": "Studio Theme",
+      "theme": "Black Noir",
       "active": true
     },
     {
       "id": "hero-1795935378965",
       "image": "/images/gallery/xt4a3056_1795935378488.jpg",
       "title": "Ivory",
-      "theme": "Studio Theme",
+      "theme": "Ivory Mediterania",
       "active": true
     },
     {
       "id": "hero-1795935408725",
       "image": "/images/gallery/xt4a2897_1795935407836.jpg",
       "title": "Coklat",
-      "theme": "Studio Theme",
+      "theme": "Amber Wood",
       "active": true
     },
     {
       "id": "hero-1795935273335",
       "image": "/images/gallery/xh2a1281_1795935272447.jpg",
       "title": "Putih List",
-      "theme": "Studio Theme",
+      "theme": "List White Panel",
       "active": true
     },
     {
