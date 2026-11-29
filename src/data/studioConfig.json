@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T12:44:14.165Z",
+  "lastUpdated": "2026-11-29T12:57:07.835Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4578,21 +4578,21 @@
       "id": "hero-1792061785623",
       "image": "/images/gallery/dscf0802_jpg_1792061784209.jpg",
       "title": "Abu-abu",
-      "theme": "Rustic Grey",
+      "theme": "Misty Grey",
       "active": true
     },
     {
       "id": "hero-1792062006349",
       "image": "/images/gallery/dscf0830_jpg_1792062003875.jpg",
       "title": "Tematic Cream",
-      "theme": "Cozy Beige Corner",
+      "theme": "Cozy Cream Corner",
       "active": true
     },
     {
       "id": "hero-1792062280804",
       "image": "/images/gallery/dscf0842_jpg_1792062279503.jpg",
       "title": "Hitam",
-      "theme": "Luxury Noir",
+      "theme": "Black Noir",
       "active": true
     },
     {
