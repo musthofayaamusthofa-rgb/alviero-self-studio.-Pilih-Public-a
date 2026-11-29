@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T12:57:07.835Z",
+  "lastUpdated": "2026-11-29T13:05:50.710Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4571,7 +4571,7 @@
       "id": "hero-1792061221965",
       "image": "/images/gallery/dscf0829_jpg_1792061219342.jpg",
       "title": "Putih Tengah",
-      "theme": "Classic White Fireplace",
+      "theme": "List White Panel",
       "active": true
     },
     {
@@ -4599,7 +4599,7 @@
       "id": "hero-1792062460413",
       "image": "/images/gallery/dscf0789_jpg_1792062458920.jpg",
       "title": "Coklat Jendela",
-      "theme": "Royal Warmth",
+      "theme": "Classic Brown Window",
       "active": true
     }
   ],
