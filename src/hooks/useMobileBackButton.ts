@@ -72,13 +72,20 @@ export function useMobileBackButton(
       isPushedRef.current = true;
 
       // 2. Dengarkan event popstate saat user menekan tombol back fisik / gesture swipe back
-      const handlePopState = () => {
-        if (isPushedRef.current) {
-          // Tandai bahwa modal ditutup karena event popstate dari HP
-          isPoppedByBackButtonRef.current = true;
-          isPushedRef.current = false;
-          onCloseRef.current();
+      const handlePopState = (e: PopStateEvent) => {
+        if (!isPushedRef.current) return;
+
+        // Jika event popstate mendarat kembali ke state milik instance ini sendiri
+        // (misalnya karena modal/halaman di atasnya ditutup via history.back()),
+        // jangan panggil onClose()!
+        if (e.state && (e.state as any).isAlvieroModal && (e.state as any).modalId === id) {
+          return;
         }
+
+        // Tandai bahwa modal ditutup karena event popstate dari HP
+        isPoppedByBackButtonRef.current = true;
+        isPushedRef.current = false;
+        onCloseRef.current();
       };
 
       window.addEventListener('popstate', handlePopState);

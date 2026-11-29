@@ -336,11 +336,9 @@ export default function App() {
   useMobileBackButton(isBeautyModalOpen, () => setIsBeautyModalOpen(false), 'mua-modal');
   // 2. Jika modal Extra Checkout aktif, tutup modal saat ditekan Back
   useMobileBackButton(isExtraCheckoutOpen, () => setIsExtraCheckoutOpen(false), 'extra-checkout-modal');
-  // 3. Jika modal Disclaimer aktif, tutup modal saat ditekan Back
-  useMobileBackButton(isDisclaimerModalOpen, handleCloseDisclaimer, 'disclaimer-modal');
-  // 4. Jika user sedang membuka katalog cabang, kembali ke halaman utama pemilihan studio
+  // 3. Jika user sedang membuka katalog cabang, kembali ke halaman utama pemilihan studio
   useMobileBackButton(hasEnteredBranch, () => handleBackToLanding(), 'branch-catalog');
-  // 5. Jika user sedang membuka tab selain 'katalog' (Strip / Lokasi), kembali ke tab utama katalog
+  // 4. Jika user sedang membuka tab selain 'katalog' (Strip / Lokasi), kembali ke tab utama katalog
   useMobileBackButton(activeTab !== 'katalog', () => setActiveTab('katalog'), 'main-tab');
 
   return (
