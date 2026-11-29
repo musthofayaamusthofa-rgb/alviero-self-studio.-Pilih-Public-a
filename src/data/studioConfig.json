@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T09:13:17.105Z",
+  "lastUpdated": "2026-11-29T09:23:08.545Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -94,12 +94,12 @@
     },
     {
       "id": "putih-list",
-      "name": "Putih List",
+      "name": "List White Panel",
       "category": "solid-color",
       "hex": "#F5F5F5",
       "colorClass": "bg-white",
       "description": "Latar putih dengan aksen list untuk hasil foto minimalis dan rapi.",
-      "previewImage": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
       "applicableTo": [
         "pro-studio"
       ],
@@ -107,16 +107,21 @@
         "cabang-1"
       ],
       "active": true,
-      "_origIndex": 2
+      "_origIndex": 2,
+      "previewImages": [
+        "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
+        "/images/backgrounds/bg_list_white_panel_foto2_1795943629990_1795943630385.jpg",
+        "/images/backgrounds/bg_list_white_panel_foto3_1795943632689_1795943633111.jpg"
+      ]
     },
     {
       "id": "coklat-tematik",
-      "name": "Coklat Tematik",
+      "name": "Amber Wood",
       "category": "solid-color",
       "hex": "#8B5E3C",
       "colorClass": "bg-amber-800",
       "description": "Latar coklat bernuansa tematik untuk hasil foto hangat dan berkarakter.",
-      "previewImage": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_amber_wood_foto1_1795943784170_1795943784443.jpg",
       "applicableTo": [
         "pro-studio"
       ],
@@ -124,7 +129,12 @@
         "cabang-1"
       ],
       "active": true,
-      "_origIndex": 3
+      "_origIndex": 3,
+      "previewImages": [
+        "/images/backgrounds/bg_amber_wood_foto1_1795943784170_1795943784443.jpg",
+        "/images/backgrounds/bg_amber_wood_foto2_1795943797053_1795943797419.jpg",
+        "/images/backgrounds/bg_amber_wood_foto3_1795943800509_1795943800762.jpg"
+      ]
     },
     {
       "id": "limbo",
@@ -150,7 +160,7 @@
       "hex": "#FFFFF0",
       "colorClass": "bg-stone-100",
       "description": "Latar ivory hangat bernuansa Mediterania untuk hasil foto natural dan elegan.",
-      "previewImage": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_ivory_mediterania_foto1_1795943812690_1795943813009.jpg",
       "applicableTo": [
         "pro-studio"
       ],
@@ -160,7 +170,9 @@
       "active": true,
       "_origIndex": 5,
       "previewImages": [
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80"
+        "/images/backgrounds/bg_ivory_mediterania_foto1_1795943812690_1795943813009.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_foto2_1795943819664_1795943819878.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_foto3_1795943829819_1795943830065.jpg"
       ]
     },
     {
@@ -170,7 +182,7 @@
       "hex": "#F8FAFC",
       "colorClass": "bg-slate-50",
       "description": "Latar putih polos yang bersih untuk foto mandiri yang cerah.",
-      "previewImage": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_putih_self_foto1_1795943949308_1795943949503.jpg",
       "applicableTo": [
         "self-studio"
       ],
@@ -180,7 +192,7 @@
       "active": true,
       "_origIndex": 6,
       "previewImages": [
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
+        "/images/backgrounds/bg_putih_self_foto1_1795943949308_1795943949503.jpg"
       ]
     },
     {
@@ -190,7 +202,7 @@
       "hex": "#9CA3AF",
       "colorClass": "bg-gray-400",
       "description": "Latar abu polos bernuansa netral untuk gaya foto yang modern.",
-      "previewImage": "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_abu_self_foto1_1795943961312_1795943961497.jpg",
       "applicableTo": [
         "self-studio"
       ],
@@ -200,7 +212,7 @@
       "active": true,
       "_origIndex": 7,
       "previewImages": [
-        "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=400&q=80"
+        "/images/backgrounds/bg_abu_self_foto1_1795943961312_1795943961497.jpg"
       ]
     },
     {
@@ -210,7 +222,7 @@
       "hex": "#92400E",
       "colorClass": "bg-amber-800",
       "description": "Latar coklat polos untuk hasil foto mandiri yang hangat.",
-      "previewImage": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=80",
+      "previewImage": "/images/backgrounds/bg_coklat_self_foto1_1795943969457_1795943969645.jpg",
       "applicableTo": [
         "self-studio"
       ],
@@ -220,7 +232,7 @@
       "active": true,
       "_origIndex": 8,
       "previewImages": [
-        "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=80"
+        "/images/backgrounds/bg_coklat_self_foto1_1795943969457_1795943969645.jpg"
       ]
     },
     {
@@ -400,9 +412,11 @@
       "category": "solid-color",
       "hex": "#FFFFF0",
       "description": "Latar ivory hangat bernuansa Mediterania untuk hasil foto natural dan elegan.",
-      "previewImage": "/images/backgrounds/bg_ivory_mediterania_foto1_1794034559062_1794034559087.jpg",
+      "previewImage": "/images/backgrounds/bg_ivory_mediterania_self_foto1_1795943844656_1795943844896.jpg",
       "previewImages": [
-        "/images/backgrounds/bg_ivory_mediterania_foto1_1794034559062_1794034559087.jpg"
+        "/images/backgrounds/bg_ivory_mediterania_self_foto1_1795943844656_1795943844896.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_self_foto2_1795943849810_1795943850041.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_self_foto3_1795943856762_1795943856958.jpg"
       ],
       "applicableBranches": [
         "cabang-1"
@@ -412,6 +426,44 @@
       ],
       "active": true,
       "_origIndex": 18
+    },
+    {
+      "id": "bg-1795944003437",
+      "name": "Merah Self",
+      "category": "solid-color",
+      "hex": "#db1514",
+      "description": "",
+      "previewImage": "/images/backgrounds/bg_merah_self_foto1_1795943987141_1795943987367.jpg",
+      "previewImages": [
+        "/images/backgrounds/bg_merah_self_foto1_1795943987141_1795943987367.jpg"
+      ],
+      "applicableBranches": [
+        "cabang-1"
+      ],
+      "applicableTo": [
+        "pro-studio"
+      ],
+      "active": true,
+      "_origIndex": 19
+    },
+    {
+      "id": "bg-1795944042590",
+      "name": "Biru Self",
+      "category": "solid-color",
+      "hex": "#0090ff",
+      "description": "",
+      "previewImage": "/images/backgrounds/bg_bg_foto1_1795944030015_1795944030205.jpg",
+      "previewImages": [
+        "/images/backgrounds/bg_bg_foto1_1795944030015_1795944030205.jpg"
+      ],
+      "applicableBranches": [
+        "cabang-1"
+      ],
+      "applicableTo": [
+        "pro-studio"
+      ],
+      "active": true,
+      "_origIndex": 20
     }
   ],
   "timeSlots": [
