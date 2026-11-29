@@ -49,7 +49,7 @@ interface StudioFacilitySpotlightBannerProps {
   currentBranchInfo: any;
   branchBackgroundPhotos: StudioGalleryPhoto[];
   branchFacilityPhotos: StudioGalleryPhoto[];
-  onOpenGallery: () => void;
+  onOpenGallery: (targetSectionId?: string) => void;
 }
 
 const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps> = ({
@@ -63,6 +63,7 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
   const isHovered = useRef<boolean>(false);
+  const isSwiping = useRef<boolean>(false);
 
   // Menyusun foto utama dari setiap bagian (1. Background, 2. Fasilitas, 3. Peralatan Pro)
   const slides = useMemo(() => {
@@ -93,6 +94,7 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
       {
         id: 'spotlight-bg',
         sectionKey: 'background',
+        targetSectionId: 'section-background',
         tabLabel: '🎨 Background',
         sectionTag: '🎨 Background Studio',
         badge: selectedBranch === 'cabang-2' ? '5 Latar Resmi & Panggung Tematik' : 'Panggung Limbo & Pilihan Warna',
@@ -105,6 +107,7 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
       {
         id: 'spotlight-fac',
         sectionKey: 'facility',
+        targetSectionId: 'section-fasilitas',
         tabLabel: '🛋️ Fasilitas',
         sectionTag: '🛋️ Fasilitas Studio',
         badge: 'Kenyamanan Standar Utama',
@@ -117,6 +120,7 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
       {
         id: 'spotlight-eq',
         sectionKey: 'equipment',
+        targetSectionId: 'section-alat',
         tabLabel: '💡 Alat Pro',
         sectionTag: '💡 Alat Studio Pro',
         badge: 'Peralatan Studio Pro',
@@ -155,11 +159,15 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
+    isSwiping.current = false;
     touchStartX.current = e.targetTouches[0].clientX;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     touchEndX.current = e.targetTouches[0].clientX;
+    if (touchStartX.current !== null && Math.abs(touchEndX.current - touchStartX.current) > 10) {
+      isSwiping.current = true;
+    }
   };
 
   const handleTouchEnd = () => {
@@ -172,9 +180,17 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
     }
     touchStartX.current = null;
     touchEndX.current = null;
+    setTimeout(() => {
+      isSwiping.current = false;
+    }, 120);
   };
 
   const currentSlide = slides[activeSlide] || slides[0];
+
+  const handlePhotoClick = () => {
+    if (isSwiping.current) return;
+    onOpenGallery(currentSlide.targetSectionId);
+  };
 
   return (
     <div
@@ -192,7 +208,7 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
         </div>
         <button
           type="button"
-          onClick={onOpenGallery}
+          onClick={() => onOpenGallery(currentSlide.targetSectionId)}
           className="text-[10px] font-sans font-bold text-[#5C725A] hover:text-[#3F613E] flex items-center gap-0.5 shrink-0 cursor-pointer transition-colors"
         >
           <span>Lihat Semua</span>
@@ -200,13 +216,14 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
         </button>
       </div>
 
-      {/* Main Photo Showcase Container */}
+      {/* Main Photo Showcase Container - Klik langsung membuka section target */}
       <div
         className="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-xl overflow-hidden cursor-pointer group shadow-2xs border border-[#E8DDD6] bg-[#1f2937]"
-        onClick={onOpenGallery}
+        onClick={handlePhotoClick}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        title={`Klik untuk langsung membuka galeri ${currentSlide.tabLabel}`}
       >
         <img
           key={currentSlide.image}
@@ -231,11 +248,15 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
           </span>
         </div>
 
-        {/* Bottom Content Overlay */}
+        {/* Bottom Content Overlay with Action Pill */}
         <div className="absolute bottom-2 left-2.5 right-2.5 text-white space-y-0.5 pointer-events-none">
-          <div className="flex items-center gap-1">
-            <span className="text-[8.5px] sm:text-[9px] font-sans font-extrabold text-[#A9BCA7] uppercase tracking-wider">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[8.5px] sm:text-[9px] font-sans font-extrabold text-[#A9BCA7] uppercase tracking-wider truncate">
               {currentSlide.badge}
+            </span>
+            <span className="shrink-0 bg-white/25 text-white text-[8.5px] sm:text-[9px] font-sans font-bold px-2 py-0.5 rounded-full border border-white/30 backdrop-blur-xs flex items-center gap-1 shadow-2xs group-hover:bg-[#5C725A] group-hover:border-[#5C725A] transition-all">
+              <span>Buka {currentSlide.tabLabel}</span>
+              <ChevronRight className="w-2.5 h-2.5" />
             </span>
           </div>
           <h4 className="font-editorial text-xs sm:text-sm font-bold text-white leading-tight drop-shadow-md truncate">
@@ -273,12 +294,20 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
             <button
               key={slide.id}
               type="button"
-              onClick={() => setActiveSlide(idx)}
+              onClick={() => {
+                if (idx === activeSlide) {
+                  // Jika tab yang aktif ditekan lagi, langsung buka bagian tersebut
+                  onOpenGallery(slide.targetSectionId);
+                } else {
+                  setActiveSlide(idx);
+                }
+              }}
               className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-sans font-bold flex items-center justify-center gap-1 transition-all cursor-pointer border text-center ${
                 isActive
                   ? 'bg-[#3A3A3A] text-white border-[#2A2A2A] shadow-xs scale-101'
                   : 'bg-white hover:bg-[#F2E9E4] text-[#3A3A3A] border-[#E8DDD6]'
               }`}
+              title={`Klik untuk preview ${slide.tabLabel}, atau klik lagi untuk membuka langsung`}
             >
               <span className="truncate">{slide.tabLabel}</span>
             </button>
@@ -466,6 +495,29 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   // Mode: 'menu' (Figma Bio-Link Style), 'gallery' (Fasilitas Studio), or 'guide' (Panduan, Disclaimer & FAQ)
   const [activeTab, setActiveTab] = useState<'menu' | 'gallery' | 'guide'>(initialTab);
   const isTabActive = (tab: 'menu' | 'gallery' | 'guide') => activeTab === tab;
+  const [galleryTargetSection, setGalleryTargetSection] = useState<string | null>(null);
+
+  const handleOpenGallerySection = (targetSectionId?: string) => {
+    setGalleryTargetSection(targetSectionId || null);
+    setActiveTab('gallery');
+    if (targetSectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetSectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 100);
+      setTimeout(() => {
+        const el = document.getElementById(targetSectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 300);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleGoToDisclaimer = () => {
     setActiveTab('guide');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1957,7 +2009,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           </button>
 
           <button
-            onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
             className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${isTabActive('gallery')
               ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
               : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
@@ -2054,7 +2106,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   <span>📱 Menu</span>
                 </button>
                 <button
-                  onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                   className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${isTabActive('gallery')
                     ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
                     : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
@@ -2079,10 +2131,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 currentBranchInfo={currentBranchInfo}
                 branchBackgroundPhotos={branchBackgroundPhotos}
                 branchFacilityPhotos={branchFacilityPhotos}
-                onOpenGallery={() => {
-                  setActiveTab('gallery');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onOpenGallery={handleOpenGallerySection}
               />
 
               {/* Title Section (Matching Image 2: Studio Foto Jogja & Solo style) */}
@@ -2313,7 +2362,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       📱 Menu Paket
                     </button>
                     <button
-                      onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                       className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${isTabActive('gallery')
                         ? 'bg-[#2B5777] text-white shadow-xs'
                         : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
@@ -5158,7 +5207,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               <span>📱 Menu Pricelist</span>
             </button>
             <button
-              onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('gallery')
                 ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
                 : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
@@ -5181,6 +5230,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           <StudioFacilityGallery
             selectedBranch={selectedBranch}
             currentBranchName={currentBranchInfo.shortName}
+            targetSectionId={galleryTargetSection}
             onPhotoZoom={(photo) => {
               setActiveModalPhoto(photo);
               setModalImageIndex(0);
@@ -5211,7 +5261,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               <span>📱 Menu Pricelist</span>
             </button>
             <button
-              onClick={() => { setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('gallery')
                 ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
                 : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'

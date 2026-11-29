@@ -741,15 +741,30 @@ interface StudioFacilityGalleryProps {
   currentBranchName: string;
   onPhotoZoom?: (photo: any) => void;
   onBackToPricelist?: () => void;
+  targetSectionId?: string | null;
 }
 
 export const StudioFacilityGallery: React.FC<StudioFacilityGalleryProps> = ({
   selectedBranch,
   currentBranchName,
   onPhotoZoom,
-  onBackToPricelist
+  onBackToPricelist,
+  targetSectionId
 }) => {
   const studioConfig = useStudioConfig();
+
+  // Scroll otomatis ke section target jika ada permintaan navigasi langsung (misal: 'section-background')
+  useEffect(() => {
+    if (targetSectionId) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById(targetSectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [targetSectionId]);
 
   // Section 1: Fasilitas dinamis yang disaring berdasarkan cabang aktif (Studio 1 vs Studio 2)
   const dynamicFacilities = useMemo(() => {
