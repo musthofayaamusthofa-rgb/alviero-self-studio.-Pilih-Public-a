@@ -643,8 +643,8 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 1,
     "includedPrints": "Cetak Uk 4R Foto ATAU 10Rs 1 Foto",
     "softFilesIncluded": true,
-    "price": 150000,
-    "originalPrice": 190000,
+    "price": 200000,
+    "originalPrice": 300000,
     "description": "Unlimited Foto Maks 20 menit, 1 background, edit 5 foto, Allfile Via Google Drive, maks 1 Outfit, Cetak Uk 4R Foto Atau 10Rs 1 foto.",
     "highlights": [
       "Unlimited Foto Maks 20 Menit",

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T19:10:29.792Z",
+  "lastUpdated": "2026-11-29T19:23:17.398Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3304,8 +3304,8 @@
       "subtitle": "Personal 1",
       "badge": "Portofolio",
       "name": "Bold Statement",
-      "originalPrice": "",
-      "price": "150K",
+      "originalPrice": "300K",
+      "price": "200K",
       "priceUnit": "per orang",
       "duration": "20 Menit Sesi Foto",
       "background": "1 Background Studio",
