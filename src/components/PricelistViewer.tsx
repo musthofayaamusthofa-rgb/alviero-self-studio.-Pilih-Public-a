@@ -445,10 +445,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     }
   }, [initialCategory]);
 
-  // Auto-select tab Outdoor saat menu Grad Outdoor dibuka
+  // Auto-select tab All saat menu Grad Outdoor dibuka agar semua paket outdoor & bundling langsung tampil
   React.useEffect(() => {
     if (activeMenuCategory === 'grad-outdoor') {
-      setSelectedGradSubTab('outdoor');
+      setSelectedGradSubTab('all');
     }
   }, [activeMenuCategory]);
 
@@ -564,7 +564,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     {
       id: 'grad-outdoor',
       title: 'PRICELIST WISUDA OUTDOOR',
-      subtitle: 'Smart Outdoor 30M/60M, Cumlaude Video & Group Outdoor',
+      subtitle: 'Smart Outdoor 30M/60M, Bundling & Group Outdoor',
       icon: '🌳',
       sheetCategory: 'Wisuda Outdoor',
       badge: 'Outdoor Kampus',
@@ -579,6 +579,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
       badgeBorder: 'border-[#c1ddc6]',
       targetPackageIds: [
         'grad-outdoor-smart-30', 'grad-outdoor-smart-60', 'grad-outdoor-cumlaude',
+        'grad-bundling-ultimate-1', 'grad-bundling-ultimate-2',
         'grad-outdoor-group-2', 'grad-outdoor-group-3', 'grad-outdoor-group-4-5'
       ]
     },
@@ -2143,53 +2144,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               {/* Scrollable Container Body */}
               <div className="p-4 sm:p-6 lg:p-7 overflow-y-auto lg:overflow-visible space-y-6 flex-1 bg-white">
 
-                {/* Foto hasil sesi sesuai pricelist aktif */}
-                {pricelistPreviewPhotos.length > 0 && (
-                  <section className="space-y-2.5 animate-in fade-in duration-300" aria-label={`Hasil foto ${activeMenuInfo.title}`}>
-                    <div className="flex items-end justify-between gap-3">
-                      <div>
-                        <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-slate-400">Hasil Foto Paket</span>
-                        <h3 className="font-serif font-black text-base sm:text-lg text-slate-900 leading-tight">Inspirasi {activeMenuInfo.title.replace('PRICELIST ', '')}</h3>
-                      </div>
-                      <span className="text-[10px] font-bold text-slate-400 shrink-0">Geser ke samping</span>
-                    </div>
-
-                    <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-1 touch-pan-x">
-                      {pricelistPreviewPhotos.map((photo, photoIdx) => (
-                        <div
-                          key={photo.id}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => setPreviewPhotoIndex(photoIdx)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setPreviewPhotoIndex(photoIdx);
-                            }
-                          }}
-                          className="relative shrink-0 w-[78%] sm:w-[42%] lg:w-[31%] aspect-[4/3] snap-start overflow-hidden rounded-2xl bg-slate-900 border border-slate-200 shadow-sm group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:border-[#6E856C] active:scale-[0.98]"
-                          title={`Klik untuk memperbesar foto: ${photo.title}`}
-                        >
-                          <img
-                            src={photo.imageUrl}
-                            alt={`${photo.title} - ${photo.packageName}`}
-                            loading="lazy"
-                            onError={(e) => {
-                              const parent = (e.target as HTMLElement).closest('[role="button"]');
-                              if (parent) (parent as HTMLElement).style.display = 'none';
-                            }}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
-                          />
-
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent px-3 pb-2.5 pt-8">
-                            <p className="text-[10px] sm:text-[11px] text-white font-bold leading-tight line-clamp-2">{photo.title}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
-
                 {/* 1. UNIFIED LUXURY SELFSTUDIO VIEW (SESUAI ACUAN FOTO MODERN GRADUATION / PERSONAL) */}
                 {/* 100% TERHUBUNG DINAMIS DENGAN DASHBOARD / studioConfig.studioPackages KATEGORI self-studio */}
                 {(activeMenuCategory === 'selfstudio' || activeMenuCategory === 'self-studio') && (
@@ -3331,9 +3285,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     {/* Sub-Kategori Navigation Pills */}
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-mask-x no-scrollbar">
                       {(activeMenuCategory === 'grad-outdoor' ? [
+                        { id: 'all', label: '🎓 Semua Paket' },
                         { id: 'outdoor', label: '🌳 Outdoor Kampus' },
-                        { id: 'additional', label: '➕ Additional Outdoor' },
-                        { id: 'all', label: '🎓 Semua Paket Wisuda' }
+                        { id: 'bundling', label: '👑 Bundling Hemat ⭐' },
+                        { id: 'additional', label: '➕ Additional Outdoor' }
                       ] : [
                         { id: 'all', label: '🎓 Semua Paket' },
                         { id: 'indoor', label: '🏛️ Studio Indoor' },
@@ -3552,7 +3507,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     )}
 
                     {/* SECTION: BUNDLING INDOOR + OUTDOOR */}
-                    {(selectedGradSubTab === 'bundling' || (selectedGradSubTab === 'all' && activeMenuCategory !== 'grad-outdoor')) && (
+                    {(selectedGradSubTab === 'bundling' || selectedGradSubTab === 'all' || (activeMenuCategory === 'grad-outdoor' && selectedGradSubTab === 'outdoor')) && (
                       <div className="space-y-4 pt-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -3763,7 +3718,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     )}
 
                     {/* SECTION: OUTDOOR SESSIONS */}
-                    {(selectedGradSubTab === 'all' || selectedGradSubTab === 'outdoor' || activeMenuCategory === 'grad-outdoor') && (
+                    {(selectedGradSubTab === 'all' || selectedGradSubTab === 'outdoor') && (
                       <div className="space-y-4 pt-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
