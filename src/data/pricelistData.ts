@@ -879,8 +879,8 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 2,
     "includedPrints": "Cetak 12Rs + Bingkai",
     "softFilesIncluded": true,
-    "price": 650000,
-    "originalPrice": 680000,
+    "price": 550000,
+    "originalPrice": 650000,
     "description": "Maks 50 Menit, 1 background, Edit 10 foto, allfile google drive, Maks 2 kostum, Cetak 12Rs + Bingkai.",
     "highlights": [
       "Maksimal 50 Menit Sesi Foto",
@@ -903,8 +903,8 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 2,
     "includedPrints": "Cetak 12Rs + Bingkai",
     "softFilesIncluded": true,
-    "price": 850000,
-    "originalPrice": 750000,
+    "price": 615000,
+    "originalPrice": 715000,
     "description": "Maks 60 Menit, 2 background, Edit 13 foto, allfile via google drive, Maks 2 kostum, Cetak 12 + Bingkai.",
     "highlights": [
       "Maksimal 60 Menit Sesi Foto",
