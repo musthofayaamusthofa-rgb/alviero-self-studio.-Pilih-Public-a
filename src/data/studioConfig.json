@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T12:42:55.309Z",
+  "lastUpdated": "2026-11-29T12:44:14.165Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -6302,6 +6302,34 @@
         }
       ],
       "kebayas": []
+    },
+    {
+      "id": "by-annisa",
+      "name": "BY Annisa",
+      "tagline": "Spesialis Rias & Styling Studio",
+      "coverImage": "/images/mua/desain_1795956243502.jpg",
+      "portfolioImages": [],
+      "categories": [
+        {
+          "id": "by-annisa-pass-foto",
+          "name": "Pass Foto",
+          "iconType": "camera",
+          "description": "Riasan wajah natural khusus sesi foto formal.",
+          "subPackages": [
+            {
+              "id": "by-annisa-pf-1",
+              "name": "Paket 1 — Basic Touch Look",
+              "price": 75000,
+              "duration": "30 Menit",
+              "features": [
+                "Complexion Natural Flawless",
+                "Rapikan Alis & Natural Blush On",
+                "Penataan Rambut Simple"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "kebayaColorCatalog": {
