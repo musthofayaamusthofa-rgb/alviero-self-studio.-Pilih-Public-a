@@ -337,8 +337,11 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     if (c === 'self-studio' || c === 'selfstudio' || c === 'self_studio' || c === 'self-photo' || c === 'selfphoto') {
       return 'selfstudio';
     }
-    if (c === 'wedding-package' || c === 'prewed' || c === 'wedding') {
+    if (c === 'wedding-package' || c === 'wedding') {
       return 'wedding-package';
+    }
+    if (c === 'prewed' || c === 'prewedding' || c === 'prewed-paket' || c === 'prewedding-paket') {
+      return 'prewed-paket';
     }
     if (c === 'bingkai-album' || c === 'cetak' || c === 'bingkai') {
       return 'bingkai-album';
@@ -5033,7 +5036,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 )}
 
                 {/* 15. STANDARD VIEW FOR OTHER CATEGORIES (WEDDING, BINGKAI) */}
-                {!activeMenuInfo.specialView && (
+                {(!activeMenuInfo.specialView || activeMenuCategory === 'wedding-package' || activeMenuCategory === 'wedding') && (
                   <div className="space-y-5 animate-in fade-in duration-200">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>
