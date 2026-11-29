@@ -3369,20 +3369,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                       <p className="text-[11px] text-stone-600 mt-0.5">Sesi foto private dengan shutter remote wireless. Jadwal terpisah & tidak bertabrakan dengan Studio Foto.</p>
                     </div>
                   </div>
-                ) : (
-                  <div className="p-3.5 sm:p-4 bg-white border border-[#E8DDD6] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
-                    <div className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#6E856C] flex items-center justify-center shrink-0 shadow-2xs">
-                      <Camera className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-2">
-                        JADWAL KHUSUS: STUDIO FOTO PROFESIONAL
-                        <span className="text-[9px] bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] px-2.5 py-0.5 rounded-full font-bold">FOTOGRAFER PRO</span>
-                      </p>
-                      <p className="text-[11px] text-stone-600 mt-0.5">Sesi dipandu & diarahkan langsung oleh tim fotografer profesional di panggung studio.</p>
-                    </div>
-                  </div>
-                )}
+                ) : null}
 
                 {/* 60 Minutes Duration Badge Notice for 2 Background Packages (Hanya untuk Paket Studio Indoor non-Outdoor) */}
                 {!isOutdoorOnly && currentPackage.category !== 'graduation-outdoor' && currentPackage.category !== 'grad-outdoor' && maxBackdrops > 1 && (
@@ -3600,23 +3587,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </div>
                   )}
 
-                  {/* Pemberitahuan ini berlaku untuk booking Studio Foto non-Pass Foto dan non-Outdoor. */}
-                  {!isSelfStudio && !isPassFoto && !isOutdoorOnly && (
-                    <div className="mt-2.5 p-3.5 bg-[#F2E9E4]/70 border border-[#DFCFC5] rounded-2xl text-amber-950 text-xs font-sans flex items-start gap-2.5 shadow-2xs">
-                      <span className="font-bold text-sm shrink-0 mt-0.5 text-[#6E856C]">⚠️</span>
-                      <div className="space-y-0.5">
-                        <p className="font-bold text-stone-900 leading-tight">
-                          Pemberitahuan Jam Tutup & Keterlambatan:
-                        </p>
-                        <p className="text-stone-700 text-[11px] sm:text-xs leading-snug">
-                          1. Apabila terjadi keterlambatan durasi akan dipotong sesuai lama keterlambatan, atau<br />
-                          2. Difotokan pada background yang tersedia dengan tambahan biaya <strong className="font-bold text-stone-900">Rp. 25.000</strong>, atau<br />
-                          3. Dipindahkan ke hari berikutnya.<br />
-                          4. Jika melebihi jam <strong>21.00 WIB</strong> akan dikenakan tambahan biaya sebesar <strong className="font-bold text-stone-900">Rp. 35.000</strong>.
-                        </p>
-                      </div>
-                    </div>
-                  )}
+
 
                   {/* Pemberitahuan Khusus Pass Foto */}
                   {!isSelfStudio && isPassFoto && (
