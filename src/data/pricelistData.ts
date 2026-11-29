@@ -691,8 +691,8 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 2,
     "includedPrints": "Cetak Uk 4R 4 Foto / 10Rs 1 Foto",
     "softFilesIncluded": true,
-    "price": 250000,
-    "originalPrice": 310000,
+    "price": 285000,
+    "originalPrice": 300000,
     "description": "Unlimited foto Maks 30 menit, 1 background, 6 Edit foto, all file google drive, Maks 1 outfit, Cetak Uk 4r 4 foto / 10Rs 1 Foto.",
     "highlights": [
       "Unlimited foto Maks 30 Menit",

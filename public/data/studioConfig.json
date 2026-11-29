@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T13:21:01.167Z",
+  "lastUpdated": "2026-11-29T18:26:09.952Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2945,14 +2945,14 @@
       "subtitle": "Couple 1",
       "badge": "Romantis",
       "name": "Eternal Love",
-      "originalPrice": "",
-      "price": "250K",
+      "originalPrice": "300K",
+      "price": "285K",
       "priceUnit": "per sesi (2 Orang)",
       "duration": "25 Menit Sesi Foto",
       "background": "1 Background Studio",
       "people": "2 Orang (Pasangan Romantis)",
       "edit": "Edit 6 Foto Pilihan",
-      "print": "Cetak 1 Uk 10Rs / 2 Uk 4R",
+      "print": "Cetak 2 Uk 10Rs / 3 Uk 4R",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
@@ -2978,7 +2978,7 @@
         {
           "icon": "🖼️",
           "label": "Jatah Cetak Foto",
-          "text": "Cetak 1 Uk 10Rs / 2 Uk 4R"
+          "text": "Cetak 2 Uk 10Rs / 3 Uk 4R"
         },
         {
           "icon": "📁",
@@ -3012,8 +3012,8 @@
       "duration": "40 Menit Sesi Foto",
       "background": "2 Background Studio",
       "people": "2 Orang (Pasangan Romantis)",
-      "edit": "Edit 8 Foto Pilihan",
-      "print": "Cetak 2 Uk 10Rs / 4 Uk 4R",
+      "edit": "Edit 6 Foto Pilihan",
+      "print": "Cetak 2 Uk 10Rs / 6 Uk 4R",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
@@ -3034,12 +3034,12 @@
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 8 Foto Pilihan"
+          "text": "Edit 6 Foto Pilihan"
         },
         {
           "icon": "🖼️",
           "label": "Jatah Cetak Foto",
-          "text": "Cetak 2 Uk 10Rs / 4 Uk 4R"
+          "text": "Cetak 2 Uk 10Rs / 6 Uk 4R"
         },
         {
           "icon": "📁",
@@ -3049,7 +3049,7 @@
         {
           "icon": "👗",
           "label": "Ganti Kostum",
-          "text": "Maksimal 2 Kostum"
+          "text": "Maksimal 1 Kostum"
         }
       ],
       "note": "*Bisa berganti 2 kostum berbeda selama durasi sesi",
