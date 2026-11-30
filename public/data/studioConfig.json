@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T12:29:40.569Z",
+  "lastUpdated": "2026-11-30T12:37:36.224Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1233,7 +1233,7 @@
           "id": "team-4",
           "division": "",
           "role": "",
-          "name": "Hasan Musthofa",
+          "name": "Hasan",
           "description": "",
           "badge": "",
           "photo": "/images/promos/team_editor_dewa_hasan_musthofa_1792773442191_1792773442198.jpg"
@@ -1246,6 +1246,33 @@
           "description": "",
           "badge": "",
           "photo": "/images/promos/team_crew_dimas_1792773538202_1792773538206.jpg"
+        },
+        {
+          "id": "team-1796041786970",
+          "division": "",
+          "role": "",
+          "name": "Masaya",
+          "description": "",
+          "badge": "",
+          "photo": "/images/promos/team_member_masaya_1796041828428_1796041828666.jpg"
+        },
+        {
+          "id": "team-1796041850255",
+          "division": "",
+          "role": "",
+          "name": "Intan",
+          "description": "",
+          "badge": "",
+          "photo": "/images/promos/team_member_6_1796041913085_1796041913377.jpg"
+        },
+        {
+          "id": "team-1796041921945",
+          "division": "",
+          "role": "",
+          "name": "Angel",
+          "description": "",
+          "badge": "",
+          "photo": "/images/promos/team_member_7_1796042154389_1796042154686.jpg"
         }
       ],
       "teamGallery": [
