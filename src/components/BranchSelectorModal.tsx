@@ -1031,20 +1031,28 @@ export const StudioTourAndEducationShowcase: React.FC<{
             </div>
           )}
 
-          {/* Minimalist Bottom Pagination Dots */}
+          {/* Minimalist Bottom Pagination Dots / Counter */}
           <div className="absolute bottom-4 inset-x-0 z-20 flex items-center justify-center gap-2 pointer-events-auto">
-            {showcaseSlides.map((_: any, idx: number) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setCurrentSlideIdx(idx)}
-                aria-label={`Slide ${idx + 1}`}
-                className={`transition-all rounded-full cursor-pointer ${currentSlideIdx === idx
-                  ? 'w-8 h-1.5 bg-[#A9BCA7] shadow-sm'
-                  : 'w-2 h-1.5 bg-white/50 hover:bg-white/80'
-                  }`}
-              />
-            ))}
+            {showcaseSlides.length <= 15 ? (
+              showcaseSlides.map((_: any, idx: number) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setCurrentSlideIdx(idx)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`transition-all rounded-full cursor-pointer ${currentSlideIdx === idx
+                    ? 'w-8 h-1.5 bg-[#A9BCA7] shadow-sm'
+                    : 'w-2 h-1.5 bg-white/50 hover:bg-white/80'
+                    }`}
+                />
+              ))
+            ) : (
+              <div className="flex items-center gap-2 bg-black/65 backdrop-blur-md px-3.5 py-1 rounded-full border border-white/20 text-white font-mono text-[11px] shadow-md select-none">
+                <span className="text-[#A9BCA7] font-bold">{safeSlideIdx + 1}</span>
+                <span className="text-white/40">/</span>
+                <span className="text-white/80">{showcaseSlides.length} Foto</span>
+              </div>
+            )}
           </div>
 
           {/* Floating Navigation Controls */}

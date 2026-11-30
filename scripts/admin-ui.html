@@ -2661,7 +2661,13 @@
       </div>
 
       <div class="header-actions">
-        <button class="btn btn-preview" onclick="openLiveLocal()" title="Buka tampilan web di komputer Anda">
+        <button class="btn" id="gallerySyncPackagesBtn"
+            style="display: none; font-size: 0.82rem; padding: 0.45rem 0.95rem; font-weight: 750; background: #EBF2EA; border: 1.5px solid #A9BCA7; color: #3D5A3C; margin-right: 0.5rem; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; transition: all 0.2s;"
+            onclick="syncShowcaseWithPackagePhotos(true)"
+            title="Hubungkan & Sinkronkan otomatis seluruh foto yang ada di setiap paket ke Galeri Hasil Foto Studio">
+            ⚡ Hubungkan Seluruh Foto Paket (Otomatis)
+          </button>
+          <button class="btn btn-preview" onclick="openLiveLocal()" title="Buka tampilan web di komputer Anda">
           💻 Pratinjau Web (3000)
         </button>
         <button class="btn btn-save-local" onclick="saveConfigLocally()" title="Simpan konfigurasi">
@@ -5652,6 +5658,25 @@
         <input type="hidden" id="galleryItemEditIndex" value="-1">
         <input type="hidden" id="galleryItemEditSection" value="hero">
 
+        <!-- QUICK PICK DARI PAKET (KHUSUS SHOWCASE) -->
+        <div id="galleryPackagePickerBox" style="display: none; background: #F4FBF4; border: 1.5px dashed #A9BCA7; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.85rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <label class="form-label" style="margin: 0; font-size: 0.78rem; font-weight: 750; color: #2E532D; display: flex; align-items: center; gap: 0.35rem;">
+              <span>⚡</span> <span>Opsi Cepat: Ambil Data dari Paket Studio</span>
+            </label>
+            <span style="font-size: 0.68rem; color: #5C725A; font-weight: 600;">Otomatis isi judul, tag &amp; foto</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <select id="galleryPackagePickerSelect" class="form-control" style="font-size: 0.8rem; background: #FFFFFF;" onchange="onGalleryPackageSelected(this.value)">
+              <option value="">-- Pilih Paket untuk Auto-Fill --</option>
+            </select>
+          </div>
+          <div id="galleryPackageSlotPicker" style="display: none; margin-top: 0.5rem; gap: 0.4rem; align-items: center;">
+            <span style="font-size: 0.72rem; color: #4B5563; font-weight: 700;">Pilih Foto:</span>
+            <div id="galleryPackageSlotButtons" style="display: inline-flex; gap: 0.4rem;"></div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label">Bagian Web yang Dituju *</label>
           <select id="galleryModalSectionSelect" class="form-control"
@@ -8581,6 +8606,7 @@
 
       syncPackagesSubArrays();
       closeModal('indoorPackageModal');
+      syncShowcaseWithPackagePhotos(false);
       renderIndoorPackages();
       if (typeof renderQuickPackageAddonManager === 'function') renderQuickPackageAddonManager();
       saveConfigLocally(true);
@@ -9725,6 +9751,9 @@
       renderPhotoStripConfig();
       renderBranches();
       renderDisclaimerConfig();
+      if (typeof syncShowcaseWithPackagePhotos === 'function') {
+        syncShowcaseWithPackagePhotos(false);
+      }
       renderGalleryGrid();
       renderMuaSection();
       renderAddOns();
@@ -11127,6 +11156,305 @@
     let currentGallerySection = 'hero';
     let currentGalleryBranch = 'all';
 
+    
+    // =========================================================================
+    // FITUR OTOMATIS & SINKRONISASI FOTO PAKET KE SHOWCASE GALERI WEB
+    // =========================================================================
+    function getCategoryShowcaseTag(cat) {
+      if (!cat) return 'HASIL FOTO STUDIO';
+      var c = String(cat).toLowerCase();
+      if (c === 'grad-indoor' || c === 'grad-bundling') return 'HASIL FOTO WISUDA';
+      if (c === 'grad-outdoor') return 'HASIL FOTO WISUDA OUTDOOR';
+      if (c === 'self-studio' || c === 'selfstudio') return 'HASIL FOTO SELFSTUDIO';
+      if (c === 'group' || c === 'group-family') return 'HASIL FOTO GROUP';
+      if (c === 'family') return 'HASIL FOTO FAMILY';
+      if (c === 'couple') return 'HASIL FOTO COUPLE';
+      if (c === 'prewed' || c === 'prewedding') return 'HASIL FOTO PREWEDDING';
+      if (c === 'personal') return 'HASIL FOTO PERSONAL';
+      if (c === 'maternity') return 'HASIL FOTO MATERNITY';
+      if (c === 'birthday') return 'HASIL FOTO BIRTHDAY';
+      if (c === 'pass-foto') return 'HASIL FOTO PAS FOTO';
+      if (c === 'sewa-studio' || c === 'sewa-event') return 'HASIL FOTO SEWA STUDIO';
+      if (c === 'undangan') return 'HASIL FOTO UNDANGAN';
+      return 'HASIL FOTO STUDIO';
+    }
+
+    function getCategoryShowcaseSubtitle(cat, pkgName) {
+      var tag = getCategoryShowcaseTag(cat).replace('HASIL FOTO ', '');
+      var catFormatted = tag.charAt(0).toUpperCase() + tag.slice(1).toLowerCase();
+      return 'Sesi ' + catFormatted + ' • Foto Pemotretan Asli Klien';
+    }
+
+    function syncShowcaseWithPackagePhotos(userInitiated) {
+      if (!appConfig) return;
+      if (!Array.isArray(appConfig.showcaseImages)) appConfig.showcaseImages = [];
+      var pkgs = appConfig.studioPackages || appConfig.indoorPackages || [];
+      if (!Array.isArray(pkgs) || pkgs.length === 0) return;
+
+      if (userInitiated && Array.isArray(appConfig.showcaseExcludedUrls) && appConfig.showcaseExcludedUrls.length > 0) {
+        if (confirm('Terdapat ' + appConfig.showcaseExcludedUrls.length + ' foto paket yang sebelumnya pernah Anda hapus dari galeri showcase.\n\nApakah Anda ingin memulihkan (hubungkan kembali) seluruh foto tersebut?\n\n• Klik OK: Pulihkan dan hubungkan SEMUA foto paket.\n• Klik Batal: Hanya hubungkan foto paket yang belum pernah dihapus.')) {
+          appConfig.showcaseExcludedUrls = [];
+        }
+      }
+
+      var currentShowcase = appConfig.showcaseImages;
+      var excludedUrls = new Set(appConfig.showcaseExcludedUrls || []);
+
+      var existingByPkgSlot = new Map();
+      var existingByUrl = new Map();
+
+      currentShowcase.forEach(function(item, idx) {
+        if (item.packageId !== undefined && item.photoIndex !== undefined) {
+          existingByPkgSlot.set(item.packageId + '_' + item.photoIndex, { item: item, idx: idx });
+        }
+        var imgUrl = (item.imageUrl || item.src || item.image || '').trim();
+        if (imgUrl) {
+          existingByUrl.set(imgUrl, { item: item, idx: idx });
+        }
+      });
+
+      var syncedItems = [];
+      var processedUrls = new Set();
+      var addedCount = 0;
+
+      pkgs.forEach(function(pkg, pkgIdx) {
+        var rawUrls = (Array.isArray(pkg.imageUrls) && pkg.imageUrls.length > 0)
+          ? pkg.imageUrls
+          : (pkg.imageUrl ? [pkg.imageUrl] : []);
+        var urls = rawUrls.filter(function(u) {
+          return typeof u === 'string' && u.trim().length > 0 && !u.includes('unsplash.com');
+        });
+        if (urls.length === 0) return;
+
+        urls.forEach(function(url, imgIdx) {
+          var trimmedUrl = url.trim();
+          processedUrls.add(trimmedUrl);
+
+          if (!userInitiated && excludedUrls.has(trimmedUrl)) {
+            return;
+          }
+
+          var pkgId = pkg.id || ('pkg-' + pkgIdx);
+          var slotKey = pkgId + '_' + imgIdx;
+          var existingEntry = existingByPkgSlot.get(slotKey) || existingByUrl.get(trimmedUrl);
+
+          var defaultTitle = pkg.subtitle
+            ? (pkg.name + ' (' + pkg.subtitle + ')' + (urls.length > 1 ? ' — Foto ' + (imgIdx + 1) : ''))
+            : (pkg.name + (urls.length > 1 ? ' — Foto ' + (imgIdx + 1) : ' — Foto Paket'));
+
+          var defaultBranch = 'all';
+          if (Array.isArray(pkg.applicableBranches) && pkg.applicableBranches.length === 1) {
+            defaultBranch = pkg.applicableBranches[0];
+          } else if (typeof pkg.applicableBranches === 'string') {
+            defaultBranch = pkg.applicableBranches;
+          }
+
+          var defaultTag = getCategoryShowcaseTag(pkg.category);
+          var defaultSubtitle = getCategoryShowcaseSubtitle(pkg.category, pkg.name);
+
+          if (existingEntry) {
+            var existingItem = existingEntry.item;
+            existingItem.packageId = pkgId;
+            existingItem.photoIndex = imgIdx;
+            existingItem.source = 'package';
+            existingItem.packageName = pkg.name;
+
+            if (!existingItem._userCustomized) {
+              existingItem.title = existingItem.title || defaultTitle;
+              existingItem.subtitle = existingItem.subtitle || defaultSubtitle;
+              existingItem.caption = existingItem.caption || defaultTitle;
+              existingItem.tag = existingItem.tag || defaultTag;
+              existingItem.badge = existingItem.badge || defaultTag;
+              existingItem.branchId = existingItem.branchId || defaultBranch;
+            }
+
+            existingItem.src = trimmedUrl;
+            existingItem.imageUrl = trimmedUrl;
+            existingItem.image = trimmedUrl;
+
+            syncedItems.push(existingItem);
+          } else {
+            var newItem = {
+              id: 'showcase-pkg-' + pkgId + '-' + (imgIdx + 1),
+              packageId: pkgId,
+              photoIndex: imgIdx,
+              source: 'package',
+              packageName: pkg.name,
+              branchId: defaultBranch,
+              src: trimmedUrl,
+              imageUrl: trimmedUrl,
+              image: trimmedUrl,
+              title: defaultTitle,
+              subtitle: defaultSubtitle,
+              caption: defaultTitle,
+              tag: defaultTag,
+              badge: defaultTag,
+              active: true,
+              _userCustomized: false
+            };
+            syncedItems.push(newItem);
+            addedCount++;
+          }
+        });
+      });
+
+      // Pertahankan item kustom manual yang dibuat admin (+ Tambah Foto Baru)
+      currentShowcase.forEach(function(item) {
+        var imgUrl = (item.imageUrl || item.src || item.image || '').trim();
+        if (item.source !== 'package' && (!imgUrl || !processedUrls.has(imgUrl))) {
+          syncedItems.push(item);
+        }
+      });
+
+      appConfig.showcaseImages = syncedItems;
+
+      if (userInitiated) {
+        renderGalleryGrid();
+        saveConfigLocally();
+        showToast('⚡ Berhasil menghubungkan ' + syncedItems.length + ' foto dari seluruh paket studio!', '📸');
+      }
+    }
+
+    function populateGalleryPackagePicker() {
+      var select = document.getElementById('galleryPackagePickerSelect');
+      var slotBox = document.getElementById('galleryPackageSlotPicker');
+      var btnContainer = document.getElementById('galleryPackageSlotButtons');
+      if (!select || !appConfig) return;
+
+      select.innerHTML = '<option value="">-- Pilih Paket untuk Auto-Fill --</option>';
+      if (slotBox) slotBox.style.display = 'none';
+      if (btnContainer) btnContainer.innerHTML = '';
+
+      var pkgs = appConfig.studioPackages || appConfig.indoorPackages || [];
+      var pkgsWithPhotos = pkgs.filter(function(p) {
+        var rawUrls = (Array.isArray(p.imageUrls) && p.imageUrls.length > 0)
+          ? p.imageUrls
+          : (p.imageUrl ? [p.imageUrl] : []);
+        var urls = rawUrls.filter(function(u) {
+          return typeof u === 'string' && u.trim().length > 0 && !u.includes('unsplash.com');
+        });
+        return urls.length > 0;
+      });
+
+      if (pkgsWithPhotos.length === 0) {
+        select.innerHTML = '<option value="">(Belum ada paket dengan foto terunggah)</option>';
+        return;
+      }
+
+      var categoriesMap = {
+        'grad-indoor': '🎓 Wisuda Indoor',
+        'grad-bundling': '📦 Wisuda Bundling',
+        'grad-outdoor': '🌳 Wisuda Outdoor',
+        'group': '👥 Group / Sahabat',
+        'family': '👨‍👩‍👧‍👦 Keluarga (Family)',
+        'self-studio': '✨ Self Studio',
+        'couple': '💑 Pasangan (Couple)',
+        'prewed': '💍 Prewedding',
+        'personal': '👩‍💼 Personal / Portrait',
+        'maternity': '🤰 Maternity',
+        'birthday': '🎂 Ulang Tahun (Birthday)',
+        'sewa-studio': '🏛️ Sewa Studio',
+        'pass-foto': '🪪 Pas Foto'
+      };
+
+      var groups = {};
+      pkgsWithPhotos.forEach(function(p) {
+        var cat = p.category || 'other';
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(p);
+      });
+
+      Object.keys(groups).forEach(function(cat) {
+        var optgroup = document.createElement('optgroup');
+        optgroup.label = categoriesMap[cat] || ('Kategori: ' + cat);
+        groups[cat].forEach(function(p) {
+          var opt = document.createElement('option');
+          opt.value = p.id;
+          var photoCount = ((p.imageUrls && p.imageUrls.length > 0) ? p.imageUrls.length : (p.imageUrl ? 1 : 0));
+          opt.textContent = p.name + ' (' + photoCount + ' Foto)';
+          optgroup.appendChild(opt);
+        });
+        select.appendChild(optgroup);
+      });
+    }
+
+    function onGalleryPackageSelected(pkgId) {
+      var slotBox = document.getElementById('galleryPackageSlotPicker');
+      var btnContainer = document.getElementById('galleryPackageSlotButtons');
+      if (!pkgId || !appConfig) {
+        if (slotBox) slotBox.style.display = 'none';
+        return;
+      }
+
+      var pkgs = appConfig.studioPackages || appConfig.indoorPackages || [];
+      var pkg = pkgs.find(function(p) { return p.id === pkgId; });
+      if (!pkg) return;
+
+      var rawUrls = (Array.isArray(pkg.imageUrls) && pkg.imageUrls.length > 0)
+        ? pkg.imageUrls
+        : (pkg.imageUrl ? [pkg.imageUrl] : []);
+      var urls = rawUrls.filter(function(u) {
+        return typeof u === 'string' && u.trim().length > 0 && !u.includes('unsplash.com');
+      });
+
+      if (urls.length === 0) {
+        alert('Paket ini belum memiliki foto yang diunggah.');
+        return;
+      }
+
+      if (urls.length === 1) {
+        if (slotBox) slotBox.style.display = 'none';
+        applyPackagePhotoToGalleryModal(pkg, 0, urls[0]);
+      } else {
+        if (slotBox && btnContainer) {
+          slotBox.style.display = 'flex';
+          btnContainer.innerHTML = '';
+          urls.forEach(function(url, idx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn';
+            btn.style.cssText = 'font-size: 0.72rem; padding: 0.25rem 0.65rem; background: #EBF2EA; border: 1px solid #A9BCA7; color: #3D5A3C; font-weight: 750; border-radius: 6px; cursor: pointer;';
+            btn.textContent = '📷 Foto ' + (idx + 1) + (idx === 0 ? ' (Utama)' : '');
+            btn.onclick = function() {
+              applyPackagePhotoToGalleryModal(pkg, idx, url);
+              btnContainer.querySelectorAll('button').forEach(function(b) { b.style.background = '#EBF2EA'; b.style.color = '#3D5A3C'; });
+              btn.style.background = '#A9BCA7';
+              btn.style.color = '#FFFFFF';
+            };
+            btnContainer.appendChild(btn);
+          });
+          applyPackagePhotoToGalleryModal(pkg, 0, urls[0]);
+          if (btnContainer.firstChild) {
+            btnContainer.firstChild.style.background = '#A9BCA7';
+            btnContainer.firstChild.style.color = '#FFFFFF';
+          }
+        }
+      }
+    }
+
+    function applyPackagePhotoToGalleryModal(pkg, photoIdx, url) {
+      var defaultTitle = pkg.subtitle
+        ? (pkg.name + ' (' + pkg.subtitle + ')' + (pkg.imageUrls && pkg.imageUrls.length > 1 ? ' — Foto ' + (photoIdx + 1) : ''))
+        : (pkg.name + (pkg.imageUrls && pkg.imageUrls.length > 1 ? ' — Foto ' + (photoIdx + 1) : ' — Foto Paket'));
+
+      var defaultBranch = 'all';
+      if (Array.isArray(pkg.applicableBranches) && pkg.applicableBranches.length === 1) {
+        defaultBranch = pkg.applicableBranches[0];
+      } else if (typeof pkg.applicableBranches === 'string') {
+        defaultBranch = pkg.applicableBranches;
+      }
+
+      var defaultTag = getCategoryShowcaseTag(pkg.category);
+      var defaultSubtitle = getCategoryShowcaseSubtitle(pkg.category, pkg.name);
+
+      document.getElementById('galleryItemTitleInput').value = defaultTitle;
+      document.getElementById('galleryItemSubtitleInput').value = defaultSubtitle;
+      document.getElementById('galleryItemBadgeInput').value = defaultTag;
+      document.getElementById('galleryItemBranchSelect').value = defaultBranch;
+      document.getElementById('galleryItemImageUrlInput').value = url;
+      updateGalleryModalPreview(url);
+    }
+
     function switchGallerySection(sec, btn) {
       currentGallerySection = sec;
       document.querySelectorAll('#tab-gallery-sections .filter-group button.pill-btn').forEach(b => {
@@ -11145,7 +11473,7 @@
       } else if (sec === 'showcase') {
         branchRow.style.display = 'inline-flex';
         secHeading.textContent = '✨ Showcase Galeri Hasil Foto Studio';
-        secSubtitle.textContent = 'Koleksi hasil foto pemotretan asli klien yang tampil di carousel bagian "Galeri Hasil Foto Studio".';
+        secSubtitle.textContent = 'Koleksi hasil foto pemotretan asli klien yang tampil di carousel bagian "Galeri Hasil Foto Studio". Terhubung otomatis dengan Foto 1 & Foto 2 seluruh paket, dan dapat diatur atau ditambah foto manual.';
       } else if (sec === 'facility') {
         branchRow.style.display = 'inline-flex';
         secHeading.textContent = '🛋️ Fasilitas Ruangan Studio (Studio 1 vs Studio 2)';
@@ -11156,6 +11484,8 @@
         secSubtitle.textContent = 'Kelola perlengkapan & peralatan fotografi profesional. Anda dapat memfilter dan mengatur peralatan khusus Studio 1 (Junrejo), Studio 2 (Dinoyo), atau Semua Cabang.';
       }
 
+      var syncBtn = document.getElementById('gallerySyncPackagesBtn');
+      if (syncBtn) syncBtn.style.display = (sec === 'showcase') ? 'inline-flex' : 'none';
       renderGalleryGrid();
     }
 
@@ -11268,6 +11598,15 @@
           branchBadgeHtml = '<span class="badge-branch-tag badge-branch-both">🏛️ Studio 1 &amp; 🏢 Studio 2</span>';
         }
 
+        let sourceBadgeHtml = '';
+        if (currentGallerySection === 'showcase') {
+          if (item.source === 'package' || item.packageId) {
+            sourceBadgeHtml = '<span style="font-size: 0.64rem; font-weight: 700; background: rgba(59, 130, 246, 0.12); color: #1D4ED8; border: 1px solid rgba(59, 130, 246, 0.3); padding: 0.15rem 0.45rem; border-radius: 5px; display: inline-flex; align-items: center; gap: 0.2rem;" title="Terhubung otomatis dengan foto paket: ' + escapeHtml(item.packageName || '') + '">⚡ Foto Paket</span>';
+          } else {
+            sourceBadgeHtml = '<span style="font-size: 0.64rem; font-weight: 700; background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.3); padding: 0.15rem 0.45rem; border-radius: 5px; display: inline-flex; align-items: center; gap: 0.2rem;" title="Foto kustom manual">✨ Foto Manual</span>';
+          }
+        }
+
         card.innerHTML = `
           <div class="bg-photo-area" style="background-image: url('${imgUrl}'); height: 165px; position: relative;">
             <div class="bg-photo-gradient"></div>
@@ -11279,6 +11618,7 @@
                 <span style="font-size: 0.62rem; opacity: 0.85;">↕️</span>
               </button>
               ${branchBadgeHtml || ''}
+              ${sourceBadgeHtml || ''}
             </div>
 
             <div class="status-indicator-chip ${isInactive ? 'inactive' : 'active'}">
@@ -11348,6 +11688,12 @@
     function onGalleryModalSectionChange(sec) {
       const branchGroup = document.getElementById('galleryItemBranchGroup');
       const extFields = document.getElementById('galleryExtendedFields');
+      const pickerBox = document.getElementById('galleryPackagePickerBox');
+
+      if (pickerBox) {
+        pickerBox.style.display = (sec === 'showcase') ? 'block' : 'none';
+        if (sec === 'showcase') populateGalleryPackagePicker();
+      }
 
       if (sec === 'showcase') {
         branchGroup.style.display = 'block';
@@ -11396,6 +11742,7 @@
       document.getElementById('galleryItemTagsInput').value = '';
 
       onGalleryModalSectionChange(currentGallerySection);
+      populateGalleryPackagePicker();
       openModal('galleryItemModal');
     }
 
@@ -11438,6 +11785,11 @@
       document.getElementById('galleryItemTagsInput').value = (item.tags || []).join(', ');
 
       onGalleryModalSectionChange(sec);
+      if (sec === 'showcase') {
+        populateGalleryPackagePicker();
+        var pkgSelect = document.getElementById('galleryPackagePickerSelect');
+        if (pkgSelect && item.packageId) pkgSelect.value = item.packageId;
+      }
       openModal('galleryItemModal');
     }
 
@@ -11515,8 +11867,13 @@
         else list[origIdx] = newItem;
       } else if (sec === 'showcase') {
         const fullCaption = title + (subtitle ? ' — ' + subtitle : '');
+        const existing = origIdx >= 0 ? list[origIdx] : null;
         const newItem = {
           id: origIdx === -1 ? 'showcase-' + Date.now() : list[origIdx].id,
+          packageId: existing ? (existing.packageId || null) : null,
+          photoIndex: existing ? (existing.photoIndex !== undefined ? existing.photoIndex : null) : null,
+          source: existing ? (existing.source || 'manual') : 'manual',
+          packageName: existing ? (existing.packageName || null) : null,
           branchId: branchId,
           src: imageUrl,
           imageUrl: imageUrl,
@@ -11526,7 +11883,8 @@
           caption: fullCaption,
           tag: badge || 'STUDIO SHOWCASE',
           badge: badge || 'STUDIO SHOWCASE',
-          active: origIdx === -1 ? true : (list[origIdx].active !== false)
+          active: origIdx === -1 ? true : (list[origIdx].active !== false),
+          _userCustomized: true
         };
         if (origIdx === -1) list.push(newItem);
         else list[origIdx] = newItem;
@@ -11582,6 +11940,13 @@
 
       const name = item.title || item.caption || 'item';
       if (confirm(`Yakin ingin menghapus '${name}'?`)) {
+        if (sec === 'showcase' && (item.packageId || item.source === 'package')) {
+          if (!Array.isArray(appConfig.showcaseExcludedUrls)) appConfig.showcaseExcludedUrls = [];
+          const imgUrl = (item.imageUrl || item.src || item.image || '').trim();
+          if (imgUrl && !appConfig.showcaseExcludedUrls.includes(imgUrl)) {
+            appConfig.showcaseExcludedUrls.push(imgUrl);
+          }
+        }
         list.splice(idx, 1);
         renderGalleryGrid();
         saveConfigLocally();
