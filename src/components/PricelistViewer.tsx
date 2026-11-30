@@ -2853,21 +2853,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       )}
                     </div>
 
-                    <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                        <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Fitur Website Undangan Digital</h5>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex items-center gap-2"><span>📱</span><span>Tampilan Elegan Mobile & Desktop</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex items-center gap-2"><span>🎵</span><span>Musik Latar Bebas Request</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex items-center gap-2"><span>🗺️</span><span>Navigasi Google Maps</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex items-center gap-2"><span>💌</span><span>Nama Tamu Tak Terbatas</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex items-center gap-2"><span>🎁</span><span>Amplop Digital (QRIS / Rekening)</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex items-center gap-2"><span>💬</span><span>Live Wishes & Ucapan Doa</span></div>
-                      </div>
-                    </div>
-
                     <div className="text-center pt-1">
                       <button
                         type="button"
