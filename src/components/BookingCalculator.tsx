@@ -1580,15 +1580,89 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     activeSelfStudioGroups.find(group => group.options.some(option => option.id === initialSelfStudioOption.id))?.category || 'Normal'
   );
   const [selfStudioSubPackage, setSelfStudioSubPackage] = useState<string>(initialSelfStudioOption.id);
-  const [ukuranCetak, setUkuranCetak] = useState<keyof typeof PRINT_OPTIONS | ''>('');
-  const [gridCetak, setGridCetak] = useState<string>('');
+  const [ukuranCetak, setUkuranCetak] = useState<keyof typeof PRINT_OPTIONS | ''>('4R');
+  const [gridCetak, setGridCetak] = useState<string>('Grid3A');
   const [selectedBackdropIds, setSelectedBackdropIds] = useState<string[]>([preselectedBackdropId || BACKDROPS[0].id]);
   const [activeBackdropDetail, setActiveBackdropDetail] = useState<typeof BACKDROPS[number] | null>(null);
   const [activeBackdropImgIndex, setActiveBackdropImgIndex] = useState<number>(0);
   const [isBackdropImageZoomed, setIsBackdropImageZoomed] = useState<boolean>(false);
   const [passFotoBgOption, setPassFotoBgOption] = useState<'Biru' | 'Merah' | 'Putih' | 'custom'>('Biru');
   const [passFotoCustomColor, setPassFotoCustomColor] = useState<string>('');
-  const [selectedFrameId, setSelectedFrameId] = useState<string>(preselectedFrameId || FRAME_TEMPLATES[0].id);
+
+  // Data Seri Layout Grid Cetak Self Studio (100% Dinamis dari Dashboard studioConfig.selfStudioPrintLayouts)
+  const selfStudioPrintLayouts = useMemo(() => {
+    const list = (studioConfig as any)?.selfStudioPrintLayouts;
+    if (Array.isArray(list) && list.length > 0) {
+      return list.filter((s: any) => s.active !== false);
+    }
+    return [
+      {
+        id: 'grid-3',
+        categoryLabel: 'Grid 3 (Photo Strip 3)',
+        categoryIcon: '🌸',
+        formatBadge: 'Format Photo Strip 3 Baris Vertikal',
+        items: [
+          { id: 'g3-a', code: 'Grid 3 A', title: 'White Classic' },
+          { id: 'g3-b', code: 'Grid 3 B', title: 'Pastel Pink Grid' },
+          { id: 'g3-c', code: 'Grid 3 C', title: 'Peach Vintage Doodle' },
+          { id: 'g3-d', code: 'Grid 3 D', title: 'Minimal Black Frame' },
+          { id: 'g3-e', code: 'Grid 3 E', title: '35mm Cinema Film Roll' }
+        ]
+      },
+      {
+        id: 'grid-1',
+        categoryLabel: 'Grid 1 (Single Polaroid)',
+        categoryIcon: '💜',
+        formatBadge: 'Format Single Big Polaroid (1 Frame Utuh)',
+        items: [
+          { id: 'g1-a', code: 'Grid 1 A', title: 'White Classic Polaroid' },
+          { id: 'g1-b', code: 'Grid 1 B', title: 'Lavender Tint Polaroid' },
+          { id: 'g1-c', code: 'Grid 1 C', title: 'Warm Peach Polaroid' },
+          { id: 'g1-d', code: 'Grid 1 D', title: 'Dark Modern Polaroid' },
+          { id: 'g1-e', code: 'Grid 1 E', title: 'Film Border Polaroid' }
+        ]
+      },
+      {
+        id: 'grid-4',
+        categoryLabel: 'Grid 4 (2x2 Quad Cut)',
+        categoryIcon: '🌿',
+        formatBadge: 'Format 2x2 (4 Foto Quad Cut Grid)',
+        items: [
+          { id: 'g4-a', code: 'Grid 4 A', title: 'Quad White Classic' },
+          { id: 'g4-b', code: 'Grid 4 B', title: 'Quad Mint Pastel' },
+          { id: 'g4-c', code: 'Grid 4 C', title: 'Quad Butter Soft' },
+          { id: 'g4-d', code: 'Grid 4 D', title: 'Quad Minimal Dark' },
+          { id: 'g4-e', code: 'Grid 4 E', title: 'Quad Film Border' }
+        ]
+      },
+      {
+        id: 'grid-6',
+        categoryLabel: 'Grid 6 (2x3 Six Cut)',
+        categoryIcon: '🌊',
+        formatBadge: 'Format 2x3 (6 Foto Six-Cut Grid)',
+        items: [
+          { id: 'g6-a', code: 'Grid 6 A', title: 'Six-Cut White Classic' },
+          { id: 'g6-b', code: 'Grid 6 B', title: 'Six-Cut Blue Frost' },
+          { id: 'g6-c', code: 'Grid 6 C', title: 'Six-Cut Peach Warmth' },
+          { id: 'g6-d', code: 'Grid 6 D', title: 'Six-Cut 35mm Dual Roll' },
+          { id: 'g6-e', code: 'Grid 6 E', title: 'Six-Cut Dark Elegance' }
+        ]
+      }
+    ];
+  }, [studioConfig]);
+
+  const [selectedGridSeriesId, setSelectedGridSeriesId] = useState<string>('grid-3');
+  const [selectedGridVariantId, setSelectedGridVariantId] = useState<string>('g3-a');
+  const [selectedFrameId, setSelectedFrameId] = useState<string>(preselectedFrameId || 'grid-3');
+
+  const currentSeries = useMemo(() => {
+    return selfStudioPrintLayouts.find((s: any) => s.id === selectedGridSeriesId) || selfStudioPrintLayouts[0];
+  }, [selfStudioPrintLayouts, selectedGridSeriesId]);
+
+  const currentVariant = useMemo(() => {
+    if (!currentSeries || !Array.isArray(currentSeries.items)) return null;
+    return currentSeries.items.find((it: any) => it.id === selectedGridVariantId) || currentSeries.items[0];
+  }, [currentSeries, selectedGridVariantId]);
   const [selectedAddOns, setSelectedAddOns] = useState<{ [id: string]: number }>({});
   const [selectedAddOnGroup, setSelectedAddOnGroup] = useState<string | null>(null);
   const [frameAddOnSubTab, setFrameAddOnSubTab] = useState<'all' | 'print' | 'frame' | 'bundle'>('all');
@@ -2353,7 +2427,19 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       ? `Background 1: ${selectedBackdropObjects[0]?.name} & Background 2: ${selectedBackdropObjects[1]?.name}`
       : (isOutdoorOnly ? '-' : (selectedBackdropObjects[0]?.name || availableBackdrops[0]?.name || 'Background Standar'));
 
-  const currentFrame = FRAME_TEMPLATES.find(f => f.id === selectedFrameId) || FRAME_TEMPLATES[0];
+  const currentFrame = useMemo(() => {
+    const s = currentSeries || selfStudioPrintLayouts[0];
+    const v = currentVariant || s?.items?.[0];
+    return {
+      id: v?.id || s?.id || 'grid-3',
+      name: s ? `${s.categoryLabel}${v ? ` — ${v.code} (${v.title})` : ''}` : 'Grid 3 (Photo Strip 3)',
+      gridType: s?.formatBadge || 'Format Photo Strip',
+      seriesId: s?.id,
+      seriesLabel: s?.categoryLabel,
+      variantCode: v?.code || '',
+      variantTitle: v?.title || ''
+    };
+  }, [currentSeries, currentVariant, selfStudioPrintLayouts]);
 
   // Kalkulasi Biaya & Diskon
   const packagePrice = currentPackage.price;
@@ -2629,8 +2715,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       }
       return;
     }
-    if (isSelfStudio && hasFreePrint && (!ukuranCetak || !gridCetak)) {
-      alert('⚠️ Pilih ukuran cetak dan grid cetak terlebih dahulu.');
+    let finalUkuranCetak = ukuranCetak;
+    let finalGridCetak = gridCetak;
+    if (isSelfStudio && hasFreePrint) {
+      if (!finalUkuranCetak) {
+        finalUkuranCetak = (selectedGridSeriesId === 'grid-3' || selectedGridSeriesId === 'grid-6') ? '4R' : '3R';
+        setUkuranCetak(finalUkuranCetak);
+      }
+      if (!finalGridCetak) {
+        finalGridCetak = (currentVariant?.code || 'Grid 3 A').replace(/\s+/g, '');
+        setGridCetak(finalGridCetak);
+      }
+    }
+    if (isSelfStudio && hasFreePrint && (!finalUkuranCetak || !finalGridCetak)) {
+      alert('⚠️ Pilih ukuran cetak dan variasi grid terlebih dahulu.');
       return;
     }
     if (!paymentProofImage) {
@@ -4161,10 +4259,10 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                 );
               })()}
 
-              {/* 4. Pemilihan Template Frame Grid (Khusus Self Studio) */}
+              {/* 4. Pemilihan Template Frame Grid (Khusus Self Studio - 100% Sesuai Data Dashboard Foto 2) */}
               {isSelfStudio && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between mb-0.5">
                     <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
                       4. PILIH TEMPLATE LAYOUT GRID CETAK:
                     </label>
@@ -4172,62 +4270,129 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                       Khusus Self Studio
                     </span>
                   </div>
+
+                  {/* 4 Seri Grid Utama Sesuai Data Dashboard (Grid 3, Grid 1, Grid 4, Grid 6) */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {FRAME_TEMPLATES.map((frame) => (
-                      <button
-                        key={frame.id}
-                        onClick={() => setSelectedFrameId(frame.id)}
-                        className={`min-h-[46px] p-3 rounded-xl border text-left transition-all cursor-pointer active:scale-98 ${selectedFrameId === frame.id
-                          ? 'border-[#3A3A3A] bg-white text-[#3A3A3A] font-bold ring-1 ring-[#3A3A3A] shadow-xs'
-                          : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] text-stone-700'
-                          }`}
-                      >
-                        <div className="font-serif font-bold text-xs uppercase">{frame.name}</div>
-                        <div className="text-[10px] text-stone-500 mt-0.5">{frame.gridType}</div>
-                      </button>
-                    ))}
+                    {selfStudioPrintLayouts.map((series: any) => {
+                      const isSelected = selectedGridSeriesId === series.id;
+                      return (
+                        <button
+                          key={series.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedGridSeriesId(series.id);
+                            setSelectedFrameId(series.id);
+                            if (Array.isArray(series.items) && series.items.length > 0) {
+                              const firstItem = series.items[0];
+                              setSelectedGridVariantId(firstItem.id);
+                              const autoSize = (series.id === 'grid-3' || series.id === 'grid-6') ? '4R' : '3R';
+                              setUkuranCetak(autoSize);
+                              setGridCetak((firstItem.code || '').replace(/\s+/g, ''));
+                            }
+                          }}
+                          className={`min-h-[60px] p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer active:scale-98 ${isSelected
+                            ? 'border-[#3A3A3A] bg-white text-[#3A3A3A] font-bold ring-1 ring-[#3A3A3A] shadow-xs'
+                            : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] text-stone-700'
+                            }`}
+                        >
+                          <div className="flex items-center gap-1.5 font-serif font-bold text-xs uppercase">
+                            <span>{series.categoryIcon || '🌸'}</span>
+                            <span className="truncate">{series.categoryLabel || series.title}</span>
+                          </div>
+                          <div className="text-[10px] text-stone-500 mt-1 line-clamp-1 leading-tight font-century">
+                            {series.formatBadge || `${series.items?.length || 5} Pilihan Desain`}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
+
+                  {/* Variasi Desain Grid Spesifik dari Dashboard (Grid 3 A, 3 B, 3 C, 3 D, 3 E, dst) */}
+                  {currentSeries && Array.isArray(currentSeries.items) && currentSeries.items.length > 0 && (
+                    <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#E8DDD6] space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-[#3A3A3A] uppercase tracking-wider font-serif flex items-center gap-1.5">
+                          <span>🎨</span>
+                          <span>Pilih Variasi Desain {currentSeries.categoryLabel}:</span>
+                        </span>
+                        <span className="text-[10px] font-medium text-stone-500 font-century">
+                          {currentSeries.items.length} Desain Siap Cetak
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                        {currentSeries.items.map((item: any) => {
+                          const isItemActive = selectedGridVariantId === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedGridVariantId(item.id);
+                                const autoSize = (currentSeries.id === 'grid-3' || currentSeries.id === 'grid-6') ? '4R' : '3R';
+                                setUkuranCetak(autoSize);
+                                setGridCetak((item.code || '').replace(/\s+/g, ''));
+                              }}
+                              className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between min-h-[50px] ${
+                                isItemActive
+                                  ? 'border-[#5C725A] bg-[#EBF2EA] text-[#2D452B] font-bold ring-1 ring-[#5C725A] shadow-2xs'
+                                  : 'border-[#E8DDD6] bg-white hover:bg-[#FAF9F6] text-stone-700'
+                              }`}
+                            >
+                              <div className="text-[11px] font-bold font-serif leading-tight">{item.code}</div>
+                              <div className="text-[10px] text-stone-500 truncate mt-0.5 font-century">{item.title}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
+              {/* 5. Konfirmasi Cetak Gratis Sesuai Grid Terpilih */}
               {isSelfStudio && hasFreePrint && (
                 <div className="space-y-3 bg-white border border-[#E8DDD6] rounded-2xl p-4 shadow-sm">
-                  <div>
-                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider mb-2">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
                       5. PILIHAN CETAK GRATIS:
                     </label>
-                    <select
-                      value={ukuranCetak}
-                      onChange={(e) => {
-                        setUkuranCetak(e.target.value as keyof typeof PRINT_OPTIONS);
-                        setGridCetak('');
-                      }}
-                      className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-semibold text-[#3A3A3A] bg-white focus:outline-none focus:border-[#3A3A3A] transition-colors"
-                    >
-                      <option value="">Pilih ukuran cetak</option>
-                      {(Object.keys(PRINT_OPTIONS) as Array<keyof typeof PRINT_OPTIONS>).map(size => (
-                        <option key={size} value={size}>{size}</option>
-                      ))}
-                    </select>
+                    <span className="text-[10px] bg-[#EBF2EA] text-[#3D6345] font-bold px-2 py-0.5 rounded-full border border-[#CDE0CB]">
+                      Free 1 Lembar Cetak
+                    </span>
                   </div>
 
-                  {ukuranCetak && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider mb-2">
-                        PILIH GRID CETAK {ukuranCetak}:
-                      </label>
+                      <label className="text-[11px] font-bold text-stone-600 block mb-1">Ukuran Cetak Gratis:</label>
                       <select
-                        value={gridCetak}
-                        onChange={(e) => setGridCetak(e.target.value)}
+                        value={ukuranCetak}
+                        onChange={(e) => {
+                          const val = e.target.value as keyof typeof PRINT_OPTIONS;
+                          setUkuranCetak(val);
+                        }}
                         className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-semibold text-[#3A3A3A] bg-white focus:outline-none focus:border-[#3A3A3A] transition-colors"
                       >
-                        <option value="">Pilih variasi grid</option>
-                        {PRINT_OPTIONS[ukuranCetak].map(grid => (
-                          <option key={grid} value={grid}>{grid}</option>
+                        <option value="">Pilih ukuran cetak</option>
+                        {(Object.keys(PRINT_OPTIONS) as Array<keyof typeof PRINT_OPTIONS>).map(size => (
+                          <option key={size} value={size}>
+                            {size} {size === '4R' ? '(Format Grid 3 Photo Strip / Grid 6)' : '(Format Grid 1 Polaroid / Grid 4 Quad)'}
+                          </option>
                         ))}
                       </select>
                     </div>
-                  )}
+
+                    <div>
+                      <label className="text-[11px] font-bold text-stone-600 block mb-1">Layout Grid Terpilih:</label>
+                      <div className="min-h-[44px] p-2.5 px-3 rounded-xl border border-[#CDE0CB] bg-[#F2F7F1] flex items-center justify-between text-xs text-[#2D452B] font-semibold">
+                        <span className="truncate">
+                          {currentVariant ? `${currentVariant.code} — ${currentVariant.title}` : currentSeries.categoryLabel}
+                        </span>
+                        <span className="text-[10px] font-bold bg-[#3D6345] text-white px-2 py-0.5 rounded-full ml-1 shrink-0">
+                          {ukuranCetak || ((selectedGridSeriesId === 'grid-3' || selectedGridSeriesId === 'grid-6') ? '4R' : '3R')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
