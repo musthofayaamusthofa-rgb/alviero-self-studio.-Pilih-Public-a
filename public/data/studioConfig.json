@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T06:58:01.648Z",
+  "lastUpdated": "2026-11-30T07:06:16.523Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1607,8 +1607,8 @@
       "subtitle": "Graduation Indoor 3",
       "badge": "2 Wisudawan",
       "name": "Infinity Scholar",
-      "originalPrice": "Rp 680.000",
-      "price": "580K",
+      "originalPrice": "Rp 600K",
+      "price": "595K",
       "priceUnit": "per sesi • all-in",
       "duration": "45 Menit Unlimited Foto",
       "background": "2 Background Studio",
@@ -1658,23 +1658,23 @@
           "text": "Maksimal 1 Kostum Wisudawan"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "*Maksimal 1 kostum wisuda (disediakan oleh klien)",
       "imageUrl": "/images/packages/infinity_scholar_foto1_1794032119978.jpg",
       "imageUrls": [
         "/images/packages/infinity_scholar_foto1_1794032119978.jpg",
         "/images/packages/infinity_scholar_foto2_1794032147681.jpg"
       ],
-      "_origIndex": 2,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara"
-      ]
+      "_origIndex": 2
     }
   ],
   "studioPackages": [
@@ -1837,8 +1837,8 @@
       "subtitle": "Graduation Indoor 3",
       "badge": "2 Wisudawan",
       "name": "Infinity Scholar",
-      "originalPrice": "Rp 680.000",
-      "price": "580K",
+      "originalPrice": "Rp 600K",
+      "price": "595K",
       "priceUnit": "per sesi • all-in",
       "duration": "45 Menit Unlimited Foto",
       "background": "2 Background Studio",
@@ -1888,23 +1888,23 @@
           "text": "Maksimal 1 Kostum Wisudawan"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "*Maksimal 1 kostum wisuda (disediakan oleh klien)",
       "imageUrl": "/images/packages/infinity_scholar_foto1_1794032119978.jpg",
       "imageUrls": [
         "/images/packages/infinity_scholar_foto1_1794032119978.jpg",
         "/images/packages/infinity_scholar_foto2_1794032147681.jpg"
       ],
-      "_origIndex": 2,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara"
-      ]
+      "_origIndex": 2
     },
     {
       "id": "grad-bundling-ultimate-1",

@@ -2734,6 +2734,9 @@
       <button class="tab-btn" id="topTabIndoorBtn" onclick="switchTab('tab-indoor', this)">
         📸 Seluruh Paket Studio <span class="tab-badge" id="indoorCountBadge">0</span>
       </button>
+      <button class="tab-btn" id="topTabSelfStudioBtn" onclick="openSelfStudioPackagesTab(this)" style="background: rgba(126, 34, 206, 0.08); color: #7E22CE; border: 1px solid rgba(126, 34, 206, 0.25);">
+        ✨ Paket Self Studio <span class="tab-badge" id="selfCountTopBadge" style="background: #7E22CE; color: #FFFFFF;">6</span>
+      </button>
       <button class="tab-btn" id="topTabPhotoStripBtn" onclick="openPhotoStripManagerTab(this)">
         🎞️ Photo Strip & Grid Cetak <span class="tab-badge" id="stripStatusTopBadge"
           style="background:#DCFCE7; color:#166534;">AKTIF</span>
@@ -3614,6 +3617,23 @@
         <div id="indoorSubPanelPhotoStrip" style="display: block;">
           <div
             style="background: #FAF8F5; border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- BANNER PINTAS KE DAFTAR HARGA PAKET SELF STUDIO -->
+            <div style="background: linear-gradient(135deg, #FAF5FF, #F3E8FF); border: 1.5px solid #C084FC; border-radius: 14px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 0.25rem; box-shadow: 0 4px 14px rgba(168,85,247,0.08);">
+              <div>
+                <div style="font-size: 0.95rem; font-weight: 800; color: #581C87; display: flex; align-items: center; gap: 0.45rem;">
+                  <span>📸</span>
+                  <span>Daftar Harga & Rincian Paket Self Studio (Spesial Narsis, Normal Narsis, Spotlight)</span>
+                  <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #E9D5FF; color: #6B21A8; border: 1px solid #D8B4FE;">6 Paket Aktif</span>
+                </div>
+                <p style="font-size: 0.78rem; color: #6B21A8; margin: 0.25rem 0 0 0;">
+                  Ingin mengubah nama paket, harga sesi (55K - 115K), foto carousel sampel atas, atau fasilitas paket Self Studio?
+                </p>
+              </div>
+              <button type="button" class="btn btn-save-local" onclick="openSelfStudioPackagesTab()" style="background: #7E22CE; color: #FFF; font-weight: 700; border-radius: 8px; font-size: 0.82rem; padding: 0.5rem 1.1rem; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 8px rgba(126,34,206,0.25); cursor: pointer;">
+                📦 Buka &amp; Edit Paket Self Studio (6) ➔
+              </button>
+            </div>
+
 
             <!-- Header & Action Buttons -->
             <div
@@ -7567,6 +7587,8 @@
       updateCount('catCountBundling', pkgs.filter(p => p.category === 'grad-bundling').length);
       updateCount('catCountOutdoor', pkgs.filter(p => p.category === 'grad-outdoor').length);
       updateCount('catCountSelf', pkgs.filter(p => p.category === 'self-studio').length);
+      const selfCountTop = document.getElementById('selfCountTopBadge');
+      if (selfCountTop) selfCountTop.textContent = pkgs.filter(p => p.category === 'self-studio').length;
       updateCount('catCountFamily', pkgs.filter(p => p.category === 'family').length);
       updateCount('catCountGroup', pkgs.filter(p => p.category === 'group').length);
       updateCount('catCountCouple', pkgs.filter(p => p.category === 'couple').length);
@@ -7585,21 +7607,29 @@
 
       if (currentPkgCategoryFilter === 'self-studio') {
         const gridBanner = document.createElement('div');
-        gridBanner.style = "grid-column: 1 / -1; background: linear-gradient(135deg, #FDFBF7, #F5EFEB); border: 1.5px solid #A9BCA7; border-radius: 14px; padding: 1.1rem 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 0.5rem;";
+        gridBanner.style = "grid-column: 1 / -1; background: linear-gradient(135deg, #FDFBF7, #FAF5FF); border: 1.5px solid #C084FC; border-radius: 14px; padding: 1.15rem 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 4px 15px rgba(168,85,247,0.06); margin-bottom: 0.5rem;";
         gridBanner.innerHTML = `
           <div>
-            <div style="font-size: 0.96rem; font-weight: 800; color: #262626; display: flex; align-items: center; gap: 0.5rem;">
-              <span style="font-size: 1.3rem;">🎨</span>
-              <span>Katalog Pilihan Desain Grid Cetak Self Studio</span>
-              <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;">GRID 1, 3, 4, 6</span>
+            <div style="font-size: 0.98rem; font-weight: 800; color: #581C87; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span style="font-size: 1.3rem;">✨</span>
+              <span>Panel Pengaturan Paket Self Studio (Pricelist SelfStudio Web)</span>
+              <span style="font-size: 0.72rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;">✅ TERHUBUNG LANGSUNG KE WEB</span>
             </div>
-            <p style="font-size: 0.8rem; color: #52525B; margin: 0.35rem 0 0 0; line-height: 1.4;">
-              Ingin mengganti foto mockup desain strip/polaroid, menambah kartu desain, atau mengatur warna poster katalog grid?
+            <p style="font-size: 0.8rem; color: #6B21A8; margin: 0.35rem 0 0 0; line-height: 1.45;">
+              Seluruh data di bawah ini (Nama Paket, Harga 55K-115K, Harga Coret, Subtitle Kategori, Badge, Foto Preview 1 &amp; 2 untuk Carousel Atas, Durasi, dan Fasilitas) <strong>langsung terhubung 100%</strong> ke tampilan web Pricelist Self Studio dan kalkulator reservasi pelanggan.
             </p>
           </div>
-          <button type="button" class="btn btn-save-local" style="font-size: 0.82rem; padding: 0.5rem 1.1rem; background: #5C725A; color: #FFF; font-weight: 700; cursor: pointer; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 2px 8px rgba(92,114,90,0.25);" onclick="openPrintLayoutsManagerTab()">
-            🎨 Buka Pengaturan Desain Grid Cetak ➔
-          </button>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-add" style="font-size: 0.82rem; padding: 0.5rem 1rem; background: #7E22CE; border-color: #6B21A8; color: #FFF; font-weight: 700; cursor: pointer;" onclick="openAddSelfStudioPackageModal()">
+              ➕ Tambah Paket Self Studio
+            </button>
+            <button type="button" class="btn" style="font-size: 0.82rem; padding: 0.5rem 1rem; background: #FFFFFF; border: 1.5px solid #C084FC; color: #7E22CE; font-weight: 700; cursor: pointer; border-radius: 8px;" onclick="openPrintLayoutsManagerTab()">
+              🎨 Desain Grid Cetak ➔
+            </button>
+            <button type="button" class="btn" style="font-size: 0.82rem; padding: 0.5rem 1rem; background: #FFFFFF; border: 1.5px solid #C084FC; color: #7E22CE; font-weight: 700; cursor: pointer; border-radius: 8px;" onclick="openSelfStudioAddonsManager()">
+              ⭐ Add-On Khusus ➔
+            </button>
+          </div>
         `;
         container.appendChild(gridBanner);
       }
@@ -10937,6 +10967,64 @@
       } catch (e) {}
     }
 
+    function openSelfStudioPackagesTab(btn) {
+      switchTab('tab-indoor', btn || document.getElementById('topTabSelfStudioBtn'));
+      switchIndoorSubView('packages', document.getElementById('indoorSubBtnPackages'));
+      currentPkgCategoryFilter = 'self-studio';
+      const filterGroup = document.querySelector('#tab-indoor .filter-group');
+      if (filterGroup) {
+        filterGroup.querySelectorAll('.pill-btn').forEach(b => {
+          b.classList.remove('active');
+          if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'self-studio'")) {
+            b.classList.add('active');
+          }
+        });
+      }
+      renderIndoorPackages();
+      setTimeout(() => {
+        const grid = document.getElementById('indoorPackagesGrid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    function openAddSelfStudioPackageModal() {
+      openAddIndoorPackageModal();
+      setTimeout(() => {
+        const catSelect = document.getElementById('indoorCategoryInput');
+        if (catSelect) {
+          catSelect.value = 'self-studio';
+          handlePkgCategoryChange('self-studio');
+        }
+        const subtitleInput = document.getElementById('indoorSubtitleInput');
+        if (subtitleInput && !subtitleInput.value) {
+          subtitleInput.value = 'Kategori Normal';
+        }
+        const badgeInput = document.getElementById('indoorBadgeInput');
+        if (badgeInput && !badgeInput.value) {
+          badgeInput.value = 'Free Print';
+        }
+      }, 60);
+    }
+
+    function openSelfStudioAddonsManager(pkgId) {
+      switchTab('tab-addons', document.querySelector('.tab-btn[onclick*="tab-addons"]'));
+      setTimeout(() => {
+        const select = document.getElementById('quickPackageAddonSelect');
+        if (select) {
+          if (pkgId && select.querySelector(`option[value="${pkgId}"]`)) {
+            select.value = pkgId;
+          } else {
+            const firstSelf = Array.from(select.options).find(o => o.textContent.includes('Self Studio'));
+            if (firstSelf) select.value = firstSelf.value;
+          }
+          handleQuickPackageChange(select.value);
+        }
+      }, 100);
+    }
+
+    window.openSelfStudioPackagesTab = openSelfStudioPackagesTab;
+    window.openAddSelfStudioPackageModal = openAddSelfStudioPackageModal;
+    window.openSelfStudioAddonsManager = openSelfStudioAddonsManager;
     window.switchTab = switchTab;
     window.openModal = openModal;
     window.closeModal = closeModal;

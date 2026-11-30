@@ -211,8 +211,8 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 10,
     "includedPrints": "4 photo 10 Rs / 6 photo 4R",
     "softFilesIncluded": true,
-    "price": 580000,
-    "originalPrice": 680000,
+    "price": 595000,
+    "originalPrice": 600000,
     "backdropCount": 2,
     "description": "2 Wisudawan + Family Maks 10 Org/frame, Unlimited foto 45 menit, 2 Background Studio, Edit 12 Foto, 1 Kostum (dari client), Cetak 4 photo 10 Rs / 6 photo 4R, All file via Google Drive.",
     "highlights": [
