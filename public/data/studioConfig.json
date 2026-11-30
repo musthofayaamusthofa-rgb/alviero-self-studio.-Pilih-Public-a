@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T06:53:45.926Z",
+  "lastUpdated": "2026-11-30T06:58:01.648Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2060,16 +2060,16 @@
       "price": "295K",
       "priceUnit": "30 Menit Sesi Foto",
       "duration": "30 Menit Unlimited Shoots",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "1 Wisudawan + Keluarga / Teman",
-      "edit": "Edit 5 Foto High-Res Pilihan",
+      "edit": "Edit 10 Foto High-Res Pilihan",
       "print": "",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "⏰",
@@ -2084,7 +2084,7 @@
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 5 Foto High-Res Pilihan"
+          "text": "Edit 10 Foto High-Res Pilihan"
         },
         {
           "icon": "📁",
@@ -2092,21 +2092,21 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "",
       "imageUrl": "/images/packages/smart_outdoor_30_menit_foto1_1794141785446.jpg",
       "imageUrls": [
         "/images/packages/smart_outdoor_30_menit_foto1_1794141785446.jpg",
         "/images/packages/smart_outdoor_30_menit_foto2_1794141247088.jpg"
       ],
-      "_origIndex": 5,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 5
     },
     {
       "id": "grad-outdoor-smart-60",
@@ -2119,7 +2119,7 @@
       "price": "375K",
       "priceUnit": "60 Menit Sesi Foto",
       "duration": "60 Menit Unlimited Shoots",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "1 Wisudawan + Keluarga / Teman",
       "edit": "Edit 10 Foto High-Res Pilihan",
       "print": "",
@@ -2128,7 +2128,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "⏰",
@@ -2151,21 +2151,21 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Fotografer siap datang langsung ke kampus pilihan Anda di Malang",
       "imageUrl": "/images/packages/smart_outdoor_60_menit_foto1_1794141363474.jpg",
       "imageUrls": [
         "/images/packages/smart_outdoor_60_menit_foto1_1794141363474.jpg",
         "/images/packages/smart_outdoor_60_menit_foto2_1794141406611.jpg"
       ],
-      "_origIndex": 6,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 6
     },
     {
       "id": "grad-outdoor-cumlaude",
@@ -2178,21 +2178,21 @@
       "price": "750K",
       "priceUnit": "75 Menit • Full Package",
       "duration": "75 Menit Sesi Foto & Video",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "1 Wisudawan + Keluarga / Pendamping",
-      "edit": "Edit 12 Foto High-Res + Video HD",
+      "edit": "Edit 10 Foto High-Res + Video HD",
       "print": "",
       "fileDelivery": "All File Foto & Video via Google Drive",
       "facilities": [
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "🎬",
-          "label": "Video Sinematik",
-          "text": "Include Video Reels Cinematic 9:16"
+          "label": "Video",
+          "text": "Include Video Reels Max 1 menit"
         },
         {
           "icon": "⏰",
@@ -2207,7 +2207,7 @@
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 12 Foto High-Res + Video HD"
+          "text": "Edit 10 Foto High-Res + Video HD"
         },
         {
           "icon": "📁",
@@ -2215,18 +2215,18 @@
           "text": "All File Foto & Video via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Format video vertikal 9:16 siap posting ke Instagram Reels & TikTok",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 7,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 7
     },
     {
       "id": "group-friendly-frame",
@@ -3015,10 +3015,8 @@
       "price": "510K",
       "priceUnit": "75 Menit • Rp 255.000 / wisudawan",
       "duration": "75 Menit Sesi Foto",
-      "durationMinutes": 75,
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "2 Wisudawan + Keluarga / Teman",
-      "includedPeople": 2,
       "edit": "Edit 20 Foto High-Res Pilihan",
       "print": "",
       "fileDelivery": "All File via Google Drive",
@@ -3046,7 +3044,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "📁",
@@ -3054,20 +3052,20 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "/images/packages/group_wisuda_outdoor_foto1_1794142529157.jpg",
       "imageUrls": [
         "/images/packages/group_wisuda_outdoor_foto1_1794142529157.jpg"
       ],
-      "_origIndex": 23,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 23
     },
     {
       "id": "grad-outdoor-group-3",
@@ -3080,7 +3078,7 @@
       "price": "630K",
       "priceUnit": "90 Menit • Rp 210.000 / wisudawan",
       "duration": "90 Menit Sesi Foto",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "3 Wisudawan + Keluarga / Teman",
       "edit": "Edit 30 Foto High-Res Pilihan",
       "print": "",
@@ -3109,7 +3107,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "📁",
@@ -3117,18 +3115,18 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 24,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 24
     },
     {
       "id": "grad-outdoor-group-4-5",
@@ -3141,7 +3139,7 @@
       "price": "900K",
       "priceUnit": "120 Menit • Rp 180.000 / wisudawan",
       "duration": "120 Menit Sesi Foto",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "4-5 Wisudawan + Keluarga / Teman",
       "edit": "Edit 40 Foto High-Res Pilihan",
       "print": "",
@@ -3170,7 +3168,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "📁",
@@ -3178,18 +3176,18 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 25,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 25
     },
     {
       "id": "couple-eternal-love",
@@ -4665,16 +4663,16 @@
       "price": "295K",
       "priceUnit": "30 Menit Sesi Foto",
       "duration": "30 Menit Unlimited Shoots",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "1 Wisudawan + Keluarga / Teman",
-      "edit": "Edit 5 Foto High-Res Pilihan",
+      "edit": "Edit 10 Foto High-Res Pilihan",
       "print": "",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "⏰",
@@ -4689,7 +4687,7 @@
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 5 Foto High-Res Pilihan"
+          "text": "Edit 10 Foto High-Res Pilihan"
         },
         {
           "icon": "📁",
@@ -4697,21 +4695,21 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "",
       "imageUrl": "/images/packages/smart_outdoor_30_menit_foto1_1794141785446.jpg",
       "imageUrls": [
         "/images/packages/smart_outdoor_30_menit_foto1_1794141785446.jpg",
         "/images/packages/smart_outdoor_30_menit_foto2_1794141247088.jpg"
       ],
-      "_origIndex": 5,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 5
     },
     {
       "id": "grad-outdoor-smart-60",
@@ -4724,7 +4722,7 @@
       "price": "375K",
       "priceUnit": "60 Menit Sesi Foto",
       "duration": "60 Menit Unlimited Shoots",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "1 Wisudawan + Keluarga / Teman",
       "edit": "Edit 10 Foto High-Res Pilihan",
       "print": "",
@@ -4733,7 +4731,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "⏰",
@@ -4756,21 +4754,21 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Fotografer siap datang langsung ke kampus pilihan Anda di Malang",
       "imageUrl": "/images/packages/smart_outdoor_60_menit_foto1_1794141363474.jpg",
       "imageUrls": [
         "/images/packages/smart_outdoor_60_menit_foto1_1794141363474.jpg",
         "/images/packages/smart_outdoor_60_menit_foto2_1794141406611.jpg"
       ],
-      "_origIndex": 6,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 6
     },
     {
       "id": "grad-outdoor-cumlaude",
@@ -4783,21 +4781,21 @@
       "price": "750K",
       "priceUnit": "75 Menit • Full Package",
       "duration": "75 Menit Sesi Foto & Video",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "1 Wisudawan + Keluarga / Pendamping",
-      "edit": "Edit 12 Foto High-Res + Video HD",
+      "edit": "Edit 10 Foto High-Res + Video HD",
       "print": "",
       "fileDelivery": "All File Foto & Video via Google Drive",
       "facilities": [
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "🎬",
-          "label": "Video Sinematik",
-          "text": "Include Video Reels Cinematic 9:16"
+          "label": "Video",
+          "text": "Include Video Reels Max 1 menit"
         },
         {
           "icon": "⏰",
@@ -4812,7 +4810,7 @@
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 12 Foto High-Res + Video HD"
+          "text": "Edit 10 Foto High-Res + Video HD"
         },
         {
           "icon": "📁",
@@ -4820,18 +4818,18 @@
           "text": "All File Foto & Video via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Format video vertikal 9:16 siap posting ke Instagram Reels & TikTok",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 7,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 7
     },
     {
       "id": "grad-outdoor-group-2",
@@ -4844,10 +4842,8 @@
       "price": "510K",
       "priceUnit": "75 Menit • Rp 255.000 / wisudawan",
       "duration": "75 Menit Sesi Foto",
-      "durationMinutes": 75,
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "2 Wisudawan + Keluarga / Teman",
-      "includedPeople": 2,
       "edit": "Edit 20 Foto High-Res Pilihan",
       "print": "",
       "fileDelivery": "All File via Google Drive",
@@ -4875,7 +4871,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "📁",
@@ -4883,20 +4879,20 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "/images/packages/group_wisuda_outdoor_foto1_1794142529157.jpg",
       "imageUrls": [
         "/images/packages/group_wisuda_outdoor_foto1_1794142529157.jpg"
       ],
-      "_origIndex": 23,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 23
     },
     {
       "id": "grad-outdoor-group-3",
@@ -4909,7 +4905,7 @@
       "price": "630K",
       "priceUnit": "90 Menit • Rp 210.000 / wisudawan",
       "duration": "90 Menit Sesi Foto",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "3 Wisudawan + Keluarga / Teman",
       "edit": "Edit 30 Foto High-Res Pilihan",
       "print": "",
@@ -4938,7 +4934,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "📁",
@@ -4946,18 +4942,18 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 24,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 24
     },
     {
       "id": "grad-outdoor-group-4-5",
@@ -4970,7 +4966,7 @@
       "price": "900K",
       "priceUnit": "120 Menit • Rp 180.000 / wisudawan",
       "duration": "120 Menit Sesi Foto",
-      "background": "Area Kampus Universitas (Spot Ikonik)",
+      "background": "Area Kampus Universitas (Spot Ikonik) / By Request",
       "people": "4-5 Wisudawan + Keluarga / Teman",
       "edit": "Edit 40 Foto High-Res Pilihan",
       "print": "",
@@ -4999,7 +4995,7 @@
         {
           "icon": "🌳",
           "label": "Lokasi Sesi",
-          "text": "Area Kampus Universitas (Spot Ikonik)"
+          "text": "Area Kampus Universitas (Spot Ikonik) / By Request"
         },
         {
           "icon": "📁",
@@ -5007,18 +5003,18 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-outdoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-kostum",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-extra-time"
+      ],
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 25,
-      "specificAddOnIds": [
-        "grad-outdoor-extra-time",
-        "grad-outdoor-makeup",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-edit",
-        "grad-outdoor-extra-person",
-        "grad-outdoor-kostum"
-      ]
+      "_origIndex": 25
     }
   ],
   "operationalHoursByBranch": {
