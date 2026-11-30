@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T07:08:19.863Z",
+  "lastUpdated": "2026-11-30T08:21:37.840Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2308,22 +2308,57 @@
       "priceUnit": "per sesi (1-2 Orang)",
       "duration": "15 Menit Sesi Foto",
       "background": "Pilihan Background Studio",
-      "people": "1-2 Orang (Bisa tambah orang)",
+      "people": "Maksimal 5 orang (Lebih dari 5 +15K/orang)",
       "edit": "Template Kolase Siap Cetak",
-      "print": "Free 1 Lembar Cetak 4R",
+      "print": "Free 2 Lembar Cetak 3R / 4R",
       "fileDelivery": "All File via Google Drive",
-      "note": "*Wireless remote shutter otomatis tanpa fotografer",
-      "imageUrl": "/images/packages/normal_narsis_1791787834137.jpg",
-      "_origIndex": 9,
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "15 Menit Sesi Foto"
+        },
+        {
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "Pilihan Background Studio"
+        },
+        {
+          "icon": "👥",
+          "label": "Kapasitas Orang",
+          "text": "Maksimal 5 orang (Lebih dari 5 +15K/orang)"
+        },
+        {
+          "icon": "✏️",
+          "label": "Jatah Edit Foto",
+          "text": "Template Kolase Siap Cetak"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Jatah Cetak Foto",
+          "text": "Free 2 Lembar Cetak 3R / 4R"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
+        }
+      ],
       "specificAddOnIds": [
-        "self-extra-time",
         "self-print-polaroid-grid4",
         "self-print-grid3",
         "self-pet",
-        "self-extra-person",
         "self-dino-single",
-        "self-spotlight-tirai"
-      ]
+        "self-spotlight-tirai",
+        "self-extra-person",
+        "self-extra-time"
+      ],
+      "note": "*Wireless remote shutter otomatis tanpa fotografer",
+      "imageUrl": "/images/packages/normal_narsis_1791787834137.jpg",
+      "imageUrls": [
+        "/images/packages/normal_narsis_1791787834137.jpg"
+      ],
+      "_origIndex": 9
     },
     {
       "id": "self-normal-super-narsis",
@@ -2337,22 +2372,57 @@
       "priceUnit": "per sesi (1-2 Orang)",
       "duration": "20 Menit Sesi Foto",
       "background": "Pilihan Background Studio",
-      "people": "1-2 Orang (Bisa tambah orang)",
+      "people": "Maksimal 5 orang (Lebih dari 5 +15K/orang)",
       "edit": "Template Kolase Siap Cetak",
-      "print": "Free 1 Lembar Cetak 4R",
+      "print": "Free 2 Lembar Cetak 3R / 4R",
       "fileDelivery": "All File via Google Drive",
-      "note": "*Waktu lebih puas untuk berekspresi bersama bestie / pasangan",
-      "imageUrl": "/images/packages/normal_super_narsis_1791787879710.jpg",
-      "_origIndex": 10,
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "20 Menit Sesi Foto"
+        },
+        {
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "Pilihan Background Studio"
+        },
+        {
+          "icon": "👥",
+          "label": "Kapasitas Orang",
+          "text": "Maksimal 5 orang (Lebih dari 5 +15K/orang)"
+        },
+        {
+          "icon": "✏️",
+          "label": "Jatah Edit Foto",
+          "text": "Template Kolase Siap Cetak"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Jatah Cetak Foto",
+          "text": "Free 2 Lembar Cetak 3R / 4R"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
+        }
+      ],
       "specificAddOnIds": [
-        "self-extra-time",
         "self-print-polaroid-grid4",
         "self-print-grid3",
         "self-pet",
-        "self-extra-person",
         "self-dino-single",
-        "self-spotlight-tirai"
-      ]
+        "self-spotlight-tirai",
+        "self-extra-person",
+        "self-extra-time"
+      ],
+      "note": "*Waktu lebih puas untuk berekspresi bersama bestie / pasangan",
+      "imageUrl": "/images/packages/normal_super_narsis_1791787879710.jpg",
+      "imageUrls": [
+        "/images/packages/normal_super_narsis_1791787879710.jpg"
+      ],
+      "_origIndex": 10
     },
     {
       "id": "self-special-spotlight",
@@ -2366,22 +2436,57 @@
       "priceUnit": "per sesi (1-2 Orang)",
       "duration": "20 Menit Sesi Foto",
       "background": "Pencahayaan Warna Spotlight",
-      "people": "1-2 Orang",
+      "people": "Maksimal 5 orang (Lebih dari 5 +15K/orang)",
       "edit": "Template Kolase Siap Cetak",
-      "print": "Free 1 Lembar Cetak 4R",
+      "print": "Free 2 Lembar Cetak 3R / 4R (sesuai SnK)",
       "fileDelivery": "All File via Google Drive",
-      "note": "*Efek lampu proyektor warna artistik untuk nuansa sinematik",
-      "imageUrl": "/images/packages/special_colour_spotlight_1791787890705.jpg",
-      "_origIndex": 11,
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "20 Menit Sesi Foto"
+        },
+        {
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "Pencahayaan Warna Spotlight"
+        },
+        {
+          "icon": "👥",
+          "label": "Kapasitas Orang",
+          "text": "Maksimal 5 orang (Lebih dari 5 +15K/orang)"
+        },
+        {
+          "icon": "✏️",
+          "label": "Jatah Edit Foto",
+          "text": "Template Kolase Siap Cetak"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Jatah Cetak Foto",
+          "text": "Free 2 Lembar Cetak 3R / 4R (sesuai SnK)"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
+        }
+      ],
       "specificAddOnIds": [
-        "self-extra-time",
         "self-print-polaroid-grid4",
         "self-print-grid3",
         "self-pet",
-        "self-extra-person",
         "self-dino-single",
-        "self-spotlight-tirai"
-      ]
+        "self-spotlight-tirai",
+        "self-extra-person",
+        "self-extra-time"
+      ],
+      "note": "*Efek lampu proyektor warna artistik untuk nuansa sinematik",
+      "imageUrl": "/images/packages/special_colour_spotlight_1791787890705.jpg",
+      "imageUrls": [
+        "/images/packages/special_colour_spotlight_1791787890705.jpg"
+      ],
+      "_origIndex": 11
     },
     {
       "id": "self-normal-spotlight",
@@ -2395,22 +2500,57 @@
       "priceUnit": "per sesi (1-2 Orang)",
       "duration": "20 Menit Sesi Foto",
       "background": "Pencahayaan Spotlight + Background",
-      "people": "1-2 Orang",
+      "people": "Maksimal 5 orang (Lebih dari 5 +15K/orang)",
       "edit": "Template Kolase Siap Cetak",
-      "print": "Free 1 Lembar Cetak 4R",
+      "print": "Free 2 Lembar Cetak 3R / 4R",
       "fileDelivery": "All File via Google Drive",
-      "note": "*Kombinasi lampu spotlight dan background pilihan",
-      "imageUrl": "/images/packages/normal_colour_spotlight_1791787901644.jpg",
-      "_origIndex": 12,
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "20 Menit Sesi Foto"
+        },
+        {
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "Pencahayaan Spotlight + Background"
+        },
+        {
+          "icon": "👥",
+          "label": "Kapasitas Orang",
+          "text": "Maksimal 5 orang (Lebih dari 5 +15K/orang)"
+        },
+        {
+          "icon": "✏️",
+          "label": "Jatah Edit Foto",
+          "text": "Template Kolase Siap Cetak"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Jatah Cetak Foto",
+          "text": "Free 2 Lembar Cetak 3R / 4R"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
+        }
+      ],
       "specificAddOnIds": [
-        "self-extra-time",
         "self-print-polaroid-grid4",
         "self-print-grid3",
         "self-pet",
-        "self-extra-person",
         "self-dino-single",
-        "self-spotlight-tirai"
-      ]
+        "self-spotlight-tirai",
+        "self-extra-person",
+        "self-extra-time"
+      ],
+      "note": "*Kombinasi lampu spotlight dan background pilihan",
+      "imageUrl": "/images/packages/normal_colour_spotlight_1791787901644.jpg",
+      "imageUrls": [
+        "/images/packages/normal_colour_spotlight_1791787901644.jpg"
+      ],
+      "_origIndex": 12
     },
     {
       "id": "self-special-narsis",
@@ -2423,23 +2563,60 @@
       "price": "55K",
       "priceUnit": "per sesi (1-2 Orang)",
       "duration": "15 Menit Sesi Foto",
-      "background": "Pilihan Background Studio",
-      "people": "1-2 Orang",
+      "background": "- Tag 3 temanmu di kolom komentar feed Instagram alviero.selfstudio",
+      "people": "Maksimal 5 orang (Lebih dari 5 +15K/orang)",
       "edit": "Template Kolase",
-      "print": "Softfile Only (Cetak opsional)",
+      "print": "",
       "fileDelivery": "All File via Google Drive",
-      "note": "*Pilihan tepat untuk foto kasual & seru harga terjangkau",
-      "imageUrl": "/images/packages/spesial_narsis_1791787912728.jpg",
-      "_origIndex": 13,
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "15 Menit Sesi Foto"
+        },
+        {
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "Pilihan Background Studio"
+        },
+        {
+          "icon": "👥",
+          "label": "Kapasitas Orang",
+          "text": "Maksimal 5 orang (Lebih dari 5 +15K/orang)"
+        },
+        {
+          "icon": "✏️",
+          "label": "Jatah Edit Foto",
+          "text": "Template Kolase"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Jatah Cetak Foto",
+          "text": "Softfile Only (Cetak Opsional)"
+        }
+      ],
       "specificAddOnIds": [
-        "self-extra-time",
         "self-print-polaroid-grid4",
         "self-print-grid3",
         "self-pet",
-        "self-extra-person",
         "self-dino-single",
-        "self-spotlight-tirai"
-      ]
+        "self-spotlight-tirai",
+        "self-extra-person",
+        "self-extra-time"
+      ],
+      "note": "*Wajib memenuhi Syarat & Ketentuan (S&K) Instagram untuk klaim paket promo ini",
+      "imageUrl": "/images/packages/spesial_narsis_1791787912728.jpg",
+      "imageUrls": [
+        "/images/packages/spesial_narsis_1791787912728.jpg"
+      ],
+      "_origIndex": 13,
+      "terms": "Follow salah satu akun Instagram kami (@alviero.selfstudio, @alvierostudiofoto, @alviero.graduation, atau @alvierowedding) — 1 akun untuk 1x booking.\nTag 3 temanmu di kolom komentar feed Instagram @alviero.selfstudio.\nShare di Instagram kamu (story/feed/reels) & tag @alviero.selfstudio, lalu like minimal 1 postingan kami.\nSimpan nomor WhatsApp Alviero Studio di kontak HP kamu.\nKonfirmasi ke admin WhatsApp setelah memenuhi syarat & ketentuan untuk klaim all file softfile Google Drive.\nFree cetak 1 lembar polaroid tambahan jika memberikan rating bintang 5 dan ulasan positif di Google Maps Alviero Studio Foto!",
+      "hasTerms": true
     },
     {
       "id": "self-special-super-narsis",
@@ -2453,22 +2630,59 @@
       "priceUnit": "per sesi (1-2 Orang)",
       "duration": "20 Menit Sesi Foto",
       "background": "Pilihan Background Studio",
-      "people": "1-2 Orang",
+      "people": "Maksimal 5 orang (Lebih dari 5 +15K/orang)",
       "edit": "Template Kolase",
-      "print": "Softfile Only (Cetak opsional)",
+      "print": "Free 2 Lembar Cetak 3R / 4R (sesuai SnK)",
       "fileDelivery": "All File via Google Drive",
-      "note": "*Durasi 20 menit bebas pose sepuasnya tanpa fotografer",
-      "imageUrl": "/images/packages/spesial_super_narsis_1791787926134.jpg",
-      "_origIndex": 14,
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "20 Menit Sesi Foto"
+        },
+        {
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "Pilihan Background Studio"
+        },
+        {
+          "icon": "👥",
+          "label": "Kapasitas Orang",
+          "text": "Maksimal 5 orang (Lebih dari 5 +15K/orang)"
+        },
+        {
+          "icon": "✏️",
+          "label": "Jatah Edit Foto",
+          "text": "Template Kolase"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Jatah Cetak Foto",
+          "text": "Free 2 Lembar Cetak 3R / 4R (sesuai S&K)"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
+        }
+      ],
       "specificAddOnIds": [
-        "self-extra-time",
         "self-print-polaroid-grid4",
         "self-print-grid3",
         "self-pet",
-        "self-extra-person",
         "self-dino-single",
-        "self-spotlight-tirai"
-      ]
+        "self-spotlight-tirai",
+        "self-extra-person",
+        "self-extra-time"
+      ],
+      "note": "*Wajib memenuhi Syarat & Ketentuan (S&K) Instagram untuk klaim paket promo ini",
+      "imageUrl": "/images/packages/spesial_super_narsis_1791787926134.jpg",
+      "imageUrls": [
+        "/images/packages/spesial_super_narsis_1791787926134.jpg"
+      ],
+      "_origIndex": 14,
+      "terms": "Follow salah satu akun Instagram kami (@alviero.selfstudio, @alvierostudiofoto, @alviero.graduation, atau @alvierowedding) — 1 akun untuk 1x booking.\nTag 3 temanmu di kolom komentar feed Instagram @alviero.selfstudio.\nShare di Instagram kamu (story/feed/reels) & tag @alviero.selfstudio, lalu like minimal 1 postingan kami.\nSimpan nomor WhatsApp Alviero Studio di kontak HP kamu.\nKonfirmasi ke admin WhatsApp setelah memenuhi syarat & ketentuan untuk klaim all file softfile Google Drive.\nFree cetak 1 lembar polaroid tambahan jika memberikan rating bintang 5 dan ulasan positif di Google Maps Alviero Studio Foto!",
+      "hasTerms": true
     },
     {
       "id": "passfoto-1",
@@ -8616,6 +8830,15 @@
       "backgroundIdB": "c2-self-tematik-cream",
       "scope": "slot",
       "reason": "Bentrok area panggung yang sama",
+      "active": true
+    },
+    {
+      "id": "rule-cabang-2-1796026897803",
+      "branch": "cabang-2",
+      "backgroundIdA": "c2-abu",
+      "backgroundIdB": "c2-putih",
+      "scope": "both",
+      "reason": "Peralatan lighting khusus bertabrakan",
       "active": true
     }
   ],

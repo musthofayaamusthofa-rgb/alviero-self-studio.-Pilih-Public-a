@@ -5584,6 +5584,30 @@
             placeholder="Contoh: *Maksimal 1 kostum wisuda (disediakan oleh klien)">
         </div>
 
+        <!-- MANAJEMEN SYARAT & KETENTUAN (S&K) PAKET -->
+        <div class="form-group" style="margin-top: 1.15rem; margin-bottom: 0; border-top: 1.5px dashed var(--border); padding-top: 1.1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.5rem;">
+            <label class="form-label" style="font-weight: 800; color: var(--charcoal); margin-bottom: 0; display: flex; align-items: center; gap: 0.4rem;">
+              <span>📋</span> Syarat & Ketentuan Paket (Tombol S&K Web)
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: #5C725A; cursor: pointer; font-weight: 700;">
+              <input type="checkbox" id="indoorTermsActiveToggle" style="accent-color: var(--sage);">
+              Aktifkan Tombol S&K di Web
+            </label>
+          </div>
+          <p style="font-size: 0.72rem; color: #8A7D71; margin-bottom: 0.45rem;">
+            Tuliskan butir syarat & ketentuan (1 baris per poin). Saat diisi & diaktifkan, tombol <strong>"📋 S&K"</strong> yang dapat ditekan akan otomatis muncul di kartu paket website dan membuka pop-up modal rincian ketentuan.
+          </p>
+          <div style="display: flex; gap: 0.35rem; margin-bottom: 0.45rem; flex-wrap: wrap;">
+            <button type="button" class="pill-btn" style="font-size: 0.69rem; padding: 0.2rem 0.55rem; background: #FAF0E6; color: #8A5A36; border: 1px solid #EAD5C3; font-weight: 700;" onclick="applyTermsPreset('instagram')">✨ Preset S&K Instagram (Self Studio)</button>
+            <button type="button" class="pill-btn" style="font-size: 0.69rem; padding: 0.2rem 0.55rem; background: #EBF2EA; color: #3D6345; border: 1px solid #CDE0CB; font-weight: 700;" onclick="applyTermsPreset('wisuda')">🎓 Preset S&K Wisuda</button>
+            <button type="button" class="pill-btn" style="font-size: 0.69rem; padding: 0.2rem 0.55rem;" onclick="applyTermsPreset('clear')">🗑️ Bersihkan</button>
+          </div>
+          <textarea id="indoorTermsInput" class="form-control" rows="4" style="font-size: 0.78rem; line-height: 1.45; font-family: inherit;"
+            placeholder="Contoh:&#10;Follow salah satu akun Instagram kami (@alviero.selfstudio / @alvierostudiofoto)&#10;Tag 3 temanmu di kolom komentar feed Instagram @alviero.selfstudio&#10;Share di Instagram story/feed & tag @alviero.selfstudio&#10;Simpan nomor WhatsApp Alviero Studio di kontak HP kamu&#10;Konfirmasi ke admin WA untuk klaim all file"></textarea>
+        </div>
+
+
         <!-- ADD-ONS KHUSUS PAKET INI (DIUTAMAKAN DI FORMULIR RESERVASI WEB) -->
         <div class="form-group" style="margin-top: 1.25rem; border-top: 1.5px dashed var(--border); padding-top: 1.15rem; margin-bottom: 0;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
@@ -7790,6 +7814,15 @@
           })()}
             </div>
 
+            ${(pkg.terms || pkg.snk) ? `
+              <div style="font-size: 0.68rem; color: #8A5A36; background: #FAF0E6; border: 1px solid #EAD5C3; border-radius: 8px; padding: 0.35rem 0.6rem; margin-bottom: 0.85rem; display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-weight: 750; display: flex; align-items: center; gap: 0.35rem;">
+                  <span>📋</span> Tombol S&K: <strong>Aktif di Web</strong> (${((pkg.terms || pkg.snk).split(/\r?\n|;/).filter(Boolean).length)} Poin Ketentuan)
+                </span>
+                <span style="font-size: 0.65rem; color: #8A5A36; font-weight: 700; text-decoration: underline; cursor: pointer;" onclick="previewPackageTerms(${idx})">Pratinjau S&K ➔</span>
+              </div>
+            ` : ''}
+
             ${pkg.note ? `
               <div style="font-size: 0.72rem; color: #8A8580; font-style: italic; margin-bottom: 0.85rem; padding: 0.4rem 0.6rem; background: #FDFCFA; border-left: 2px solid var(--border); border-radius: 4px;">
                 ${escapeHtml(pkg.note)}
@@ -8338,6 +8371,46 @@
       });
     }
 
+        function applyTermsPreset(kind) {
+      const textarea = document.getElementById('indoorTermsInput');
+      const toggle = document.getElementById('indoorTermsActiveToggle');
+      if (!textarea || !toggle) return;
+      if (kind === 'instagram') {
+        textarea.value = [
+          'Follow salah satu akun Instagram kami (@alviero.selfstudio, @alvierostudiofoto, @alviero.graduation, atau @alvierowedding) — 1 akun untuk 1x booking.',
+          'Tag 3 temanmu di kolom komentar feed Instagram @alviero.selfstudio.',
+          'Share di Instagram kamu (story/feed/reels) & tag @alviero.selfstudio, lalu like minimal 1 postingan kami.',
+          'Simpan nomor WhatsApp Alviero Studio di kontak HP kamu.',
+          'Konfirmasi ke admin WhatsApp setelah memenuhi syarat & ketentuan untuk klaim all file softfile Google Drive.',
+          'Bonus: Free cetak 1 lembar polaroid tambahan jika memberi rating bintang 5 dan ulasan positif di Google Maps Alviero Studio Foto!'
+        ].join('\n');
+        toggle.checked = true;
+      } else if (kind === 'wisuda') {
+        textarea.value = [
+          'Wajib konfirmasi jadwal sesi foto minimal H-2 sebelum hari wisuda.',
+          'Maksimal 1 kostum toga wisuda utama per sesi (kostum dibawa sendiri oleh klien).',
+          'Bebas membawa properti wisuda pribadi (bunga, selempang, boneka, balon).',
+          'Keluarga atau pendamping maksimal sesuai kapasitas paket (kelebihan orang dikenakan biaya add-on tambahan).',
+          'Pengambilan seluruh softfile original beresolusi tinggi melalui link Google Drive resmi Alviero Studio.'
+        ].join('\n');
+        toggle.checked = true;
+      } else if (kind === 'clear') {
+        textarea.value = '';
+        toggle.checked = false;
+      }
+    }
+
+    function previewPackageTerms(idx) {
+      if (!appConfig || !appConfig.studioPackages || !appConfig.studioPackages[idx]) return;
+      const pkg = appConfig.studioPackages[idx];
+      const terms = pkg.terms || (Array.isArray(pkg.snk) ? pkg.snk.join('\n') : (pkg.snk || ''));
+      if (!terms) {
+        alert('Paket ' + (pkg.name || '') + ' belum memiliki Syarat & Ketentuan.');
+        return;
+      }
+      alert('📋 SYARAT & KETENTUAN PAKET ' + (pkg.name || '').toUpperCase() + ':\n\n' + terms);
+    }
+
     function openAddIndoorPackageModal() {
       document.getElementById('indoorEditIndex').value = '-1';
       document.getElementById('indoorModalTitle').textContent = 'Tambah Paket Studio Baru';
@@ -8352,6 +8425,8 @@
       document.getElementById('indoorPriceInput').value = '';
       document.getElementById('indoorPriceUnitInput').value = '';
       document.getElementById('indoorNoteInput').value = '';
+      if (document.getElementById('indoorTermsInput')) document.getElementById('indoorTermsInput').value = '';
+      if (document.getElementById('indoorTermsActiveToggle')) document.getElementById('indoorTermsActiveToggle').checked = false;
       setPackageImagePreview('', 1);
       setPackageImagePreview('', 2);
 
@@ -8388,6 +8463,9 @@
       document.getElementById('indoorPriceInput').value = pkg.price || '';
       document.getElementById('indoorPriceUnitInput').value = pkg.priceUnit || 'per sesi';
       document.getElementById('indoorNoteInput').value = pkg.note || '';
+      const existingTerms = pkg.terms || (Array.isArray(pkg.snk) ? pkg.snk.join('\n') : (pkg.snk || ''));
+      if (document.getElementById('indoorTermsInput')) document.getElementById('indoorTermsInput').value = existingTerms;
+      if (document.getElementById('indoorTermsActiveToggle')) document.getElementById('indoorTermsActiveToggle').checked = pkg.hasTerms !== false && Boolean(existingTerms);
       const pImages = Array.isArray(pkg.imageUrls) && pkg.imageUrls.length > 0 ? pkg.imageUrls : (pkg.imageUrl ? [pkg.imageUrl] : []);
       setPackageImagePreview(pImages[0] || '', 1);
       setPackageImagePreview(pImages[1] || '', 2);
@@ -8470,6 +8548,8 @@
         facilities: validFacilities,
         specificAddOnIds: specificAddOnIds,
         note: document.getElementById('indoorNoteInput').value.trim(),
+        terms: (document.getElementById('indoorTermsInput') ? document.getElementById('indoorTermsInput').value.trim() : ''),
+        hasTerms: (document.getElementById('indoorTermsActiveToggle') ? document.getElementById('indoorTermsActiveToggle').checked : false),
         imageUrl: (document.getElementById('indoorImageUrlInput1') ? document.getElementById('indoorImageUrlInput1').value.trim() : (document.getElementById('indoorImageUrlInput') ? document.getElementById('indoorImageUrlInput').value.trim() : '')),
         imageUrls: [
           (document.getElementById('indoorImageUrlInput1') ? document.getElementById('indoorImageUrlInput1').value.trim() : ''),

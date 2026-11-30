@@ -532,6 +532,32 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   const [selectedGridFilter, setSelectedGridFilter] = useState<'all' | 'grid-1' | 'grid-3' | 'grid-4' | 'grid-6'>('all');
   const [selectedKebayaFilter, setSelectedKebayaFilter] = useState<'all' | 'adat' | 'modern' | 'gaun'>('all');
   const [isSizeChartOpen, setIsSizeChartOpen] = useState<boolean>(false);
+  const [activeSnkModalPkg, setActiveSnkModalPkg] = useState<any | null>(null);
+
+  const openSnkModal = (pkg: any, rawTerms?: string) => {
+    const termsText = rawTerms || pkg.terms || (Array.isArray(pkg.snk) ? pkg.snk.join('\n') : (pkg.snk || ''));
+    let list: string[] = [];
+    if (termsText && typeof termsText === 'string') {
+      list = termsText
+        .split(/\r?\n|;(?!\w)/)
+        .map((s: string) => s.replace(/^[-•*]\s*/, '').trim())
+        .filter((s: string) => s.length > 0);
+    }
+    if (list.length === 0) {
+      list = [
+        'Follow salah satu akun Instagram kami (@alviero.selfstudio, @alvierostudiofoto, @alviero.graduation, atau @alvierowedding) — 1 akun untuk 1x booking.',
+        'Tag 3 temanmu di kolom komentar feed Instagram @alviero.selfstudio.',
+        'Share di Instagram kamu (story/feed/reels) & tag @alviero.selfstudio, lalu like minimal 1 postingan kami.',
+        'Simpan nomor WhatsApp Alviero Studio di kontak HP kamu.',
+        'Konfirmasi ke admin WhatsApp setelah memenuhi syarat & ketentuan untuk klaim all file softfile Google Drive.',
+        'Bonus: Free cetak 1 lembar polaroid tambahan jika memberi rating bintang 5 dan ulasan positif di Google Maps Alviero Studio Foto!'
+      ];
+    }
+    setActiveSnkModalPkg({
+      ...pkg,
+      termsList: list
+    });
+  };
 
   // Koleksi Kebaya & Gaun Dinamis dari Dashboard MUA Vendors
   const dynamicKebayas = useMemo(() => {
@@ -1862,6 +1888,23 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           ? 'bg-[#FAF0E6] text-[#8A5A36] border-[#EAD5C3]'
           : 'bg-[#F0F4F8] text-[#2C4A6F] border-[#D5E1ED]';
 
+    const rawTerms = pkg.terms || (Array.isArray(pkg.snk) ? pkg.snk.join('\n') : (pkg.snk || ''));
+    const isSpecialCategory = (pkg.subtitle && pkg.subtitle.toLowerCase().includes('spesial')) || (pkg.id && pkg.id.includes('special'));
+    const hasTerms = Boolean(
+      (rawTerms && rawTerms.trim()) ||
+      (pkg.hasTerms === true) ||
+      (isSpecialCategory && pkg.hasTerms !== false)
+    );
+
+    // Bersihkan fasilitas agar tidak ada teks panjang S&K / Instagram yang merusak grid
+    const cleanFacilities = Array.isArray(pkg.facilities) && pkg.facilities.length > 0
+      ? pkg.facilities.filter((fac: any) => {
+          const lbl = (fac.label || '').toLowerCase();
+          const txt = (fac.text || '').toLowerCase();
+          return !lbl.includes('s&k') && !lbl.includes('syarat') && !txt.startsWith('- follow') && !txt.startsWith('- tag');
+        })
+      : null;
+
     return (
       <div
         key={pkg.id || idx}
@@ -1869,7 +1912,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
       >
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-bold text-[#8A7D71] uppercase tracking-wider font-century">
                 {pkg.subtitle || pkg.tag || `Paket ${idx + 1}`}
               </span>
@@ -1878,6 +1921,20 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   {idx === 0 ? <Star className="w-3 h-3 fill-current" /> : idx === 1 ? <Sparkles className="w-3 h-3" /> : <Users className="w-3 h-3" />}
                   {pkg.badge}
                 </span>
+              )}
+              {hasTerms && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openSnkModal(pkg, rawTerms);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF0E6] text-[#8A5A36] border border-[#EAD5C3] hover:bg-[#F2E4D4] active:scale-95 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                  title="Klik untuk membuka Syarat & Ketentuan lengkap paket ini"
+                >
+                  <FileText className="w-3 h-3" />
+                  <span>S&K Berlaku</span>
+                </button>
               )}
             </div>
             <h4 className="text-2xl sm:text-3xl font-serif font-black text-[#2A2A2A] tracking-tight mt-0.5">
@@ -1901,8 +1958,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
         {/* Dynamic Specification Badges Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 font-century text-xs">
-          {Array.isArray(pkg.facilities) && pkg.facilities.length > 0 ? (
-            pkg.facilities.map((fac: any, fIdx: number) => (
+          {cleanFacilities && cleanFacilities.length > 0 ? (
+            cleanFacilities.map((fac: any, fIdx: number) => (
               <div key={fIdx} className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-start sm:items-center gap-2 hover:border-[#A9BCA7] transition-colors">
                 <span className="text-base shrink-0 leading-none">{fac.icon || '✨'}</span>
                 <div className="min-w-0 flex-1">
@@ -1965,16 +2022,48 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#F2E9E4]">
-          <span className="text-[11px] text-slate-500 font-century italic">
-            {pkg.note || defaultNote}
-          </span>
-          <button
-            onClick={() => onSelectPackageForBooking(pkg.id)}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#2A2A2A] hover:bg-[#1A1A1A] active:bg-black text-[#FDFBF7] font-bold text-xs tracking-wider uppercase shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
-          >
-            <span>Pilih Paket Ini</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <span className="text-[11px] text-slate-500 font-century italic">
+              {hasTerms
+                ? '*Wajib memenuhi Syarat & Ketentuan (S&K)'
+                : (pkg.note || defaultNote)}
+            </span>
+            {hasTerms && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openSnkModal(pkg, rawTerms);
+                }}
+                className="text-[11px] text-[#3D6345] hover:text-[#27402c] bg-[#EBF2EA] hover:bg-[#DEEBDC] border border-[#CDE0CB] font-bold font-century px-2 py-0.5 rounded-md cursor-pointer inline-flex items-center gap-1 transition-colors"
+              >
+                <span>Lihat S&K Lengkap ↗</span>
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            {hasTerms && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openSnkModal(pkg, rawTerms);
+                }}
+                className="px-3.5 py-2.5 rounded-full border border-[#D5C7BC] bg-[#FAF8F5] hover:bg-[#F2EBE3] text-[#3A3A3A] font-bold text-xs tracking-wider uppercase shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+                title="Lihat Syarat & Ketentuan lengkap paket ini"
+              >
+                <FileText className="w-3.5 h-3.5 text-[#8A5A36]" />
+                <span>S&K</span>
+              </button>
+            )}
+            <button
+              onClick={() => onSelectPackageForBooking(pkg.id)}
+              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[#2A2A2A] hover:bg-[#1A1A1A] active:bg-black text-[#FDFBF7] font-bold text-xs tracking-wider uppercase shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+            >
+              <span>Pilih Paket Ini</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -5579,6 +5668,107 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           </div>
         );
       })()}
+
+      {/* MODAL INTERAKTIF: SYARAT & KETENTUAN (S&K) PAKET */}
+      {activeSnkModalPkg && (
+        <div
+          className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
+          onClick={() => setActiveSnkModalPkg(null)}
+        >
+          <div
+            className="bg-[#FDFBF7] border border-[#E8DDD6] rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden relative my-auto text-left animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal */}
+            <div className="bg-[#FAF8F5] border-b border-[#E8DDD6] px-5 sm:px-7 py-4 sm:py-5 flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF0E6] text-[#8A5A36] border border-[#EAD5C3]">
+                  <span>📋</span>
+                  <span>Syarat & Ketentuan Resmi</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-serif font-black text-[#2A2A2A] tracking-tight">
+                  {activeSnkModalPkg.name}
+                </h3>
+                <p className="text-xs text-stone-500 font-century">
+                  {activeSnkModalPkg.subtitle || 'Ketentuan Promo & Pemesanan Studio'} • <strong className="text-[#2A2A2A]">{activeSnkModalPkg.price}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSnkModalPkg(null)}
+                className="w-8 h-8 rounded-full bg-white hover:bg-stone-100 border border-[#E8DDD6] flex items-center justify-center text-stone-500 hover:text-black transition-colors cursor-pointer shrink-0 shadow-2xs"
+                aria-label="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Body Modal */}
+            <div className="p-5 sm:p-7 space-y-4 max-h-[68vh] overflow-y-auto">
+              <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-3.5 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#EBF2EA] text-[#3D6345] flex items-center justify-center text-lg shrink-0 border border-[#CDE0CB]">
+                  🎁
+                </div>
+                <div className="text-xs font-century text-[#3A3A3A] leading-relaxed">
+                  <span className="font-bold text-[#2A2A2A] block">Ketentuan Pemesanan Promo</span>
+                  Pastikan Anda telah memenuhi seluruh poin persyaratan di bawah ini untuk mengklaim paket istimewa ini:
+                </div>
+              </div>
+
+              <div className="space-y-2.5 font-century">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block font-serif">
+                  Daftar Ketentuan ({activeSnkModalPkg.termsList?.length || 0} Poin):
+                </label>
+                <div className="space-y-2">
+                  {activeSnkModalPkg.termsList?.map((termItem: string, tIdx: number) => (
+                    <div
+                      key={tIdx}
+                      className="bg-white border border-[#EFE5DC] hover:border-[#A9BCA7] rounded-xl p-3 sm:p-3.5 flex items-start gap-3 transition-colors shadow-2xs"
+                    >
+                      <div className="w-6 h-6 rounded-full bg-[#EBF2EA] text-[#3D6345] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-[#CDE0CB]">
+                        {tIdx + 1}
+                      </div>
+                      <div className="text-xs sm:text-[13px] text-[#2A2A2A] leading-relaxed flex-1 font-medium">
+                        {termItem}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-[#F2F7F1] border border-[#CDE0CB] rounded-xl p-3 text-[11px] text-[#2D452B] font-century flex items-center gap-2">
+                <span className="text-sm shrink-0">💡</span>
+                <span>
+                  Tunjukkan bukti tangkapan layar (screenshot) saat konfirmasi WhatsApp kepada admin studio Alviero untuk klaim seluruh file softfile.
+                </span>
+              </div>
+            </div>
+
+            {/* Footer Modal */}
+            <div className="bg-[#FAF8F5] border-t border-[#E8DDD6] px-5 sm:px-7 py-3.5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+              <button
+                type="button"
+                onClick={() => setActiveSnkModalPkg(null)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-[#D5C7BC] bg-white hover:bg-stone-50 text-[#3A3A3A] font-bold text-xs font-century transition-all cursor-pointer shadow-2xs"
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const pkgId = activeSnkModalPkg.id;
+                  setActiveSnkModalPkg(null);
+                  onSelectPackageForBooking(pkgId);
+                }}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#2A2A2A] hover:bg-[#1A1A1A] active:bg-black text-[#FDFBF7] font-bold text-xs font-century tracking-wider uppercase shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+              >
+                <span>Saya Mengerti & Pilih Paket Ini</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
