@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T11:45:35.527Z",
+  "lastUpdated": "2026-11-30T11:46:07.917Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -137,6 +137,28 @@
       ]
     },
     {
+      "id": "putih-list",
+      "name": "List White Panel",
+      "category": "solid-color",
+      "hex": "#F5F5F5",
+      "colorClass": "bg-white",
+      "description": "Latar putih dengan aksen list untuk hasil foto minimalis dan rapi.",
+      "previewImage": "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
+      "applicableTo": [
+        "pro-studio"
+      ],
+      "applicableBranches": [
+        "cabang-1"
+      ],
+      "active": true,
+      "_origIndex": 4,
+      "previewImages": [
+        "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
+        "/images/backgrounds/bg_list_white_panel_foto2_1795943629990_1795943630385.jpg",
+        "/images/backgrounds/bg_list_white_panel_foto3_1795943632689_1795943633111.jpg"
+      ]
+    },
+    {
       "id": "bg-1796037513782",
       "name": "Limbo",
       "category": "solid-color",
@@ -155,29 +177,7 @@
         "pro-studio"
       ],
       "active": true,
-      "_origIndex": 4
-    },
-    {
-      "id": "putih-list",
-      "name": "List White Panel",
-      "category": "solid-color",
-      "hex": "#F5F5F5",
-      "colorClass": "bg-white",
-      "description": "Latar putih dengan aksen list untuk hasil foto minimalis dan rapi.",
-      "previewImage": "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
-      "applicableTo": [
-        "pro-studio"
-      ],
-      "applicableBranches": [
-        "cabang-1"
-      ],
-      "active": true,
-      "_origIndex": 5,
-      "previewImages": [
-        "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
-        "/images/backgrounds/bg_list_white_panel_foto2_1795943629990_1795943630385.jpg",
-        "/images/backgrounds/bg_list_white_panel_foto3_1795943632689_1795943633111.jpg"
-      ]
+      "_origIndex": 5
     },
     {
       "id": "c1-self-polos-putih",
