@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T02:22:42.165Z",
+  "lastUpdated": "2026-11-30T06:53:45.926Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4300,19 +4300,19 @@
           "text": "All File via Google Drive"
         }
       ],
-      "note": "*Fitur interaktif terlengkap dengan amplop digital / cashless gift",
-      "imageUrl": "",
-      "imageUrls": [],
-      "_origIndex": 42,
       "specificAddOnIds": [
         "undangan-edit",
-        "undangan-makeup",
         "undangan-extra-bg",
-        "undangan-kostum",
-        "undangan-spotlight",
         "undangan-color-spotlight",
-        "undangan-extra-time"
-      ]
+        "undangan-extra-time",
+        "undangan-kostum",
+        "undangan-makeup",
+        "undangan-spotlight"
+      ],
+      "note": "",
+      "imageUrl": "",
+      "imageUrls": [],
+      "_origIndex": 42
     },
     {
       "id": "family-1793957045916",
@@ -6872,7 +6872,7 @@
       "name": "Cetak Lab Uk 4R",
       "price": 5000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 4R (10.2 x 15.2 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 4R (10.2 cm x 15.2 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6887,7 +6887,7 @@
       "name": "Cetak Lab Uk 5R",
       "price": 8000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 5R (12.7 x 17.8 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 5R (12.7 cm x 17.8 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6902,7 +6902,7 @@
       "name": "Cetak Lab Uk 6R",
       "price": 9000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 6R (15.2 x 20.3 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 6R (15.2 cm x 20.3 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6917,7 +6917,7 @@
       "name": "Cetak Lab Uk 10Rs",
       "price": 16000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 10Rs (20.3 x 30.5 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 10Rs (20.3 cm x 30.5 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6932,7 +6932,7 @@
       "name": "Cetak Lab Uk 12Rs",
       "price": 52000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 12Rs (30 x 45 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 12Rs (30.5 cm x 45 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6947,7 +6947,7 @@
       "name": "Cetak Lab Uk 16Rs",
       "price": 102000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 16Rs (40 x 60 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 16Rs (40 cm x 60 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6962,7 +6962,7 @@
       "name": "Cetak Lab Uk 20Rs",
       "price": 137000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 20Rs (50 x 75 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 20Rs (50 cm x 75 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6977,7 +6977,7 @@
       "name": "Cetak Lab Uk 24Rs",
       "price": 172000,
       "unit": "foto",
-      "description": "Cetak foto ukuran 24Rs (60 x 90 cm) kertas foto lab premium.",
+      "description": "Cetak foto lab ukuran 24Rs (60 cm x 90 cm) kertas Glossy Lab premium.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -6992,7 +6992,7 @@
       "name": "Bingkai Uk 4R",
       "price": 17000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 4R.",
+      "description": "Bingkai pigura minimalis modern ukuran 4R (13 X 18 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7007,7 +7007,7 @@
       "name": "Bingkai Uk 5R",
       "price": 35000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 5R.",
+      "description": "Bingkai pigura minimalis modern ukuran 5R (22 X 17 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7022,7 +7022,7 @@
       "name": "Bingkai Uk 6R",
       "price": 35000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 6R.",
+      "description": "Bingkai pigura minimalis modern ukuran 6R (19 X 24 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7037,7 +7037,7 @@
       "name": "Bingkai Uk 10Rs",
       "price": 35000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 10Rs.",
+      "description": "Bingkai pigura minimalis modern ukuran 10Rs (29,2 X 39,2 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7052,7 +7052,7 @@
       "name": "Bingkai Uk 10Rs Press",
       "price": 35000,
       "unit": "bingkai",
-      "description": "Bingkai pigura model press minimalis modern ukuran 10Rs.",
+      "description": "Bingkai pigura minimalis modern ukuran 10Rs Press (23,7 X 33,7 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7067,7 +7067,7 @@
       "name": "Bingkai Uk 12Rs",
       "price": 50000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 12Rs.",
+      "description": "Bingkai pigura minimalis modern ukuran 12Rs (38 X 53 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7082,7 +7082,7 @@
       "name": "Bingkai Uk 12Rs Press",
       "price": 35000,
       "unit": "bingkai",
-      "description": "Bingkai pigura model press minimalis modern ukuran 12Rs.",
+      "description": "Bingkai pigura minimalis modern ukuran 12Rs Press (33,5 X 48,5 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7097,7 +7097,7 @@
       "name": "Bingkai Uk 16Rs",
       "price": 145000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 16Rs.",
+      "description": "Bingkai pigura bingkai dinding eksklusif ukuran 16Rs (52 X 72 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7112,7 +7112,7 @@
       "name": "Bingkai Uk 20Rs",
       "price": 175000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 20Rs.",
+      "description": "Bingkai pigura bingkai dinding jumbo ukuran 20Rs (63 X 88 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7127,7 +7127,7 @@
       "name": "Bingkai Uk 24Rs",
       "price": 230000,
       "unit": "bingkai",
-      "description": "Bingkai pigura minimalis ukuran 24Rs.",
+      "description": "Bingkai pigura bingkai dinding masterpiece ukuran 24Rs (90 X 120 CM).",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7142,7 +7142,7 @@
       "name": "Paket Cetak + Bingkai 10Rs",
       "price": 50000,
       "unit": "paket",
-      "description": "Bundling hemat Cetak Lab 10Rs + Bingkai Minimalis 10Rs.",
+      "description": "Paket hemat lengkap: 1x Cetak Lab 10Rs + 1x Bingkai Minimalis 10Rs siap pajang.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -7157,7 +7157,7 @@
       "name": "Paket Cetak + Bingkai 12Rs",
       "price": 100000,
       "unit": "paket",
-      "description": "Bundling hemat Cetak Lab 12Rs + Bingkai Minimalis 12Rs.",
+      "description": "Paket hemat lengkap: 1x Cetak Lab 12Rs + 1x Bingkai Minimalis 12Rs siap pajang.",
       "category": "frame",
       "applicableCategories": [
         "all"
@@ -8070,7 +8070,7 @@
     {
       "id": "passfoto-print-3x3",
       "name": "Cetak 3x3 6 Foto",
-      "price": 9000,
+      "price": 8000,
       "unit": "paket (6 foto)",
       "description": "Cetak pas foto ukuran 3×3 cm sebanyak 6 lembar.",
       "category": "pass-foto",
@@ -8085,7 +8085,7 @@
     {
       "id": "passfoto-print-2x3",
       "name": "Cetak 2x3 6 Foto",
-      "price": 9000,
+      "price": 8000,
       "unit": "paket (6 foto)",
       "description": "Cetak pas foto ukuran 2×3 cm sebanyak 6 lembar.",
       "category": "pass-foto",
@@ -8100,7 +8100,7 @@
     {
       "id": "passfoto-print-3x4",
       "name": "Cetak 3x4 6 Foto",
-      "price": 9000,
+      "price": 8000,
       "unit": "paket (6 foto)",
       "description": "Cetak pas foto ukuran 3×4 cm sebanyak 6 lembar.",
       "category": "pass-foto",
@@ -8115,7 +8115,7 @@
     {
       "id": "passfoto-print-4x6",
       "name": "Cetak 4x6 4 Foto",
-      "price": 9000,
+      "price": 8000,
       "unit": "paket (4 foto)",
       "description": "Cetak pas foto ukuran 4×6 cm sebanyak 4 lembar.",
       "category": "pass-foto",
