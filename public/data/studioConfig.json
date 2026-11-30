@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-29T19:23:17.398Z",
+  "lastUpdated": "2026-11-30T01:48:07.491Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3307,11 +3307,11 @@
       "originalPrice": "300K",
       "price": "200K",
       "priceUnit": "per orang",
-      "duration": "20 Menit Sesi Foto",
+      "duration": "25 Menit Sesi Foto",
       "background": "1 Background Studio",
       "people": "1 Orang (Personal Portrait)",
-      "edit": "Edit 5 Foto High-Res",
-      "print": "Cetak 1 Uk 10Rs / 2 Uk 4R",
+      "edit": "Edit 6 Foto High-Res",
+      "print": "Cetak 1 Uk 10Rs / 3 Uk 4R",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
@@ -3322,7 +3322,7 @@
         {
           "icon": "⏰",
           "label": "Durasi Foto",
-          "text": "20 Menit Sesi Foto"
+          "text": "25 Menit Sesi Foto"
         },
         {
           "icon": "✨",
@@ -3332,12 +3332,12 @@
         {
           "icon": "✏️",
           "label": "Jatah Edit Foto",
-          "text": "Edit 5 Foto High-Res"
+          "text": "Edit 6 Foto High-Res"
         },
         {
           "icon": "🖼️",
           "label": "Jatah Cetak Foto",
-          "text": "Cetak 1 Uk 10Rs / 2 Uk 4R"
+          "text": "Cetak 1 Uk 10Rs / 3 Uk 4R"
         },
         {
           "icon": "📁",
@@ -3365,14 +3365,14 @@
       "subtitle": "Personal 2",
       "badge": "Premium",
       "name": "Opulent Shot",
-      "originalPrice": "",
-      "price": "250K",
+      "originalPrice": "350K",
+      "price": "315K",
       "priceUnit": "per orang",
-      "duration": "35 Menit Sesi Foto",
+      "duration": "40 Menit Sesi Foto",
       "background": "2 Background Studio",
       "people": "1 Orang (Personal Studio)",
       "edit": "Edit 8 Foto High-Res",
-      "print": "Cetak 2 Uk 10Rs / 4 Uk 4R",
+      "print": "Cetak 2 Uk 10Rs / 6 Uk 4R",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
@@ -3383,7 +3383,7 @@
         {
           "icon": "⏰",
           "label": "Durasi Foto",
-          "text": "35 Menit Sesi Foto"
+          "text": "40 Menit Sesi Foto"
         },
         {
           "icon": "✨",
@@ -3398,7 +3398,7 @@
         {
           "icon": "🖼️",
           "label": "Jatah Cetak Foto",
-          "text": "Cetak 2 Uk 10Rs / 4 Uk 4R"
+          "text": "Cetak 2 Uk 10Rs / 6 Uk 4R"
         },
         {
           "icon": "📁",
@@ -3408,7 +3408,7 @@
         {
           "icon": "👗",
           "label": "Ganti Kostum",
-          "text": "Maksimal 2 Kostum"
+          "text": "Maksimal 1 Kostum"
         }
       ],
       "note": "*Dua konsep gaya berbeda dengan arahan lighting profesional",

@@ -667,8 +667,8 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 1,
     "includedPrints": "Cetak Uk 4R 4 Foto ATAU 10Rs 1 Foto",
     "softFilesIncluded": true,
-    "price": 250000,
-    "originalPrice": 300000,
+    "price": 315000,
+    "originalPrice": 350000,
     "description": "Unlimited Foto Maks 25 Menit, 2 Background Edit 6 Foto, Allfile Via google Drive, Maks 2 Outfit (+ 6 Menit untuk ganti kostum), Cetak Uk 4R 4 Foto Atau 10Rs 1 Foto.",
     "highlights": [
       "Unlimited Foto Maks 25 Menit",
