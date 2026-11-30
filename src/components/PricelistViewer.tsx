@@ -2846,15 +2846,30 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                                               /* KARTU FOTO DESAIN STRIP KUSTOM DARI ADMIN (FOTO UPLOAD / CANVA) */
                                               <div
                                                 style={{ backgroundColor: item.cardBg || '#FFFFFF' }}
-                                                className="w-full p-2 pb-3 rounded-lg shadow-md border border-black/10 flex flex-col items-center space-y-1.5 transition-transform duration-300 group-hover:scale-103 group-hover:shadow-xl overflow-hidden cursor-pointer bg-white"
+                                                onClick={() => {
+                                                  setActiveModalPhoto({
+                                                    id: item.id || `grid-preview-${itIdx}`,
+                                                    title: `Contoh Cetak: ${item.code || item.title}`,
+                                                    category: 'self-studio',
+                                                    packageName: gl.title || 'Self Studio Grid Cetak',
+                                                    imageUrl: item.previewImage,
+                                                    description: item.title || `Format cetak ${gl.formatBadge || 'Photo Strip'} siap bawa pulang`,
+                                                    conceptNote: `Ukuran & Desain Grid Cetak Alviero Studio`
+                                                  } as any);
+                                                }}
+                                                className="w-full p-2 pb-3 rounded-lg shadow-md border border-black/10 flex flex-col items-center space-y-1.5 transition-transform duration-300 group-hover:scale-103 group-hover:shadow-xl overflow-hidden cursor-pointer bg-white relative"
+                                                title="Klik untuk memperbesar contoh hasil cetak"
                                               >
-                                                <div className="w-full rounded overflow-hidden bg-slate-100 flex items-center justify-center">
+                                                <div className="w-full rounded overflow-hidden bg-slate-100 flex items-center justify-center relative group/zoom">
                                                   <img
                                                     src={item.previewImage}
                                                     alt={item.title || item.code}
                                                     className="w-full h-auto object-contain transition-transform duration-300 group-hover:scale-105"
                                                     loading="lazy"
                                                   />
+                                                  <div className="absolute top-1 right-1 w-6 h-6 rounded-full bg-white/90 shadow-sm flex items-center justify-center opacity-0 group-hover/zoom:opacity-100 transition-opacity">
+                                                    <ZoomIn className="w-3.5 h-3.5 text-slate-700" />
+                                                  </div>
                                                 </div>
                                               </div>
                                             ) : (
