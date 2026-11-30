@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T12:39:50.015Z",
+  "lastUpdated": "2026-11-30T13:01:09.300Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -6228,24 +6228,6 @@
       "_userCustomized": false
     },
     {
-      "id": "showcase-pkg-sewa-studio-hourly-1-1",
-      "packageId": "sewa-studio-hourly-1",
-      "photoIndex": 0,
-      "source": "package",
-      "packageName": "Sewa Studio Hourly",
-      "branchId": "all",
-      "src": "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg",
-      "imageUrl": "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg",
-      "image": "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg",
-      "title": "Sewa Studio Hourly (Sewa Studio 1)",
-      "subtitle": "Sesi Sewa studio • Foto Pemotretan Asli Klien",
-      "caption": "Sewa Studio Hourly (Sewa Studio 1)",
-      "tag": "HASIL FOTO SEWA STUDIO",
-      "badge": "HASIL FOTO SEWA STUDIO",
-      "active": true,
-      "_userCustomized": false
-    },
-    {
       "id": "showcase-pkg-family-1793957045916-1",
       "packageId": "family-1793957045916",
       "photoIndex": 0,
@@ -6278,24 +6260,6 @@
       "caption": "Family Group 1 (FamilyGroup1) — Foto 2",
       "tag": "HASIL FOTO FAMILY",
       "badge": "HASIL FOTO FAMILY",
-      "active": true,
-      "_userCustomized": false
-    },
-    {
-      "id": "showcase-pkg-sewa-studio-hourly-2-1",
-      "packageId": "sewa-studio-hourly-2",
-      "photoIndex": 0,
-      "source": "package",
-      "packageName": "Sewa Studio Hourly 2",
-      "branchId": "all",
-      "src": "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg",
-      "imageUrl": "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg",
-      "image": "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg",
-      "title": "Sewa Studio Hourly 2 (Sewa Studio 2)",
-      "subtitle": "Sesi Sewa studio • Foto Pemotretan Asli Klien",
-      "caption": "Sewa Studio Hourly 2 (Sewa Studio 2)",
-      "tag": "HASIL FOTO SEWA STUDIO",
-      "badge": "HASIL FOTO SEWA STUDIO",
       "active": true,
       "_userCustomized": false
     },
@@ -10896,5 +10860,9 @@
     "branch2Rating": "5.0",
     "branch2ReviewCount": "Google Review",
     "branch2ReviewUrl": "https://maps.app.goo.gl/W4Jojd1B9TBZxWWP9"
-  }
+  },
+  "showcaseExcludedUrls": [
+    "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg",
+    "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg"
+  ]
 }

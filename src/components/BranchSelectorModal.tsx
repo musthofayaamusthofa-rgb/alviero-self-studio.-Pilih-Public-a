@@ -917,8 +917,11 @@ export const StudioTourAndEducationShowcase: React.FC<{
   const studioConfig = useStudioConfig();
   const [currentSlideIdx, setCurrentSlideIdx] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
+  const previewTouchStartX = useRef<number | null>(null);
+  const previewTouchEndX = useRef<number | null>(null);
 
   const showcaseSlides = useMemo(() => {
     const customShowcase = ((studioConfig as any)?.showcaseImages as any[]);
@@ -940,16 +943,16 @@ export const StudioTourAndEducationShowcase: React.FC<{
   const safeSlideIdx = Math.min(currentSlideIdx, Math.max(0, showcaseSlides.length - 1));
   const activeSlide = showcaseSlides[safeSlideIdx] || showcaseSlides[0];
 
-  // Auto-scroll bergulir otomatis setiap 3.8 detik
+  // Auto-scroll bergulir otomatis setiap 3.8 detik (dijeda jika preview sedang terbuka)
   useEffect(() => {
-    if (isPaused || showcaseSlides.length <= 1) return;
+    if (isPaused || isPreviewOpen || showcaseSlides.length <= 1) return;
 
     const interval = setInterval(() => {
       setCurrentSlideIdx((prev) => (prev + 1) % showcaseSlides.length);
     }, 3800);
 
     return () => clearInterval(interval);
-  }, [isPaused, showcaseSlides.length]);
+  }, [isPaused, isPreviewOpen, showcaseSlides.length]);
 
   const handleNextSlide = () => {
     setCurrentSlideIdx((prev) => (prev + 1) % showcaseSlides.length);
@@ -976,6 +979,54 @@ export const StudioTourAndEducationShowcase: React.FC<{
     touchEndX.current = null;
   };
 
+  // Keyboard navigation untuk Modal Preview Lightbox (ESC, Panah Kiri, Panah Kanan)
+  useEffect(() => {
+    if (!isPreviewOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsPreviewOpen(false);
+      } else if (e.key === 'ArrowLeft') {
+        handlePrevSlide();
+      } else if (e.key === 'ArrowRight') {
+        handleNextSlide();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPreviewOpen, showcaseSlides.length]);
+
+  // Kunci scroll body saat Modal Preview Lightbox terbuka
+  useEffect(() => {
+    if (isPreviewOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isPreviewOpen]);
+
+  // Touch swipe untuk Modal Preview Lightbox di smartphone
+  const handlePreviewTouchStart = (e: React.TouchEvent) => {
+    previewTouchStartX.current = e.targetTouches[0].clientX;
+  };
+
+  const handlePreviewTouchMove = (e: React.TouchEvent) => {
+    previewTouchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handlePreviewTouchEnd = () => {
+    if (!previewTouchStartX.current || !previewTouchEndX.current) return;
+    const diff = previewTouchStartX.current - previewTouchEndX.current;
+    if (showcaseSlides.length > 1) {
+      if (diff > 40) handleNextSlide();
+      if (diff < -40) handlePrevSlide();
+    }
+    previewTouchStartX.current = null;
+    previewTouchEndX.current = null;
+  };
+
   return (
     <div className="space-y-6 pt-6 pb-2 border-t border-[#E8DDD6]">
       {/* Editorial Luxury Studio Header */}
@@ -995,28 +1046,40 @@ export const StudioTourAndEducationShowcase: React.FC<{
       {/* Main Cinematic Visual Stage */}
       <div className="max-w-6xl mx-auto">
         <div
-          className="relative w-full h-84 sm:h-96 md:h-[480px] lg:h-[560px] bg-[#222222] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8DDD6] group flex flex-col justify-between shadow-xl select-none"
+          className="relative w-full h-84 sm:h-96 md:h-[480px] lg:h-[560px] bg-[#222222] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8DDD6] group flex flex-col justify-between shadow-xl select-none cursor-pointer"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
+          onClick={() => setIsPreviewOpen(true)}
+          role="button"
+          tabIndex={0}
+          title="Klik foto untuk melihat dalam ukuran penuh (Preview Lightbox)"
+          aria-label="Klik foto untuk melihat preview ukuran penuh"
         >
           <img
             key={currentSlideIdx}
             src={activeSlide.src || (activeSlide as any).imageUrl || (activeSlide as any).image}
             alt={activeSlide.caption || (activeSlide as any).title}
-            className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-102"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-103"
           />
 
           {/* Subtle Ambient Shadow */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none" />
 
-          {/* Top Floating Glassmorphism Tag */}
-          <div className="relative top-4 left-4 z-10 pointer-events-none flex items-center gap-2">
+          {/* Top Floating Glassmorphism Tag & Preview Action Pill */}
+          <div className="relative top-4 inset-x-4 z-10 pointer-events-none flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-widest text-[#2A2A2A] uppercase bg-[#FDFBF7]/95 px-3.5 py-1.5 rounded-full border border-[#E8DDD6] backdrop-blur-md shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-[#6E856C]" />
               {activeSlide.tag || (activeSlide as any).badge || 'STUDIO SHOWCASE'}
+            </span>
+
+            {/* Click to Preview Indicator Badge */}
+            <span className="inline-flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider text-white uppercase bg-black/60 group-hover:bg-black/85 px-3 sm:px-3.5 py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-md transition-all duration-300 group-hover:scale-105">
+              <ZoomIn className="w-3.5 h-3.5 text-[#A9BCA7]" />
+              <span className="hidden xs:inline sm:inline">Klik untuk Preview</span>
+              <span className="xs:hidden sm:hidden">Preview</span>
             </span>
           </div>
 
@@ -1032,13 +1095,19 @@ export const StudioTourAndEducationShowcase: React.FC<{
           )}
 
           {/* Minimalist Bottom Pagination Dots / Counter */}
-          <div className="absolute bottom-4 inset-x-0 z-20 flex items-center justify-center gap-2 pointer-events-auto">
+          <div
+            className="absolute bottom-4 inset-x-0 z-20 flex items-center justify-center gap-2 pointer-events-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             {showcaseSlides.length <= 15 ? (
               showcaseSlides.map((_: any, idx: number) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => setCurrentSlideIdx(idx)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentSlideIdx(idx);
+                  }}
                   aria-label={`Slide ${idx + 1}`}
                   className={`transition-all rounded-full cursor-pointer ${currentSlideIdx === idx
                     ? 'w-8 h-1.5 bg-[#A9BCA7] shadow-sm'
@@ -1058,7 +1127,10 @@ export const StudioTourAndEducationShowcase: React.FC<{
           {/* Floating Navigation Controls */}
           <button
             type="button"
-            onClick={handlePrevSlide}
+            onClick={(e) => {
+              e.stopPropagation();
+              handlePrevSlide();
+            }}
             aria-label="Previous Photo"
             className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FDFBF7]/90 hover:bg-white text-[#2A2A2A] flex items-center justify-center border border-[#E8DDD6] z-20 cursor-pointer transition-all active:scale-90 shadow-lg backdrop-blur-xs"
           >
@@ -1067,7 +1139,10 @@ export const StudioTourAndEducationShowcase: React.FC<{
 
           <button
             type="button"
-            onClick={handleNextSlide}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleNextSlide();
+            }}
             aria-label="Next Photo"
             className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FDFBF7]/90 hover:bg-white text-[#2A2A2A] flex items-center justify-center border border-[#E8DDD6] z-20 cursor-pointer transition-all active:scale-90 shadow-lg backdrop-blur-xs"
           >
@@ -1075,6 +1150,112 @@ export const StudioTourAndEducationShowcase: React.FC<{
           </button>
         </div>
       </div>
+
+      {/* FULLSCREEN LIGHTBOX PREVIEW MODAL */}
+      {isPreviewOpen && activeSlide && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/92 backdrop-blur-md flex flex-col justify-between p-3 sm:p-5 select-none animate-in fade-in duration-200"
+          onClick={() => setIsPreviewOpen(false)}
+          onTouchStart={handlePreviewTouchStart}
+          onTouchMove={handlePreviewTouchMove}
+          onTouchEnd={handlePreviewTouchEnd}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Preview Foto Studio Ukuran Penuh"
+        >
+          {/* Top Bar */}
+          <div
+            className="w-full max-w-5xl mx-auto flex items-center justify-between gap-3 text-white z-10 pt-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span className="text-[10px] sm:text-xs font-serif font-black uppercase tracking-wider bg-white/10 px-3 py-1 rounded-full border border-white/15 text-[#A9BCA7] shrink-0">
+                {activeSlide.tag || (activeSlide as any).badge || 'STUDIO SHOWCASE'}
+              </span>
+              <span className="text-xs sm:text-sm font-sans font-semibold text-white/90 truncate">
+                {activeSlide.caption || (activeSlide as any).title}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {showcaseSlides.length > 1 && (
+                <span className="text-[11px] font-mono font-bold bg-white/10 px-2.5 py-1 rounded-full text-white/75 border border-white/10">
+                  {safeSlideIdx + 1} / {showcaseSlides.length}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(false)}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/35 text-white flex items-center justify-center border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
+                title="Tutup Preview (ESC)"
+                aria-label="Tutup Preview"
+              >
+                <X className="w-5 h-5 stroke-[2.5]" />
+              </button>
+            </div>
+          </div>
+
+          {/* Center Area: Photo & Prev/Next Arrows */}
+          <div className="relative flex-1 flex items-center justify-center my-2 sm:my-3 min-h-0 w-full max-w-6xl mx-auto">
+            {showcaseSlides.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrevSlide();
+                }}
+                className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center border border-white/25 hover:border-white/50 transition-all active:scale-90 cursor-pointer shadow-2xl backdrop-blur-xs"
+                title="Foto Sebelumnya (←)"
+                aria-label="Foto Sebelumnya"
+              >
+                <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
+              </button>
+            )}
+
+            <div
+              className="relative max-h-[76vh] sm:max-h-[80vh] max-w-full flex items-center justify-center p-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                key={safeSlideIdx}
+                src={activeSlide.src || (activeSlide as any).imageUrl || (activeSlide as any).image}
+                alt={activeSlide.caption || (activeSlide as any).title}
+                className="max-h-[76vh] sm:max-h-[80vh] max-w-[92vw] sm:max-w-[85vw] object-contain rounded-xl sm:rounded-2xl shadow-2xl border border-white/10 animate-in zoom-in-95 duration-200 select-none"
+              />
+            </div>
+
+            {showcaseSlides.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleNextSlide();
+                }}
+                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center border border-white/25 hover:border-white/50 transition-all active:scale-90 cursor-pointer shadow-2xl backdrop-blur-xs"
+                title="Foto Selanjutnya (→)"
+                aria-label="Foto Selanjutnya"
+              >
+                <ChevronRight className="w-6 h-6 stroke-[2.5]" />
+              </button>
+            )}
+          </div>
+
+          {/* Bottom Bar: Caption & Tips */}
+          <div
+            className="w-full max-w-3xl mx-auto text-center space-y-1 z-10 pb-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-xs sm:text-sm font-sans font-bold text-white tracking-wide">
+              {activeSlide.caption || (activeSlide as any).title}
+            </p>
+            <p className="text-[10px] sm:text-[11px] font-sans text-stone-400">
+              {showcaseSlides.length > 1
+                ? "Gunakan tombol panah ◀ ▶ atau geser layar untuk navigasi • Tekan ESC atau klik di luar untuk menutup"
+                : "Klik di luar atau tombol × untuk menutup"}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
