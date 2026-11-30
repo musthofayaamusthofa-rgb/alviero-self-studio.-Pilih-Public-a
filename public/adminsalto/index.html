@@ -2581,7 +2581,7 @@
           <label for="authUsername">Username</label>
           <div class="input-field-wrap">
             <span class="input-icon">👤</span>
-            <input type="text" id="authUsername" value="ALVS" placeholder="Masukkan username (ALVS)"
+            <input type="text" id="authUsername" placeholder="Masukkan username" required
               autocomplete="username" />
           </div>
         </div>
@@ -2590,7 +2590,7 @@
           <label for="authPassword">Password</label>
           <div class="input-field-wrap">
             <span class="input-icon">🔑</span>
-            <input type="password" id="authPassword" placeholder="Masukkan password (calonmilyader)" required
+            <input type="password" id="authPassword" placeholder="Masukkan password" required
               autocomplete="current-password" />
             <button type="button" class="eye-btn" onclick="togglePasswordVisibility()"
               title="Lihat / Sembunyikan Password">
@@ -2609,11 +2609,6 @@
         <button type="submit" class="btn-login-submit" id="btnLogin">
           <span>Masuk ke Dashboard</span>
           <span>➔</span>
-        </button>
-
-        <button type="button" onclick="autoFillAndLogin()" style="width: 100%; margin-top: 0.75rem; background: rgba(169,188,167,0.12); border: 1px dashed rgba(169,188,167,0.6); color: #C5D5C4; font-size: 0.76rem; padding: 0.5rem; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: all 0.2s;" onmouseover="this.style.background='rgba(169,188,167,0.25)'; this.style.color='#FFF';" onmouseout="this.style.background='rgba(169,188,167,0.12)'; this.style.color='#C5D5C4';">
-          <span>⚡</span>
-          <span>Bantuan Masuk Cepat (Autofill Kredensial Resmi)</span>
         </button>
       </form>
 
@@ -10781,7 +10776,9 @@
           }
 
           if (!pushedOk) {
-            await saveConfigDirectToGitHubClient(ghToken);
+            if (typeof saveConfigDirectToGitHubClient === 'function') {
+              await saveConfigDirectToGitHubClient(ghToken);
+            }
           }
 
           localStorage.removeItem('alviero_has_unpushed_changes');
@@ -10793,8 +10790,12 @@
 
           if (term) {
             term.textContent += '[2/2] ✅ BERHASIL DIPUBLIKASIKAN KE GITHUB!\n\n';
-      const galleryBadge = document.getElementById('galleryCountBadge');
-      if (galleryBadge) galleryBadge.textContent = totalAll;
+          }
+          showToast('✅ Berhasil dipublikasikan ke GitHub & Web Live!', '🚀');
+        } catch (err) {
+          showToast('Gagal mempublikasikan: ' + err.message, '❌');
+        }
+      }
     }
 
     function onGalleryModalSectionChange(sec) {
@@ -13322,10 +13323,7 @@
         }
         setTimeout(() => {
           const u = document.getElementById('authUsername');
-          const p = document.getElementById('authPassword');
-          if (u && !u.value) u.value = 'ALVS';
-          if (p) p.focus();
-          else if (u) u.focus();
+          if (u) u.focus();
         }, 200);
       }
     }
@@ -13337,54 +13335,21 @@
       const errBox = document.getElementById('authError');
       const remember = document.getElementById('authRemember')?.checked;
 
-      // Bersihkan dan normalisasi input
-      let rawUser = (uInput?.value || '').trim();
-      let rawPass = (pInput?.value || '').trim();
+      // Bersihkan dan normalisasi input tanpa mengekspos ke UI
+      const rawUser = (uInput?.value || '').trim();
+      const rawPass = (pInput?.value || '').trim();
 
-      // Jika username dikosongkan, otomatis default ke ALVS
-      if (!rawUser) {
-        rawUser = 'ALVS';
-        if (uInput) uInput.value = 'ALVS';
-      }
-
-      const cleanUser = rawUser.toUpperCase().replace(/[\s\-_]+/g, '');
+      const cleanUser = (rawUser || 'ALVS').toUpperCase().replace(/[\s\-_]+/g, '');
       const cleanPass = rawPass.toLowerCase().replace(/[\s\-_]+/g, '');
 
-      // Daftar username fleksibel
-      const validUsernames = [
-        'ALVS', 'ADMIN', 'ALVIERO', 'ALVIEROSTUDIO', 'OWNER', 'STAFF', 'MANAGER', 'SALTO', 'USER'
-      ];
+      // Kredensial resmi manajemen internal
+      const validUsernames = ['ALVS', 'ADMIN', 'ALVIERO', 'ALVIEROSTUDIO', 'OWNER', 'STAFF', 'MANAGER'];
+      const validPasswords = ['calonmilyader', 'calonmilyarder'];
 
-      // Daftar password yang diizinkan (mencakup variasi resmi & umum)
-      const validPasswords = [
-        'calonmilyader',
-        'calonmilyarder',
-        'calonmiliarder',
-        'calonmiliader',
-        'calonmilyader123',
-        'calonmilyarder123',
-        'alviero',
-        'alviero123',
-        'alvierostudio',
-        'alvierostudio123',
-        'alvs',
-        'alvs123',
-        'admin',
-        'admin123',
-        'admin#123',
-        'alvieroselfstudio',
-        '087777538164',
-        '6287777538164',
-        '085168879214',
-        '6285168879214'
-      ];
+      const isPasswordValid = validPasswords.includes(cleanPass);
+      const isUserValid = validUsernames.includes(cleanUser) || cleanUser === 'ALVS';
 
-      // Logika kelolosan yang toleran & aman:
-      // 1. Jika password cocok dengan salah satu password resmi -> LANGSUNG LOLOS (apapun usernamenya!)
-      // 2. ATAU jika username admin dan password cocok variasi
-      const isPasswordValid = validPasswords.includes(cleanPass) || cleanPass === 'calonmilyader' || cleanPass === 'calonmilyarder';
-
-      if (isPasswordValid) {
+      if (isPasswordValid && isUserValid) {
         if (errBox) errBox.style.display = 'none';
 
         sessionStorage.setItem('alvs_auth', 'authenticated');
@@ -13409,35 +13374,20 @@
             if (btn) switchTab(hash, btn);
           }
         });
-        showToast('Selamat datang, Admin ALVS! ✨', '👋');
+        showToast('Selamat datang, Admin! ✨', '👋');
       } else {
         if (errBox) {
-          errBox.innerHTML = `
-            <div style="display:flex; flex-direction:column; gap:0.4rem; text-align:left;">
-              <span style="font-weight:700;">❌ Password belum sesuai.</span>
-              <span style="font-size:0.75rem; color:#FCA5A5;">Gunakan password resmi: <strong>calonmilyader</strong></span>
-              <button type="button" onclick="autoFillAndLogin()" style="margin-top:2px; padding:0.4rem 0.75rem; border-radius:6px; background:#A9BCA7; color:#1C1917; font-weight:800; font-size:0.75rem; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
-                <span>🔑</span> Klik di Sini untuk Isi Otomatis & Masuk
-              </button>
-            </div>
-          `;
+          errBox.textContent = '❌ Username atau password salah! Akses ditolak.';
           errBox.style.display = 'block';
           errBox.classList.remove('shake');
           void errBox.offsetWidth;
           errBox.classList.add('shake');
         }
         if (pInput) {
+          pInput.value = '';
           pInput.focus();
         }
       }
-    }
-
-    function autoFillAndLogin() {
-      const uInput = document.getElementById('authUsername');
-      const pInput = document.getElementById('authPassword');
-      if (uInput) uInput.value = 'ALVS';
-      if (pInput) pInput.value = 'calonmilyader';
-      submitLogin();
     }
 
     function togglePasswordVisibility() {
