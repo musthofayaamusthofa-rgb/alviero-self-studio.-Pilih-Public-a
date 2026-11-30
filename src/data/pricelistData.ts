@@ -835,7 +835,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 2,
     "includedPrints": "File Siap Pakai Undangan",
     "softFilesIncluded": true,
-    "price": 150000,
+    "price": 95000,
     "originalPrice": 130000,
     "description": "Maks 2 Orang, maks 5 gaya, Allfile Via Googledrive.",
     "highlights": [
@@ -857,7 +857,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 4,
     "includedPrints": "File Siap Pakai Undangan",
     "softFilesIncluded": true,
-    "price": 250000,
+    "price": 155000,
     "originalPrice": 195000,
     "description": "Maks 4 Orang, maks 5 gaya, Allfile Via Googledrive.",
     "highlights": [

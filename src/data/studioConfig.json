@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T02:15:14.702Z",
+  "lastUpdated": "2026-11-30T02:22:19.545Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3792,49 +3792,44 @@
       "categoryLabel": "Undangan Digital",
       "subtitle": "Undangan Digital 1",
       "badge": "Web Undangan",
-      "name": "Paket Undangan 1",
+      "name": "Paket Lite 1",
       "originalPrice": "",
-      "price": "150K",
+      "price": "95K",
       "priceUnit": "Web Undangan Siap Sebar",
-      "duration": "Desain Elegan Responsif Mobile & Desktop",
-      "background": "Google Maps Terintegrasi",
-      "people": "Background Music Bebas Pilih Lagu",
+      "duration": "5 Gaya",
+      "background": "1 Background Studio",
+      "people": "Maximal 2 Orang/Frame",
       "edit": "",
       "print": "",
-      "fileDelivery": "",
+      "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
-          "icon": "📱",
-          "label": "Tampilan Web",
-          "text": "Desain Elegan Responsif Mobile & Desktop"
+          "icon": "👥",
+          "label": "Ketentuan Orang",
+          "text": "Maximal 2 Orang/Frame"
         },
         {
           "icon": "⏳",
-          "label": "Masa Aktif",
-          "text": "Aktif Hingga Hari H Pernikahan"
+          "label": "Durasi",
+          "text": "5 Gaya"
         },
         {
-          "icon": "🎵",
-          "label": "Musik Latar",
-          "text": "Background Music Bebas Pilih Lagu"
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "1 Background Studio"
         },
         {
-          "icon": "🗺️",
-          "label": "Navigasi Lokasi",
-          "text": "Google Maps Terintegrasi"
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
         },
         {
-          "icon": "💌",
-          "label": "Kuota Tamu",
-          "text": "Nama Tamu Tak Terbatas (Unlimited Guest)"
-        },
-        {
-          "icon": "📝",
-          "label": "Fitur Interaktif",
-          "text": "RSVP Konfirmasi Kehadiran & Countdown"
+          "icon": "👗",
+          "label": "Kostum & Toga",
+          "text": "Maksimal 1 kostum (dari client)"
         }
       ],
-      "note": "*Undangan digital responsif mobile dengan nama tamu tak terbatas",
+      "note": "",
       "imageUrl": "",
       "imageUrls": [],
       "_origIndex": 41
@@ -3845,46 +3840,41 @@
       "categoryLabel": "Undangan Digital",
       "subtitle": "Undangan Digital 2",
       "badge": "Custom Tema",
-      "name": "Paket Undangan 2",
+      "name": "Paket Lite 2",
       "originalPrice": "",
-      "price": "250K",
+      "price": "155K",
       "priceUnit": "Web Undangan Premium Custom",
-      "duration": "Desain Eksklusif Custom Premium",
-      "background": "Aktif Selamanya (Masa Aktif Abadi)",
-      "people": "Galeri Foto & Video Sinematik Prewed",
+      "duration": "5 Gaya",
+      "background": "1 Background Studio",
+      "people": "Maximal 4 Orang/Frame",
       "edit": "",
       "print": "",
-      "fileDelivery": "",
+      "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
-          "icon": "📱",
-          "label": "Tampilan Web",
-          "text": "Desain Eksklusif Custom Premium"
+          "icon": "👥",
+          "label": "Ketentuan Orang",
+          "text": "Maximal 4 Orang/Frame"
         },
         {
           "icon": "⏳",
-          "label": "Masa Aktif",
-          "text": "Aktif Selamanya (Masa Aktif Abadi)"
+          "label": "Durasi",
+          "text": "5 Gaya"
         },
         {
-          "icon": "🎬",
-          "label": "Galeri Multimedia",
-          "text": "Galeri Foto & Video Sinematik Prewed"
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "1 Background Studio"
         },
         {
-          "icon": "🎁",
-          "label": "Hadiah Digital",
-          "text": "Amplop Digital (Rekening Bank / QRIS)"
+          "icon": "👗",
+          "label": "Kostum & Toga",
+          "text": "Maksimal 1 kostum (dari client)"
         },
         {
-          "icon": "💌",
-          "label": "Kuota Tamu",
-          "text": "Nama Tamu Tak Terbatas + QR Code Check-in"
-        },
-        {
-          "icon": "💬",
-          "label": "Ucapan Interaktif",
-          "text": "Live Wishes & Doa Tamu Undangan"
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
         }
       ],
       "note": "*Fitur interaktif terlengkap dengan amplop digital / cashless gift",
@@ -4055,8 +4045,10 @@
         }
       ],
       "note": "",
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg",
+      "imageUrls": [
+        "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg"
+      ],
       "_origIndex": 45
     }
   ],
