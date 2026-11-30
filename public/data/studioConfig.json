@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T17:28:11.196Z",
+  "lastUpdated": "2026-11-30T17:28:52.455Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -10554,7 +10554,7 @@
       "id": "grid-4",
       "title": "PILIHAN GRID CETAK",
       "subtitle": "SELF STUDIO",
-      "formatBadge": "Format Photo Strip 3 Grid (Potong 2)",
+      "formatBadge": "Format Photo Strip 3 Grid (Potong Tengah)",
       "category": "grid-4",
       "categoryLabel": "4R Grid 3",
       "bgColor": "#b9bcab",
