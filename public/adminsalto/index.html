@@ -18428,19 +18428,27 @@
           <div style="background: #FAF8F5; border: 1.5px solid ${l.borderColor || '#E2BEB7'}; border-radius: 14px; padding: 1.25rem; transition: all 0.2s;">
             <!-- Header Seri Grid -->
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid rgba(0,0,0,0.08); padding-bottom: 0.85rem; margin-bottom: 1rem;">
-              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <span style="font-size: 1.4rem;">${l.categoryIcon || '🌸'}</span>
+              <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                <span id="seriesIconView_${actualIdx}" style="font-size: 1.6rem; line-height: 1;">${l.categoryIcon || '🌸'}</span>
                 <div>
-                  <h4 style="font-size: 1rem; font-weight: 800; color: var(--charcoal); margin: 0;">
-                    ${escapeHtml(l.categoryLabel || l.title || 'Seri Grid')}
-                  </h4>
-                  <span style="font-size: 0.72rem; color: #71717A;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <h4 id="seriesTitleView_${actualIdx}" style="font-size: 1.05rem; font-weight: 800; color: var(--charcoal); margin: 0;">
+                      ${escapeHtml(l.categoryLabel || l.title || 'Seri Grid')}
+                    </h4>
+                    <button type="button" class="pill-btn" style="font-size: 0.68rem; padding: 0.15rem 0.55rem; background: #FAF0E6; color: #8A5A36; border: 1px solid #EAD5C3; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem;" onclick="toggleSeriesSettingsBox(${actualIdx})" title="Klik untuk mengubah teks nama dan format grid ini">
+                      ✏️ Edit Teks Ini
+                    </button>
+                  </div>
+                  <span id="seriesBadgeView_${actualIdx}" style="font-size: 0.74rem; color: #71717A; display: block; margin-top: 0.15rem;">
                     ${escapeHtml(l.formatBadge || '')} • ${items.length} Desain Strip
                   </span>
                 </div>
               </div>
 
               <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-preview" style="font-size: 0.74rem; padding: 0.35rem 0.75rem; background: #FFFFFF; color: var(--charcoal); border: 1px solid var(--border); font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem;" onclick="toggleSeriesSettingsBox(${actualIdx})">
+                  ⚙️ <span>Ubah Nama & Format Teks</span>
+                </button>
                 <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; font-weight: 700; color: var(--charcoal); cursor: pointer; background: #fff; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--border);">
                   <input type="checkbox" ${l.active !== false ? 'checked' : ''} onchange="togglePrintLayoutSeriesActive(${actualIdx}, this.checked)">
                   <span>Tampilkan di Web</span>
@@ -18451,34 +18459,92 @@
               </div>
             </div>
 
-            <!-- Form Edit Seri Banner -->
-            <details style="margin-bottom: 1rem; background: #FFFFFF; border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.9rem;">
-              <summary style="font-size: 0.78rem; font-weight: 800; color: var(--charcoal); cursor: pointer;">
-                ⚙️ Pengaturan Banner & Latar Poster Seri (${escapeHtml(l.categoryLabel || l.title)})
+            <!-- Form Edit Teks Judul, Format & Banner Seri (Dapat Diubah Langsung) -->
+            <details id="seriesSettingsBox_${actualIdx}" open style="margin-bottom: 1.15rem; background: #FFFFFF; border: 1.5px solid #E8DDD6; border-radius: 12px; padding: 0.9rem 1.1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.03); transition: all 0.3s ease;">
+              <summary style="font-size: 0.82rem; font-weight: 800; color: var(--charcoal); cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: flex; align-items: center; gap: 0.4rem;">
+                  <span>✏️</span> Pengaturan Teks Nama Seri, Format Grid & Banner (${escapeHtml(l.categoryLabel || l.title)})
+                </span>
+                <span style="font-size: 0.7rem; color: #8A5A36; font-weight: 700; background: #FAF0E6; padding: 2px 8px; border-radius: 999px;">Bisa Langsung Diubah</span>
               </summary>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid #F1F5F9;">
-                <div>
-                  <label class="form-label" style="font-size: 0.7rem;">Judul Atas Banner</label>
-                  <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;" value="${escapeHtml(l.title || '')}" oninput="updatePrintLayoutSeriesField(${actualIdx}, 'title', this.value)">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed #E8DDD6;">
+                
+                <!-- 1. NAMA SERI GRID (Teks Atas yang Ditanyakan Pengguna) -->
+                <div style="background: #FDFBF7; border: 1.5px solid #CDE0CB; border-radius: 8px; padding: 0.65rem;">
+                  <label class="form-label" style="font-size: 0.74rem; font-weight: 800; color: #2E6038; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.3rem;">
+                    <span>📌</span> Nama / Judul Seri (Teks Utama Atas)
+                  </label>
+                  <input type="text" class="form-control" style="font-size: 0.82rem; font-weight: 700; padding: 0.4rem 0.6rem; border-color: #A9BCA7;" 
+                    value="${escapeHtml(l.categoryLabel || l.title || '')}" 
+                    placeholder="Contoh: Grid 4 (2x2 Quad Cut)"
+                    oninput="updatePrintLayoutSeriesField(${actualIdx}, 'categoryLabel', this.value)">
+                  <span style="font-size: 0.67rem; color: #5C725A; margin-top: 0.25rem; display: block;">Mengubah teks judul tebal seri grid di web & dashboard.</span>
                 </div>
-                <div>
-                  <label class="form-label" style="font-size: 0.7rem;">Sub-Judul</label>
-                  <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;" value="${escapeHtml(l.subtitle || '')}" oninput="updatePrintLayoutSeriesField(${actualIdx}, 'subtitle', this.value)">
+
+                <!-- 2. FORMAT BADGE (Teks Bawah yang Ditanyakan Pengguna) -->
+                <div style="background: #FDFBF7; border: 1.5px solid #CDE0CB; border-radius: 8px; padding: 0.65rem;">
+                  <label class="form-label" style="font-size: 0.74rem; font-weight: 800; color: #2E6038; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.3rem;">
+                    <span>🏷️</span> Keterangan Format Grid (Teks Bawah)
+                  </label>
+                  <input type="text" class="form-control" style="font-size: 0.82rem; font-weight: 600; padding: 0.4rem 0.6rem; border-color: #A9BCA7;" 
+                    value="${escapeHtml(l.formatBadge || '')}" 
+                    placeholder="Contoh: Format 2x2 (4 Foto Quad Cut Grid)"
+                    oninput="updatePrintLayoutSeriesField(${actualIdx}, 'formatBadge', this.value)">
+                  <span style="font-size: 0.67rem; color: #5C725A; margin-top: 0.25rem; display: block;">Mengubah deskripsi format grid di web & form booking.</span>
                 </div>
+
+                <!-- 3. IKON EMOJI SERI -->
                 <div>
-                  <label class="form-label" style="font-size: 0.7rem;">Badge Format</label>
-                  <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;" value="${escapeHtml(l.formatBadge || '')}" oninput="updatePrintLayoutSeriesField(${actualIdx}, 'formatBadge', this.value)">
+                  <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Ikon Seri (Emoji)</label>
+                  <input type="text" class="form-control" style="font-size: 0.8rem; padding: 0.35rem 0.6rem;" 
+                    value="${escapeHtml(l.categoryIcon || '🌸')}" 
+                    placeholder="Contoh: 🌿, 🌸, 💜, 🌊"
+                    oninput="updatePrintLayoutSeriesField(${actualIdx}, 'categoryIcon', this.value)">
                 </div>
+
+                <!-- 4. JUDUL ATAS BANNER POSTER -->
                 <div>
-                  <label class="form-label" style="font-size: 0.7rem;">Warna Background Poster (HEX)</label>
+                  <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Judul Atas Poster Pricelist</label>
+                  <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.35rem 0.6rem;" 
+                    value="${escapeHtml(l.title || '')}" 
+                    placeholder="Contoh: PILIHAN GRID CETAK"
+                    oninput="updatePrintLayoutSeriesField(${actualIdx}, 'title', this.value)">
+                </div>
+
+                <!-- 5. SUB-JUDUL BANNER POSTER -->
+                <div>
+                  <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Sub-Judul Poster Pricelist</label>
+                  <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.35rem 0.6rem;" 
+                    value="${escapeHtml(l.subtitle || '')}" 
+                    placeholder="Contoh: SELF STUDIO"
+                    oninput="updatePrintLayoutSeriesField(${actualIdx}, 'subtitle', this.value)">
+                </div>
+
+                <!-- 6. WARNA BACKGROUND POSTER -->
+                <div>
+                  <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Warna Latar Poster Seri (HEX)</label>
                   <div style="display: flex; gap: 0.35rem; align-items: center;">
-                    <input type="color" value="${l.bgColor || '#eed1cb'}" style="width: 32px; height: 32px; border: none; border-radius: 6px; cursor: pointer;" onchange="updatePrintLayoutSeriesField(${actualIdx}, 'bgColor', this.value)">
-                    <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;" value="${escapeHtml(l.bgColor || '#eed1cb')}" oninput="updatePrintLayoutSeriesField(${actualIdx}, 'bgColor', this.value)">
+                    <input type="color" value="${l.bgColor || '#eed1cb'}" style="width: 34px; height: 34px; border: none; border-radius: 6px; cursor: pointer;" onchange="updatePrintLayoutSeriesField(${actualIdx}, 'bgColor', this.value)">
+                    <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.35rem 0.6rem;" value="${escapeHtml(l.bgColor || '#eed1cb')}" oninput="updatePrintLayoutSeriesField(${actualIdx}, 'bgColor', this.value)">
                   </div>
                 </div>
+
+                <!-- 7. WARNA BORDER CONTAINER -->
                 <div>
-                  <label class="form-label" style="font-size: 0.7rem;">Quote Kaki Poster</label>
-                  <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;" value="${escapeHtml(l.footerQuote || '')}" oninput="updatePrintLayoutSeriesField(${actualIdx}, 'footerQuote', this.value)">
+                  <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Warna Border Container (HEX)</label>
+                  <div style="display: flex; gap: 0.35rem; align-items: center;">
+                    <input type="color" value="${l.borderColor || '#e2beb7'}" style="width: 34px; height: 34px; border: none; border-radius: 6px; cursor: pointer;" onchange="updatePrintLayoutSeriesField(${actualIdx}, 'borderColor', this.value)">
+                    <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.35rem 0.6rem;" value="${escapeHtml(l.borderColor || '#e2beb7')}" oninput="updatePrintLayoutSeriesField(${actualIdx}, 'borderColor', this.value)">
+                  </div>
+                </div>
+
+                <!-- 8. QUOTE KAKI POSTER -->
+                <div>
+                  <label class="form-label" style="font-size: 0.72rem; font-weight: 700;">Quote Kaki Poster</label>
+                  <input type="text" class="form-control" style="font-size: 0.75rem; padding: 0.35rem 0.6rem;" 
+                    value="${escapeHtml(l.footerQuote || '')}" 
+                    placeholder="Contoh: “FEEL FREE TO EXPRESS YOUR STYLE”"
+                    oninput="updatePrintLayoutSeriesField(${actualIdx}, 'footerQuote', this.value)">
                 </div>
               </div>
             </details>
@@ -18566,6 +18632,32 @@
       const layouts = ensureSelfStudioPrintLayouts();
       if (!layouts[seriesIdx]) return;
       layouts[seriesIdx][field] = val;
+
+      // Real-time update live tampilan judul/format di atas
+      if (field === 'categoryLabel' || field === 'title') {
+        const el = document.getElementById('seriesTitleView_' + seriesIdx);
+        if (el) el.textContent = val || layouts[seriesIdx].title || 'Seri Grid';
+      } else if (field === 'formatBadge') {
+        const el = document.getElementById('seriesBadgeView_' + seriesIdx);
+        const count = (layouts[seriesIdx].items || []).length;
+        if (el) el.textContent = (val || '') + ' • ' + count + ' Desain Strip';
+      } else if (field === 'categoryIcon') {
+        const el = document.getElementById('seriesIconView_' + seriesIdx);
+        if (el) el.textContent = val || '🌸';
+      }
+    }
+
+    function toggleSeriesSettingsBox(seriesIdx) {
+      const el = document.getElementById('seriesSettingsBox_' + seriesIdx);
+      if (!el) return;
+      el.open = !el.open;
+      if (el.open) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        el.style.borderColor = 'var(--sage)';
+        setTimeout(() => {
+          el.style.borderColor = '#E8DDD6';
+        }, 1200);
+      }
     }
 
     function togglePrintLayoutSeriesActive(seriesIdx, checked) {
