@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T17:28:52.455Z",
+  "lastUpdated": "2026-11-30T17:30:43.165Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -10481,7 +10481,7 @@
         {
           "id": "g1-a",
           "code": "Grid 4 A",
-          "title": "White Classic Polaroid",
+          "title": "",
           "previewImage": "/images/packages/grid_design_1_0_1796059462287_1796059462366.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=500&q=80"
@@ -10495,7 +10495,7 @@
         {
           "id": "g1-b",
           "code": "Grid 4 B",
-          "title": "Lavender Tint Polaroid",
+          "title": "",
           "previewImage": "/images/packages/grid_design_1_1_1796059467381_1796059467460.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=500&q=80"
@@ -10509,7 +10509,7 @@
         {
           "id": "g1-c",
           "code": "Grid 4 C",
-          "title": "Warm Peach Polaroid",
+          "title": "",
           "previewImage": "/images/packages/grid_design_1_2_1796059472522_1796059472594.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80"
@@ -10523,7 +10523,7 @@
         {
           "id": "g1-d",
           "code": "Grid 4 D",
-          "title": "Dark Modern Polaroid",
+          "title": "",
           "previewImage": "/images/packages/grid_design_1_3_1796059477415_1796059477489.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80"
@@ -10537,7 +10537,7 @@
         {
           "id": "g1-e",
           "code": "Grid 4 E",
-          "title": "Film Border Polaroid",
+          "title": "",
           "previewImage": "/images/packages/grid_design_1_4_1796059488485_1796059488550.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"
@@ -10565,7 +10565,7 @@
         {
           "id": "g4-a",
           "code": "Grid 3 A",
-          "title": "Quad White Classic",
+          "title": "",
           "previewImage": "/images/packages/grid_design_2_0_1796059581599_1796059581697.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=200&q=80",
@@ -10582,7 +10582,7 @@
         {
           "id": "g4-b",
           "code": "Grid 3 B",
-          "title": "Quad Mint Pastel",
+          "title": "",
           "previewImage": "/images/packages/grid_design_2_1_1796059588000_1796059588084.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
@@ -10599,7 +10599,7 @@
         {
           "id": "g4-c",
           "code": "Grid 3 C",
-          "title": "Quad Butter Soft",
+          "title": "",
           "previewImage": "/images/packages/grid_design_2_2_1796059593256_1796059593358.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=200&q=80",
@@ -10616,7 +10616,7 @@
         {
           "id": "g4-d",
           "code": "Grid 3 D",
-          "title": "Quad Minimal Dark",
+          "title": "",
           "previewImage": "/images/packages/grid_design_2_3_1796059599820_1796059599919.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=200&q=80",
@@ -10633,7 +10633,7 @@
         {
           "id": "g4-e",
           "code": "Grid 3 E",
-          "title": "Quad Film Border",
+          "title": "",
           "previewImage": "/images/packages/grid_design_2_4_1796059609196_1796059609301.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=200&q=80",
@@ -10664,7 +10664,7 @@
         {
           "id": "g6-a",
           "code": "Grid 6 A",
-          "title": "Six-Cut White Classic",
+          "title": "",
           "previewImage": "/images/packages/grid_design_3_0_1796059648180_1796059648255.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=200&q=80",
@@ -10683,7 +10683,7 @@
         {
           "id": "g6-b",
           "code": "Grid 6 B",
-          "title": "Six-Cut Blue Frost",
+          "title": "",
           "previewImage": "/images/packages/grid_design_3_1_1796059653276_1796059653359.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=200&q=80",
@@ -10702,7 +10702,7 @@
         {
           "id": "g6-c",
           "code": "Grid 6 C",
-          "title": "Six-Cut Peach Warmth",
+          "title": "",
           "previewImage": "/images/packages/grid_design_3_2_1796059658434_1796059658510.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=200&q=80",
@@ -10721,7 +10721,7 @@
         {
           "id": "g6-d",
           "code": "Grid 6 D",
-          "title": "Six-Cut 35mm Dual Roll",
+          "title": "",
           "previewImage": "/images/packages/grid_design_3_3_1796059664714_1796059664802.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=200&q=80",
@@ -10740,7 +10740,7 @@
         {
           "id": "g6-e",
           "code": "Grid 6 E",
-          "title": "Six-Cut Dark Elegance",
+          "title": "",
           "previewImage": "/images/packages/grid_design_3_4_1796059670052_1796059670122.jpg",
           "photos": [
             "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=200&q=80",
