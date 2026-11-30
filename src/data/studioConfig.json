@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T02:07:46.801Z",
+  "lastUpdated": "2026-11-30T02:15:07.477Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3747,62 +3747,42 @@
       "_origIndex": 39
     },
     {
-      "id": "sewa-studio-hourly",
+      "id": "sewa-studio-hourly-1",
       "category": "sewa-studio",
       "categoryLabel": "Sewa Studio",
-      "subtitle": "Sewa Studio",
+      "subtitle": "Sewa Studio 1",
       "badge": "Studio Only",
       "name": "Sewa Studio Hourly",
       "originalPrice": "",
-      "price": "100K",
+      "price": "195K",
       "priceUnit": "per jam (Studio & Lighting)",
-      "duration": "60 Menit per Jam Sewa",
-      "background": "Bebas Pakai Seluruh Pilihan Background",
-      "people": "Maksimal 8 Orang Tim / Model",
+      "duration": "30 Menit per Jam Sewa",
+      "background": "1 Background Studio",
+      "people": "2 Studio Flash Godox MS300 + Standing Lighting + Softbox + Trigger (universal)",
       "edit": "",
       "print": "",
-      "fileDelivery": "Langsung masuk memori kamera fotografer",
+      "fileDelivery": "",
       "facilities": [
         {
           "icon": "⏰",
           "label": "Durasi Sewa",
-          "text": "60 Menit per Jam Sewa"
-        },
-        {
-          "icon": "👥",
-          "label": "Kapasitas Tim",
-          "text": "Maksimal 8 Orang Tim / Model"
+          "text": "30 Menit per Jam Sewa"
         },
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "Bebas Pakai Seluruh Pilihan Background"
+          "text": "1 Background Studio"
         },
         {
           "icon": "💡",
           "label": "Fasilitas Lighting",
-          "text": "2-3 Studio Flash Godox + Softbox + Trigger"
-        },
-        {
-          "icon": "🏠",
-          "label": "Ruangan Studio",
-          "text": "Full AC, Cermin Rias, Fitting Room & WiFi"
-        },
-        {
-          "icon": "📷",
-          "label": "Fotografer",
-          "text": "Self Equipment (Membawa Kamera Sendiri)"
-        },
-        {
-          "icon": "📁",
-          "label": "Hasil Foto",
-          "text": "Langsung masuk memori kamera fotografer"
+          "text": "2 Studio Flash Godox MS300 + Standing Lighting + Softbox + Trigger (universal)"
         }
       ],
       "note": "*Termasuk penggunaan lighting studio Godox, trigger, dan ruang ganti",
-      "imageUrl": "/images/categories/sewa-studio.jpg",
+      "imageUrl": "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg",
       "imageUrls": [
-        "/images/categories/sewa-studio.jpg"
+        "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg"
       ],
       "_origIndex": 40
     },
@@ -4040,6 +4020,44 @@
       "imageUrl": "",
       "imageUrls": [],
       "_origIndex": 44
+    },
+    {
+      "id": "sewa-studio-hourly-2",
+      "category": "sewa-studio",
+      "categoryLabel": "Sewa Studio",
+      "subtitle": "Sewa Studio 2",
+      "badge": "Studio Only",
+      "name": "Sewa Studio Hourly 2",
+      "originalPrice": "",
+      "price": "235K",
+      "priceUnit": "per jam (Studio & Lighting)",
+      "duration": "60 Menit per Jam Sewa",
+      "background": "2 Background Studio",
+      "people": "Lighting 2 Studio Flash Godox MS300 + Standing Lighting + Softbox + Trigger (universal)",
+      "edit": "",
+      "print": "",
+      "fileDelivery": "",
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "60 Menit per Jam Sewa"
+        },
+        {
+          "icon": "✨",
+          "label": "Background / Lokasi",
+          "text": "2 Background Studio"
+        },
+        {
+          "icon": "💡",
+          "label": "Fasilitas Lighting",
+          "text": "Lighting 2 Studio Flash Godox MS300 + Standing Lighting + Softbox + Trigger (universal)"
+        }
+      ],
+      "note": "",
+      "imageUrl": "",
+      "imageUrls": [],
+      "_origIndex": 45
     }
   ],
   "bundlingPackages": [
