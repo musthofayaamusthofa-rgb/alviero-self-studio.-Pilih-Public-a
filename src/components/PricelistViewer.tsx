@@ -1607,7 +1607,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
         const hasImg = (Array.isArray(pkg.imageUrls) && pkg.imageUrls.length > 0) || Boolean(pkg.imageUrl);
         if (!hasImg) return false;
         if (previewCategory === 'grad-indoor') {
-          return pkg.category === 'grad-indoor' || pkg.category === 'grad-bundling' || pkg.category === 'grad-outdoor';
+          return pkg.category === 'grad-indoor' || pkg.category === 'grad-bundling';
         }
         if (previewCategory === 'grad-outdoor') {
           return pkg.category === 'grad-outdoor' || pkg.category === 'grad-bundling';
@@ -3509,12 +3509,12 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         <span className="text-[11px] font-medium text-slate-400 font-serif">Alviero Studio</span>
                       </div>
                       <h3 className="text-xl sm:text-2xl font-serif font-black text-[#2A2A2A] tracking-tight">
-                        {activeMenuCategory === 'grad-outdoor' ? 'Pricelist Wisuda Outdoor Kampus' : 'Pricelist Graduation Studio & Outdoor'}
+                        {activeMenuCategory === 'grad-outdoor' ? 'Pricelist Wisuda Outdoor Kampus' : 'Pricelist Graduation Studio'}
                       </h3>
                       <p className="text-xs text-slate-600 font-century leading-relaxed">
                         {activeMenuCategory === 'grad-outdoor'
                           ? 'Abadikan momen kelulusan bersejarah Anda bersama sahabat & keluarga di area kampus dengan fotografer profesional Alviero Studio.'
-                          : 'Abadikan momen kelulusan bersejarah Anda bersama keluarga & sahabat dengan pencahayaan studio mewah dan sesi kampus profesional.'}
+                          : 'Abadikan momen kelulusan bersejarah Anda bersama keluarga & sahabat dengan pencahayaan studio mewah dan fotografer profesional Alviero Studio.'}
                       </p>
                     </div>
 
@@ -3527,8 +3527,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       ] : [
                         { id: 'all', label: '🎓 Semua Paket' },
                         { id: 'indoor', label: '🏛️ Studio Indoor' },
-                        { id: 'bundling', label: '👑 Bundling Hemat ⭐' },
-                        { id: 'outdoor', label: '🌳 Outdoor Kampus' }
+                        { id: 'bundling', label: '👑 Bundling Hemat ⭐' }
                       ]).map((tab) => {
                         const isSelected = selectedGradSubTab === tab.id;
                         return (
@@ -3547,7 +3546,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     </div>
 
                     {/* SECTION: STUDIO INDOOR */}
-                    {(selectedGradSubTab === 'indoor' || (selectedGradSubTab === 'all' && activeMenuCategory !== 'grad-outdoor')) && (
+                    {activeMenuCategory !== 'grad-outdoor' && (selectedGradSubTab === 'indoor' || selectedGradSubTab === 'all') && (
                       <div className="space-y-4">
                         <div className="flex items-center justify-between pt-1">
                           <div className="flex items-center gap-2">
@@ -3740,7 +3739,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     )}
 
                     {/* SECTION: BUNDLING INDOOR + OUTDOOR */}
-                    {(selectedGradSubTab === 'bundling' || selectedGradSubTab === 'all' || (activeMenuCategory === 'grad-outdoor' && selectedGradSubTab === 'outdoor')) && (
+                    {(selectedGradSubTab === 'bundling' || selectedGradSubTab === 'all') && (
                       <div className="space-y-4 pt-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -3951,7 +3950,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     )}
 
                     {/* SECTION: OUTDOOR SESSIONS */}
-                    {(selectedGradSubTab === 'all' || selectedGradSubTab === 'outdoor' || (activeMenuCategory === 'grad-outdoor' && selectedGradSubTab !== 'bundling')) && (
+                    {activeMenuCategory === 'grad-outdoor' && (selectedGradSubTab === 'all' || selectedGradSubTab === 'outdoor') && (
                       <div className="space-y-4 pt-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
