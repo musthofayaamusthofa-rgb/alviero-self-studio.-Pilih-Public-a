@@ -3284,19 +3284,9 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
 
           {/* Sub-Footer Row */}
           <div className="border-t border-white/10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 py-4 sm:py-5 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-stone-300">
-            {/* Copyright & Quick Admin Link */}
+            {/* Copyright */}
             <div className="text-center md:text-left flex items-center justify-center md:justify-start gap-2.5 flex-wrap">
               <span>© {new Date().getFullYear()} Alviero Studio. All Rights Reserved.</span>
-              <span className="text-stone-600 hidden sm:inline">•</span>
-              <a
-                href="/adminsalto"
-                target="_blank"
-                rel="noreferrer"
-                className="text-stone-400 hover:text-[#A9BCA7] transition-colors inline-flex items-center gap-1 text-[10.5px]"
-                title="Buka Dashboard Admin Studio Salto (Atur Paket, Foto, Jadwal & Background)"
-              >
-                <span>⚙️ Dashboard Admin</span>
-              </a>
             </div>
 
             {/* Status Live Pill */}
