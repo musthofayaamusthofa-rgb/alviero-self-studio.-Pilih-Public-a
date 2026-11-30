@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T07:07:04.083Z",
+  "lastUpdated": "2026-11-30T07:08:19.863Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1959,26 +1959,26 @@
           "text": "Free Transport Fotografer"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-outdoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-outdoor-extra-time",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "✓ Jadwal sesi indoor & outdoor dapat diatur berurutan atau berbeda jam (min. selisih 90m)",
       "imageUrl": "/images/packages/bundling_smart_1_foto1_1794058763281.jpg",
       "imageUrls": [
         "/images/packages/bundling_smart_1_foto1_1794058763281.jpg",
         "/images/packages/bundling_smart_1_foto2_1794058826585.jpg"
       ],
-      "_origIndex": 3,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-makeup",
-        "grad-outdoor-extra-time"
-      ]
+      "_origIndex": 3
     },
     {
       "id": "grad-bundling-ultimate-2",
@@ -4560,26 +4560,26 @@
           "text": "Free Transport Fotografer"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-outdoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-outdoor-extra-time",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "✓ Jadwal sesi indoor & outdoor dapat diatur berurutan atau berbeda jam (min. selisih 90m)",
       "imageUrl": "/images/packages/bundling_smart_1_foto1_1794058763281.jpg",
       "imageUrls": [
         "/images/packages/bundling_smart_1_foto1_1794058763281.jpg",
         "/images/packages/bundling_smart_1_foto2_1794058826585.jpg"
       ],
-      "_origIndex": 3,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-makeup",
-        "grad-outdoor-extra-time"
-      ]
+      "_origIndex": 3
     },
     {
       "id": "grad-bundling-ultimate-2",
