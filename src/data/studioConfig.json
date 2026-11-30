@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T11:46:34.142Z",
+  "lastUpdated": "2026-11-30T12:29:06.434Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1175,33 +1175,6 @@
       ]
     },
     {
-      "id": "news-new-lighting",
-      "kind": "berita",
-      "code": "INFO",
-      "badge": "BERITA TERBARU",
-      "category": "BERITA ALVIERO",
-      "title": "Setup Lighting Baru untuk Hasil Foto Lebih Berkarakter",
-      "shortDesc": "Alviero Studio terus memperbarui peralatan lighting untuk mendukung foto portrait, wisuda, dan self studio.",
-      "fullDesc": "Kami sedang menghadirkan pembaruan setup lighting agar pencahayaan sesi foto semakin fleksibel. Tim studio dapat membantu menyesuaikan karakter cahaya dengan konsep dan kebutuhan setiap klien.",
-      "discountHighlight": "Pembaruan Fasilitas Studio",
-      "period": "Informasi Studio",
-      "imageUrl": "https://images.unsplash.com/photo-1606986628253-33f7f8e5e2c2?auto=format&fit=crop&w=1000&q=85",
-      "terms": [
-        "Ketersediaan setup menyesuaikan jenis sesi dan paket.",
-        "Konsultasikan kebutuhan lighting kepada admin atau fotografer."
-      ],
-      "howToUse": [
-        "Pilih paket dan jadwal sesi foto.",
-        "Sampaikan referensi konsep kepada admin.",
-        "Tim Alviero akan membantu menyiapkan setup yang sesuai."
-      ],
-      "active": true,
-      "_origIndex": 3,
-      "images": [
-        "https://images.unsplash.com/photo-1606986628253-33f7f8e5e2c2?auto=format&fit=crop&w=1000&q=85"
-      ]
-    },
-    {
       "id": "team-alviero",
       "kind": "tim",
       "code": "TEAM",
@@ -1231,47 +1204,47 @@
       "teamStructure": [
         {
           "id": "team-1",
-          "division": "Pimpinan & Manajemen",
-          "role": "Studio Manager & Creative Director",
+          "division": "",
+          "role": "",
           "name": "M. Azzam Fakhri",
           "description": "Memimpin arahan konsep visual, supervisi operasional harian, dan memastikan seluruh tamu mendapatkan pengalaman studio foto terbaik.",
-          "badge": "Management",
+          "badge": "",
           "photo": "/images/promos/team_studio_manager___creative_director_m__azzam_fakhri_1792773231938_1792773231946.jpg"
         },
         {
           "id": "team-2",
-          "division": "Fotografi & Editor",
-          "role": "Kepala Fotografer & Kepala Cabang 2",
+          "division": "",
+          "role": "",
           "name": "Ricky",
-          "description": "Berpengalaman mengarahkan ekspresi, pose natural yang elegan, dan menangkap momen sakral maupun kasual secara presisi.",
-          "badge": "Creative Lead",
+          "description": "",
+          "badge": "",
           "photo": "/images/promos/team_kepala_fotografer_ricky_1792773347828_1792773347835.jpg"
         },
         {
           "id": "team-3",
-          "division": "Pelayanan & Reservasi",
-          "role": "Kepala Admin Reservasi & Front Office",
+          "division": "",
+          "role": "",
           "name": "Sheila",
-          "description": "Menyambut klien dengan ramah, memandu pemilihan hasil foto cetak, dan mengoordinasikan jadwal sesi agar tepat waktu tanpa antre panjang.",
-          "badge": "Guest Care",
+          "description": "",
+          "badge": "",
           "photo": "/images/promos/team_kepala_admin_sheila_1792773484908_1792773484916.jpg"
         },
         {
           "id": "team-4",
-          "division": "Editing & Post-Production",
-          "role": "Lead Editor Visual & Print Lab",
-          "name": "Dewa Hasan Musthofa",
-          "description": "Memproses pewarnaan foto (color grading) berkarakter natural, retouching kulit halus alami, dan memastikan kualitas cetakan foto prima.",
-          "badge": "Post-Prod",
+          "division": "",
+          "role": "",
+          "name": "Hasan Musthofa",
+          "description": "",
+          "badge": "",
           "photo": "/images/promos/team_editor_dewa_hasan_musthofa_1792773442191_1792773442198.jpg"
         },
         {
           "id": "team-5",
-          "division": "Tata Cahaya & Kru Studio",
-          "role": "Lighting Specialist & Studio Assistant",
+          "division": "",
+          "role": "",
           "name": "Dimas",
           "description": "Menata tata cahaya studio (flash, softbox, spotlight), penyesuaian latar background, serta mendampingi kelengkapan properti foto.",
-          "badge": "Studio Crew",
+          "badge": "",
           "photo": "/images/promos/team_crew_dimas_1792773538202_1792773538206.jpg"
         }
       ],
@@ -1289,7 +1262,7 @@
           "caption": ""
         }
       ],
-      "_origIndex": 4
+      "_origIndex": 3
     }
   ],
   "history": {
