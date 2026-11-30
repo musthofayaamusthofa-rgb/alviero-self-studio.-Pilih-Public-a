@@ -1030,23 +1030,23 @@ export const StudioTourAndEducationShowcase: React.FC<{
   return (
     <div className="space-y-6 pt-6 pb-2 border-t border-[#E8DDD6]">
       {/* Editorial Luxury Studio Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-2">
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold tracking-[0.25em] text-[#6E856C] uppercase bg-[#EBF2EA] px-3.5 py-1 border border-[#A9BCA7]">
-          <Sparkles className="w-3.5 h-3.5 text-[#6E856C]" />
+      <div className="text-center max-w-2xl mx-auto space-y-1.5 sm:space-y-2 px-3">
+        <span className="inline-flex items-center gap-1.5 text-[9px] sm:text-[10.5px] font-mono font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#6E856C] uppercase bg-[#EBF2EA] px-2.5 py-0.5 sm:px-3.5 sm:py-1 border border-[#A9BCA7]">
+          <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6E856C]" />
           HASIL FOTO &amp; PORTFOLIO STUDIO
         </span>
-        <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#3A3A3A] tracking-tight">
+        <h3 className="font-serif text-xl sm:text-3xl md:text-4xl font-bold text-[#3A3A3A] tracking-tight">
           Galeri Hasil Foto Studio
         </h3>
-        <p className="text-xs sm:text-sm text-stone-500 font-sans max-w-lg mx-auto">
+        <p className="text-[11px] sm:text-sm text-stone-500 font-sans max-w-lg mx-auto">
           Koleksi potret asli dan inspirasi pose terbaik dari sesi pemotretan klien Alviero Studio
         </p>
       </div>
 
       {/* Main Cinematic Visual Stage */}
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto px-2 sm:px-0">
         <div
-          className="relative w-full h-84 sm:h-96 md:h-[480px] lg:h-[560px] bg-[#222222] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8DDD6] group flex flex-col justify-between shadow-xl select-none cursor-pointer"
+          className="relative w-full h-80 xs:h-84 sm:h-96 md:h-[480px] lg:h-[560px] bg-[#222222] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8DDD6] group flex flex-col justify-between shadow-xl select-none cursor-pointer"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
@@ -1069,15 +1069,15 @@ export const StudioTourAndEducationShowcase: React.FC<{
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none" />
 
           {/* Top Floating Glassmorphism Tag & Preview Action Pill */}
-          <div className="relative top-4 inset-x-4 z-10 pointer-events-none flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-widest text-[#2A2A2A] uppercase bg-[#FDFBF7]/95 px-3.5 py-1.5 rounded-full border border-[#E8DDD6] backdrop-blur-md shadow-sm">
+          <div className="relative top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-4 z-10 pointer-events-none flex items-center justify-between gap-1.5 sm:gap-2">
+            <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[8.5px] xs:text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider sm:tracking-widest text-[#2A2A2A] uppercase bg-[#FDFBF7]/95 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E8DDD6] backdrop-blur-md shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-[#6E856C]" />
               {activeSlide.tag || (activeSlide as any).badge || 'STUDIO SHOWCASE'}
             </span>
 
             {/* Click to Preview Indicator Badge */}
-            <span className="inline-flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider text-white uppercase bg-black/60 group-hover:bg-black/85 px-3 sm:px-3.5 py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-md transition-all duration-300 group-hover:scale-105">
-              <ZoomIn className="w-3.5 h-3.5 text-[#A9BCA7]" />
+            <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[8.5px] xs:text-[9.5px] sm:text-[10px] font-mono font-bold tracking-wider text-white uppercase bg-black/60 group-hover:bg-black/85 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-md transition-all duration-300 group-hover:scale-105">
+              <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A9BCA7]" />
               <span className="hidden xs:inline sm:inline">Klik untuk Preview</span>
               <span className="xs:hidden sm:hidden">Preview</span>
             </span>
@@ -1085,9 +1085,9 @@ export const StudioTourAndEducationShowcase: React.FC<{
 
           {/* Bottom Floating Luxury Editorial Caption & Subtitle */}
           {(activeSlide.caption || (activeSlide as any).title) && (
-            <div className="absolute bottom-11 sm:bottom-12 inset-x-4 sm:inset-x-8 z-10 pointer-events-none text-center">
-              <div className="inline-block bg-black/60 backdrop-blur-md px-4 sm:px-6 py-2 rounded-2xl border border-white/20 shadow-lg max-w-xl mx-auto">
-                <h4 className="text-white font-serif font-bold text-sm sm:text-base md:text-lg tracking-tight leading-snug drop-shadow-sm">
+            <div className="absolute bottom-9 sm:bottom-12 inset-x-2.5 sm:inset-x-8 z-10 pointer-events-none text-center">
+              <div className="inline-block bg-black/65 backdrop-blur-md px-3 py-1 sm:px-6 sm:py-2 rounded-xl sm:rounded-2xl border border-white/20 shadow-lg max-w-[92%] sm:max-w-xl mx-auto">
+                <h4 className="text-white font-serif font-bold text-[11px] xs:text-xs sm:text-base md:text-lg tracking-tight leading-snug drop-shadow-sm line-clamp-1 sm:line-clamp-none">
                   {activeSlide.caption || (activeSlide as any).title}
                 </h4>
               </div>
@@ -1096,7 +1096,7 @@ export const StudioTourAndEducationShowcase: React.FC<{
 
           {/* Minimalist Bottom Pagination Dots / Counter */}
           <div
-            className="absolute bottom-4 inset-x-0 z-20 flex items-center justify-center gap-2 pointer-events-auto"
+            className="absolute bottom-2.5 sm:bottom-4 inset-x-0 z-20 flex items-center justify-center gap-1.5 sm:gap-2 pointer-events-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {showcaseSlides.length <= 15 ? (
@@ -1110,13 +1110,13 @@ export const StudioTourAndEducationShowcase: React.FC<{
                   }}
                   aria-label={`Slide ${idx + 1}`}
                   className={`transition-all rounded-full cursor-pointer ${currentSlideIdx === idx
-                    ? 'w-8 h-1.5 bg-[#A9BCA7] shadow-sm'
-                    : 'w-2 h-1.5 bg-white/50 hover:bg-white/80'
+                    ? 'w-6 sm:w-8 h-1.5 bg-[#A9BCA7] shadow-sm'
+                    : 'w-1.5 sm:w-2 h-1.5 bg-white/50 hover:bg-white/80'
                     }`}
                 />
               ))
             ) : (
-              <div className="flex items-center gap-2 bg-black/65 backdrop-blur-md px-3.5 py-1 rounded-full border border-white/20 text-white font-mono text-[11px] shadow-md select-none">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-black/65 backdrop-blur-md px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full border border-white/20 text-white font-mono text-[9.5px] sm:text-[11px] shadow-md select-none">
                 <span className="text-[#A9BCA7] font-bold">{safeSlideIdx + 1}</span>
                 <span className="text-white/40">/</span>
                 <span className="text-white/80">{showcaseSlides.length} Foto</span>
@@ -1132,9 +1132,9 @@ export const StudioTourAndEducationShowcase: React.FC<{
               handlePrevSlide();
             }}
             aria-label="Previous Photo"
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FDFBF7]/90 hover:bg-white text-[#2A2A2A] flex items-center justify-center border border-[#E8DDD6] z-20 cursor-pointer transition-all active:scale-90 shadow-lg backdrop-blur-xs"
+            className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-[#FDFBF7]/90 hover:bg-white text-[#2A2A2A] flex items-center justify-center border border-[#E8DDD6] z-20 cursor-pointer transition-all active:scale-90 shadow-lg backdrop-blur-xs"
           >
-            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 stroke-[2]" />
           </button>
 
           <button
@@ -1144,9 +1144,9 @@ export const StudioTourAndEducationShowcase: React.FC<{
               handleNextSlide();
             }}
             aria-label="Next Photo"
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FDFBF7]/90 hover:bg-white text-[#2A2A2A] flex items-center justify-center border border-[#E8DDD6] z-20 cursor-pointer transition-all active:scale-90 shadow-lg backdrop-blur-xs"
+            className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-[#FDFBF7]/90 hover:bg-white text-[#2A2A2A] flex items-center justify-center border border-[#E8DDD6] z-20 cursor-pointer transition-all active:scale-90 shadow-lg backdrop-blur-xs"
           >
-            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
+            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 stroke-[2]" />
           </button>
         </div>
       </div>
@@ -1165,32 +1165,32 @@ export const StudioTourAndEducationShowcase: React.FC<{
         >
           {/* Top Bar */}
           <div
-            className="w-full max-w-5xl mx-auto flex items-center justify-between gap-3 text-white z-10 pt-1"
+            className="w-full max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3 text-white z-10 pt-1"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-              <span className="text-[10px] sm:text-xs font-serif font-black uppercase tracking-wider bg-white/10 px-3 py-1 rounded-full border border-white/15 text-[#A9BCA7] shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+              <span className="text-[9px] sm:text-xs font-serif font-black uppercase tracking-wider bg-white/10 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-white/15 text-[#A9BCA7] shrink-0">
                 {activeSlide.tag || (activeSlide as any).badge || 'STUDIO SHOWCASE'}
               </span>
-              <span className="text-xs sm:text-sm font-sans font-semibold text-white/90 truncate">
+              <span className="text-[11px] sm:text-sm font-sans font-semibold text-white/90 truncate">
                 {activeSlide.caption || (activeSlide as any).title}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {showcaseSlides.length > 1 && (
-                <span className="text-[11px] font-mono font-bold bg-white/10 px-2.5 py-1 rounded-full text-white/75 border border-white/10">
+                <span className="text-[9.5px] sm:text-[11px] font-mono font-bold bg-white/10 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-white/75 border border-white/10">
                   {safeSlideIdx + 1} / {showcaseSlides.length}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => setIsPreviewOpen(false)}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/35 text-white flex items-center justify-center border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/35 text-white flex items-center justify-center border border-white/20 transition-all cursor-pointer shadow-lg active:scale-95"
                 title="Tutup Preview (ESC)"
                 aria-label="Tutup Preview"
               >
-                <X className="w-5 h-5 stroke-[2.5]" />
+                <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
               </button>
             </div>
           </div>
@@ -1204,11 +1204,11 @@ export const StudioTourAndEducationShowcase: React.FC<{
                   e.stopPropagation();
                   handlePrevSlide();
                 }}
-                className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center border border-white/25 hover:border-white/50 transition-all active:scale-90 cursor-pointer shadow-2xl backdrop-blur-xs"
+                className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center border border-white/25 hover:border-white/50 transition-all active:scale-90 cursor-pointer shadow-2xl backdrop-blur-xs"
                 title="Foto Sebelumnya (←)"
                 aria-label="Foto Sebelumnya"
               >
-                <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
+                <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.5]" />
               </button>
             )}
 
@@ -1231,11 +1231,11 @@ export const StudioTourAndEducationShowcase: React.FC<{
                   e.stopPropagation();
                   handleNextSlide();
                 }}
-                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center border border-white/25 hover:border-white/50 transition-all active:scale-90 cursor-pointer shadow-2xl backdrop-blur-xs"
+                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center border border-white/25 hover:border-white/50 transition-all active:scale-90 cursor-pointer shadow-2xl backdrop-blur-xs"
                 title="Foto Selanjutnya (→)"
                 aria-label="Foto Selanjutnya"
               >
-                <ChevronRight className="w-6 h-6 stroke-[2.5]" />
+                <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.5]" />
               </button>
             )}
           </div>
@@ -1245,10 +1245,10 @@ export const StudioTourAndEducationShowcase: React.FC<{
             className="w-full max-w-3xl mx-auto text-center space-y-1 z-10 pb-1"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-xs sm:text-sm font-sans font-bold text-white tracking-wide">
+            <p className="text-[11px] sm:text-sm font-sans font-bold text-white tracking-wide">
               {activeSlide.caption || (activeSlide as any).title}
             </p>
-            <p className="text-[10px] sm:text-[11px] font-sans text-stone-400">
+            <p className="text-[9px] sm:text-[11px] font-sans text-stone-400">
               {showcaseSlides.length > 1
                 ? "Gunakan tombol panah ◀ ▶ atau geser layar untuk navigasi • Tekan ESC atau klik di luar untuk menutup"
                 : "Klik di luar atau tombol × untuk menutup"}
