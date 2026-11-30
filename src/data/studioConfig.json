@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T12:37:36.224Z",
+  "lastUpdated": "2026-11-30T12:39:50.015Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1145,36 +1145,6 @@
       ]
     },
     {
-      "id": "promo-welcome",
-      "kind": "promo",
-      "code": "ALVIERO",
-      "badge": "POTONGAN 10K",
-      "category": "SEMUA LAYANAN & SELFSTUDIO",
-      "title": "Welcome Voucher: Potongan Langsung Rp 10.000",
-      "shortDesc": "Klaim voucher potongan langsung Rp 10.000 untuk semua pemesanan online di website.",
-      "fullDesc": "Sebagai apresiasi untuk Anda yang melakukan reservasi online melalui website resmi Alviero Studio, nikmati potongan langsung Rp 10.000 tanpa minimal transaksi tinggi. Berlaku untuk SelfStudio, Foto Grup, Personal, hingga Sewa Studio.",
-      "discountHighlight": "Potongan Langsung Rp 10.000",
-      "period": "Eksklusif Pemesanan Website",
-      "imageUrl": "/images/categories/selfphoto.jpg",
-      "terms": [
-        "Berlaku untuk semua paket foto (SelfStudio, Studio Foto, Sewa Studio).",
-        "Khusus reservasi jadwal mandiri melalui website resmi Alviero Studio.",
-        "Dapat digunakan 1 kali per nomor WhatsApp pelanggan.",
-        "Langsung memotong nominal pembayaran DP atau pelunasan."
-      ],
-      "howToUse": [
-        "Salin kode kupon ALVIERO.",
-        "Pilih paket foto yang Anda inginkan pada form booking.",
-        "Voucher otomatis memotong Rp 10.000 dari total tagihan."
-      ],
-      "preselectedPackageId": "selfstudio-special",
-      "active": true,
-      "_origIndex": 2,
-      "images": [
-        "/images/categories/selfphoto.jpg"
-      ]
-    },
-    {
       "id": "team-alviero",
       "kind": "tim",
       "code": "TEAM",
@@ -1289,7 +1259,7 @@
           "caption": ""
         }
       ],
-      "_origIndex": 3
+      "_origIndex": 2
     }
   ],
   "history": {
@@ -5321,136 +5291,6 @@
     }
   ],
   "showcaseImages": [
-    {
-      "id": "showcase-wisuda-indoor-1",
-      "branchId": "all",
-      "src": "/images/gallery/graduation-indoor/grad-indoor-1.jpg",
-      "imageUrl": "/images/gallery/graduation-indoor/grad-indoor-1.jpg",
-      "image": "/images/gallery/graduation-indoor/grad-indoor-1.jpg",
-      "title": "Wisuda Indoor — Momen Kelulusan Bersejarah",
-      "subtitle": "Momen kelulusan bersejarah penuh kebanggaan di studio.",
-      "caption": "Wisuda Indoor — Momen Kelulusan Bersejarah",
-      "tag": "HASIL FOTO WISUDA",
-      "badge": "HASIL FOTO WISUDA",
-      "active": true
-    },
-    {
-      "id": "showcase-wisuda-outdoor",
-      "branchId": "all",
-      "src": "/images/categories/grad-outdoor.jpg",
-      "imageUrl": "/images/categories/grad-outdoor.jpg",
-      "image": "/images/categories/grad-outdoor.jpg",
-      "title": "Wisuda Outdoor — Area Kampus & Spot Ikonik",
-      "subtitle": "Sesi foto wisuda di area kampus & spot ikonik universitas.",
-      "caption": "Wisuda Outdoor — Area Kampus & Spot Ikonik",
-      "tag": "WISUDA OUTDOOR",
-      "badge": "WISUDA OUTDOOR",
-      "active": true
-    },
-    {
-      "id": "showcase-prewedding",
-      "branchId": "all",
-      "src": "/images/categories/prewedding.jpg",
-      "imageUrl": "/images/categories/prewedding.jpg",
-      "image": "/images/categories/prewedding.jpg",
-      "title": "Prewedding Studio — Nuansa Romantis & Elegan",
-      "subtitle": "Nuansa romantis, anggun dan berkelas untuk calon mempelai.",
-      "caption": "Prewedding Studio — Nuansa Romantis & Elegan",
-      "tag": "HASIL FOTO PREWEDDING",
-      "badge": "HASIL FOTO PREWEDDING",
-      "active": true
-    },
-    {
-      "id": "showcase-family",
-      "branchId": "all",
-      "src": "/images/categories/family.jpg",
-      "imageUrl": "/images/categories/family.jpg",
-      "image": "/images/categories/family.jpg",
-      "title": "Foto Keluarga — Kehangatan Bersama Orang Tercinta",
-      "subtitle": "Kehangatan dan kebersamaan keluarga dalam potret abadi.",
-      "caption": "Foto Keluarga — Kehangatan Bersama Orang Tercinta",
-      "tag": "HASIL FOTO KELUARGA",
-      "badge": "HASIL FOTO KELUARGA",
-      "active": true
-    },
-    {
-      "id": "showcase-group",
-      "branchId": "all",
-      "src": "/images/categories/group.jpg",
-      "imageUrl": "/images/categories/group.jpg",
-      "image": "/images/categories/group.jpg",
-      "title": "Group Session — Kompak Bersama Sahabat",
-      "subtitle": "Kompak bersama sahabat satu circle atau rekan organisasi.",
-      "caption": "Group Session — Kompak Bersama Sahabat",
-      "tag": "HASIL FOTO GROUP",
-      "badge": "HASIL FOTO GROUP",
-      "active": true
-    },
-    {
-      "id": "showcase-couple",
-      "branchId": "all",
-      "src": "/images/categories/couple.jpg",
-      "imageUrl": "/images/categories/couple.jpg",
-      "image": "/images/categories/couple.jpg",
-      "title": "Couple Portrait — Chemistry Manis Berdua",
-      "subtitle": "Chemistry manis dan estetis bersama pasangan tercinta.",
-      "caption": "Couple Portrait — Chemistry Manis Berdua",
-      "tag": "HASIL FOTO COUPLE",
-      "badge": "HASIL FOTO COUPLE",
-      "active": true
-    },
-    {
-      "id": "showcase-personal",
-      "branchId": "all",
-      "src": "/images/categories/personal.jpg",
-      "imageUrl": "/images/categories/personal.jpg",
-      "image": "/images/categories/personal.jpg",
-      "title": "Personal Portrait — Pose Elegan & Percaya Diri",
-      "subtitle": "Pose elegan, profesional dan percaya diri untuk personal branding.",
-      "caption": "Personal Portrait — Pose Elegan & Percaya Diri",
-      "tag": "PERSONAL PORTRAIT",
-      "badge": "PERSONAL PORTRAIT",
-      "active": true
-    },
-    {
-      "id": "showcase-maternity",
-      "branchId": "all",
-      "src": "/images/categories/maternity.jpg",
-      "imageUrl": "/images/categories/maternity.jpg",
-      "image": "/images/categories/maternity.jpg",
-      "title": "Maternity Studio — Keindahan Masa Kehamilan",
-      "subtitle": "Mengabadikan keindahan masa kehamilan yang penuh cinta.",
-      "caption": "Maternity Studio — Keindahan Masa Kehamilan",
-      "tag": "HASIL FOTO MATERNITY",
-      "badge": "HASIL FOTO MATERNITY",
-      "active": true
-    },
-    {
-      "id": "showcase-birthday",
-      "branchId": "all",
-      "src": "/images/categories/birthday.jpg",
-      "imageUrl": "/images/categories/birthday.jpg",
-      "image": "/images/categories/birthday.jpg",
-      "title": "Birthday Theme — Perayaan Ulang Tahun Penuh Ceria",
-      "subtitle": "Perayaan ulang tahun penuh keceriaan dan kesan tak terlupakan.",
-      "caption": "Birthday Theme — Perayaan Ulang Tahun Penuh Ceria",
-      "tag": "HASIL FOTO BIRTHDAY",
-      "badge": "HASIL FOTO BIRTHDAY",
-      "active": true
-    },
-    {
-      "id": "showcase-wedding",
-      "branchId": "all",
-      "src": "/images/categories/wedding.jpg",
-      "imageUrl": "/images/categories/wedding.jpg",
-      "image": "/images/categories/wedding.jpg",
-      "title": "Wedding Documentation — Abadikan Hari Bahagia",
-      "subtitle": "Dokumentasi akad dan resepsi pernikahan yang sakral & emosional.",
-      "caption": "Wedding Documentation — Abadikan Hari Bahagia",
-      "tag": "HASIL FOTO WEDDING",
-      "badge": "HASIL FOTO WEDDING",
-      "active": true
-    },
     {
       "id": "showcase-selfphoto",
       "branchId": "all",
