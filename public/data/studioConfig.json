@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T13:01:09.300Z",
+  "lastUpdated": "2026-11-30T13:39:39.558Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1195,7 +1195,7 @@
           "division": "",
           "role": "",
           "name": "Sheila",
-          "description": "",
+          "description": "Menyambut klien dengan ramah, memandu pemilihan hasil foto cetak, dan mengoordinasikan jadwal sesi agar tepat waktu tanpa antre panjang.",
           "badge": "",
           "photo": "/images/promos/team_kepala_admin_sheila_1792773484908_1792773484916.jpg"
         },
@@ -1203,7 +1203,7 @@
           "id": "team-4",
           "division": "",
           "role": "",
-          "name": "Hasan",
+          "name": "Hasan Musthofa",
           "description": "",
           "badge": "",
           "photo": "/images/promos/team_editor_dewa_hasan_musthofa_1792773442191_1792773442198.jpg"
@@ -1218,31 +1218,67 @@
           "photo": "/images/promos/team_crew_dimas_1792773538202_1792773538206.jpg"
         },
         {
-          "id": "team-1796041786970",
+          "id": "team-1796045798532",
           "division": "",
           "role": "",
           "name": "Masaya",
           "description": "",
           "badge": "",
-          "photo": "/images/promos/team_member_masaya_1796041828428_1796041828666.jpg"
+          "photo": "/images/promos/team_member_masay_1796045823514_1796045823799.jpg"
         },
         {
-          "id": "team-1796041850255",
+          "id": "team-1796045851416",
+          "division": "",
+          "role": "",
+          "name": "Sahrul",
+          "description": "",
+          "badge": "",
+          "photo": "/images/promos/team_member_sahrul_1796045864742_1796045864956.jpg"
+        },
+        {
+          "id": "team-1796045828330",
+          "division": "",
+          "role": "",
+          "name": "Ario",
+          "description": "",
+          "badge": "",
+          "photo": "/images/promos/team_kru_fotografi_6_1796045837289_1796045837492.jpg"
+        },
+        {
+          "id": "team-1796045851552",
           "division": "",
           "role": "",
           "name": "Intan",
           "description": "",
           "badge": "",
-          "photo": "/images/promos/team_member_6_1796041913085_1796041913377.jpg"
+          "photo": "/images/promos/team_member_intan_1796045906965_1796045907262.jpg"
         },
         {
-          "id": "team-1796041921945",
+          "id": "team-1796045851687",
+          "division": "",
+          "role": "",
+          "name": "Fara",
+          "description": "",
+          "badge": "",
+          "photo": "/images/promos/team_member_fara_1796045923814_1796045924007.jpg"
+        },
+        {
+          "id": "team-1796045851888",
           "division": "",
           "role": "",
           "name": "Angel",
           "description": "",
           "badge": "",
-          "photo": "/images/promos/team_member_7_1796042154389_1796042154686.jpg"
+          "photo": "/images/promos/team_member_angel_1796045937375_1796045937704.jpg"
+        },
+        {
+          "id": "team-1796045947977",
+          "division": "",
+          "role": "",
+          "name": "Alin",
+          "description": "",
+          "badge": "",
+          "photo": "/images/promos/team_member_alin_1796045971061_1796045971302.jpg"
         }
       ],
       "teamGallery": [
