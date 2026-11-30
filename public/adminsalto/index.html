@@ -9060,7 +9060,7 @@
         id: 'team-4',
         division: 'Editing & Post-Production',
         role: 'Lead Editor Visual & Print Lab',
-        name: 'Dewa Hasan Musthofa',
+        name: 'Hasan Musthofa',
         description: 'Memproses pewarnaan foto (color grading) berkarakter natural, retouching kulit halus alami, dan memastikan kualitas cetakan foto prima.',
         badge: 'Post-Prod',
         photo: '/images/promos/team_editor_dewa_hasan_musthofa_1792773442191_1792773442198.jpg'
@@ -9073,6 +9073,69 @@
         description: 'Menata tata cahaya studio (flash, softbox, spotlight), penyesuaian latar background, serta mendampingi kelengkapan properti foto.',
         badge: 'Studio Crew',
         photo: '/images/promos/team_crew_dimas_1792773538202_1792773538206.jpg'
+      },
+      {
+        id: 'team-1796045798532',
+        division: '',
+        role: '',
+        name: 'Masaya',
+        description: '',
+        badge: '',
+        photo: '/images/promos/team_member_masay_1796045823514_1796045823799.jpg'
+      },
+      {
+        id: 'team-1796045851416',
+        division: '',
+        role: '',
+        name: 'Sahrul',
+        description: '',
+        badge: '',
+        photo: '/images/promos/team_member_sahrul_1796045864742_1796045864956.jpg'
+      },
+      {
+        id: 'team-1796045828330',
+        division: '',
+        role: '',
+        name: 'Ario',
+        description: '',
+        badge: '',
+        photo: '/images/promos/team_kru_fotografi_6_1796045837289_1796045837492.jpg'
+      },
+      {
+        id: 'team-1796045851552',
+        division: '',
+        role: '',
+        name: 'Intan',
+        description: '',
+        badge: '',
+        photo: '/images/promos/team_member_intan_1796045906965_1796045907262.jpg'
+      },
+      {
+        id: 'team-1796045851687',
+        division: '',
+        role: '',
+        name: 'Fara',
+        description: '',
+        badge: '',
+        photo: '/images/promos/team_member_fara_1796045923814_1796045924007.jpg'
+      },
+      {
+        id: 'team-1796045851888',
+        division: '',
+        role: '',
+        name: 'Angel',
+        description: '',
+        badge: '',
+        photo: '/images/promos/team_member_angel_1796045937375_1796045937704.jpg'
+      },
+      {
+        id: 'team-1796045947977',
+        division: '',
+        role: '',
+        name: 'Alin',
+        description: '',
+        badge: '',
+        photo: '/images/promos/team_member_alin_1796045971061_1796045971302.jpg'
       }
     ];
 
@@ -9102,8 +9165,8 @@
               <span style="font-size: 0.72rem; font-family: monospace; font-weight: 700; color: #5C725A; background: #EBF2EA; padding: 0.15rem 0.5rem; border-radius: 999px;">
                 #${index + 1}
               </span>
-              <span style="font-size: 0.82rem; font-weight: 700; color: #1F2937;">
-                ${escapeHtml(member.role || 'Peran Anggota')} — ${escapeHtml(member.name || 'Nama Personil')}
+              <span id="teamMemberTitle_${index}" style="font-size: 0.82rem; font-weight: 700; color: #1F2937;">
+                ${escapeHtml(member.name ? (member.role ? `${member.role} — ${member.name}` : member.name) : (member.role || `Personil #${index + 1}`))}
               </span>
             </div>
             <div style="display: flex; align-items: center; gap: 0.3rem;">
@@ -9195,6 +9258,11 @@
     function updateTeamStructureField(index, field, value) {
       if (currentTeamStructure[index]) {
         currentTeamStructure[index][field] = value;
+        const titleEl = document.getElementById(`teamMemberTitle_${index}`);
+        if (titleEl) {
+          const m = currentTeamStructure[index];
+          titleEl.textContent = m.name ? (m.role ? `${m.role} — ${m.name}` : m.name) : (m.role || `Personil #${index + 1}`);
+        }
       }
     }
 
@@ -9433,8 +9501,15 @@
       document.getElementById('promoHowToUseInput').value = 'Salin kode kupon promo.\nTekan tombol reservasi atau booking.\nKode akan otomatis memotong total biaya.';
       document.getElementById('promoPreselectedPackageInput').value = '';
 
-      promoPhotos = ['/images/categories/selfphoto.jpg'];
+      promoPhotos = [{ url: '/images/categories/selfphoto.jpg', tag: 'BEHIND THE SCENES', caption: '' }];
       renderPromoPhotoSlots();
+
+      currentTeamStructure = [];
+      const structSubInput = document.getElementById('promoStructureSubtitleInput');
+      if (structSubInput) {
+        structSubInput.value = 'Struktur Organisasi & Pembagian Peran';
+      }
+      renderTeamStructureSlots();
 
       handlePromoKindChange('promo');
       openModal('promoModal');
@@ -9480,6 +9555,18 @@
       }
       renderPromoPhotoSlots();
 
+      // Inisialisasi susunan struktur tim dari data promo yang sedang diedit
+      if (Array.isArray(p.teamStructure) && p.teamStructure.length > 0) {
+        currentTeamStructure = JSON.parse(JSON.stringify(p.teamStructure));
+      } else {
+        currentTeamStructure = [];
+      }
+      const structSubInput = document.getElementById('promoStructureSubtitleInput');
+      if (structSubInput) {
+        structSubInput.value = p.structureSubtitle || 'Struktur Organisasi & Pembagian Peran';
+      }
+      renderTeamStructureSlots();
+
       handlePromoKindChange(p.kind || 'promo');
       openModal('promoModal');
     }
@@ -9504,8 +9591,8 @@
           teamSection.style.display = 'block';
           if (currentTeamStructure.length === 0) {
             currentTeamStructure = JSON.parse(JSON.stringify(DEFAULT_TEAM_STRUCTURE_DATA));
-            renderTeamStructureSlots();
           }
+          renderTeamStructureSlots();
         }
         if (teamGallerySection) {
           teamGallerySection.style.display = 'block';
