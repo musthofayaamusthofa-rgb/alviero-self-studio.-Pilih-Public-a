@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T08:47:56.135Z",
+  "lastUpdated": "2026-11-30T11:21:00.225Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -49,28 +49,6 @@
   ],
   "backgrounds": [
     {
-      "id": "hitam-list",
-      "name": "Black Noir",
-      "category": "solid-color",
-      "hex": "#111827",
-      "colorClass": "bg-gray-950",
-      "description": "Latar hitam dengan aksen list untuk tampilan elegan dan tegas.",
-      "previewImage": "/images/backgrounds/bg_black_noir_foto1_1795943499638_1795943500139.jpg",
-      "applicableTo": [
-        "pro-studio"
-      ],
-      "applicableBranches": [
-        "cabang-1"
-      ],
-      "active": true,
-      "_origIndex": 0,
-      "previewImages": [
-        "/images/backgrounds/bg_black_noir_foto1_1795943499638_1795943500139.jpg",
-        "/images/backgrounds/bg_black_noir_foto2_1795943503118_1795943503475.jpg",
-        "/images/backgrounds/bg_black_noir_foto3_1795943505785_1795943506139.jpg"
-      ]
-    },
-    {
       "id": "putih-tematik",
       "name": "Classic White Window",
       "category": "solid-color",
@@ -85,7 +63,7 @@
         "cabang-1"
       ],
       "active": true,
-      "_origIndex": 1,
+      "_origIndex": 0,
       "previewImages": [
         "/images/backgrounds/bg_classic_white_window_foto1_1795943558811_1795943559094.jpg",
         "/images/backgrounds/bg_classic_white_window_foto2_1795943576482_1795943576713.jpg",
@@ -93,13 +71,35 @@
       ]
     },
     {
-      "id": "putih-list",
-      "name": "List White Panel",
+      "id": "hitam-list",
+      "name": "Black Noir",
       "category": "solid-color",
-      "hex": "#F5F5F5",
-      "colorClass": "bg-white",
-      "description": "Latar putih dengan aksen list untuk hasil foto minimalis dan rapi.",
-      "previewImage": "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
+      "hex": "#111827",
+      "colorClass": "bg-gray-950",
+      "description": "Latar hitam dengan aksen list untuk tampilan elegan dan tegas.",
+      "previewImage": "/images/backgrounds/bg_black_noir_foto1_1795943499638_1795943500139.jpg",
+      "applicableTo": [
+        "pro-studio"
+      ],
+      "applicableBranches": [
+        "cabang-1"
+      ],
+      "active": true,
+      "_origIndex": 1,
+      "previewImages": [
+        "/images/backgrounds/bg_black_noir_foto1_1795943499638_1795943500139.jpg",
+        "/images/backgrounds/bg_black_noir_foto2_1795943503118_1795943503475.jpg",
+        "/images/backgrounds/bg_black_noir_foto3_1795943505785_1795943506139.jpg"
+      ]
+    },
+    {
+      "id": "ivory-mediterania",
+      "name": "Ivory Mediterania",
+      "category": "solid-color",
+      "hex": "#FFFFF0",
+      "colorClass": "bg-stone-100",
+      "description": "Latar ivory hangat bernuansa Mediterania untuk hasil foto natural dan elegan.",
+      "previewImage": "/images/backgrounds/bg_ivory_mediterania_foto1_1795943812690_1795943813009.jpg",
       "applicableTo": [
         "pro-studio"
       ],
@@ -109,9 +109,9 @@
       "active": true,
       "_origIndex": 2,
       "previewImages": [
-        "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
-        "/images/backgrounds/bg_list_white_panel_foto2_1795943629990_1795943630385.jpg",
-        "/images/backgrounds/bg_list_white_panel_foto3_1795943632689_1795943633111.jpg"
+        "/images/backgrounds/bg_ivory_mediterania_foto1_1795943812690_1795943813009.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_foto2_1795943819664_1795943819878.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_foto3_1795943829819_1795943830065.jpg"
       ]
     },
     {
@@ -137,30 +137,34 @@
       ]
     },
     {
-      "id": "limbo",
+      "id": "bg-1796037513782",
       "name": "Limbo",
       "category": "solid-color",
       "hex": "#FFFFFF",
-      "colorClass": "bg-gray-200",
       "description": "Latar mulus tanpa sudut untuk efek ruang foto yang luas dan bersih.",
-      "previewImage": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
-      "applicableTo": [
-        "pro-studio"
+      "previewImage": "/images/backgrounds/bg_limbo_foto1_1796037493147_1796037493418.jpg",
+      "previewImages": [
+        "/images/backgrounds/bg_limbo_foto1_1796037493147_1796037493418.jpg",
+        "/images/backgrounds/bg_limbo_foto2_1796037497420_1796037497752.jpg",
+        "/images/backgrounds/bg_limbo_foto3_1796037500362_1796037500900.jpg"
       ],
       "applicableBranches": [
         "cabang-1"
+      ],
+      "applicableTo": [
+        "pro-studio"
       ],
       "active": true,
       "_origIndex": 4
     },
     {
-      "id": "ivory-mediterania",
-      "name": "Ivory Mediterania",
+      "id": "putih-list",
+      "name": "List White Panel",
       "category": "solid-color",
-      "hex": "#FFFFF0",
-      "colorClass": "bg-stone-100",
-      "description": "Latar ivory hangat bernuansa Mediterania untuk hasil foto natural dan elegan.",
-      "previewImage": "/images/backgrounds/bg_ivory_mediterania_foto1_1795943812690_1795943813009.jpg",
+      "hex": "#F5F5F5",
+      "colorClass": "bg-white",
+      "description": "Latar putih dengan aksen list untuk hasil foto minimalis dan rapi.",
+      "previewImage": "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
       "applicableTo": [
         "pro-studio"
       ],
@@ -170,9 +174,9 @@
       "active": true,
       "_origIndex": 5,
       "previewImages": [
-        "/images/backgrounds/bg_ivory_mediterania_foto1_1795943812690_1795943813009.jpg",
-        "/images/backgrounds/bg_ivory_mediterania_foto2_1795943819664_1795943819878.jpg",
-        "/images/backgrounds/bg_ivory_mediterania_foto3_1795943829819_1795943830065.jpg"
+        "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
+        "/images/backgrounds/bg_list_white_panel_foto2_1795943629990_1795943630385.jpg",
+        "/images/backgrounds/bg_list_white_panel_foto3_1795943632689_1795943633111.jpg"
       ]
     },
     {
@@ -432,7 +436,7 @@
       "name": "Merah Self",
       "category": "solid-color",
       "hex": "#db1514",
-      "description": "",
+      "description": "Latar merah polos yang bersih untuk foto mandiri yang elegan.",
       "previewImage": "/images/backgrounds/bg_merah_self_foto1_1795943987141_1795943987367.jpg",
       "previewImages": [
         "/images/backgrounds/bg_merah_self_foto1_1795943987141_1795943987367.jpg"
@@ -451,7 +455,7 @@
       "name": "Biru Self",
       "category": "solid-color",
       "hex": "#0090ff",
-      "description": "",
+      "description": "Latar biru polos yang bersih untuk foto mandiri yang menarik.",
       "previewImage": "/images/backgrounds/bg_bg_foto1_1795944030015_1795944030205.jpg",
       "previewImages": [
         "/images/backgrounds/bg_bg_foto1_1795944030015_1795944030205.jpg"
@@ -5271,6 +5275,13 @@
       "image": "/images/gallery/xh2a1281_1795935272447.jpg",
       "title": "Putih List",
       "theme": "List White Panel",
+      "active": true
+    },
+    {
+      "id": "hero-1796037447714",
+      "image": "/images/gallery/xh2a1327_copy_1796037446540.jpg",
+      "title": "Limbo",
+      "theme": "Limbo",
       "active": true
     },
     {
