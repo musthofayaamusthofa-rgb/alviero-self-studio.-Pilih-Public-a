@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T07:06:16.523Z",
+  "lastUpdated": "2026-11-30T07:07:04.083Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1455,7 +1455,7 @@
       "subtitle": "Graduation Indoor 1",
       "badge": "Favorit",
       "name": "Elegant Scholar",
-      "originalPrice": "Rp 400.000",
+      "originalPrice": "400K",
       "price": "310K",
       "priceUnit": "per sesi • all-in",
       "duration": "unlimited foto 25 Menit",
@@ -1506,23 +1506,23 @@
           "text": "Maksimal 1 kostum (Wisudawan boleh Lepas Pasang Toga)"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "*Maksimal 1 kostum wisuda (boleh lepas pasang toga)",
       "imageUrl": "/images/packages/elegant_scholar_foto1_1793878813028.jpg",
       "imageUrls": [
         "/images/packages/elegant_scholar_foto1_1793878813028.jpg",
         "/images/packages/elegant_scholar_foto2_1793878818946.jpg"
       ],
-      "_origIndex": 0,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara"
-      ]
+      "_origIndex": 0
     },
     {
       "id": "grad-indoor-supreme-scholar",
@@ -1531,7 +1531,7 @@
       "subtitle": "Graduation Indoor 2",
       "badge": "2 Background",
       "name": "Supreme Scholar",
-      "originalPrice": "Rp 480.000",
+      "originalPrice": "480K",
       "price": "415K",
       "priceUnit": "per sesi • all-in",
       "duration": "40 Menit Unlimited Foto",
@@ -1582,23 +1582,23 @@
           "text": "Maksimal 1 kostum (Wisudawan boleh Lepas Pasang Toga)"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "*Maksimal 1 kostum wisuda (disediakan oleh klien)",
       "imageUrl": "/images/packages/supreme_scholar_foto1_1794032091262.jpg",
       "imageUrls": [
         "/images/packages/supreme_scholar_foto1_1794032091262.jpg",
         "/images/packages/supreme_scholar_foto2_1794032105097.jpg"
       ],
-      "_origIndex": 1,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara"
-      ]
+      "_origIndex": 1
     },
     {
       "id": "grad-indoor-infinity-scholar",
@@ -1607,7 +1607,7 @@
       "subtitle": "Graduation Indoor 3",
       "badge": "2 Wisudawan",
       "name": "Infinity Scholar",
-      "originalPrice": "Rp 600K",
+      "originalPrice": "600K",
       "price": "595K",
       "priceUnit": "per sesi • all-in",
       "duration": "45 Menit Unlimited Foto",
@@ -1685,7 +1685,7 @@
       "subtitle": "Graduation Indoor 1",
       "badge": "Favorit",
       "name": "Elegant Scholar",
-      "originalPrice": "Rp 400.000",
+      "originalPrice": "400K",
       "price": "310K",
       "priceUnit": "per sesi • all-in",
       "duration": "unlimited foto 25 Menit",
@@ -1736,23 +1736,23 @@
           "text": "Maksimal 1 kostum (Wisudawan boleh Lepas Pasang Toga)"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "*Maksimal 1 kostum wisuda (boleh lepas pasang toga)",
       "imageUrl": "/images/packages/elegant_scholar_foto1_1793878813028.jpg",
       "imageUrls": [
         "/images/packages/elegant_scholar_foto1_1793878813028.jpg",
         "/images/packages/elegant_scholar_foto2_1793878818946.jpg"
       ],
-      "_origIndex": 0,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara"
-      ]
+      "_origIndex": 0
     },
     {
       "id": "grad-indoor-supreme-scholar",
@@ -1761,7 +1761,7 @@
       "subtitle": "Graduation Indoor 2",
       "badge": "2 Background",
       "name": "Supreme Scholar",
-      "originalPrice": "Rp 480.000",
+      "originalPrice": "480K",
       "price": "415K",
       "priceUnit": "per sesi • all-in",
       "duration": "40 Menit Unlimited Foto",
@@ -1812,23 +1812,23 @@
           "text": "Maksimal 1 kostum (Wisudawan boleh Lepas Pasang Toga)"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "*Maksimal 1 kostum wisuda (disediakan oleh klien)",
       "imageUrl": "/images/packages/supreme_scholar_foto1_1794032091262.jpg",
       "imageUrls": [
         "/images/packages/supreme_scholar_foto1_1794032091262.jpg",
         "/images/packages/supreme_scholar_foto2_1794032105097.jpg"
       ],
-      "_origIndex": 1,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara"
-      ]
+      "_origIndex": 1
     },
     {
       "id": "grad-indoor-infinity-scholar",
@@ -1837,7 +1837,7 @@
       "subtitle": "Graduation Indoor 3",
       "badge": "2 Wisudawan",
       "name": "Infinity Scholar",
-      "originalPrice": "Rp 600K",
+      "originalPrice": "600K",
       "price": "595K",
       "priceUnit": "per sesi • all-in",
       "duration": "45 Menit Unlimited Foto",
