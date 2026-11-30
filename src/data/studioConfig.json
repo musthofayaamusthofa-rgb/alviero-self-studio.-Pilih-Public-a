@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T11:46:07.917Z",
+  "lastUpdated": "2026-11-30T11:46:34.142Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -411,27 +411,6 @@
       ]
     },
     {
-      "id": "bg-1794034559631",
-      "name": "Ivory Mediterania Self",
-      "category": "solid-color",
-      "hex": "#FFFFF0",
-      "description": "Latar ivory hangat bernuansa Mediterania untuk hasil foto natural dan elegan.",
-      "previewImage": "/images/backgrounds/bg_ivory_mediterania_self_foto1_1795943844656_1795943844896.jpg",
-      "previewImages": [
-        "/images/backgrounds/bg_ivory_mediterania_self_foto1_1795943844656_1795943844896.jpg",
-        "/images/backgrounds/bg_ivory_mediterania_self_foto2_1795943849810_1795943850041.jpg",
-        "/images/backgrounds/bg_ivory_mediterania_self_foto3_1795943856762_1795943856958.jpg"
-      ],
-      "applicableBranches": [
-        "cabang-1"
-      ],
-      "applicableTo": [
-        "self-studio"
-      ],
-      "active": true,
-      "_origIndex": 18
-    },
-    {
       "id": "bg-1795944003437",
       "name": "Merah Self",
       "category": "solid-color",
@@ -448,7 +427,7 @@
         "self-studio"
       ],
       "active": true,
-      "_origIndex": 19
+      "_origIndex": 18
     },
     {
       "id": "bg-1795944042590",
@@ -459,6 +438,27 @@
       "previewImage": "/images/backgrounds/bg_bg_foto1_1795944030015_1795944030205.jpg",
       "previewImages": [
         "/images/backgrounds/bg_bg_foto1_1795944030015_1795944030205.jpg"
+      ],
+      "applicableBranches": [
+        "cabang-1"
+      ],
+      "applicableTo": [
+        "self-studio"
+      ],
+      "active": true,
+      "_origIndex": 19
+    },
+    {
+      "id": "bg-1794034559631",
+      "name": "Ivory Mediterania Self",
+      "category": "solid-color",
+      "hex": "#FFFFF0",
+      "description": "Latar ivory hangat bernuansa Mediterania untuk hasil foto natural dan elegan.",
+      "previewImage": "/images/backgrounds/bg_ivory_mediterania_self_foto1_1795943844656_1795943844896.jpg",
+      "previewImages": [
+        "/images/backgrounds/bg_ivory_mediterania_self_foto1_1795943844656_1795943844896.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_self_foto2_1795943849810_1795943850041.jpg",
+        "/images/backgrounds/bg_ivory_mediterania_self_foto3_1795943856762_1795943856958.jpg"
       ],
       "applicableBranches": [
         "cabang-1"
