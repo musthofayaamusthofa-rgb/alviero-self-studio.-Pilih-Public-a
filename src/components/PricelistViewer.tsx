@@ -730,7 +730,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   const activeDisclaimer = useMemo(() => getActiveDisclaimer(studioConfig), [studioConfig]);
 
   const [selectedBingkaiSubTab, setSelectedBingkaiSubTab] = useState<'all' | 'cetak' | 'bingkai' | 'album'>('all');
-  const [selectedGradSubTab, setSelectedGradSubTab] = useState<'all' | 'indoor' | 'bundling' | 'outdoor' | 'additional'>('all');
+  const [selectedGradSubTab, setSelectedGradSubTab] = useState<'all' | 'indoor' | 'bundling' | 'outdoor'>('all');
   const [selectedPrewedSubTab, setSelectedPrewedSubTab] = useState<'all' | 'studio' | 'bundling'>('all');
   const [selectedGroupSubTab, setSelectedGroupSubTab] = useState<'all' | 'small' | 'large'>('all');
   const [selectedBirthdaySubTab, setSelectedBirthdaySubTab] = useState<'all' | 'sweet' | 'spotlight'>('all');
@@ -2659,22 +2659,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           </div>
                         )}
 
-                        {/* Box Additional & Layanan Tambahan SelfStudio */}
-                        <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                          <div className="flex items-center gap-2">
-                            <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                            <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Layanan Tambahan SelfStudio</h5>
-                          </div>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-century text-[#3A3A3A]">
-                            <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Waktu (5 Menit)</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("self-time", "20K")}</span></div>
-                            <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Cetak 1 Lembar 4R</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("self-print", "7.5K")}</span></div>
-                            <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Cetak Grid 3 (2 Lbr)</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("self-print-grid3", "8K")}</span></div>
-                            <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Orang</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("self-extra-person", "15K/org")}</span></div>
-                            <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Kostum Dino (1/Pasang)</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("self-costume-dino", "15K/25K")}</span></div>
-                            <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Hewan Peliharaan</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("self-pet", "25K")}</span></div>
-                          </div>
-                        </div>
-
                         <div className="text-center pt-1">
                           <button
                             type="button"
@@ -3039,19 +3023,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       })()}
                     </div>
 
-                    <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                        <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Layanan Tambahan Prewedding</h5>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-extra-bg", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Hairdo</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-hairdo", "150K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-makeup", "400K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-edit", "10K")}</span></div>
-                      </div>
-                    </div>
-
                     <div className="text-center pt-1">
                       <button
                         type="button"
@@ -3100,19 +3071,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       {getPackagesForCategory(['couple', 'couple-paket']).map((pkg: any, idx: number) =>
                         renderLuxuryPackageCard(pkg, idx, '*Pose romantis & intim diarahkan langsung oleh fotografer profesional')
                       )}
-                    </div>
-
-                    <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                        <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Couple</h5>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-extra-bg", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Outfit</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-kostum", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-edit", "10K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up Pasangan</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-makeup", "275K")}</span></div>
-                      </div>
                     </div>
 
                     <div className="text-center pt-1">
@@ -3165,19 +3123,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       )}
                     </div>
 
-                    <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                        <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Personal</h5>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-extra-bg", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-kostum", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-makeup", "275K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-edit", "10K")}</span></div>
-                      </div>
-                    </div>
-
                     <div className="text-center pt-1">
                       <button
                         type="button"
@@ -3226,19 +3171,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       {getPackagesForCategory(['maternity', 'maternity-paket']).map((pkg: any, idx: number) =>
                         renderLuxuryPackageCard(pkg, idx, '*Mengabadikan momen kehamilan yang hangat & penuh rasa syukur')
                       )}
-                    </div>
-
-                    <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                        <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Maternity</h5>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-extra-bg", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-kostum", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-edit", "10K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-makeup", "275K")}</span></div>
-                      </div>
                     </div>
 
                     <div className="text-center pt-1">
@@ -3395,7 +3327,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                          <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Diskon Spesial & Additional Family</h5>
+                          <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Diskon Spesial Family</h5>
                         </div>
                         <span className="inline-flex items-center gap-1 bg-[#EBF2EA] text-[#3D6345] border border-[#CDE0CB] px-2.5 py-0.5 rounded-full text-[10px] font-bold font-century">
                           Hemat 50K
@@ -3404,12 +3336,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       <p className="text-xs font-century text-[#5C725A] font-bold bg-[#EBF2EA]/60 p-2.5 rounded-xl border border-[#D0E2CE]">
                         🎉 Potongan Diskon Rp 50.000 khusus untuk keluarga yang hanya terdiri dari 3 anggota keluarga.
                       </p>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Bingkai 10Rs</span><span className="font-bold text-[#5C725A]">35K</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("family-extra-bg", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("family-kostum", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Orang</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("family-extra-person", "15K")}</span></div>
-                      </div>
                     </div>
 
                     <div className="text-center pt-1">
@@ -3505,19 +3431,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           </>
                         );
                       })()}
-                    </div>
-
-                    <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#5C725A]" />
-                        <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Group</h5>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Orang</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-extra-person", "20K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-extra-bg", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-kostum", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-edit", "10K")}</span></div>
-                      </div>
                     </div>
 
                     <div className="text-center pt-1">
@@ -3625,14 +3538,12 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       {(activeMenuCategory === 'grad-outdoor' ? [
                         { id: 'all', label: '🎓 Semua Paket' },
                         { id: 'outdoor', label: '🌳 Outdoor Kampus' },
-                        { id: 'bundling', label: '👑 Bundling Hemat ⭐' },
-                        { id: 'additional', label: '➕ Additional Outdoor' }
+                        { id: 'bundling', label: '👑 Bundling Hemat ⭐' }
                       ] : [
                         { id: 'all', label: '🎓 Semua Paket' },
                         { id: 'indoor', label: '🏛️ Studio Indoor' },
                         { id: 'bundling', label: '👑 Bundling Hemat ⭐' },
-                        { id: 'outdoor', label: '🌳 Outdoor Kampus' },
-                        { id: 'additional', label: '➕ Additional' },
+                        { id: 'outdoor', label: '🌳 Outdoor Kampus' }
                       ]).map((tab) => {
                         const isSelected = selectedGradSubTab === tab.id;
                         return (
@@ -4351,56 +4262,6 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                               </div>
                             );
                           })()}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* SECTION: ADDITIONAL GRADUATION */}
-                    {(selectedGradSubTab === 'all' || selectedGradSubTab === 'additional') && (
-                      <div className="bg-gradient-to-br from-[#FAF8F5] to-[#F2E9E4]/60 rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-[#E8DDD6] shadow-xs space-y-4">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-[#5C725A]"></span>
-                          <div>
-                            <h4 className="font-serif font-bold text-base text-[#2A2A2A] tracking-wide">
-                              Layanan Tambahan (Additional Graduation)
-                            </h4>
-                            <p className="text-xs text-slate-500 font-century">
-                              Kustomisasi sesi wisuda Anda dengan opsi add-on resmi Alviero Studio.
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#2A2A2A] font-century">
-                          {(activeMenuCategory === 'grad-outdoor' ? [
-                            { name: 'Tambahan Waktu Foto (per 10 Menit)', price: getAddOnPriceDisplay('grad-outdoor-extra-time', '50K'), icon: '⏱️' },
-                            { name: 'Make Up Wisuda Outdoor', price: getAddOnPriceDisplay('grad-outdoor-makeup', '280K'), icon: '💄' },
-                            { name: 'Hairdo Wisuda Outdoor', price: getAddOnPriceDisplay('grad-outdoor-hairdo', '150K'), icon: '💇' },
-                            { name: 'Edit Foto Tambahan High-Res', price: '10K', icon: '✨' },
-                            { name: 'Softfile Cetak Full Resolution', price: '15K', icon: '💾' },
-                            { name: 'Bingkai 10Rs Minimalis Kayu', price: '55K', icon: '🖼️' },
-                            { name: 'Cetak Foto Lab Ukuran 10Rs', price: '25K', icon: '🖨️' },
-                          ] : [
-                            { name: 'Background Studio Tambahan', price: '75K', icon: '🎨' },
-                            { name: 'Anggota / Orang Tambahan', price: '40K', icon: '👥' },
-                            { name: 'Edit Foto Tambahan', price: '10K', icon: '✨' },
-                            { name: 'Ganti Kostum / Outfit Tambahan', price: '50K', icon: '👗' },
-                            { name: 'Softfile Cetak Full Resolution', price: '15K', icon: '💾' },
-                            { name: 'Bingkai 10Rs Minimalis', price: '55K', icon: '🖼️' },
-                            { name: 'Cetak Foto Lab Ukuran 10Rs', price: '25K', icon: '🖨️' },
-                          ]).map((item, idx) => (
-                            <div
-                              key={idx}
-                              className="bg-white/90 border border-[#E8DDD6] rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow-2xs hover:bg-white transition-colors"
-                            >
-                              <span className="flex items-center gap-2 font-medium">
-                                <span>{item.icon}</span>
-                                <span>+ {item.name}</span>
-                              </span>
-                              <span className="font-serif font-black text-sm text-[#2A2A2A] bg-[#FAF8F5] px-2 py-0.5 rounded-md border border-[#EFE5DC]">
-                                {item.price}
-                              </span>
-                            </div>
-                          ))}
                         </div>
                       </div>
                     )}
