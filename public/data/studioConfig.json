@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T15:40:14.002Z",
+  "lastUpdated": "2026-11-30T16:49:48.097Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -6383,65 +6383,17 @@
   ],
   "facilityItems": [
     {
-      "id": "fac-c1-limbo",
-      "title": "Panggung Limbo Putih Seamless (Infinity Curve)",
-      "subtitle": "Signature Seamless Floor Studio 1 Junrejo",
-      "category": "ruangan",
-      "packageName": "Fasilitas Studio 1",
-      "branchId": "cabang-1",
-      "icon": "⚪",
-      "badge": "Ikonik Studio 1 (Infinity)",
-      "imageUrl": "/images/gallery/graduation-indoor/grad-indoor-1.jpg",
-      "description": "Panggung Limbo Putih lengkung tanpa batas sudut antara lantai dan dinding, memberikan kesan visual luas tanpa garis batas untuk wisuda dan rombongan keluarga besar.",
-      "conceptNote": "Didesain khusus untuk wisuda rombongan besar dan keluarga, mampu menampung pose formasi dinamis tanpa terganggu sudut lantai.",
-      "highlights": [
-        "Lengkung Seamless Tanpa Sudut",
-        "Kapasitas s.d 15 Orang",
-        "Favorit Wisuda & Grup",
-        "Pencahayaan Merata"
-      ],
-      "tags": [
-        "#LimboPutih",
-        "#Studio1Junrejo",
-        "#InfinityCurve"
-      ],
-      "active": true
-    },
-    {
-      "id": "fac-c1-ac",
-      "title": "Ruang Studio Utama Ber-AC Sejuk",
-      "subtitle": "Spacious Climate Controlled Studio",
-      "category": "ruangan",
-      "packageName": "Fasilitas Studio 1",
-      "branchId": "cabang-1",
-      "icon": "🛋️",
-      "badge": "Ruangan Luas & Sejuk",
-      "imageUrl": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1000&q=85",
-      "description": "Ruang studio utama berpendingin udara di kawasan sejuk Junrejo dengan daya tampung luas, sirkulasi udara bersih, dan suasana tenang untuk sesi foto santai bersama keluarga.",
-      "conceptNote": "Suhu ruangan selalu dijaga sejuk agar riasan makeup dan pakaian toga wisudawan tetap rapi dan prima sepanjang sesi.",
-      "highlights": [
-        "AC Dingin & Terawat",
-        "Kawasan Sejuk Junrejo",
-        "Bebas Pengap & Gerah",
-        "Daya Tampung Rombongan"
-      ],
-      "tags": [
-        "#StudioBerAC",
-        "#SejukJunrejo",
-        "#KapasitasLuas"
-      ],
-      "active": true
-    },
-    {
       "id": "fac-c1-rias",
+      "branchId": "cabang-1",
       "title": "Ruang Rias & Fitting Toga Eksklusif",
       "subtitle": "Private Wardrobe & Vanity Mirror Area",
       "category": "ruangan",
       "packageName": "Fasilitas Studio 1",
-      "branchId": "cabang-1",
-      "icon": "🪞",
+      "icon": "🛋️",
       "badge": "Ruang Persiapan Khusus",
-      "imageUrl": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=85",
+      "imageUrl": "/images/gallery/xh2a2378_1796057260224.jpg",
+      "src": "/images/gallery/xh2a2378_1796057260224.jpg",
+      "image": "/images/gallery/xh2a2378_1796057260224.jpg",
       "description": "Area rias privat dengan cermin vanity LED daylight, colokan listrik untuk catokan/hairdryer, serta fitting room tertutup untuk kenyamanan persiapan toga wisuda dan kebaya.",
       "conceptNote": "Sangat ideal untuk wisudawan yang memakai toga atau calon pengantin yang berganti gaun prewedding.",
       "highlights": [
@@ -6459,14 +6411,16 @@
     },
     {
       "id": "fac-c1-lounge",
-      "title": "Lounge & Area Tunggu Keluarga Asri",
+      "branchId": "cabang-1",
+      "title": "Area Tunggu",
       "subtitle": "Comfortable Family Guest Lounge",
       "category": "ruangan",
       "packageName": "Fasilitas Studio 1",
-      "branchId": "cabang-1",
-      "icon": "☕",
+      "icon": "🛋️",
       "badge": "Kenyamanan Pengantar",
-      "imageUrl": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85",
+      "imageUrl": "/images/gallery/xh2a2339_1796057382567.jpg",
+      "src": "/images/gallery/xh2a2339_1796057382567.jpg",
+      "image": "/images/gallery/xh2a2339_1796057382567.jpg",
       "description": "Ruang tunggu santai dengan sofa empuk, dispenser air mineral gratis, stopkontak untuk isi daya HP, dan suasana sejuk asri khas Junrejo untuk keluarga pendamping.",
       "conceptNote": "Keluarga dan kerabat yang menemani dapat duduk bersantai tanpa rasa lelah selama pemotretan berlangsung.",
       "highlights": [
@@ -6484,14 +6438,16 @@
     },
     {
       "id": "fac-c1-parkir",
+      "branchId": "cabang-1",
       "title": "Area Parkir Luas & Aman Junrejo",
       "subtitle": "Spacious Roadside Parking Space",
-      "category": "layanan",
+      "category": "ruangan",
       "packageName": "Fasilitas Studio 1",
-      "branchId": "cabang-1",
-      "icon": "🅿️",
+      "icon": "🛋️",
       "badge": "Parkir Nyaman Roda 4 & 2",
-      "imageUrl": "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=1000&q=85",
+      "imageUrl": "/images/gallery/xh2a2291_1796057224483.jpg",
+      "src": "/images/gallery/xh2a2291_1796057224483.jpg",
+      "image": "/images/gallery/xh2a2291_1796057224483.jpg",
       "description": "Akses parkir luas tepat di depan studio untuk mobil keluarga maupun rombongan motor di pinggir jalan raya utama Karangploso - Junrejo.",
       "conceptNote": "Memudahkan akses penurunan lansia, balita, dan pembawaan kostum/bunga wisuda tanpa harus berjalan jauh.",
       "highlights": [
@@ -6629,6 +6585,28 @@
         "#RukoGajayana",
         "#AksesKampus",
         "#Studio2Dinoyo"
+      ],
+      "active": true
+    },
+    {
+      "id": "fac-1796057361558",
+      "branchId": "cabang-1",
+      "title": "Kamar Mandi",
+      "subtitle": "Fasilitas Studio",
+      "category": "ruangan",
+      "packageName": "Fasilitas Studio 1",
+      "icon": "🛋️",
+      "badge": "Studio 1 Junrejo",
+      "imageUrl": "/images/gallery/xh2a2408_1796057360551.jpg",
+      "src": "/images/gallery/xh2a2408_1796057360551.jpg",
+      "image": "/images/gallery/xh2a2408_1796057360551.jpg",
+      "description": "Kamar Mandi",
+      "conceptNote": "",
+      "highlights": [
+        "Kamar Mandi"
+      ],
+      "tags": [
+        "#StudioAlviero"
       ],
       "active": true
     }
