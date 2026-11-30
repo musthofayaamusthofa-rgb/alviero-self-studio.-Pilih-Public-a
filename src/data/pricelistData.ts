@@ -1370,796 +1370,1643 @@ export const FRAME_TEMPLATES: FrameTemplate[] = [
 ];
 
 export const DEFAULT_ADD_ONS: AddOnOption[] = [
-  // ==================== GLOBAL GOOGLE DRIVE STORAGE ADD-ONS ====================
-  // Photo Studio (Semua Paket Foto selain Self Studio): 1 Bulan 10K, 2 Bulan 20K
-  {
-    id: 'studio-keep-drive-1m',
-    name: 'Keep Link Google Drive 1 Bulan',
-    price: 10000,
-    unit: 'bulan',
-    description: 'Penyimpanan & masa aktif link file Google Drive diperpanjang selama 1 bulan.',
-    category: 'file',
-    applicableCategories: [
-      'grad-indoor',
-      'grad-outdoor',
-      'pass-foto',
-      'group',
-      'family',
-      'birthday',
-      'maternity',
-      'personal',
-      'couple',
-      'prewedding',
-      'undangan',
-      'sewa-studio'
-    ]
-  },
-  {
-    id: 'studio-keep-drive-2m',
-    name: 'Keep Link Google Drive 2 Bulan',
-    price: 20000,
-    unit: 'bulan',
-    description: 'Penyimpanan & masa aktif link file Google Drive diperpanjang selama 2 bulan.',
-    category: 'file',
-    applicableCategories: [
-      'grad-indoor',
-      'grad-outdoor',
-      'pass-foto',
-      'group',
-      'family',
-      'birthday',
-      'maternity',
-      'personal',
-      'couple',
-      'prewedding',
-      'undangan',
-      'sewa-studio'
-    ]
-  },
-  // Self Studio (Khusus Bilik Self Studio): 1 Bulan 5K, 2 Bulan 10K
-  {
-    id: 'self-keep-drive-1m',
-    name: 'Keep Link Google Drive 1 Bulan',
-    price: 5000,
-    unit: 'bulan',
-    description: 'Penyimpanan & masa aktif link file Google Drive diperpanjang selama 1 bulan.',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  {
-    id: 'self-keep-drive-2m',
-    name: 'Keep Link Google Drive 2 Bulan',
-    price: 10000,
-    unit: 'bulan',
-    description: 'Penyimpanan & masa aktif link file Google Drive diperpanjang selama 2 bulan.',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  // Flashdisk Penyimpanan File (Berlaku untuk Semua Paket)
-  {
-    id: 'global-flashdisk-32gb',
-    name: 'Flashdisk 32GB',
-    price: 95000,
-    unit: 'pcs',
-    description: 'Penyimpanan seluruh file foto resolusi tinggi ke dalam flashdisk USB 32GB siap pakai.',
-    category: 'file'
-  },
-
-  // ==================== GLOBAL CETAK & BINGKAI ADD-ONS (SEMUA PAKET) ====================
-  // Berlaku untuk seluruh paket foto (Maternity, Family, Graduation, Group, Personal, Couple, Birthday, Prewed, dll.)
-  {
-    id: 'global-print-4r',
-    name: 'Cetak Lab Uk 4R',
-    price: 5000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 4R (10.2 x 15.2 cm) kertas Glossy Lab premium.',
-    category: 'frame'
-  },
-  {
-    id: 'global-print-5r',
-    name: 'Cetak Lab Uk 5R',
-    price: 8000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 5R (12.7 x 17.8 cm) kertas Glossy Lab premium.',
-    category: 'frame'
-  },
-  {
-    id: 'global-print-6r',
-    name: 'Cetak Lab Uk 6R',
-    price: 9000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 6R (15.2 x 20.3 cm) meja kantor/kamar.',
-    category: 'frame'
-  },
   {
-    id: 'global-print-10rs',
-    name: 'Cetak Lab Uk 10Rs',
-    price: 16000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 10Rs (20.3 x 30.5 cm) resolusi tinggi tahan pudar.',
-    category: 'frame'
-  },
-  {
-    id: 'global-print-12rs',
-    name: 'Cetak Lab Uk 12Rs',
-    price: 52000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 12Rs (30.5 x 45 cm) pigura dinding.',
-    category: 'frame'
-  },
+    "id": "studio-keep-drive-1m",
+    "name": "Keep Link Google Drive 1 Bulan",
+    "price": 10000,
+    "unit": "bulan",
+    "description": "Penyimpanan & masa aktif link file Google Drive diperpanjang selama 1 bulan.",
+    "category": "file",
+    "isSelfStudioOnly": false,
+    "applicableCategories": [
+      "grad-indoor",
+      "grad-outdoor",
+      "pass-foto",
+      "group",
+      "family",
+      "birthday",
+      "maternity",
+      "personal",
+      "couple",
+      "prewedding",
+      "undangan",
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "studio-keep-drive-2m",
+    "name": "Keep Link Google Drive 2 Bulan",
+    "price": 20000,
+    "unit": "bulan",
+    "description": "Penyimpanan & masa aktif link file Google Drive diperpanjang selama 2 bulan.",
+    "category": "file",
+    "isSelfStudioOnly": false,
+    "applicableCategories": [
+      "grad-indoor",
+      "grad-outdoor",
+      "pass-foto",
+      "group",
+      "family",
+      "birthday",
+      "maternity",
+      "personal",
+      "couple",
+      "prewedding",
+      "undangan",
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-keep-drive-1m",
+    "name": "Keep Link Google Drive 1 Bulan",
+    "price": 5000,
+    "unit": "bulan",
+    "description": "Penyimpanan & masa aktif link file Google Drive diperpanjang selama 1 bulan (khusus Self Studio).",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-keep-drive-2m",
+    "name": "Keep Link Google Drive 2 Bulan",
+    "price": 10000,
+    "unit": "bulan",
+    "description": "Penyimpanan & masa aktif link file Google Drive diperpanjang selama 2 bulan (khusus Self Studio).",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-flashdisk-16gb",
+    "name": "Flashdisk 16GB",
+    "price": 105000,
+    "unit": "pcs",
+    "description": "Media penyimpanan fisik Flashdisk 16GB untuk seluruh softcopy file foto resolusi tinggi.",
+    "category": "file",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
   {
-    id: 'global-print-16rs',
-    name: 'Cetak Lab Uk 16Rs',
-    price: 102000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 16Rs (40 x 60 cm) pajangan dinding besar.',
-    category: 'frame'
-  },
-  {
-    id: 'global-print-20rs',
-    name: 'Cetak Lab Uk 20Rs',
-    price: 137000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 20Rs (50 x 75 cm) pajangan ruang tamu.',
-    category: 'frame'
-  },
-  {
-    id: 'global-print-24rs',
-    name: 'Cetak Lab Uk 24Rs',
-    price: 172000,
-    unit: 'foto',
-    description: 'Cetak foto lab ukuran 24Rs (60 x 90 cm) ukuran kanvas jumbo.',
-    category: 'frame'
-  },
-  {
-    id: 'global-frame-4r',
-    name: 'Bingkai Uk 4R',
-    price: 17000,
-    unit: 'bingkai',
-    description: 'Bingkai pigura minimalis modern ukuran 4R (15 x 20 cm) dengan penyangga meja.',
-    category: 'frame'
-  },
-  {
-    id: 'global-frame-10rs',
-    name: 'Bingkai Uk 10Rs',
-    price: 35000,
-    unit: 'bingkai',
-    description: 'Bingkai pigura minimalis elegan ukuran 10Rs (20 x 30 cm) untuk meja & dinding.',
-    category: 'frame'
-  },
-  {
-    id: 'global-frame-12rs',
-    name: 'Bingkai Uk 12Rs',
-    price: 50000,
-    unit: 'bingkai',
-    description: 'Bingkai pigura dinding minimalis modern ukuran 12Rs (30 x 45 cm).',
-    category: 'frame'
-  },
-  {
-    id: 'global-frame-16rs',
-    name: 'Bingkai Uk 16Rs',
-    price: 145000,
-    unit: 'bingkai',
-    description: 'Bingkai eksklusif mewah ukuran 16Rs (40 x 60 cm) list linen ganda.',
-    category: 'frame'
-  },
-  {
-    id: 'global-frame-20rs',
-    name: 'Bingkai Uk 20Rs',
-    price: 175000,
-    unit: 'bingkai',
-    description: 'Bingkai pigura dinding jumbo ukuran 20Rs (50 x 75 cm) sangat megah.',
-    category: 'frame'
-  },
-  {
-    id: 'global-frame-24rs',
-    name: 'Bingkai Uk 24Rs',
-    price: 230000,
-    unit: 'bingkai',
-    description: 'Bingkai pigura bingkai dinding masterpiece ukuran 24Rs (90 X 120 CM).',
-    category: 'frame'
-  },
-  {
-    id: 'global-bundle-10rs',
-    name: 'Paket Cetak + Bingkai 10Rs',
-    price: 50000,
-    unit: 'paket',
-    description: 'Paket hemat lengkap: 1x Cetak Lab 10Rs + 1x Bingkai Minimalis 10Rs siap pajang.',
-    category: 'frame'
-  },
-  {
-    id: 'global-bundle-12rs',
-    name: 'Paket Cetak + Bingkai 12Rs',
-    price: 100000,
-    unit: 'paket',
-    description: 'Paket hemat lengkap: 1x Cetak Lab 12Rs + 1x Bingkai Minimalis 12Rs siap pajang.',
-    category: 'frame'
-  },
-
-  // ==================== 1. GRADUATION INDOOR ====================
-  {
-    id: 'grad-indoor-extra-bg',
-    name: 'Tambahan Background',
-    price: 75000,
-    unit: 'background',
-    description: 'Ganti / tambah 1 background tema indoor saat sesi foto.',
-    category: 'background',
-    applicableCategories: ['grad-indoor']
-  },
-  {
-    id: 'grad-indoor-kostum-klien',
-    name: 'Kostum (Dari Klien)',
-    price: 50000,
-    unit: 'kostum',
-    description: 'Biaya ganti 1 stel kostum tambahan yang dibawa klien.',
-    category: 'person',
-    applicableCategories: ['grad-indoor']
-  },
-  {
-    id: 'grad-indoor-extra-person',
-    name: 'Tambahan Orang (Di Atas 10 Orang)',
-    price: 10000,
-    unit: 'orang',
-    description: 'Tambahan biaya per orang untuk rombongan wisuda di atas 10 peserta.',
-    category: 'person',
-    applicableCategories: ['grad-indoor']
-  },
-  {
-    id: 'grad-indoor-wisudawan-saudara',
-    name: 'Wisudawan (Saudara Kandung)',
-    price: 50000,
-    unit: 'orang',
-    description: 'Tambahan sesi untuk wisudawan saudara kandung dalam 1 sesi.',
-    category: 'person',
-    applicableCategories: ['grad-indoor']
-  },
-  {
-    id: 'grad-indoor-makeup',
-    name: 'Make Up Wisuda',
-    price: 250000,
-    unit: 'orang',
-    description: 'Jasa makeup profesional wisuda tahan lama dan flawless.',
-    category: 'person',
-    applicableCategories: ['grad-indoor']
-  },
-  {
-    id: 'grad-indoor-edit',
-    name: 'Additional Edit',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit foto wisuda retouching halus.',
-    category: 'file',
-    applicableCategories: ['grad-indoor']
-  },
-
-  // ==================== 2. GRADUATION OUTDOOR ====================
-  {
-    id: 'grad-outdoor-extra-time',
-    name: 'Tambahan Waktu (per 10 Menit)',
-    price: 50000,
-    unit: '10 menit',
-    description: 'Tambahan durasi pemotretan wisuda outdoor per 10 menit.',
-    category: 'time',
-    applicableCategories: ['grad-outdoor']
-  },
-
-  {
-    id: 'grad-outdoor-makeup',
-    name: 'Make Up Wisuda Outdoor',
-    price: 280000,
-    unit: 'orang',
-    description: 'Jasa makeup outdoor tahan keringat & cuaca terbuka.',
-    category: 'person',
-    applicableCategories: ['grad-outdoor']
-  },
-  {
-    id: 'grad-outdoor-hairdo',
-    name: 'Hairdo Wisuda',
-    price: 150000,
-    unit: 'orang',
-    description: 'Penataan rambut / hijab styling khusus wisuda outdoor.',
-    category: 'person',
-    applicableCategories: ['grad-outdoor']
-  },
-
-  // ==================== 3. PASS FOTO ====================
-  {
-    id: 'passfoto-print-3x3',
-    name: 'Cetak 3×3 (6 Foto)',
-    price: 8000,
-    unit: 'paket (6 foto)',
-    description: 'Cetak fisik pass foto 3x3 sebanyak 6 lembar kertas Glossy Lab.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-print-2x3',
-    name: 'Cetak 2×3 (6 Foto)',
-    price: 8000,
-    unit: 'paket (6 foto)',
-    description: 'Cetak fisik pass foto 2x3 sebanyak 6 lembar kertas Glossy Lab.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-print-3x4',
-    name: 'Cetak 3×4 (6 Foto)',
-    price: 8000,
-    unit: 'paket (6 foto)',
-    description: 'Cetak fisik pass foto 3x4 sebanyak 6 lembar kertas Glossy Lab.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-print-4x6',
-    name: 'Cetak 4×6 (4 Foto)',
-    price: 8000,
-    unit: 'paket (4 foto)',
-    description: 'Cetak fisik pass foto 4x6 sebanyak 4 lembar kertas Glossy Lab.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-print-6x9',
-    name: 'Cetak 6×9 (3 Foto)',
-    price: 9000,
-    unit: 'paket (3 foto)',
-    description: 'Cetak fisik pass foto 6x9 sebanyak 3 lembar kertas Glossy Lab.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-outfit-pose',
-    name: 'Ganti Outfit / Pose',
-    price: 15000,
-    unit: 'pose',
-    description: 'Ganti 1 stel pakaian atau 1 variasi pose pass foto.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-additional-edit',
-    name: 'Additional Edit',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit pass foto retouching wajah.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-gandeng-1warna',
-    name: 'Foto Gandeng 1 Warna',
-    price: 25000,
-    unit: 'file',
-    description: 'Edit foto gandeng buku nikah/resmi 1 warna latar.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-makeup',
-    name: 'Make Up Pass Foto',
-    price: 100000,
-    unit: 'orang',
-    description: 'Jasa makeup natural rapi untuk foto resmi/ijazah/nikah.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-  {
-    id: 'passfoto-bulumata',
-    name: 'Pasang Bulu Mata',
-    price: 25000,
-    unit: 'orang',
-    description: 'Pemasangan bulu mata natural untuk mempertegas mata.',
-    category: 'pass-foto',
-    applicableCategories: ['pass-foto']
-  },
-
-  // ==================== 4. PAKET GROUP ====================
-  {
-    id: 'group-extra-bg',
-    name: 'Tambahan Background',
-    price: 75000,
-    unit: 'background',
-    description: 'Ganti / tambah 1 background tema studio.',
-    category: 'background',
-    applicableCategories: ['group']
-  },
-  {
-    id: 'group-kostum',
-    name: 'Kostum Tambahan',
-    price: 50000,
-    unit: 'kostum',
-    description: 'Ganti 1 stel kostum tambahan per sesi group.',
-    category: 'person',
-    applicableCategories: ['group']
-  },
-  {
-    id: 'group-extra-person-41',
-    name: 'Orang (ke-41 ke Atas)',
-    price: 10000,
-    unit: 'orang',
-    description: 'Tambahan peserta group untuk orang ke-41 dan seterusnya.',
-    category: 'person',
-    applicableCategories: ['group']
-  },
-  {
-    id: 'group-edit',
-    name: 'Additional Edit',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit foto group retouching warna & lighting.',
-    category: 'file',
-    applicableCategories: ['group']
-  },
-
-  {
-    id: 'group-foto-sendiri',
-    name: 'Foto Sendiri (Solo Shot)',
-    price: 10000,
-    unit: 'foto',
-    description: 'Sesi foto solo / individu di sela sesi group.',
-    category: 'person',
-    applicableCategories: ['group']
-  },
-
-  // ==================== 5. PAKET FAMILY ====================
-
-  {
-    id: 'family-extra-bg',
-    name: 'Tambahan Background',
-    price: 75000,
-    unit: 'background',
-    description: 'Ganti / tambah 1 background tema keluarga.',
-    category: 'background',
-    applicableCategories: ['family']
-  },
-  {
-    id: 'family-kostum',
-    name: 'Kostum Tambahan',
-    price: 50000,
-    unit: 'kostum',
-    description: 'Ganti 1 stel kostum keluarga saat sesi.',
-    category: 'person',
-    applicableCategories: ['family']
-  },
-  {
-    id: 'family-extra-person',
-    name: 'Tambahan Orang',
-    price: 10000,
-    unit: 'orang',
-    description: 'Tambahan anggota keluarga melebihi kuota paket.',
-    category: 'person',
-    applicableCategories: ['family']
-  },
-  {
-    id: 'family-edit',
-    name: 'Additional Edit',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit foto keluarga retouching tone.',
-    category: 'file',
-    applicableCategories: ['family']
-  },
-
-  // ==================== 6. PAKET BIRTHDAY ====================
-  {
-    id: 'birthday-petasan-kertas',
-    name: 'Petasan Kertas (Confetti)',
-    price: 30000,
-    unit: 'pcs',
-    description: 'Confetti popper kertas warna-warni pesta ulang tahun.',
-    category: 'prop',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-balon-latex',
-    name: 'Balon Latex',
-    price: 1500,
-    unit: 'pcs',
-    description: 'Balon latex warna pastel / metallic per buah.',
-    category: 'prop',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-balon-angka',
-    name: 'Balon Angka Foil',
-    price: 15000,
-    unit: 'pcs',
-    description: 'Balon foil angka ukuran besar penanda umur.',
-    category: 'prop',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-balon-hewan',
-    name: 'Balon Hewan Lucu',
-    price: 15000,
-    unit: 'pcs',
-    description: 'Balon karakter hewan lucu untuk properti anak.',
-    category: 'prop',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-extra-person-3',
-    name: 'Tambahan Orang (di Atas 3 Orang)',
-    price: 25000,
-    unit: 'orang',
-    description: 'Tambahan teman/anggota ulang tahun di atas 3 orang.',
-    category: 'person',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-extra-bg-time',
-    name: 'Tambahan Background (+ Waktu 7 Menit)',
-    price: 75000,
-    unit: 'background',
-    description: 'Tambah 1 background include ekstra waktu 7 menit.',
-    category: 'background',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-spotlight',
-    name: 'Spotlight',
-    price: 25000,
-    unit: 'sesi',
-    description: 'Pencahayaan sorot fokus spotlight artistik.',
-    category: 'prop',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-color-spotlight',
-    name: 'Color Spotlight',
-    price: 25000,
-    unit: 'sesi',
-    description: 'Pencahayaan warna-warni RGB spotlight aesthetic.',
-    category: 'prop',
-    applicableCategories: ['birthday']
-  },
-  {
-    id: 'birthday-makeup',
-    name: 'Make Up Birthday',
-    price: 250000,
-    unit: 'orang',
-    description: 'Jasa makeup flawless fresh tema ulang tahun.',
-    category: 'person',
-    applicableCategories: ['birthday']
-  },
-
-  // ==================== 7. PAKET MATERNITY ====================
-  {
-    id: 'maternity-extra-bg',
-    name: 'Tambahan Background',
-    price: 75000,
-    unit: 'background',
-    description: 'Ganti / tambah 1 background tema maternity.',
-    category: 'background',
-    applicableCategories: ['maternity']
-  },
-  {
-    id: 'maternity-kostum',
-    name: 'Kostum Tambahan',
-    price: 50000,
-    unit: 'kostum',
-    description: 'Ganti 1 stel gaun / kostum maternity hamil.',
-    category: 'person',
-    applicableCategories: ['maternity']
-  },
-  {
-    id: 'maternity-edit',
-    name: 'Additional Edit',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit foto maternity retouching lembut.',
-    category: 'file',
-    applicableCategories: ['maternity']
-  },
-  {
-    id: 'maternity-makeup',
-    name: 'Make Up Maternity',
-    price: 250000,
-    unit: 'orang',
-    description: 'Jasa makeup ibu hamil natural glowing elegan.',
-    category: 'person',
-    applicableCategories: ['maternity']
-  },
-
-  // ==================== 8. PAKET PERSONAL ====================
-  {
-    id: 'personal-extra-bg',
-    name: 'Tambahan Background',
-    price: 50000,
-    unit: 'background',
-    description: 'Ganti / tambah 1 background tema personal.',
-    category: 'background',
-    applicableCategories: ['personal']
-  },
-  {
-    id: 'personal-kostum',
-    name: 'Kostum Tambahan',
-    price: 35000,
-    unit: 'kostum',
-    description: 'Ganti 1 stel outfit / kostum saat sesi personal.',
-    category: 'person',
-    applicableCategories: ['personal']
-  },
-  {
-    id: 'personal-extra-person',
-    name: 'Tambahan Orang',
-    price: 10000,
-    unit: 'orang',
-    description: 'Menambah 1 teman ikut dalam sesi personal.',
-    category: 'person',
-    applicableCategories: ['personal']
-  },
-  {
-    id: 'personal-makeup',
-    name: 'Make Up Personal',
-    price: 280000,
-    unit: 'orang',
-    description: 'Jasa makeup profesional glam / soft glam personal.',
-    category: 'person',
-    applicableCategories: ['personal']
-  },
-
-  // ==================== 9. PAKET COUPLE ====================
-  {
-    id: 'couple-extra-bg',
-    name: 'Tambahan Background',
-    price: 75000,
-    unit: 'background',
-    description: 'Ganti / tambah 1 background tema pasangan.',
-    category: 'background',
-    applicableCategories: ['couple']
-  },
-  {
-    id: 'couple-outfit',
-    name: 'Outfit / Kostum Tambahan',
-    price: 50000,
-    unit: 'kostum',
-    description: 'Ganti 1 pasang pakaian couple saat sesi.',
-    category: 'person',
-    applicableCategories: ['couple']
-  },
-  {
-    id: 'couple-edit',
-    name: 'Additional Edit',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit foto couple retouching romantis.',
-    category: 'file',
-    applicableCategories: ['couple']
-  },
-  {
-    id: 'couple-makeup',
-    name: 'Make Up Couple',
-    price: 250000,
-    unit: 'orang',
-    description: 'Jasa makeup pasangan rapi & natural.',
-    category: 'person',
-    applicableCategories: ['couple']
-  },
-
-  // ==================== 10. PAKET PREWEDDING ====================
-  {
-    id: 'prewed-extra-bg',
-    name: 'Tambahan Background',
-    price: 75000,
-    unit: 'background',
-    description: 'Ganti / tambah 1 background tema prewedding.',
-    category: 'background',
-    applicableCategories: ['prewedding']
-  },
-  {
-    id: 'prewed-hairdo',
-    name: 'Hairdo',
-    price: 150000,
-    unit: 'orang',
-    description: 'Penataan rambut / sanggul / hijab stylist prewedding.',
-    category: 'person',
-    applicableCategories: ['prewedding']
-  },
-  {
-    id: 'prewed-makeup',
-    name: 'Make Up',
-    price: 400000,
-    unit: 'orang',
-    description: 'Jasa MUA prewedding eksklusif tahan lama & mewah.',
-    category: 'person',
-    applicableCategories: ['prewedding']
-  },
-  {
-    id: 'prewed-edit',
-    name: 'Additional Edit',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit foto prewedding cinematic tone.',
-    category: 'file',
-    applicableCategories: ['prewedding']
-  },
-
-  // ==================== 11. SELF STUDIO ====================
-  {
-    id: 'self-extra-time',
-    name: 'Waktu per 5 Menit',
-    price: 20000,
-    unit: '5 menit',
-    description: 'Tambahan durasi sesi pemotretan selfstudio (+5 menit).',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  {
-    id: 'self-print-polaroid-grid4',
-    name: 'Cetak 1 Lembar (Polaroid / Grid 4)',
-    price: 7500,
-    unit: '1 lembar',
-    description: 'Cetak fisik foto Polaroid / Grid 4 kertas Glossy Lab.',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  {
-    id: 'self-print-grid3',
-    name: 'Cetak 2 Lembar (GRID 3)',
-    price: 8000,
-    unit: '2 lembar',
-    description: 'Cetak fisik foto strip Grid 3 kertas Glossy Lab (2 lembar).',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  {
-    id: 'self-pet',
-    name: 'Hewan Peliharaan selain Anjing (dari Client)',
-    price: 25000,
-    unit: 'hewan',
-    description: 'Membawa hewan peliharaan dari klien (selain anjing).',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  {
-    id: 'self-extra-person',
-    name: 'Tambahan Orang',
-    price: 15000,
-    unit: 'orang',
-    description: 'Tambahan biaya per orang untuk sesi foto selfstudio.',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  {
-    id: 'self-dino-single',
-    name: 'Sewa Kostum Dino',
-    price: 15000,
-    unit: 'orang',
-    description: 'Sewa kostum dinosaurus lucu untuk sesi foto mandiri.',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-  {
-    id: 'self-spotlight-tirai',
-    name: 'Spotlight (Khusus Background Tirai Coklat)',
-    price: 25000,
-    unit: 'sesi',
-    description: 'Pencahayaan spotlight artistik latar tirai coklat.',
-    category: 'selfstudio',
-    applicableCategories: ['self-studio']
-  },
-
-  // ==================== 12. UNDANGAN & SEWA STUDIO ====================
-  {
-    id: 'undangan-edit',
-    name: 'Additional Edit Foto Undangan',
-    price: 10000,
-    unit: 'foto',
-    description: 'Tambahan 1 file edit resolusi tinggi khusus desain undangan.',
-    category: 'file',
-    applicableCategories: ['undangan', 'sewa-studio']
-  },
-
-  {
-    id: 'undangan-makeup',
-    name: 'Make Up Sesi Undangan',
-    price: 250000,
-    unit: 'orang',
-    description: 'Jasa makeup rapi & elegan untuk foto undangan.',
-    category: 'person',
-    applicableCategories: ['undangan', 'sewa-studio']
+    "id": "global-print-4r",
+    "name": "Cetak Lab Uk 4R",
+    "price": 5000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 4R (10.2 x 15.2 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-print-5r",
+    "name": "Cetak Lab Uk 5R",
+    "price": 8000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 5R (12.7 x 17.8 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-print-6r",
+    "name": "Cetak Lab Uk 6R",
+    "price": 9000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 6R (15.2 x 20.3 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-print-10rs",
+    "name": "Cetak Lab Uk 10Rs",
+    "price": 16000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 10Rs (20.3 x 30.5 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-print-12rs",
+    "name": "Cetak Lab Uk 12Rs",
+    "price": 52000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 12Rs (30 x 45 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-print-16rs",
+    "name": "Cetak Lab Uk 16Rs",
+    "price": 102000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 16Rs (40 x 60 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-print-20rs",
+    "name": "Cetak Lab Uk 20Rs",
+    "price": 137000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 20Rs (50 x 75 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-print-24rs",
+    "name": "Cetak Lab Uk 24Rs",
+    "price": 172000,
+    "unit": "foto",
+    "description": "Cetak foto ukuran 24Rs (60 x 90 cm) kertas foto lab premium.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-4r",
+    "name": "Bingkai Uk 4R",
+    "price": 17000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 4R.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-5r",
+    "name": "Bingkai Uk 5R",
+    "price": 35000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 5R.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-6r",
+    "name": "Bingkai Uk 6R",
+    "price": 35000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 6R.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-10rs",
+    "name": "Bingkai Uk 10Rs",
+    "price": 35000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 10Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-10rspress",
+    "name": "Bingkai Uk 10Rs Press",
+    "price": 35000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura model press minimalis modern ukuran 10Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-12rs",
+    "name": "Bingkai Uk 12Rs",
+    "price": 50000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 12Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-12rspress",
+    "name": "Bingkai Uk 12Rs Press",
+    "price": 35000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura model press minimalis modern ukuran 12Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-16rs",
+    "name": "Bingkai Uk 16Rs",
+    "price": 145000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 16Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-20rs",
+    "name": "Bingkai Uk 20Rs",
+    "price": 175000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 20Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-frame-24rs",
+    "name": "Bingkai Uk 24Rs",
+    "price": 230000,
+    "unit": "bingkai",
+    "description": "Bingkai pigura minimalis ukuran 24Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-bundle-10rs",
+    "name": "Paket Cetak + Bingkai 10Rs",
+    "price": 50000,
+    "unit": "paket",
+    "description": "Bundling hemat Cetak Lab 10Rs + Bingkai Minimalis 10Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "global-bundle-12rs",
+    "name": "Paket Cetak + Bingkai 12Rs",
+    "price": 100000,
+    "unit": "paket",
+    "description": "Bundling hemat Cetak Lab 12Rs + Bingkai Minimalis 12Rs.",
+    "category": "frame",
+    "applicableCategories": [
+      "all"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "sewa-spotlight",
+    "name": "Spot Light",
+    "price": 25000,
+    "unit": "sesi",
+    "description": "Tambahan pencahayaan Spot Light artistik studio.",
+    "category": "prop",
+    "applicableCategories": [
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "sewa-lighting-upgrade",
+    "name": "Lighting Ms 300 > Ms 400/SK400II",
+    "price": 20000,
+    "unit": "sesi",
+    "description": "Upgrade lampu studio Ms 300 ke Ms 400 / SK400II dengan daya lebih tinggi.",
+    "category": "prop",
+    "applicableCategories": [
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "sewa-softbox",
+    "name": "Soft Box",
+    "price": 10000,
+    "unit": "pcs",
+    "description": "Tambahan Soft Box diffuser pencahayaan studio.",
+    "category": "prop",
+    "applicableCategories": [
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "sewa-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 tema/warna background sewa studio.",
+    "category": "background",
+    "applicableCategories": [
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "personal-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 tema background foto personal.",
+    "category": "background",
+    "applicableCategories": [
+      "personal"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "personal-kostum",
+    "name": "Kostum Tambahan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Tambahan pergantian kostum / busana pemotretan personal.",
+    "category": "person",
+    "applicableCategories": [
+      "personal"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "personal-makeup",
+    "name": "Make Up Personal",
+    "price": 275000,
+    "unit": "orang",
+    "description": "Tata rias make up profesional untuk sesi foto personal.",
+    "category": "person",
+    "applicableCategories": [
+      "personal"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "personal-spotlight",
+    "name": "Spot Light",
+    "price": 25000,
+    "unit": "sesi",
+    "description": "Pencahayaan Spot Light artistik studio.",
+    "category": "prop",
+    "applicableCategories": [
+      "personal"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "personal-color-spotlight",
+    "name": "Color Spotlight",
+    "price": 40000,
+    "unit": "sesi",
+    "description": "Pencahayaan Color Spotlight filter warna dramatis.",
+    "category": "prop",
+    "applicableCategories": [
+      "personal"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "personal-extra-time",
+    "name": "Durasi +10m",
+    "price": 50000,
+    "unit": "10 menit",
+    "description": "Tambahan durasi pemotretan 10 menit.",
+    "category": "time",
+    "applicableCategories": [
+      "personal"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "personal-edit",
+    "name": "Editing Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan retouch & edit profesional per foto personal.",
+    "category": "file",
+    "applicableCategories": [
+      "personal"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "prewed-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 background studio untuk sesi prewedding.",
+    "category": "background",
+    "applicableCategories": [
+      "prewedding"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "prewed-hairdo",
+    "name": "Hairdo",
+    "price": 150000,
+    "unit": "orang",
+    "description": "Penataan rambut profesional (Hairdo) untuk prewedding.",
+    "category": "person",
+    "applicableCategories": [
+      "prewedding"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "prewed-makeup",
+    "name": "Make Up Prewedding",
+    "price": 400000,
+    "unit": "orang",
+    "description": "Tata rias make up pengantin / prewedding premium.",
+    "category": "person",
+    "applicableCategories": [
+      "prewedding"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "prewed-edit",
+    "name": "Edit Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan retouch / edit foto prewedding per foto.",
+    "category": "file",
+    "applicableCategories": [
+      "prewedding"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "prewed-spotlight",
+    "name": "Spot Light",
+    "price": 25000,
+    "unit": "sesi",
+    "description": "Pencahayaan Spot Light artistik studio.",
+    "category": "prop",
+    "applicableCategories": [
+      "prewedding"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "prewed-color-spotlight",
+    "name": "Color Spotlight",
+    "price": 40000,
+    "unit": "sesi",
+    "description": "Pencahayaan Color Spotlight efek warna artistik.",
+    "category": "prop",
+    "applicableCategories": [
+      "prewedding"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "group-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 tema background studio untuk grup.",
+    "category": "background",
+    "applicableCategories": [
+      "group"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "group-kostum",
+    "name": "Kostum Tambahan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti busana / kostum tambahan sesi grup.",
+    "category": "person",
+    "applicableCategories": [
+      "group"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "group-edit",
+    "name": "Editing Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan edit profesional per foto grup.",
+    "category": "file",
+    "applicableCategories": [
+      "group"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "group-extra-person",
+    "name": "Tambahan Orang",
+    "price": 20000,
+    "unit": "orang",
+    "description": "Tambahan peserta sesi foto grup per orang.",
+    "category": "person",
+    "applicableCategories": [
+      "group"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "group-foto-sendiri",
+    "name": "Foto Sendiri (Solo Shot)",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Foto sendiri / solo shot salah satu peserta dalam sesi grup.",
+    "category": "person",
+    "applicableCategories": [
+      "group"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "maternity-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 background studio untuk sesi maternity.",
+    "category": "background",
+    "applicableCategories": [
+      "maternity"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "maternity-edit",
+    "name": "Editing Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan edit profesional per foto maternity.",
+    "category": "file",
+    "applicableCategories": [
+      "maternity"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "maternity-extra-person",
+    "name": "Tambahan Orang",
+    "price": 15000,
+    "unit": "orang",
+    "description": "Tambahan pendamping / keluarga dalam sesi maternity per orang.",
+    "category": "person",
+    "applicableCategories": [
+      "maternity"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "maternity-kostum",
+    "name": "Kostum Tambahan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti kostum gaun maternity tambahan.",
+    "category": "person",
+    "applicableCategories": [
+      "maternity"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "maternity-makeup",
+    "name": "Make Up Graduation / Maternity",
+    "price": 275000,
+    "unit": "orang",
+    "description": "Tata rias make up profesional untuk sesi maternity.",
+    "category": "person",
+    "applicableCategories": [
+      "maternity"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "maternity-extra-time",
+    "name": "Durasi +10m",
+    "price": 50000,
+    "unit": "10 menit",
+    "description": "Tambahan durasi pemotretan 10 menit.",
+    "category": "time",
+    "applicableCategories": [
+      "maternity"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 background tema ulang tahun.",
+    "category": "background",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-kostum",
+    "name": "Kostum Tambahan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti kostum / outfit tema ulang tahun tambahan.",
+    "category": "person",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-edit",
+    "name": "Editing Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan edit profesional per foto birthday.",
+    "category": "file",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-extra-person",
+    "name": "Tambahan Orang",
+    "price": 20000,
+    "unit": "orang",
+    "description": "Tambahan peserta sesi foto birthday per orang.",
+    "category": "person",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-makeup",
+    "name": "Make Up Birthday",
+    "price": 275000,
+    "unit": "orang",
+    "description": "Tata rias make up profesional tema birthday.",
+    "category": "person",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-extra-time",
+    "name": "Durasi +10m",
+    "price": 50000,
+    "unit": "10 menit",
+    "description": "Tambahan durasi pemotretan 10 menit.",
+    "category": "time",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-balon-latex",
+    "name": "Balon Latex",
+    "price": 1500,
+    "unit": "pcs",
+    "description": "Balon karet latex warna-warni pesta ulang tahun.",
+    "category": "prop",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-balon-hewan",
+    "name": "Balon Hewan",
+    "price": 15000,
+    "unit": "pcs",
+    "description": "Balon karakter hewan lucu pesta ulang tahun.",
+    "category": "prop",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-balon-angka",
+    "name": "Balon Angka",
+    "price": 15000,
+    "unit": "pcs",
+    "description": "Balon foil angka usia pesta ulang tahun.",
+    "category": "prop",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-petasan-kertas",
+    "name": "Petasan Kertas (Confetti)",
+    "price": 35000,
+    "unit": "pcs",
+    "description": "Party popper confetti kertas perayaan pesta ulang tahun.",
+    "category": "prop",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-spotlight",
+    "name": "Spot Light",
+    "price": 25000,
+    "unit": "sesi",
+    "description": "Pencahayaan Spot Light artistik studio.",
+    "category": "prop",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "birthday-color-spotlight",
+    "name": "Color Spotlight",
+    "price": 40000,
+    "unit": "sesi",
+    "description": "Pencahayaan Color Spotlight filter warna artistik.",
+    "category": "prop",
+    "applicableCategories": [
+      "birthday"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 background studio sesi wisuda indoor.",
+    "category": "background",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-kostum",
+    "name": "Kostum Tambahan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti kostum / kebaya / pakaian wisuda tambahan.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-edit",
+    "name": "Editing Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan retouch / edit foto wisuda per foto.",
+    "category": "file",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-extra-person",
+    "name": "Tambahan Orang",
+    "price": 15000,
+    "unit": "orang",
+    "description": "Tambahan anggota keluarga / teman per orang.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-makeup",
+    "name": "Make Up Graduation",
+    "price": 275000,
+    "unit": "orang",
+    "description": "Tata rias wajah profesional Make Up Wisuda.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-extra-time",
+    "name": "Durasi +10m",
+    "price": 50000,
+    "unit": "10 menit",
+    "description": "Tambahan waktu pemotretan 10 menit.",
+    "category": "time",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-color-spotlight",
+    "name": "Color Spotlight",
+    "price": 40000,
+    "unit": "sesi",
+    "description": "Pencahayaan Color Spotlight filter warna artistik.",
+    "category": "prop",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-indoor-wisudawan-saudara",
+    "name": "Wisudawan (Saudara Kandung)",
+    "price": 50000,
+    "unit": "orang",
+    "description": "Tambahan wisudawan bersaudara kandung dalam 1 sesi.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-indoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "couple-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 background tema sesi couple.",
+    "category": "background",
+    "applicableCategories": [
+      "couple"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "couple-kostum",
+    "name": "Kostum Tambahan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti outfit / kostum pasangan tambahan.",
+    "category": "person",
+    "applicableCategories": [
+      "couple"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "couple-makeup",
+    "name": "Make Up Couple",
+    "price": 275000,
+    "unit": "orang",
+    "description": "Tata rias wajah profesional Make Up Couple.",
+    "category": "person",
+    "applicableCategories": [
+      "couple"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "couple-edit",
+    "name": "Edit Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan retouch / edit foto pasangan per foto.",
+    "category": "file",
+    "applicableCategories": [
+      "couple"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "couple-spotlight",
+    "name": "Spot Light",
+    "price": 25000,
+    "unit": "sesi",
+    "description": "Pencahayaan Spot Light artistik studio.",
+    "category": "prop",
+    "applicableCategories": [
+      "couple"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "couple-color-spotlight",
+    "name": "Color Spotlight",
+    "price": 40000,
+    "unit": "sesi",
+    "description": "Pencahayaan Color Spotlight filter warna artistik.",
+    "category": "prop",
+    "applicableCategories": [
+      "couple"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "family-extra-bg",
+    "name": "Background Tambahan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 pilihan background studio keluarga.",
+    "category": "background",
+    "applicableCategories": [
+      "family"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "family-edit",
+    "name": "Editing Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan edit profesional per foto keluarga.",
+    "category": "file",
+    "applicableCategories": [
+      "family"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "family-extra-person",
+    "name": "Tambahan Orang",
+    "price": 15000,
+    "unit": "orang",
+    "description": "Tambahan anggota keluarga per orang.",
+    "category": "person",
+    "applicableCategories": [
+      "family"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "family-kostum",
+    "name": "Kostum Tambahan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti kostum / pakaian keluarga tambahan.",
+    "category": "person",
+    "applicableCategories": [
+      "family"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "family-makeup",
+    "name": "Make Up Graduation",
+    "price": 275000,
+    "unit": "orang",
+    "description": "Tata rias make up profesional untuk keluarga / wisuda.",
+    "category": "person",
+    "applicableCategories": [
+      "family"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "family-extra-time",
+    "name": "Durasi +10m",
+    "price": 50000,
+    "unit": "10 menit",
+    "description": "Tambahan durasi pemotretan 10 menit.",
+    "category": "time",
+    "applicableCategories": [
+      "family"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-print-3x3",
+    "name": "Cetak 3x3 6 Foto",
+    "price": 9000,
+    "unit": "paket (6 foto)",
+    "description": "Cetak pas foto ukuran 3×3 cm sebanyak 6 lembar.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-print-2x3",
+    "name": "Cetak 2x3 6 Foto",
+    "price": 9000,
+    "unit": "paket (6 foto)",
+    "description": "Cetak pas foto ukuran 2×3 cm sebanyak 6 lembar.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-print-3x4",
+    "name": "Cetak 3x4 6 Foto",
+    "price": 9000,
+    "unit": "paket (6 foto)",
+    "description": "Cetak pas foto ukuran 3×4 cm sebanyak 6 lembar.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-print-4x6",
+    "name": "Cetak 4x6 4 Foto",
+    "price": 9000,
+    "unit": "paket (4 foto)",
+    "description": "Cetak pas foto ukuran 4×6 cm sebanyak 4 lembar.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-kostum-klien",
+    "name": "Kostum (Dari Client)",
+    "price": 15000,
+    "unit": "kostum",
+    "description": "Ganti kostum atau jas yang dibawa sendiri oleh klien.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-edit",
+    "name": "Edit Foto",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan edit/retouch pas foto per foto.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-print-6x9",
+    "name": "Cetak 6×9 (3 Foto)",
+    "price": 9000,
+    "unit": "paket (3 foto)",
+    "description": "Cetak pas foto ukuran 6×9 cm sebanyak 3 lembar.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-gandeng-1warna",
+    "name": "Foto Gandeng 1 Warna",
+    "price": 25000,
+    "unit": "file",
+    "description": "Edit pas foto gandeng (buku nikah / resmi) 1 warna background.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-makeup",
+    "name": "Make Up Pass Foto",
+    "price": 100000,
+    "unit": "orang",
+    "description": "Tata rias wajah natural khusus pas foto resmi.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "passfoto-bulumata",
+    "name": "Pasang Bulu Mata",
+    "price": 25000,
+    "unit": "orang",
+    "description": "Pemasangan bulu mata lentik natural untuk pas foto.",
+    "category": "pass-foto",
+    "applicableCategories": [
+      "pass-foto"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-outdoor-extra-time",
+    "name": "Tambahan Waktu (per 10 Menit)",
+    "price": 50000,
+    "unit": "10 menit",
+    "description": "Tambahan durasi sesi wisuda outdoor per 10 menit.",
+    "category": "time",
+    "applicableCategories": [
+      "grad-outdoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-outdoor-makeup",
+    "name": "Make Up Wisuda Outdoor",
+    "price": 280000,
+    "unit": "orang",
+    "description": "Tata rias make up tahan cuaca untuk wisuda outdoor.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-outdoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-outdoor-hairdo",
+    "name": "Hairdo Wisuda",
+    "price": 150000,
+    "unit": "orang",
+    "description": "Penataan rambut profesional (Hairdo) wisuda outdoor.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-outdoor"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-extra-time",
+    "name": "Waktu per 5 Menit",
+    "price": 20000,
+    "unit": "5 menit",
+    "description": "Tambahan waktu sesi pemotretan mandiri per 5 menit.",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-print-polaroid-grid4",
+    "name": "Cetak 1 Lembar (Polaroid / Grid 4)",
+    "price": 7500,
+    "unit": "1 lembar",
+    "description": "Cetak foto instan Polaroid atau Grid 4 frame.",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-print-grid3",
+    "name": "Cetak 2 Lembar (GRID 3)",
+    "price": 8000,
+    "unit": "2 lembar",
+    "description": "Cetak foto 2 lembar layout Grid 3 stylish.",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-pet",
+    "name": "Hewan Peliharaan selain Anjing (dari Client)",
+    "price": 25000,
+    "unit": "hewan",
+    "description": "Membawa hewan peliharaan kesayangan ke bilik self studio.",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-extra-person",
+    "name": "Tambahan Orang",
+    "price": 15000,
+    "unit": "orang",
+    "description": "Tambahan orang di bilik foto mandiri per orang.",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-dino-single",
+    "name": "Sewa Kostum Dino",
+    "price": 15000,
+    "unit": "orang",
+    "description": "Sewa kostum dinosaurus lucu untuk sesi foto mandiri.",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "self-spotlight-tirai",
+    "name": "Spotlight (Khusus Background Tirai Coklat)",
+    "price": 25000,
+    "unit": "sesi",
+    "description": "Pencahayaan artistik Spotlight khusus tirai coklat.",
+    "category": "selfstudio",
+    "isSelfStudioOnly": true,
+    "applicableCategories": [
+      "self-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "undangan-edit",
+    "name": "Additional Edit Foto Undangan",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan edit foto estetis untuk undangan.",
+    "category": "file",
+    "applicableCategories": [
+      "undangan"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "undangan-makeup",
+    "name": "Make Up Sesi Undangan",
+    "price": 275000,
+    "unit": "orang",
+    "description": "Tata rias wajah make up profesional untuk sesi undangan.",
+    "category": "person",
+    "applicableCategories": [
+      "undangan"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
   }
 ];
 

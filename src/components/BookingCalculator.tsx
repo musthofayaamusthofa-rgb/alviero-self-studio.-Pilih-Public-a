@@ -1592,6 +1592,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [selectedAddOns, setSelectedAddOns] = useState<{ [id: string]: number }>({});
   const [selectedAddOnGroup, setSelectedAddOnGroup] = useState<string | null>(null);
   const [frameAddOnSubTab, setFrameAddOnSubTab] = useState<'all' | 'print' | 'frame' | 'bundle'>('all');
+  const [otherAddOnFilter, setOtherAddOnFilter] = useState<'all' | 'print' | 'frame' | 'bundle' | 'file'>('all');
+  const [isOtherAddOnsExpanded, setIsOtherAddOnsExpanded] = useState<boolean>(true);
   const [muaCart, setMuaCart] = useState<Array<{ vendorId: string; serviceId: string; quantity: number }>>([]);
   const [selectedMuaVendorId, setSelectedMuaVendorId] = useState<string>(MUA_VENDOR_OPTIONS[0]?.id || '');
 
@@ -4235,42 +4237,58 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           {step === 2 && (() => {
             const packageCatInfo = getPackageCategoryInfo(currentPackage);
             const isSelf = packageCatInfo.key === 'self-studio' || isSelfStudio;
-            const relevantAddOns = activeAddOnsList.filter(addOn => {
+
+            // 1. ADD-ON DIUTAMAKAN: Add-ons spesifik untuk kategori paket yang dipilih (Foto 1 & Foto 2)
+            const priorityAddOns = activeAddOnsList.filter(addOn => {
+              if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
+                if (!addOn.applicableBranches.includes(selectedBranch)) return false;
+              }
+              if (!addOn.applicableCategories || addOn.applicableCategories.length === 0) return false;
+              return addOn.applicableCategories.includes(packageCatInfo.key);
+            });
+
+            const priorityIds = new Set(priorityAddOns.map(a => a.id));
+
+            // 2. ADD-ON LAINNYA: Add-ons global (Cetak Lab, Bingkai, File Google Drive, Flashdisk) & non-prioritas
+            const otherAddOns = activeAddOnsList.filter(addOn => {
+              if (priorityIds.has(addOn.id)) return false;
               if (addOn.id.startsWith('self-keep-drive')) return isSelf;
               if (addOn.id.startsWith('studio-keep-drive')) return !isSelf;
               if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
                 if (!addOn.applicableBranches.includes(selectedBranch)) return false;
               }
-              if (!addOn.applicableCategories || addOn.applicableCategories.length === 0 || addOn.applicableCategories.includes('all')) return true;
-              return addOn.applicableCategories.includes(packageCatInfo.key);
+              // Jika paket self studio, jangan tampilkan add-on spesifik studio foto pro
+              if (isSelf && !addOn.applicableCategories?.includes('self-studio') && !addOn.applicableCategories?.includes('all')) return false;
+              // Jika paket studio pro, jangan tampilkan add-on spesifik bilik self studio
+              if (!isSelf && addOn.applicableCategories?.includes('self-studio') && !addOn.applicableCategories?.includes('all')) return false;
+              return true;
             });
-            const addOnGroupMeta: Record<string, { label: string; icon: string; description: string; className: string }> = {
-              person: { label: 'Orang & Kostum', icon: '👥', description: 'Tambahan peserta, wisudawan, outfit & kostum', className: 'bg-fuchsia-50/90 border-fuchsia-200 text-fuchsia-950' },
-              time: { label: 'Waktu & Durasi', icon: '⏰', description: 'Ekstra durasi pemotretan sesi foto', className: 'bg-indigo-50/90 border-indigo-200 text-indigo-950' },
-              frame: { label: 'Cetak & Bingkai', icon: '🖼️', description: 'Cetak Lab foto & pigura bingkai minimalis', className: 'bg-amber-50/90 border-amber-200 text-amber-950' },
-              file: { label: 'File & Penyimpanan', icon: '💾', description: 'Perpanjangan Google Drive & media flashdisk', className: 'bg-sky-50/90 border-sky-200 text-sky-950' },
-              background: { label: 'Background Studio', icon: '🎨', description: 'Tambahan pilihan latar tema foto', className: 'bg-cyan-50/90 border-cyan-200 text-cyan-950' },
-              prop: { label: 'Properti & Aksesori', icon: '✨', description: 'Tambahan properti, balon, confetti & lighting', className: 'bg-orange-50/90 border-orange-200 text-orange-950' },
-              selfstudio: { label: 'Self Studio', icon: '📸', description: 'Tambahan khusus sesi foto mandiri', className: 'bg-emerald-50/90 border-emerald-200 text-emerald-950' },
-              'pass-foto': { label: 'Pass Foto', icon: '👤', description: 'Layanan cetak pas foto resmi', className: 'bg-lime-50/90 border-lime-200 text-lime-950' },
-              other: { label: 'Layanan Tambahan', icon: '📦', description: 'Pilihan opsi ekstra studio lainnya', className: 'bg-rose-50/90 border-rose-200 text-rose-950' }
-            };
-            const getAddOnGroupKey = (addOn: typeof relevantAddOns[number]): string => {
-              if (addOn.category) return addOn.category;
-              const normalizedName = (addOn.name || '').toLowerCase();
-              if (normalizedName.includes('background')) return 'background';
-              if (normalizedName.includes('cetak') || normalizedName.includes('bingkai')) return 'frame';
-              if (normalizedName.includes('waktu') || normalizedName.includes('durasi') || (addOn.unit && addOn.unit.includes('menit'))) return 'time';
-              if (normalizedName.includes('drive') || normalizedName.includes('flashdisk') || normalizedName.includes('edit')) return 'file';
-              if (normalizedName.includes('kostum') || normalizedName.includes('orang') || normalizedName.includes('wisudawan') || normalizedName.includes('makeup') || normalizedName.includes('hairdo')) return 'person';
-              return 'other';
-            };
-            const groupedAddOns = relevantAddOns.reduce<Record<string, typeof relevantAddOns>>((groups, addOn) => {
-              const groupKey = getAddOnGroupKey(addOn);
-              (groups[groupKey] ||= []).push(addOn);
-              return groups;
-            }, {});
-            const activeAddOnGroup = selectedAddOnGroup ? groupedAddOns[selectedAddOnGroup] : undefined;
+
+            // Filter untuk Add-On Lainnya berdasarkan tab
+            const filteredOtherAddOns = otherAddOns.filter(addOn => {
+              if (otherAddOnFilter === 'all') return true;
+              const nameLower = (addOn.name || '').toLowerCase();
+              const idLower = (addOn.id || '').toLowerCase();
+              const catLower = (addOn.category || '').toLowerCase();
+
+              if (otherAddOnFilter === 'print') {
+                return (nameLower.includes('cetak') || idLower.includes('print')) && !nameLower.includes('paket') && !idLower.includes('bundle');
+              }
+              if (otherAddOnFilter === 'frame') {
+                return (nameLower.includes('bingkai') || idLower.includes('frame')) && !nameLower.includes('paket') && !idLower.includes('bundle');
+              }
+              if (otherAddOnFilter === 'bundle') {
+                return nameLower.includes('paket') || idLower.includes('bundle');
+              }
+              if (otherAddOnFilter === 'file') {
+                return catLower === 'file' || nameLower.includes('drive') || nameLower.includes('flashdisk') || idLower.includes('drive') || idLower.includes('flashdisk');
+              }
+              return true;
+            });
+
+            const totalPrioritySelected = priorityAddOns.reduce((total, addOn) => total + (selectedAddOns[addOn.id] || 0), 0);
+            const totalOtherSelected = otherAddOns.reduce((total, addOn) => total + (selectedAddOns[addOn.id] || 0), 0);
+            const totalAddOnsSelected = totalPrioritySelected + totalOtherSelected;
 
             return (
               <div className="space-y-4">
@@ -4280,11 +4298,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                       PILIH LAYANAN TAMBAHAN (ADD-ONS):
                     </h4>
                     <span className="text-[10.5px] bg-white text-stone-800 font-bold px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
-                      {Object.values(selectedAddOns).reduce<number>((a, b) => a + (Number(b) || 0), 0)} Item Terpilih
+                      {totalAddOnsSelected} Item Terpilih
                     </span>
                   </div>
                   <p className="text-xs text-stone-500 mb-3">
-                    Daftar Add-Ons otomatis disesuaikan khusus untuk <strong className="text-stone-800 font-bold">{packageCatInfo.label}</strong>.
+                    Daftar add-ons resmi diutamakan untuk <strong className="text-stone-800 font-bold">{packageCatInfo.label}</strong>, dengan opsi tambahan cetak lab, bingkai, dan penyimpanan.
                   </p>
 
                   {/* Header Info Paket Terpilih */}
@@ -4295,7 +4313,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-widest">
-                          KATEGORI PAKET:
+                          KATEGORI PAKET TERPILIH:
                         </div>
                         <div className="text-xs sm:text-sm font-serif font-bold text-[#3A3A3A] truncate">
                           {currentPackage.name}
@@ -4315,155 +4333,203 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </div>
                   )}
 
-                  {/* Add-On Groups */}
-                  {relevantAddOns.length === 0 ? (
-                    <div className="p-6 bg-white border border-[#E8DDD6] rounded-2xl text-center space-y-1 shadow-sm">
-                      <p className="text-xs font-bold text-stone-600">Tidak ada Add-Ons tambahan khusus untuk paket ini.</p>
-                      <p className="text-[11px] text-stone-400">Paket ini sudah include seluruh fasilitas utama.</p>
+                  {/* SEKSI 1: ADD-ONS DIUTAMAKAN SESUAI PAKET */}
+                  <div className="bg-stone-50/70 border border-[#E8DDD6] rounded-2xl p-3.5 sm:p-4 mb-4 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#6E856C] text-white text-[11px] font-bold shadow-2xs">
+                          ⭐
+                        </span>
+                        <div>
+                          <h5 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
+                            ADD-ON KHUSUS {packageCatInfo.label.toUpperCase()} (DIUTAMAKAN):
+                          </h5>
+                          <span className="text-[11px] text-stone-500">
+                            Pilihan add-on resmi paling sesuai untuk sesi {packageCatInfo.label}
+                          </span>
+                        </div>
+                      </div>
+                      {totalPrioritySelected > 0 && (
+                        <span className="text-[10px] font-bold bg-[#6E856C] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
+                          {totalPrioritySelected} dipilih
+                        </span>
+                      )}
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {(() => {
-                        const groupOrder = ['person', 'time', 'frame', 'file', 'background', 'prop', 'selfstudio', 'pass-foto', 'other'];
-                        return (Object.entries(groupedAddOns) as [string, typeof relevantAddOns][])
-                          .sort(([a], [b]) => {
-                            const idxA = groupOrder.indexOf(a);
-                            const idxB = groupOrder.indexOf(b);
-                            return (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
-                          })
-                          .map(([groupKey, groupItems]) => {
-                            const meta = addOnGroupMeta[groupKey] || { label: groupKey, icon: '', description: 'Layanan tambahan', className: 'bg-stone-50 border-stone-200 text-stone-950' };
-                            const selectedCount = groupItems.reduce((total, addOn) => total + (selectedAddOns[addOn.id] || 0), 0);
-                            return (
-                              <button
-                                key={groupKey}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedAddOnGroup(groupKey);
-                                  setFrameAddOnSubTab('all');
-                                }}
-                                className={`min-h-[92px] rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${meta.className}`}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div>
-                                    <span className="block font-serif font-bold text-sm uppercase tracking-wide flex items-center gap-1.5">{(meta as any).icon ? <span>{(meta as any).icon}</span> : null}<span>{meta.label}</span></span>
-                                    <span className="mt-1 block text-[11px] opacity-75">{meta.description}</span>
-                                  </div>
-                                  <span className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-bold">
-                                    {selectedCount > 0 ? `${selectedCount} dipilih` : `${groupItems.length} opsi`}
-                                  </span>
-                                </div>
-                                <span className="mt-3 block text-[10px] font-bold uppercase tracking-wider opacity-70">Tekan untuk melihat opsi →</span>
-                              </button>
-                            );
-                          });
-                      })()}
-                    </div>
-                  )}
 
-                  {activeAddOnGroup && (() => {
-                    const filteredGroupItems = activeAddOnGroup.filter(addOn => {
-                      if (selectedAddOnGroup !== 'frame') return true;
-                      if (frameAddOnSubTab === 'all') return true;
-                      const nameLower = addOn.name.toLowerCase();
-                      const idLower = addOn.id.toLowerCase();
-                      if (frameAddOnSubTab === 'bundle') {
-                        return nameLower.includes('paket') || idLower.includes('bundle');
-                      }
-                      if (frameAddOnSubTab === 'print') {
-                        return (nameLower.includes('cetak') || idLower.includes('print')) && !nameLower.includes('paket') && !idLower.includes('bundle');
-                      }
-                      if (frameAddOnSubTab === 'frame') {
-                        return (nameLower.includes('bingkai') || idLower.includes('frame')) && !nameLower.includes('paket') && !idLower.includes('bundle');
-                      }
-                      return true;
-                    });
-
-                    return (
-                      <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
-                        <div className="max-h-[86vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-[#FDFBF7] p-4 shadow-2xl sm:rounded-3xl sm:p-5">
-                          <div className="mb-4 flex items-start justify-between gap-3 border-b border-[#E8DDD6] pb-3">
-                            <div>
-                              <h5 className="font-serif text-base font-bold uppercase tracking-wide text-[#3A3A3A]">
-                                {addOnGroupMeta[selectedAddOnGroup || '']?.icon ? `${addOnGroupMeta[selectedAddOnGroup || '']?.icon} ` : ''}{addOnGroupMeta[selectedAddOnGroup || '']?.label || selectedAddOnGroup}
-                              </h5>
-                              <p className="mt-1 text-[11px] text-stone-500">Pilih jumlah layanan tambahan yang diperlukan.</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedAddOnGroup(null);
-                                setFrameAddOnSubTab('all');
-                              }}
-                              aria-label="Tutup kelompok add-on"
-                              className="rounded-full p-2 text-stone-500 hover:bg-[#F2E9E4]"
+                    {priorityAddOns.length === 0 ? (
+                      <div className="p-4 bg-white border border-dashed border-[#E8DDD6] rounded-xl text-center">
+                        <p className="text-xs text-stone-500 font-medium">Paket ini sudah include seluruh fasilitas utama.</p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {priorityAddOns.map(addOn => {
+                          const qty = selectedAddOns[addOn.id] || 0;
+                          return (
+                            <div
+                              key={addOn.id}
+                              className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 transition-all ${
+                                qty > 0
+                                  ? 'border-[#6E856C] bg-white ring-1 ring-[#6E856C] shadow-xs'
+                                  : 'border-[#E8DDD6] bg-white hover:border-stone-400'
+                              }`}
                             >
-                              <X className="h-5 w-5" />
-                            </button>
-                          </div>
-
-                          {/* Khusus Grup Cetak & Bingkai: Tampilkan Sub-Tab Filter */}
-                          {selectedAddOnGroup === 'frame' && (
-                            <div className="flex items-center gap-1.5 overflow-x-auto pb-2.5 mb-3 border-b border-[#E8DDD6]/60">
-                              {[
-                                { id: 'all', label: 'Semua Opsi' },
-                                { id: 'print', label: 'Cetak Lab' },
-                                { id: 'frame', label: 'Bingkai Saja' },
-                                { id: 'bundle', label: 'Paket Hemat' }
-                              ].map(tab => (
+                              <div className="min-w-0 flex-1">
+                                <span className="block font-serif text-xs font-bold text-[#3A3A3A] sm:text-sm">{addOn.name}</span>
+                                {addOn.description && (
+                                  <span className="mt-0.5 block text-[10.5px] leading-snug text-stone-500 line-clamp-1">
+                                    {addOn.description}
+                                  </span>
+                                )}
+                                <span className="mt-1 block text-xs font-bold text-[#5C725A]">
+                                  Rp {addOn.price.toLocaleString('id-ID')}
+                                  <span className="font-normal text-stone-400 text-[10.5px]"> / {addOn.unit}</span>
+                                </span>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E8DDD6] bg-[#FDFBF7] p-1">
                                 <button
-                                  key={tab.id}
                                   type="button"
-                                  onClick={() => setFrameAddOnSubTab(tab.id as any)}
-                                  className={`px-3 py-1.5 rounded-xl text-xs font-century font-medium transition-all ${frameAddOnSubTab === tab.id
-                                    ? 'bg-[#3A3A3A] text-white shadow-xs'
-                                    : 'bg-white border border-[#E8DDD6] text-stone-600 hover:bg-[#F2E9E4]'
-                                    }`}
+                                  onClick={() => handleAddOnQtyChange(addOn.id, -1)}
+                                  disabled={qty === 0}
+                                  aria-label={`Kurangi ${addOn.name}`}
+                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E8DDD6] bg-white text-stone-700 disabled:opacity-30 cursor-pointer active:scale-95"
                                 >
-                                  {tab.label}
+                                  <Minus className="h-3 w-3" />
                                 </button>
-                              ))}
+                                <span className="w-5 text-center font-mono text-xs font-bold text-[#3A3A3A]">
+                                  {qty}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAddOnQtyChange(addOn.id, 1)}
+                                  aria-label={`Tambah ${addOn.name}`}
+                                  className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3A3A3A] text-white hover:bg-[#2A2A2A] cursor-pointer active:scale-95"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                              </div>
                             </div>
-                          )}
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
 
-                          <div className="space-y-2.5">
-                            {filteredGroupItems.map(addOn => {
+                  {/* SEKSI 2: ADD-ONS LAINNYA (CETAK LAB, BINGKAI, FILE & PENYIMPANAN) */}
+                  <div className="border border-[#E8DDD6] rounded-2xl bg-white overflow-hidden shadow-2xs">
+                    <button
+                      type="button"
+                      onClick={() => setIsOtherAddOnsExpanded(prev => !prev)}
+                      className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left bg-stone-50/70 hover:bg-stone-50 transition-colors border-b border-[#E8DDD6]/80 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#3A3A3A] text-white text-[11px] font-bold shadow-2xs">
+                          📦
+                        </span>
+                        <div>
+                          <h5 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
+                            ADD-ON LAINNYA (CETAK LAB, BINGKAI & PENYIMPANAN):
+                          </h5>
+                          <span className="text-[11px] text-stone-500">
+                            Cetak lab premium, pigura bingkai minimalis, perpanjang Google Drive & flashdisk
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {totalOtherSelected > 0 && (
+                          <span className="text-[10px] font-bold bg-[#3A3A3A] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
+                            {totalOtherSelected} dipilih
+                          </span>
+                        )}
+                        <ChevronDown className={`w-4 h-4 text-stone-500 transition-transform ${isOtherAddOnsExpanded ? 'rotate-180' : ''}`} />
+                      </div>
+                    </button>
+
+                    {isOtherAddOnsExpanded && (
+                      <div className="p-3.5 sm:p-4 space-y-3">
+                        {/* Sub-tab Filter Opsi Tambahan */}
+                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                          {[
+                            { id: 'all', label: `Semua (${otherAddOns.length})` },
+                            { id: 'print', label: 'Cetak Lab' },
+                            { id: 'frame', label: 'Bingkai Saja' },
+                            { id: 'bundle', label: 'Paket Cetak + Bingkai' },
+                            { id: 'file', label: 'Drive & Flashdisk' }
+                          ].map(tab => (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              onClick={() => setOtherAddOnFilter(tab.id as any)}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-century font-medium shrink-0 transition-all cursor-pointer ${
+                                otherAddOnFilter === tab.id
+                                  ? 'bg-[#3A3A3A] text-white shadow-2xs'
+                                  : 'bg-[#FDFBF7] border border-[#E8DDD6] text-stone-600 hover:bg-[#F2E9E4]'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* List Grid Item Add-On Lainnya */}
+                        {filteredOtherAddOns.length === 0 ? (
+                          <div className="p-4 bg-stone-50 border border-dashed border-[#E8DDD6] rounded-xl text-center">
+                            <p className="text-xs text-stone-500 font-medium">Tidak ada item pada kategori filter ini.</p>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
+                            {filteredOtherAddOns.map(addOn => {
                               const qty = selectedAddOns[addOn.id] || 0;
                               return (
-                                <div key={addOn.id} className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition-all ${qty > 0 ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A]' : 'border-[#E8DDD6] bg-white'}`}>
+                                <div
+                                  key={addOn.id}
+                                  className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 transition-all ${
+                                    qty > 0
+                                      ? 'border-[#3A3A3A] bg-stone-50/80 ring-1 ring-[#3A3A3A] shadow-xs'
+                                      : 'border-[#E8DDD6] bg-[#FDFBF7] hover:border-stone-400'
+                                  }`}
+                                >
                                   <div className="min-w-0 flex-1">
-                                    <span className="block font-serif text-xs font-bold text-[#3A3A3A] sm:text-sm">{addOn.name}</span>
-                                    <span className="mt-0.5 block text-[11px] leading-snug text-stone-500">{addOn.description}</span>
-                                    <span className="mt-1 block text-xs font-bold text-[#6E856C]">Rp {addOn.price.toLocaleString('id-ID')} <span className="font-normal text-stone-400">/ {addOn.unit}</span></span>
+                                    <span className="block font-serif text-xs font-bold text-[#3A3A3A]">{addOn.name}</span>
+                                    {addOn.description && (
+                                      <span className="mt-0.5 block text-[10.5px] leading-snug text-stone-500 line-clamp-1">
+                                        {addOn.description}
+                                      </span>
+                                    )}
+                                    <span className="mt-1 block text-xs font-bold text-[#5C725A]">
+                                      Rp {addOn.price.toLocaleString('id-ID')}
+                                      <span className="font-normal text-stone-400 text-[10.5px]"> / {addOn.unit}</span>
+                                    </span>
                                   </div>
-                                  <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E8DDD6] bg-[#FDFBF7] p-1">
-                                    <button type="button" onClick={() => handleAddOnQtyChange(addOn.id, -1)} disabled={qty === 0} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E8DDD6] bg-white text-stone-700 disabled:opacity-30">
-                                      <Minus className="h-3.5 w-3.5" />
+                                  <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E8DDD6] bg-white p-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAddOnQtyChange(addOn.id, -1)}
+                                      disabled={qty === 0}
+                                      aria-label={`Kurangi ${addOn.name}`}
+                                      className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E8DDD6] bg-white text-stone-700 disabled:opacity-30 cursor-pointer active:scale-95"
+                                    >
+                                      <Minus className="h-3 w-3" />
                                     </button>
-                                    <span className="w-6 text-center font-mono text-xs font-bold text-[#3A3A3A]">{qty}</span>
-                                    <button type="button" onClick={() => handleAddOnQtyChange(addOn.id, 1)} className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3A3A3A] text-white">
-                                      <Plus className="h-3.5 w-3.5" />
+                                    <span className="w-5 text-center font-mono text-xs font-bold text-[#3A3A3A]">
+                                      {qty}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAddOnQtyChange(addOn.id, 1)}
+                                      aria-label={`Tambah ${addOn.name}`}
+                                      className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3A3A3A] text-white hover:bg-[#2A2A2A] cursor-pointer active:scale-95"
+                                    >
+                                      <Plus className="h-3 w-3" />
                                     </button>
                                   </div>
                                 </div>
                               );
                             })}
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedAddOnGroup(null);
-                              setFrameAddOnSubTab('all');
-                            }}
-                            className="mt-4 min-h-[42px] w-full rounded-xl bg-[#3A3A3A] text-xs font-bold uppercase tracking-wider text-white hover:bg-stone-800 transition-colors"
-                          >
-                            Selesai Memilih
-                          </button>
-                        </div>
+                        )}
                       </div>
-                    );
-                  })()}
+                    )}
+                  </div>
                 </div>
 
                 {/* Promo Voucher Section */}

@@ -3045,10 +3045,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Layanan Tambahan Prewedding</h5>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("backdrop", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Hairdo</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("hairdo", "150K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("makeup", "350K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("edit", "10K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-extra-bg", "75K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Hairdo</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-hairdo", "150K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-makeup", "400K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("prewed-edit", "10K")}</span></div>
                       </div>
                     </div>
 
@@ -3108,10 +3108,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Couple</h5>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("backdrop", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Outfit</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("costume", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("edit", "10K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up Pasangan</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("makeup", "250K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-extra-bg", "75K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Outfit</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-kostum", "50K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-edit", "10K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up Pasangan</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("couple-makeup", "275K")}</span></div>
                       </div>
                     </div>
 
@@ -3170,10 +3170,11 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         <Sparkles className="w-4 h-4 text-[#5C725A]" />
                         <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Personal</h5>
                       </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("backdrop", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("costume", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up & Hairdo</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("makeup", "250K")}</span></div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-extra-bg", "75K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-kostum", "50K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-makeup", "275K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("personal-edit", "10K")}</span></div>
                       </div>
                     </div>
 
@@ -3233,10 +3234,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Maternity</h5>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("backdrop", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("costume", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("edit", "10K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up Bumil</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("makeup", "250K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-extra-bg", "75K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-kostum", "50K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-edit", "10K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Make Up</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("maternity-makeup", "275K")}</span></div>
                       </div>
                     </div>
 
@@ -3405,9 +3406,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
                         <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Bingkai 10Rs</span><span className="font-bold text-[#5C725A]">35K</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("backdrop", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("costume", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Orang</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("person", "10K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("family-extra-bg", "75K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("family-kostum", "50K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Orang</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("family-extra-person", "15K")}</span></div>
                       </div>
                     </div>
 
@@ -3512,10 +3513,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         <h5 className="font-serif font-bold text-sm text-[#2A2A2A]">Additional & Add-Ons Group</h5>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-century text-[#3A3A3A]">
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Orang</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("person", "15K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("backdrop", "75K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("costume", "50K")}</span></div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("edit", "10K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Tambah Orang</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-extra-person", "20K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Background</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-extra-bg", "75K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Ganti Kostum</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-kostum", "50K")}</span></div>
+                        <div className="p-2.5 rounded-xl bg-white border border-[#EFE5DC] flex justify-between items-center"><span>+ Edit Foto</span><span className="font-bold text-[#5C725A]">{getAddOnPriceDisplay("group-edit", "10K")}</span></div>
                       </div>
                     </div>
 
