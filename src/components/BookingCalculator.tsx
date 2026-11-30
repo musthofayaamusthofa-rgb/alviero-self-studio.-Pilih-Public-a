@@ -1599,7 +1599,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       {
         id: 'grid-3',
         categoryLabel: 'Grid 3 (Photo Strip 3)',
-        categoryIcon: '🌸',
         formatBadge: 'Format Photo Strip 3 Baris Vertikal',
         items: [
           { id: 'g3-a', code: 'Grid 3 A', title: 'White Classic' },
@@ -1612,7 +1611,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       {
         id: 'grid-1',
         categoryLabel: 'Grid 1 (Single Polaroid)',
-        categoryIcon: '💜',
         formatBadge: 'Format Single Big Polaroid (1 Frame Utuh)',
         items: [
           { id: 'g1-a', code: 'Grid 1 A', title: 'White Classic Polaroid' },
@@ -1625,7 +1623,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       {
         id: 'grid-4',
         categoryLabel: 'Grid 4 (2x2 Quad Cut)',
-        categoryIcon: '🌿',
         formatBadge: 'Format 2x2 (4 Foto Quad Cut Grid)',
         items: [
           { id: 'g4-a', code: 'Grid 4 A', title: 'Quad White Classic' },
@@ -1638,7 +1635,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       {
         id: 'grid-6',
         categoryLabel: 'Grid 6 (2x3 Six Cut)',
-        categoryIcon: '🌊',
         formatBadge: 'Format 2x3 (6 Foto Six-Cut Grid)',
         items: [
           { id: 'g6-a', code: 'Grid 6 A', title: 'Six-Cut White Classic' },
@@ -4296,7 +4292,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                             }`}
                         >
                           <div className="flex items-center gap-1.5 font-serif font-bold text-xs uppercase">
-                            <span>{series.categoryIcon || '🌸'}</span>
                             <span className="truncate">{series.categoryLabel || series.title}</span>
                           </div>
                           <div className="text-[10px] text-stone-500 mt-1 line-clamp-1 leading-tight font-century">

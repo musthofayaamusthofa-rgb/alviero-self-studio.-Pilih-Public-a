@@ -2770,11 +2770,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                             : [];
 
                           const activeFilterOptions = [
-                            { id: 'all', label: 'Semua Grid (1, 3, 4, 6)', icon: '🎞️' },
+                            { id: 'all', label: 'Semua Grid (1, 3, 4, 6)' },
                             ...configuredLayouts.filter((gl: any) => gl.active !== false).map((gl: any) => ({
                               id: gl.id || gl.category,
                               label: gl.categoryLabel || gl.title,
-                              icon: gl.categoryIcon || '🌸'
                             }))
                           ];
 
@@ -2799,8 +2798,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                         }`}
                                     >
-                                      <span>{gf.icon}</span>
-                                      <span>{gf.label}</span>
+                                      {gf.icon ? <span>{gf.icon}</span> : null}<span>{gf.label}</span>
                                     </button>
                                   );
                                 })}
