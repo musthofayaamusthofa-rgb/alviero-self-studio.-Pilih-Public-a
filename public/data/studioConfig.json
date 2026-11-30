@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T01:48:10.945Z",
+  "lastUpdated": "2026-11-30T01:50:01.576Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3426,7 +3426,7 @@
       "subtitle": "Maternity 1",
       "badge": "Kehamilan",
       "name": "Warm Embrace",
-      "originalPrice": "",
+      "originalPrice": "300K",
       "price": "285K",
       "priceUnit": "per sesi",
       "duration": "25 Menit Unlimited Foto",
@@ -3487,20 +3487,20 @@
       "subtitle": "Maternity 2",
       "badge": "Lengkap",
       "name": "Golden Motherhood",
-      "originalPrice": "",
-      "price": "500K",
+      "originalPrice": "450K",
+      "price": "400K",
       "priceUnit": "per sesi",
       "duration": "45 Menit Unlimited Foto",
       "background": "2 Background Studio",
-      "people": "Maximal 4 orang",
+      "people": "Maximal 4 orang (additional orang 15K/org)",
       "edit": "Edit 8 Foto High-Res",
-      "print": "Cetak 2 Uk 10Rs + 2 Uk 4R",
+      "print": "Cetak 2 Uk 10Rs",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
           "icon": "👥",
           "label": "Kapasitas Orang",
-          "text": "Maximal 4 orang"
+          "text": "Maximal 4 orang (additional orang 15K/org)"
         },
         {
           "icon": "⏰",
@@ -3520,7 +3520,7 @@
         {
           "icon": "🖼️",
           "label": "Jatah Cetak Foto",
-          "text": "Cetak 2 Uk 10Rs + 2 Uk 4R"
+          "text": "Cetak 2 Uk 10Rs"
         },
         {
           "icon": "📁",

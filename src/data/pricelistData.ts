@@ -596,7 +596,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPrints": "Cetak Uk 10Rs 2 Foto",
     "softFilesIncluded": true,
     "price": 285000,
-    "originalPrice": 310000,
+    "originalPrice": 300000,
     "description": "Unlimited foto Maks 30 Menit, 1 Background, Edit 6 Foto, Cetak Uk 10Rs 2 Foto, Maks 1 kostum, Allfile via GoogleDrive.",
     "highlights": [
       "Unlimited foto Maks 30 Menit",
@@ -619,8 +619,8 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 2,
     "includedPrints": "Cetak Uk 10Rs 2 Foto",
     "softFilesIncluded": true,
-    "price": 500000,
-    "originalPrice": 370000,
+    "price": 400000,
+    "originalPrice": 450000,
     "description": "Unlimited Foto Maks 40 Menit, 2 background, 8 Edit foto, Allfile via google drive, Cetak Uk 10Rs 2 Foto, Maks 2 kostum (+ 6 Menit untuk ganti kostum).",
     "highlights": [
       "Unlimited Foto Maks 40 Menit",
