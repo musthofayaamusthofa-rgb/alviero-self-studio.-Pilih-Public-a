@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T01:55:12.942Z",
+  "lastUpdated": "2026-11-30T02:07:46.801Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2307,29 +2307,24 @@
       "badge": "Kilat",
       "name": "Pass Foto 1",
       "originalPrice": "",
-      "price": "35K",
+      "price": "50K",
       "priceUnit": "per orang",
-      "duration": "10 - 15 Menit Sesi Cepat",
-      "background": "Merah / Biru / Putih (3 Warna)",
-      "people": "1 Orang",
+      "duration": "Setengah Badan",
+      "background": "Merah / Biru / Hitam Putih (3 Warna)",
+      "people": "Setengah Badan",
       "edit": "1 Edit Foto (Basic Retouch Wajah)",
-      "print": "Cetak 1 Ukuran (Pilihan 3x4 / 4x6 / 2x3)",
+      "print": "Cetak 1 Ukuran Paket",
       "fileDelivery": "Kirim File Edit via WhatsApp Dokumen",
       "facilities": [
         {
           "icon": "🪪",
           "label": "Kapasitas Orang",
-          "text": "1 Orang"
-        },
-        {
-          "icon": "⏰",
-          "label": "Durasi Sesi",
-          "text": "10 - 15 Menit Sesi Cepat"
+          "text": "Setengah Badan"
         },
         {
           "icon": "✨",
           "label": "Pilihan Warna",
-          "text": "Merah / Biru / Putih (3 Warna)"
+          "text": "Merah / Biru / Hitam Putih (3 Warna)"
         },
         {
           "icon": "✏️",
@@ -2339,7 +2334,7 @@
         {
           "icon": "🖼️",
           "label": "Jatah Cetak",
-          "text": "Cetak 1 Ukuran (Pilihan 3x4 / 4x6 / 2x3)"
+          "text": "Cetak 1 Ukuran Paket"
         },
         {
           "icon": "📱",
@@ -2352,7 +2347,7 @@
           "text": "Maksimal 1 Outfit Formal / Bebas"
         }
       ],
-      "note": "*Cocok untuk berkas lamaran kerja, buku nikah, dan ijazah",
+      "note": "",
       "imageUrl": "",
       "imageUrls": [],
       "_origIndex": 15
@@ -2365,39 +2360,34 @@
       "badge": "Standar",
       "name": "Pass Foto 2",
       "originalPrice": "",
-      "price": "50K",
+      "price": "90K",
       "priceUnit": "per orang",
-      "duration": "15 Menit Sesi Studio",
-      "background": "Setengah Badan & Full Badan",
-      "people": "1 Orang",
-      "edit": "Advanced Skin Retouch & Beauty Light",
-      "print": "Cetak 2 Ukuran Pas Foto Lengkap",
+      "duration": "Setengah Badan & Full Badan",
+      "background": "Merah / Biru / Hitam Putih (3 Warna)",
+      "people": "Setengah Badan & Full Badan",
+      "edit": "1 Edit photo Setengah Badan & Full Badan",
+      "print": "Cetak 1 Ukuran Paket",
       "fileDelivery": "Kirim File Edit via WhatsApp Dokumen",
       "facilities": [
         {
           "icon": "🪪",
           "label": "Kapasitas Orang",
-          "text": "1 Orang"
-        },
-        {
-          "icon": "⏰",
-          "label": "Durasi Sesi",
-          "text": "15 Menit Sesi Studio"
-        },
-        {
-          "icon": "✨",
-          "label": "Konsep Foto",
           "text": "Setengah Badan & Full Badan"
         },
         {
+          "icon": "✨",
+          "label": "Pilihan Warna",
+          "text": "Merah / Biru / Hitam Putih (3 Warna)"
+        },
+        {
           "icon": "✏️",
-          "label": "Edit & Retouch",
-          "text": "Advanced Skin Retouch & Beauty Light"
+          "label": "Edit",
+          "text": "1 Edit photo Setengah Badan & Full Badan"
         },
         {
           "icon": "🖼️",
           "label": "Jatah Cetak",
-          "text": "Cetak 2 Ukuran Pas Foto Lengkap"
+          "text": "Cetak 1 Ukuran Paket"
         },
         {
           "icon": "📱",
@@ -2410,7 +2400,7 @@
           "text": "Maksimal 1 Outfit"
         }
       ],
-      "note": "*Hasil foto halus natural berstandar kedutaan & visa",
+      "note": "*Hasil foto halus natural",
       "imageUrl": "",
       "imageUrls": [],
       "_origIndex": 16
@@ -2423,52 +2413,47 @@
       "badge": "Lengkap",
       "name": "Pass Foto 3",
       "originalPrice": "",
-      "price": "65K",
+      "price": "98K",
       "priceUnit": "per orang",
-      "duration": "20 Menit Sesi Foto",
-      "background": "Sesuai Regulasi Paspor / Kedutaan / Visa",
-      "people": "1 Orang (Lengkap Paspor & Visa)",
-      "edit": "Full Retouch + Opsi Ganti Jas/Dasi Digital",
-      "print": "Cetak 12 Lembar Multi Ukuran",
-      "fileDelivery": "Kirim File Resolusi Tinggi via WA & Email",
+      "duration": "Paket Nikah 2 Orang",
+      "background": "Merah / Biru / Hitam Putih (3 Warna)",
+      "people": "Paket Nikah 2 Orang",
+      "edit": "1 Edit photo",
+      "print": "Cetak 1 Ukuran Paket",
+      "fileDelivery": "Kirim File Resolusi Tinggi via WA",
       "facilities": [
         {
           "icon": "🪪",
           "label": "Kapasitas Orang",
-          "text": "1 Orang (Lengkap Paspor & Visa)"
-        },
-        {
-          "icon": "⏰",
-          "label": "Durasi Sesi",
-          "text": "20 Menit Sesi Foto"
+          "text": "Paket Nikah 2 Orang"
         },
         {
           "icon": "✨",
-          "label": "Standar Internasional",
-          "text": "Sesuai Regulasi Paspor / Kedutaan / Visa"
+          "label": "Pilihan Warna",
+          "text": "Merah / Biru / Hitam Putih (3 Warna)"
         },
         {
           "icon": "✏️",
-          "label": "Edit & Retouch",
-          "text": "Full Retouch + Opsi Ganti Jas/Dasi Digital"
+          "label": "Edit",
+          "text": "1 Edit photo"
         },
         {
           "icon": "🖼️",
           "label": "Jatah Cetak",
-          "text": "Cetak 12 Lembar Multi Ukuran"
+          "text": "Cetak 1 Ukuran Paket"
         },
         {
           "icon": "📱",
           "label": "Pengiriman File",
-          "text": "Kirim File Resolusi Tinggi via WA & Email"
+          "text": "Kirim File Resolusi Tinggi via WA"
         },
         {
           "icon": "👔",
           "label": "Ketentuan Outfit",
-          "text": "Disediakan Jas Digital jika diperlukan"
+          "text": "1 Costume (dari client)"
         }
       ],
-      "note": "*Termasuk opsi edit pakaian formal digital jika diperlukan",
+      "note": "",
       "imageUrl": "",
       "imageUrls": [],
       "_origIndex": 17

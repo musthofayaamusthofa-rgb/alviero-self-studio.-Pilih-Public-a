@@ -973,7 +973,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 1,
     "includedPrints": "Cetak 1 Ukuran Pass Foto",
     "softFilesIncluded": true,
-    "price": 35000,
+    "price": 50000,
     "originalPrice": 65000,
     "description": "3 Warna Background Edit, Maks 1 Outfit, 1 Edit foto (Setengah badan), File Edit via WA Dokumen, Cetak 1 Ukuran Pass Foto.",
     "highlights": [
@@ -996,7 +996,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 1,
     "includedPrints": "Cetak 1 Ukuran Pass Foto",
     "softFilesIncluded": true,
-    "price": 50000,
+    "price": 90000,
     "originalPrice": 110000,
     "description": "3 Background Edit Setengah badan, Edit 1 full badan, Setengah badan & full Badan, File Edit Via Wa Dokumen, Maks 1 Outfit, Cetak 1 ukuran Pass Foto.",
     "highlights": [
@@ -1020,7 +1020,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
     "includedPeople": 2,
     "includedPrints": "Masing-masing Cetak 1 Ukuran Pass Foto",
     "softFilesIncluded": true,
-    "price": 65000,
+    "price": 98000,
     "originalPrice": 125000,
     "description": "Paket Nikah Untuk 2 Orang, 3 Warna Background Edit, masing Masing 1 Edit Foto, File edit via dokumen WA, masing masing Cetak 1 Ukuran Pass Foto.",
     "highlights": [
