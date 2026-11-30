@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T01:50:01.576Z",
+  "lastUpdated": "2026-11-30T01:54:36.521Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3657,7 +3657,7 @@
         {
           "icon": "🎈",
           "label": "Properti Ulang Tahun",
-          "text": "Free Birthday Decoration:  Tulisan Birthday, 12 Balon, 1 Balon Angka 80 cm"
+          "text": "Free Birthday Decoration:  Tulisan Birthday, 12 Balon, 1 Balon Angka"
         },
         {
           "icon": "👗",
@@ -3685,15 +3685,15 @@
       "priceUnit": "per sesi",
       "duration": "40 Menit Sesi Foto",
       "background": "2 Background Studio",
-      "people": "Maksimal 6 Orang",
+      "people": "Maximal 1 Orang/Frame (additional orang 20K/org)",
       "edit": "Edit 8 Foto High-Res",
-      "print": "Cetak 2 Uk 10Rs + 2 Uk 4R",
+      "print": "Cetak 2 Uk 10Rs",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
           "icon": "🎂",
           "label": "Kapasitas Orang",
-          "text": "Maksimal 6 Orang"
+          "text": "Maximal 1 Orang/Frame (additional orang 20K/org)"
         },
         {
           "icon": "⏰",
@@ -3713,7 +3713,7 @@
         {
           "icon": "🖼️",
           "label": "Jatah Cetak Foto",
-          "text": "Cetak 2 Uk 10Rs + 2 Uk 4R"
+          "text": "Cetak 2 Uk 10Rs"
         },
         {
           "icon": "📁",
@@ -3721,9 +3721,14 @@
           "text": "All File via Google Drive"
         },
         {
-          "icon": "💡",
-          "label": "Lighting Estetik",
-          "text": "Pencahayaan Spotlight / Artistic"
+          "icon": "👗",
+          "label": "Kostum & Toga",
+          "text": "Maksimal 2 kostum (dari client)"
+        },
+        {
+          "icon": "🎈",
+          "label": "Properti Ulang Tahun",
+          "text": "Free Birthday Decoration: Tulisan Birthday, 12 Balon, 1 Balon Angka 80 cm"
         }
       ],
       "note": "*Boleh membawa kue tart, balon, dan dekorasi ulang tahun sendiri",
