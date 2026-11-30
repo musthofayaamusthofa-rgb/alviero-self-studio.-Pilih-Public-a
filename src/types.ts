@@ -45,6 +45,7 @@ export interface PackageItem {
   hasOutdoorSession?: boolean;
   indoorPackageId?: string;
   serviceGroup?: 'graduation';
+  specificAddOnIds?: string[];
 }
 
 export type StudioBranch = 'cabang-1' | 'cabang-2';

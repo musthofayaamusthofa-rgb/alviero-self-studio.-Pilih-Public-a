@@ -1379,18 +1379,7 @@ export const DEFAULT_ADD_ONS: AddOnOption[] = [
     "category": "file",
     "isSelfStudioOnly": false,
     "applicableCategories": [
-      "grad-indoor",
-      "grad-outdoor",
-      "pass-foto",
-      "group",
-      "family",
-      "birthday",
-      "maternity",
-      "personal",
-      "couple",
-      "prewedding",
-      "undangan",
-      "sewa-studio"
+      "all"
     ],
     "applicableBranches": [
       "all"
@@ -1406,18 +1395,7 @@ export const DEFAULT_ADD_ONS: AddOnOption[] = [
     "category": "file",
     "isSelfStudioOnly": false,
     "applicableCategories": [
-      "grad-indoor",
-      "grad-outdoor",
-      "pass-foto",
-      "group",
-      "family",
-      "birthday",
-      "maternity",
-      "personal",
-      "couple",
-      "prewedding",
-      "undangan",
-      "sewa-studio"
+      "all"
     ],
     "applicableBranches": [
       "all"
@@ -3000,6 +2978,159 @@ export const DEFAULT_ADD_ONS: AddOnOption[] = [
     "unit": "orang",
     "description": "Tata rias wajah make up profesional untuk sesi undangan.",
     "category": "person",
+    "applicableCategories": [
+      "undangan"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-outdoor-edit",
+    "name": "Editing Foto Outdoor",
+    "price": 10000,
+    "unit": "foto",
+    "description": "Tambahan retouch & edit profesional per foto wisuda outdoor.",
+    "category": "file",
+    "applicableCategories": [
+      "grad-outdoor",
+      "grad-bundling"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-outdoor-extra-person",
+    "name": "Tambahan Orang Outdoor",
+    "price": 15000,
+    "unit": "orang",
+    "description": "Tambahan anggota keluarga / teman sesi outdoor per orang.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-outdoor",
+      "grad-bundling"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "grad-outdoor-kostum",
+    "name": "Kostum Tambahan Outdoor",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti kostum / busana sesi wisuda outdoor tambahan.",
+    "category": "person",
+    "applicableCategories": [
+      "grad-outdoor",
+      "grad-bundling"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "sewa-extra-time-30m",
+    "name": "Ekstra Durasi Sewa 30 Menit",
+    "price": 75000,
+    "unit": "30 menit",
+    "description": "Tambahan waktu sewa studio selama 30 menit.",
+    "category": "time",
+    "applicableCategories": [
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "sewa-extra-time-60m",
+    "name": "Ekstra Durasi Sewa 1 Jam",
+    "price": 150000,
+    "unit": "1 jam",
+    "description": "Tambahan waktu sewa studio selama 1 jam penuh.",
+    "category": "time",
+    "applicableCategories": [
+      "sewa-studio"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "undangan-extra-bg",
+    "name": "Background Tambahan Undangan",
+    "price": 75000,
+    "unit": "background",
+    "description": "Tambahan 1 background tema sesi foto undangan.",
+    "category": "background",
+    "applicableCategories": [
+      "undangan"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "undangan-kostum",
+    "name": "Kostum Tambahan Undangan",
+    "price": 50000,
+    "unit": "kostum",
+    "description": "Ganti kostum / outfit sesi foto undangan tambahan.",
+    "category": "person",
+    "applicableCategories": [
+      "undangan"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "undangan-spotlight",
+    "name": "Spot Light",
+    "price": 25000,
+    "unit": "sesi",
+    "description": "Pencahayaan Spot Light artistik studio untuk undangan.",
+    "category": "prop",
+    "applicableCategories": [
+      "undangan"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "undangan-color-spotlight",
+    "name": "Color Spotlight",
+    "price": 40000,
+    "unit": "sesi",
+    "description": "Pencahayaan Color Spotlight artistik warna untuk undangan.",
+    "category": "prop",
+    "applicableCategories": [
+      "undangan"
+    ],
+    "applicableBranches": [
+      "all"
+    ],
+    "active": true
+  },
+  {
+    "id": "undangan-extra-time",
+    "name": "Durasi +10m",
+    "price": 50000,
+    "unit": "10 menit",
+    "description": "Tambahan durasi pemotretan undangan 10 menit.",
+    "category": "time",
     "applicableCategories": [
       "undangan"
     ],

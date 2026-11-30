@@ -1512,7 +1512,17 @@
         "/images/packages/elegant_scholar_foto1_1793878813028.jpg",
         "/images/packages/elegant_scholar_foto2_1793878818946.jpg"
       ],
-      "_origIndex": 0
+      "_origIndex": 0,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara"
+      ]
     },
     {
       "id": "grad-indoor-supreme-scholar",
@@ -1578,7 +1588,17 @@
         "/images/packages/supreme_scholar_foto1_1794032091262.jpg",
         "/images/packages/supreme_scholar_foto2_1794032105097.jpg"
       ],
-      "_origIndex": 1
+      "_origIndex": 1,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara"
+      ]
     },
     {
       "id": "grad-indoor-infinity-scholar",
@@ -1644,7 +1664,17 @@
         "/images/packages/infinity_scholar_foto1_1794032119978.jpg",
         "/images/packages/infinity_scholar_foto2_1794032147681.jpg"
       ],
-      "_origIndex": 2
+      "_origIndex": 2,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara"
+      ]
     }
   ],
   "studioPackages": [
@@ -1712,7 +1742,17 @@
         "/images/packages/elegant_scholar_foto1_1793878813028.jpg",
         "/images/packages/elegant_scholar_foto2_1793878818946.jpg"
       ],
-      "_origIndex": 0
+      "_origIndex": 0,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara"
+      ]
     },
     {
       "id": "grad-indoor-supreme-scholar",
@@ -1778,7 +1818,17 @@
         "/images/packages/supreme_scholar_foto1_1794032091262.jpg",
         "/images/packages/supreme_scholar_foto2_1794032105097.jpg"
       ],
-      "_origIndex": 1
+      "_origIndex": 1,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara"
+      ]
     },
     {
       "id": "grad-indoor-infinity-scholar",
@@ -1844,7 +1894,17 @@
         "/images/packages/infinity_scholar_foto1_1794032119978.jpg",
         "/images/packages/infinity_scholar_foto2_1794032147681.jpg"
       ],
-      "_origIndex": 2
+      "_origIndex": 2,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara"
+      ]
     },
     {
       "id": "grad-bundling-ultimate-1",
@@ -1905,7 +1965,20 @@
         "/images/packages/bundling_smart_1_foto1_1794058763281.jpg",
         "/images/packages/bundling_smart_1_foto2_1794058826585.jpg"
       ],
-      "_origIndex": 3
+      "_origIndex": 3,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-time"
+      ]
     },
     {
       "id": "grad-bundling-ultimate-2",
@@ -1961,7 +2034,20 @@
         "/images/packages/bundling_smart_2_foto1_1794068326174.jpg",
         "/images/packages/bundling_smart_2_foto2_1794068309829.jpg"
       ],
-      "_origIndex": 4
+      "_origIndex": 4,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-time"
+      ]
     },
     {
       "id": "grad-outdoor-smart-30",
@@ -2012,7 +2098,15 @@
         "/images/packages/smart_outdoor_30_menit_foto1_1794141785446.jpg",
         "/images/packages/smart_outdoor_30_menit_foto2_1794141247088.jpg"
       ],
-      "_origIndex": 5
+      "_origIndex": 5,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-smart-60",
@@ -2063,7 +2157,15 @@
         "/images/packages/smart_outdoor_60_menit_foto1_1794141363474.jpg",
         "/images/packages/smart_outdoor_60_menit_foto2_1794141406611.jpg"
       ],
-      "_origIndex": 6
+      "_origIndex": 6,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-cumlaude",
@@ -2116,7 +2218,15 @@
       "note": "*Format video vertikal 9:16 siap posting ke Instagram Reels & TikTok",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 7
+      "_origIndex": 7,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "group-friendly-frame",
@@ -2177,7 +2287,14 @@
         "/images/packages/friendly_frame_foto1_1794142010126.jpg",
         "/images/packages/friendly_frame_foto2_1794142028271.jpg"
       ],
-      "_origIndex": 8
+      "_origIndex": 8,
+      "specificAddOnIds": [
+        "group-extra-bg",
+        "group-kostum",
+        "group-edit",
+        "group-extra-person",
+        "group-foto-sendiri"
+      ]
     },
     {
       "id": "self-normal-narsis",
@@ -2197,7 +2314,16 @@
       "fileDelivery": "All File via Google Drive",
       "note": "*Wireless remote shutter otomatis tanpa fotografer",
       "imageUrl": "/images/packages/normal_narsis_1791787834137.jpg",
-      "_origIndex": 9
+      "_origIndex": 9,
+      "specificAddOnIds": [
+        "self-extra-time",
+        "self-print-polaroid-grid4",
+        "self-print-grid3",
+        "self-pet",
+        "self-extra-person",
+        "self-dino-single",
+        "self-spotlight-tirai"
+      ]
     },
     {
       "id": "self-normal-super-narsis",
@@ -2217,7 +2343,16 @@
       "fileDelivery": "All File via Google Drive",
       "note": "*Waktu lebih puas untuk berekspresi bersama bestie / pasangan",
       "imageUrl": "/images/packages/normal_super_narsis_1791787879710.jpg",
-      "_origIndex": 10
+      "_origIndex": 10,
+      "specificAddOnIds": [
+        "self-extra-time",
+        "self-print-polaroid-grid4",
+        "self-print-grid3",
+        "self-pet",
+        "self-extra-person",
+        "self-dino-single",
+        "self-spotlight-tirai"
+      ]
     },
     {
       "id": "self-special-spotlight",
@@ -2237,7 +2372,16 @@
       "fileDelivery": "All File via Google Drive",
       "note": "*Efek lampu proyektor warna artistik untuk nuansa sinematik",
       "imageUrl": "/images/packages/special_colour_spotlight_1791787890705.jpg",
-      "_origIndex": 11
+      "_origIndex": 11,
+      "specificAddOnIds": [
+        "self-extra-time",
+        "self-print-polaroid-grid4",
+        "self-print-grid3",
+        "self-pet",
+        "self-extra-person",
+        "self-dino-single",
+        "self-spotlight-tirai"
+      ]
     },
     {
       "id": "self-normal-spotlight",
@@ -2257,7 +2401,16 @@
       "fileDelivery": "All File via Google Drive",
       "note": "*Kombinasi lampu spotlight dan background pilihan",
       "imageUrl": "/images/packages/normal_colour_spotlight_1791787901644.jpg",
-      "_origIndex": 12
+      "_origIndex": 12,
+      "specificAddOnIds": [
+        "self-extra-time",
+        "self-print-polaroid-grid4",
+        "self-print-grid3",
+        "self-pet",
+        "self-extra-person",
+        "self-dino-single",
+        "self-spotlight-tirai"
+      ]
     },
     {
       "id": "self-special-narsis",
@@ -2277,7 +2430,16 @@
       "fileDelivery": "All File via Google Drive",
       "note": "*Pilihan tepat untuk foto kasual & seru harga terjangkau",
       "imageUrl": "/images/packages/spesial_narsis_1791787912728.jpg",
-      "_origIndex": 13
+      "_origIndex": 13,
+      "specificAddOnIds": [
+        "self-extra-time",
+        "self-print-polaroid-grid4",
+        "self-print-grid3",
+        "self-pet",
+        "self-extra-person",
+        "self-dino-single",
+        "self-spotlight-tirai"
+      ]
     },
     {
       "id": "self-special-super-narsis",
@@ -2297,7 +2459,16 @@
       "fileDelivery": "All File via Google Drive",
       "note": "*Durasi 20 menit bebas pose sepuasnya tanpa fotografer",
       "imageUrl": "/images/packages/spesial_super_narsis_1791787926134.jpg",
-      "_origIndex": 14
+      "_origIndex": 14,
+      "specificAddOnIds": [
+        "self-extra-time",
+        "self-print-polaroid-grid4",
+        "self-print-grid3",
+        "self-pet",
+        "self-extra-person",
+        "self-dino-single",
+        "self-spotlight-tirai"
+      ]
     },
     {
       "id": "passfoto-1",
@@ -2350,7 +2521,19 @@
       "note": "",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 15
+      "_origIndex": 15,
+      "specificAddOnIds": [
+        "passfoto-print-3x3",
+        "passfoto-print-2x3",
+        "passfoto-print-3x4",
+        "passfoto-print-4x6",
+        "passfoto-kostum-klien",
+        "passfoto-edit",
+        "passfoto-print-6x9",
+        "passfoto-gandeng-1warna",
+        "passfoto-makeup",
+        "passfoto-bulumata"
+      ]
     },
     {
       "id": "passfoto-2",
@@ -2403,7 +2586,19 @@
       "note": "*Hasil foto halus natural",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 16
+      "_origIndex": 16,
+      "specificAddOnIds": [
+        "passfoto-print-3x3",
+        "passfoto-print-2x3",
+        "passfoto-print-3x4",
+        "passfoto-print-4x6",
+        "passfoto-kostum-klien",
+        "passfoto-edit",
+        "passfoto-print-6x9",
+        "passfoto-gandeng-1warna",
+        "passfoto-makeup",
+        "passfoto-bulumata"
+      ]
     },
     {
       "id": "passfoto-3",
@@ -2456,7 +2651,19 @@
       "note": "",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 17
+      "_origIndex": 17,
+      "specificAddOnIds": [
+        "passfoto-print-3x3",
+        "passfoto-print-2x3",
+        "passfoto-print-3x4",
+        "passfoto-print-4x6",
+        "passfoto-kostum-klien",
+        "passfoto-edit",
+        "passfoto-print-6x9",
+        "passfoto-gandeng-1warna",
+        "passfoto-makeup",
+        "passfoto-bulumata"
+      ]
     },
     {
       "id": "family-sweet-together",
@@ -2517,7 +2724,15 @@
         "/images/packages/sweet_together_foto1_1793946699919.jpg",
         "/images/packages/sweet_together_foto2_1793957382427.jpg"
       ],
-      "_origIndex": 18
+      "_origIndex": 18,
+      "specificAddOnIds": [
+        "family-extra-bg",
+        "family-edit",
+        "family-extra-person",
+        "family-kostum",
+        "family-makeup",
+        "family-extra-time"
+      ]
     },
     {
       "id": "family-happy-nest",
@@ -2578,7 +2793,15 @@
         "/images/packages/happy_nest_foto1_1794143345623.jpg",
         "/images/packages/happy_nest_foto2_1794143266104.jpg"
       ],
-      "_origIndex": 19
+      "_origIndex": 19,
+      "specificAddOnIds": [
+        "family-extra-bg",
+        "family-edit",
+        "family-extra-person",
+        "family-kostum",
+        "family-makeup",
+        "family-extra-time"
+      ]
     },
     {
       "id": "group-signature-squad",
@@ -2639,7 +2862,14 @@
         "/images/packages/signature_squad_foto1_1794142049116.jpg",
         "/images/packages/signature_squad_foto2_1794142094010.jpg"
       ],
-      "_origIndex": 20
+      "_origIndex": 20,
+      "specificAddOnIds": [
+        "group-extra-bg",
+        "group-kostum",
+        "group-edit",
+        "group-extra-person",
+        "group-foto-sendiri"
+      ]
     },
     {
       "id": "group-royal-ensemble",
@@ -2700,7 +2930,14 @@
         "/images/packages/royal_ensemble_foto1_1794142193621.jpg",
         "/images/packages/royal_ensemble_foto2_1794142212428.jpg"
       ],
-      "_origIndex": 21
+      "_origIndex": 21,
+      "specificAddOnIds": [
+        "group-extra-bg",
+        "group-kostum",
+        "group-edit",
+        "group-extra-person",
+        "group-foto-sendiri"
+      ]
     },
     {
       "id": "group-imperial-union",
@@ -2758,7 +2995,14 @@
       "note": "*Kapasitas besar dengan arahan fotografer profesional",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 22
+      "_origIndex": 22,
+      "specificAddOnIds": [
+        "group-extra-bg",
+        "group-kostum",
+        "group-edit",
+        "group-extra-person",
+        "group-foto-sendiri"
+      ]
     },
     {
       "id": "grad-outdoor-group-2",
@@ -2815,7 +3059,15 @@
       "imageUrls": [
         "/images/packages/group_wisuda_outdoor_foto1_1794142529157.jpg"
       ],
-      "_origIndex": 23
+      "_origIndex": 23,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-group-3",
@@ -2868,7 +3120,15 @@
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 24
+      "_origIndex": 24,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-group-4-5",
@@ -2921,7 +3181,15 @@
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 25
+      "_origIndex": 25,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "couple-eternal-love",
@@ -2982,7 +3250,15 @@
         "/images/packages/eternal_love_foto1_1794218498417.jpg",
         "/images/packages/eternal_love_foto2_1794218651534.jpg"
       ],
-      "_origIndex": 26
+      "_origIndex": 26,
+      "specificAddOnIds": [
+        "couple-extra-bg",
+        "couple-kostum",
+        "couple-makeup",
+        "couple-edit",
+        "couple-spotlight",
+        "couple-color-spotlight"
+      ]
     },
     {
       "id": "couple-sweet-memories",
@@ -3043,7 +3319,15 @@
         "/images/packages/sweet_memories_foto1_1794218883186.jpg",
         "/images/packages/sweet_memories_foto2_1794220647489.jpg"
       ],
-      "_origIndex": 27
+      "_origIndex": 27,
+      "specificAddOnIds": [
+        "couple-extra-bg",
+        "couple-kostum",
+        "couple-makeup",
+        "couple-edit",
+        "couple-spotlight",
+        "couple-color-spotlight"
+      ]
     },
     {
       "id": "prewed-sweet-promise",
@@ -3104,7 +3388,15 @@
         "/images/packages/sweet_promise_foto1_1791967530403.jpg",
         "/images/packages/sweet_promise_foto2_1791967534228.jpg"
       ],
-      "_origIndex": 28
+      "_origIndex": 28,
+      "specificAddOnIds": [
+        "prewed-extra-bg",
+        "prewed-hairdo",
+        "prewed-makeup",
+        "prewed-edit",
+        "prewed-spotlight",
+        "prewed-color-spotlight"
+      ]
     },
     {
       "id": "prewed-velvet-romance",
@@ -3164,7 +3456,15 @@
       "imageUrls": [
         "/images/packages/velvet_romance_foto1_1794230216825.jpg"
       ],
-      "_origIndex": 29
+      "_origIndex": 29,
+      "specificAddOnIds": [
+        "prewed-extra-bg",
+        "prewed-hairdo",
+        "prewed-makeup",
+        "prewed-edit",
+        "prewed-spotlight",
+        "prewed-color-spotlight"
+      ]
     },
     {
       "id": "prewed-bundling-1",
@@ -3222,7 +3522,15 @@
       "note": "*Termasuk Make Up, Hijab Do / Hair Do, Softlens & Sepasang Kostum",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 30
+      "_origIndex": 30,
+      "specificAddOnIds": [
+        "prewed-extra-bg",
+        "prewed-hairdo",
+        "prewed-makeup",
+        "prewed-edit",
+        "prewed-spotlight",
+        "prewed-color-spotlight"
+      ]
     },
     {
       "id": "prewed-bundling-2",
@@ -3280,7 +3588,15 @@
       "note": "*Termasuk Make Up, Hijab Do / Hair Do, Softlens & Sepasang Kostum",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 31
+      "_origIndex": 31,
+      "specificAddOnIds": [
+        "prewed-extra-bg",
+        "prewed-hairdo",
+        "prewed-makeup",
+        "prewed-edit",
+        "prewed-spotlight",
+        "prewed-color-spotlight"
+      ]
     },
     {
       "id": "personal-bold-statement",
@@ -3341,7 +3657,16 @@
         "/images/packages/bold_statement_foto1_1794218066896.jpg",
         "/images/packages/bold_statement_foto2_1794218186801.jpg"
       ],
-      "_origIndex": 32
+      "_origIndex": 32,
+      "specificAddOnIds": [
+        "personal-extra-bg",
+        "personal-kostum",
+        "personal-makeup",
+        "personal-spotlight",
+        "personal-color-spotlight",
+        "personal-extra-time",
+        "personal-edit"
+      ]
     },
     {
       "id": "personal-opulent-shot",
@@ -3402,7 +3727,16 @@
         "/images/packages/opulent_shot_foto1_1794218316793.jpg",
         "/images/packages/opulent_shot_foto2_1794218250066.jpg"
       ],
-      "_origIndex": 33
+      "_origIndex": 33,
+      "specificAddOnIds": [
+        "personal-extra-bg",
+        "personal-kostum",
+        "personal-makeup",
+        "personal-spotlight",
+        "personal-color-spotlight",
+        "personal-extra-time",
+        "personal-edit"
+      ]
     },
     {
       "id": "maternity-warm-embrace",
@@ -3463,7 +3797,15 @@
         "/images/packages/warm_embrace_foto1_1794145971419.jpg",
         "/images/packages/warm_embrace_foto2_1794217804512.jpg"
       ],
-      "_origIndex": 34
+      "_origIndex": 34,
+      "specificAddOnIds": [
+        "maternity-extra-bg",
+        "maternity-edit",
+        "maternity-extra-person",
+        "maternity-kostum",
+        "maternity-makeup",
+        "maternity-extra-time"
+      ]
     },
     {
       "id": "maternity-golden-motherhood",
@@ -3524,7 +3866,15 @@
         "/images/packages/golden_motherhood_foto1_1794217835320.jpg",
         "/images/packages/golden_motherhood_foto2_1794217888133.jpg"
       ],
-      "_origIndex": 35
+      "_origIndex": 35,
+      "specificAddOnIds": [
+        "maternity-extra-bg",
+        "maternity-edit",
+        "maternity-extra-person",
+        "maternity-kostum",
+        "maternity-makeup",
+        "maternity-extra-time"
+      ]
     },
     {
       "id": "birthday-sweet-light",
@@ -3590,7 +3940,21 @@
         "/images/packages/sweet_celebration_foto1_1794734112668.jpg",
         "/images/packages/sweet_celebration_foto2_1794734247926.jpg"
       ],
-      "_origIndex": 36
+      "_origIndex": 36,
+      "specificAddOnIds": [
+        "birthday-extra-bg",
+        "birthday-kostum",
+        "birthday-edit",
+        "birthday-extra-person",
+        "birthday-makeup",
+        "birthday-extra-time",
+        "birthday-balon-latex",
+        "birthday-balon-hewan",
+        "birthday-balon-angka",
+        "birthday-petasan-kertas",
+        "birthday-spotlight",
+        "birthday-color-spotlight"
+      ]
     },
     {
       "id": "birthday-sweet-celebration",
@@ -3656,7 +4020,21 @@
         "/images/packages/glow_sweet_celebration_foto1_1794734187849.jpg",
         "/images/packages/glow_sweet_celebration_foto2_1794734210836.jpg"
       ],
-      "_origIndex": 37
+      "_origIndex": 37,
+      "specificAddOnIds": [
+        "birthday-extra-bg",
+        "birthday-kostum",
+        "birthday-edit",
+        "birthday-extra-person",
+        "birthday-makeup",
+        "birthday-extra-time",
+        "birthday-balon-latex",
+        "birthday-balon-hewan",
+        "birthday-balon-angka",
+        "birthday-petasan-kertas",
+        "birthday-spotlight",
+        "birthday-color-spotlight"
+      ]
     },
     {
       "id": "birthday-sweet-luxe",
@@ -3722,7 +4100,21 @@
         "/images/packages/sweet_light_birthday_foto1_1794734351163.jpg",
         "/images/packages/sweet_light_birthday_foto2_1794734360676.jpg"
       ],
-      "_origIndex": 38
+      "_origIndex": 38,
+      "specificAddOnIds": [
+        "birthday-extra-bg",
+        "birthday-kostum",
+        "birthday-edit",
+        "birthday-extra-person",
+        "birthday-makeup",
+        "birthday-extra-time",
+        "birthday-balon-latex",
+        "birthday-balon-hewan",
+        "birthday-balon-angka",
+        "birthday-petasan-kertas",
+        "birthday-spotlight",
+        "birthday-color-spotlight"
+      ]
     },
     {
       "id": "birthday-sweet-exclusive",
@@ -3744,7 +4136,21 @@
       "note": "Untuk harga & konsep sesuai kebutuhan, silakan hubungi Admin melalui WhatsApp.",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 39
+      "_origIndex": 39,
+      "specificAddOnIds": [
+        "birthday-extra-bg",
+        "birthday-kostum",
+        "birthday-edit",
+        "birthday-extra-person",
+        "birthday-makeup",
+        "birthday-extra-time",
+        "birthday-balon-latex",
+        "birthday-balon-hewan",
+        "birthday-balon-angka",
+        "birthday-petasan-kertas",
+        "birthday-spotlight",
+        "birthday-color-spotlight"
+      ]
     },
     {
       "id": "sewa-studio-hourly-1",
@@ -3784,7 +4190,15 @@
       "imageUrls": [
         "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg"
       ],
-      "_origIndex": 40
+      "_origIndex": 40,
+      "specificAddOnIds": [
+        "sewa-spotlight",
+        "sewa-lighting-upgrade",
+        "sewa-softbox",
+        "sewa-extra-bg",
+        "sewa-extra-time-30m",
+        "sewa-extra-time-60m"
+      ]
     },
     {
       "id": "undangan-paket-1",
@@ -3832,7 +4246,16 @@
       "note": "",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 41
+      "_origIndex": 41,
+      "specificAddOnIds": [
+        "undangan-edit",
+        "undangan-makeup",
+        "undangan-extra-bg",
+        "undangan-kostum",
+        "undangan-spotlight",
+        "undangan-color-spotlight",
+        "undangan-extra-time"
+      ]
     },
     {
       "id": "undangan-paket-2",
@@ -3880,7 +4303,16 @@
       "note": "*Fitur interaktif terlengkap dengan amplop digital / cashless gift",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 42
+      "_origIndex": 42,
+      "specificAddOnIds": [
+        "undangan-edit",
+        "undangan-makeup",
+        "undangan-extra-bg",
+        "undangan-kostum",
+        "undangan-spotlight",
+        "undangan-color-spotlight",
+        "undangan-extra-time"
+      ]
     },
     {
       "id": "family-1793957045916",
@@ -3946,7 +4378,15 @@
         "/images/packages/family_group_1_foto1_1794217665449.jpg",
         "/images/packages/family_group_1_foto2_1794217692437.jpg"
       ],
-      "_origIndex": 43
+      "_origIndex": 43,
+      "specificAddOnIds": [
+        "family-extra-bg",
+        "family-edit",
+        "family-extra-person",
+        "family-kostum",
+        "family-makeup",
+        "family-extra-time"
+      ]
     },
     {
       "id": "family-1793957134052",
@@ -4009,7 +4449,15 @@
       "note": "*Potongan Rp 50.000 jika hanya 3 orang keluarga",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 44
+      "_origIndex": 44,
+      "specificAddOnIds": [
+        "family-extra-bg",
+        "family-edit",
+        "family-extra-person",
+        "family-kostum",
+        "family-makeup",
+        "family-extra-time"
+      ]
     },
     {
       "id": "sewa-studio-hourly-2",
@@ -4049,7 +4497,15 @@
       "imageUrls": [
         "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg"
       ],
-      "_origIndex": 45
+      "_origIndex": 45,
+      "specificAddOnIds": [
+        "sewa-spotlight",
+        "sewa-lighting-upgrade",
+        "sewa-softbox",
+        "sewa-extra-bg",
+        "sewa-extra-time-30m",
+        "sewa-extra-time-60m"
+      ]
     }
   ],
   "bundlingPackages": [
@@ -4112,7 +4568,20 @@
         "/images/packages/bundling_smart_1_foto1_1794058763281.jpg",
         "/images/packages/bundling_smart_1_foto2_1794058826585.jpg"
       ],
-      "_origIndex": 3
+      "_origIndex": 3,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-time"
+      ]
     },
     {
       "id": "grad-bundling-ultimate-2",
@@ -4168,7 +4637,20 @@
         "/images/packages/bundling_smart_2_foto1_1794068326174.jpg",
         "/images/packages/bundling_smart_2_foto2_1794068309829.jpg"
       ],
-      "_origIndex": 4
+      "_origIndex": 4,
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-kostum",
+        "grad-indoor-edit",
+        "grad-indoor-extra-person",
+        "grad-indoor-makeup",
+        "grad-indoor-extra-time",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-wisudawan-saudara",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-makeup",
+        "grad-outdoor-extra-time"
+      ]
     }
   ],
   "outdoorPackages": [
@@ -4221,7 +4703,15 @@
         "/images/packages/smart_outdoor_30_menit_foto1_1794141785446.jpg",
         "/images/packages/smart_outdoor_30_menit_foto2_1794141247088.jpg"
       ],
-      "_origIndex": 5
+      "_origIndex": 5,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-smart-60",
@@ -4272,7 +4762,15 @@
         "/images/packages/smart_outdoor_60_menit_foto1_1794141363474.jpg",
         "/images/packages/smart_outdoor_60_menit_foto2_1794141406611.jpg"
       ],
-      "_origIndex": 6
+      "_origIndex": 6,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-cumlaude",
@@ -4325,7 +4823,15 @@
       "note": "*Format video vertikal 9:16 siap posting ke Instagram Reels & TikTok",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 7
+      "_origIndex": 7,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-group-2",
@@ -4382,7 +4888,15 @@
       "imageUrls": [
         "/images/packages/group_wisuda_outdoor_foto1_1794142529157.jpg"
       ],
-      "_origIndex": 23
+      "_origIndex": 23,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-group-3",
@@ -4435,7 +4949,15 @@
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 24
+      "_origIndex": 24,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     },
     {
       "id": "grad-outdoor-group-4-5",
@@ -4488,7 +5010,15 @@
       "note": "*Sesi wisuda bersama sahabat satu jurusan/geng di area kampus (termasuk foto bersama keluarga)",
       "imageUrl": "",
       "imageUrls": [],
-      "_origIndex": 25
+      "_origIndex": 25,
+      "specificAddOnIds": [
+        "grad-outdoor-extra-time",
+        "grad-outdoor-makeup",
+        "grad-outdoor-hairdo",
+        "grad-outdoor-edit",
+        "grad-outdoor-extra-person",
+        "grad-outdoor-kostum"
+      ]
     }
   ],
   "operationalHoursByBranch": {
@@ -6267,18 +6797,7 @@
       "category": "file",
       "isSelfStudioOnly": false,
       "applicableCategories": [
-        "grad-indoor",
-        "grad-outdoor",
-        "pass-foto",
-        "group",
-        "family",
-        "birthday",
-        "maternity",
-        "personal",
-        "couple",
-        "prewedding",
-        "undangan",
-        "sewa-studio"
+        "all"
       ],
       "applicableBranches": [
         "all"
@@ -6294,18 +6813,7 @@
       "category": "file",
       "isSelfStudioOnly": false,
       "applicableCategories": [
-        "grad-indoor",
-        "grad-outdoor",
-        "pass-foto",
-        "group",
-        "family",
-        "birthday",
-        "maternity",
-        "personal",
-        "couple",
-        "prewedding",
-        "undangan",
-        "sewa-studio"
+        "all"
       ],
       "applicableBranches": [
         "all"
@@ -7888,6 +8396,159 @@
       "unit": "orang",
       "description": "Tata rias wajah make up profesional untuk sesi undangan.",
       "category": "person",
+      "applicableCategories": [
+        "undangan"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "grad-outdoor-edit",
+      "name": "Editing Foto Outdoor",
+      "price": 10000,
+      "unit": "foto",
+      "description": "Tambahan retouch & edit profesional per foto wisuda outdoor.",
+      "category": "file",
+      "applicableCategories": [
+        "grad-outdoor",
+        "grad-bundling"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "grad-outdoor-extra-person",
+      "name": "Tambahan Orang Outdoor",
+      "price": 15000,
+      "unit": "orang",
+      "description": "Tambahan anggota keluarga / teman sesi outdoor per orang.",
+      "category": "person",
+      "applicableCategories": [
+        "grad-outdoor",
+        "grad-bundling"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "grad-outdoor-kostum",
+      "name": "Kostum Tambahan Outdoor",
+      "price": 50000,
+      "unit": "kostum",
+      "description": "Ganti kostum / busana sesi wisuda outdoor tambahan.",
+      "category": "person",
+      "applicableCategories": [
+        "grad-outdoor",
+        "grad-bundling"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "sewa-extra-time-30m",
+      "name": "Ekstra Durasi Sewa 30 Menit",
+      "price": 75000,
+      "unit": "30 menit",
+      "description": "Tambahan waktu sewa studio selama 30 menit.",
+      "category": "time",
+      "applicableCategories": [
+        "sewa-studio"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "sewa-extra-time-60m",
+      "name": "Ekstra Durasi Sewa 1 Jam",
+      "price": 150000,
+      "unit": "1 jam",
+      "description": "Tambahan waktu sewa studio selama 1 jam penuh.",
+      "category": "time",
+      "applicableCategories": [
+        "sewa-studio"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "undangan-extra-bg",
+      "name": "Background Tambahan Undangan",
+      "price": 75000,
+      "unit": "background",
+      "description": "Tambahan 1 background tema sesi foto undangan.",
+      "category": "background",
+      "applicableCategories": [
+        "undangan"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "undangan-kostum",
+      "name": "Kostum Tambahan Undangan",
+      "price": 50000,
+      "unit": "kostum",
+      "description": "Ganti kostum / outfit sesi foto undangan tambahan.",
+      "category": "person",
+      "applicableCategories": [
+        "undangan"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "undangan-spotlight",
+      "name": "Spot Light",
+      "price": 25000,
+      "unit": "sesi",
+      "description": "Pencahayaan Spot Light artistik studio untuk undangan.",
+      "category": "prop",
+      "applicableCategories": [
+        "undangan"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "undangan-color-spotlight",
+      "name": "Color Spotlight",
+      "price": 40000,
+      "unit": "sesi",
+      "description": "Pencahayaan Color Spotlight artistik warna untuk undangan.",
+      "category": "prop",
+      "applicableCategories": [
+        "undangan"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "undangan-extra-time",
+      "name": "Durasi +10m",
+      "price": 50000,
+      "unit": "10 menit",
+      "description": "Tambahan durasi pemotretan undangan 10 menit.",
+      "category": "time",
       "applicableCategories": [
         "undangan"
       ],

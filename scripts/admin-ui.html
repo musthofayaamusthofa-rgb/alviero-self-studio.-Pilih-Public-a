@@ -4142,6 +4142,47 @@
           </div>
         </div>
 
+        <!-- PANEL ATUR ADD-ON KHUSUS PER PAKET STUDIO -->
+        <div class="card" style="background: #FFFFFF; border: 1.5px solid #E8DDD6; border-radius: 14px; padding: 1.25rem; margin-bottom: 1.25rem; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
+            <div>
+              <h3 style="font-size: 0.98rem; font-weight: 800; color: var(--charcoal); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
+                <span>⭐</span> Atur Add-On Khusus per Paket Studio (Prioritas Urutan Teratas di Web)
+              </h3>
+              <p style="font-size: 0.75rem; color: #8A7D71; margin: 0.2rem 0 0 0;">
+                Pilih paket studio di bawah ini untuk melihat dan mengatur langsung add-ons mana saja yang diprioritaskan di bagian atas formulir reservasi klien.
+              </p>
+            </div>
+            <button class="btn btn-save-local" style="font-size: 0.8rem; padding: 0.45rem 0.95rem; display: flex; align-items: center; gap: 0.35rem;" onclick="saveQuickPackageAddOns()">
+              💾 Simpan Add-On Paket Ini
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 0.85rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.85rem; background: #FAF9F6; padding: 0.75rem 1rem; border-radius: 10px; border: 1px solid #E8DDD6;">
+            <label style="font-size: 0.82rem; font-weight: 700; color: var(--charcoal); margin: 0;">Pilih Paket Studio:</label>
+            <select id="quickPackageAddonSelect" class="form-control" style="max-width: 380px; font-size: 0.82rem; font-weight: 600;" onchange="handleQuickPackageChange(this.value)">
+              <!-- Rendered dynamically -->
+            </select>
+            <span id="quickPackageAddonCountBadge" style="font-size: 0.72rem; background: var(--sage); color: white; padding: 0.2rem 0.65rem; border-radius: 20px; font-weight: 700;">
+              0 Add-On Khusus Terpilih
+            </span>
+            <div style="margin-left: auto; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <button type="button" class="pill-btn" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;" onclick="toggleAllQuickAddons(true)">Pilih Semua</button>
+              <button type="button" class="pill-btn" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;" onclick="toggleAllQuickAddons(false)">Reset</button>
+              <button type="button" class="pill-btn" style="font-size: 0.68rem; padding: 0.2rem 0.5rem; background: #EFE5DC; color: var(--charcoal); font-weight: 700;" onclick="resetQuickAddonToCategory()">⚡ Rekomendasi Resmi</button>
+            </div>
+          </div>
+
+          <!-- Quick Search & Grid Toggle Add-ons -->
+          <div style="margin-bottom: 0.6rem;">
+            <input type="text" id="quickAddonFilterInput" class="form-control" placeholder="🔍 Cari add-on untuk paket ini..." style="font-size: 0.75rem; padding: 0.35rem 0.65rem;" oninput="filterQuickAddonList(this.value)">
+          </div>
+
+          <div id="quickPackageAddonsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0.55rem; max-height: 280px; overflow-y: auto; padding: 0.35rem; background: #FAF9F6; border-radius: 10px; border: 1px solid #E8DDD6;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
         <!-- Filter Panel -->
         <div class="filter-panel" style="flex-direction: column; align-items: stretch; gap: 0.85rem;">
           <div
@@ -5495,6 +5536,32 @@
           <label class="form-label">Catatan Kaki (Footnote / Syarat Khusus)</label>
           <input type="text" id="indoorNoteInput" class="form-control"
             placeholder="Contoh: *Maksimal 1 kostum wisuda (disediakan oleh klien)">
+        </div>
+
+        <!-- ADD-ONS KHUSUS PAKET INI (DIUTAMAKAN DI FORMULIR RESERVASI WEB) -->
+        <div class="form-group" style="margin-top: 1.25rem; border-top: 1.5px dashed var(--border); padding-top: 1.15rem; margin-bottom: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <label class="form-label" style="font-weight: 800; color: var(--charcoal); margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.4rem;">
+                <span>⭐</span> Add-On Khusus Paket Ini (Prioritas Tampil Teratas di Web)
+              </label>
+              <p style="font-size: 0.72rem; color: #8A7D71; margin: 0;">Centang add-ons yang relevan dan diutamakan untuk klien saat memesan paket ini.</p>
+            </div>
+            <div style="display: flex; gap: 0.35rem; align-items: center;">
+              <span id="specificAddonsCountBadge" style="font-size: 0.68rem; font-weight: 750; background: #FAF0E6; color: #8A5A36; border: 1px solid #EAD5C3; padding: 0.15rem 0.5rem; border-radius: 999px;">0 Dipilih</span>
+              <button type="button" class="pill-btn" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;" onclick="selectAllSpecificAddOns(true)">Pilih Semua</button>
+              <button type="button" class="pill-btn" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;" onclick="selectAllSpecificAddOns(false)">Reset</button>
+              <button type="button" class="pill-btn" style="font-size: 0.68rem; padding: 0.2rem 0.5rem; background: var(--sage); color: white; border: none; font-weight: 700;" onclick="autoSelectCategorySpecificAddOns()">⚡ Rekomendasi</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 0.5rem;">
+            <input type="text" id="packageAddonFilterInput" class="form-control" placeholder="🔍 Cari nama add-on..." style="font-size: 0.75rem; padding: 0.35rem 0.65rem;" oninput="filterPackageAddonList(this.value)">
+          </div>
+
+          <div id="packageSpecificAddonsList" style="max-height: 230px; overflow-y: auto; background: #FAF9F6; border: 1px solid #E8DDD6; border-radius: 10px; padding: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;">
+            <!-- Rendered dynamically by renderPackageSpecificAddonsEditor() -->
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -7672,6 +7739,23 @@
                 ${escapeHtml(pkg.note)}
               </div>
             ` : ''}
+
+            <!-- Specific Add-Ons Preview Badge -->
+            ${Array.isArray(pkg.specificAddOnIds) && pkg.specificAddOnIds.length > 0 ? `
+              <div style="font-size: 0.68rem; color: #2E6038; background: #EFF6EE; border: 1px solid #CDE0CB; border-radius: 8px; padding: 0.35rem 0.6rem; margin-bottom: 0.85rem; display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-weight: 750; display: flex; align-items: center; gap: 0.35rem;">
+                  <span>⭐</span> Add-On Khusus: <strong>${pkg.specificAddOnIds.length} Layanan Prioritas</strong>
+                </span>
+                <span style="font-size: 0.65rem; color: #166534; font-weight: 700; text-decoration: underline; cursor: pointer;" onclick="openEditIndoorPackageModal(${idx})">Ubah ➔</span>
+              </div>
+            ` : `
+              <div style="font-size: 0.68rem; color: #78716C; background: #FAF9F6; border: 1px dashed #E8DDD6; border-radius: 8px; padding: 0.35rem 0.6rem; margin-bottom: 0.85rem; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: flex; align-items: center; gap: 0.35rem;">
+                  <span>⭐</span> Add-On Khusus: <em>Otomatis Standar Kategori</em>
+                </span>
+                <span style="font-size: 0.65rem; color: var(--charcoal); font-weight: 700; text-decoration: underline; cursor: pointer;" onclick="openEditIndoorPackageModal(${idx})">Atur ➔</span>
+              </div>
+            `}
           </div>
 
           <!-- Bottom Actions -->
@@ -7825,6 +7909,15 @@
           { icon: '📁', label: 'Pengiriman Softfile', text: del.value }
         ].filter(f => f.text);
         renderPackageFacilitiesEditor();
+      }
+
+      // Jika mode tambah paket baru (editIndex === -1), sesuaikan otomatis rekomendasi specificAddOnIds
+      const editIdx = parseInt(document.getElementById('indoorEditIndex')?.value || '-1', 10);
+      if (editIdx === -1 && typeof getRecommendedAddonIdsForCategory === 'function') {
+        currentPackageSpecificAddOnIds = getRecommendedAddonIdsForCategory(val);
+        if (typeof renderPackageSpecificAddonsEditor === 'function') {
+          renderPackageSpecificAddonsEditor();
+        }
       }
     }
 
@@ -8037,6 +8130,158 @@
       document.getElementById('indoorIdInput').value = base;
     }
 
+    /* ==========================================================================
+       MANAJEMEN ADD-ONS KHUSUS PER PAKET (SPECIFIC ADDONS MANAGER)
+       ========================================================================== */
+    let currentPackageSpecificAddOnIds = [];
+
+    // Pemetaan rekomendasi resmi Add-Ons per Kategori (Berdasarkan Foto 1 & 2 Resmi Alviero)
+    function getRecommendedAddonIdsForCategory(cat) {
+      switch (cat) {
+        case 'grad-indoor':
+          return ['studio-extra-bg', 'studio-kostum', 'studio-edit', 'grad-indoor-extra-person', 'grad-indoor-mua', 'studio-extra-time-10m', 'studio-color-spotlight'];
+        case 'grad-outdoor':
+          return ['grad-outdoor-edit', 'grad-outdoor-extra-person', 'grad-outdoor-kostum'];
+        case 'grad-bundling':
+          return ['studio-extra-bg', 'studio-kostum', 'studio-edit', 'grad-indoor-extra-person', 'grad-indoor-mua', 'studio-extra-time-10m', 'studio-color-spotlight', 'grad-outdoor-edit', 'grad-outdoor-extra-person', 'grad-outdoor-kostum'];
+        case 'group':
+        case 'group-family':
+          return ['studio-extra-bg', 'studio-kostum', 'studio-edit', 'group-extra-person', 'group-foto-sendiri'];
+        case 'family':
+          return ['studio-extra-bg', 'studio-edit', 'family-extra-person', 'studio-kostum', 'grad-indoor-mua', 'studio-extra-time-10m'];
+        case 'couple':
+          return ['studio-extra-bg', 'studio-kostum', 'couple-mua', 'studio-edit', 'studio-spotlight', 'studio-color-spotlight'];
+        case 'prewed':
+        case 'prewedding':
+          return ['studio-extra-bg', 'prewed-hairdo', 'prewed-mua', 'studio-edit', 'studio-spotlight', 'studio-color-spotlight'];
+        case 'personal':
+          return ['studio-extra-bg', 'studio-kostum', 'couple-mua', 'studio-spotlight', 'studio-color-spotlight', 'studio-extra-time-10m', 'studio-edit'];
+        case 'maternity':
+          return ['studio-extra-bg', 'studio-edit', 'family-extra-person', 'studio-kostum', 'grad-indoor-mua', 'studio-extra-time-10m'];
+        case 'birthday':
+          return ['studio-extra-bg', 'studio-kostum', 'studio-edit', 'group-extra-person', 'couple-mua', 'studio-extra-time-10m', 'bday-balon-latex', 'bday-balon-hewan', 'bday-balon-angka', 'bday-petasan-kertas', 'studio-spotlight', 'studio-color-spotlight'];
+        case 'pass-foto':
+          return ['passfoto-print-3x3', 'passfoto-print-2x3', 'passfoto-print-3x4', 'passfoto-print-4x6', 'passfoto-kostum', 'passfoto-edit'];
+        case 'sewa-studio':
+          return ['studio-spotlight', 'sewa-lighting-ms300', 'sewa-softbox', 'studio-extra-bg', 'sewa-extra-time-30m', 'sewa-extra-time-60m'];
+        case 'undangan':
+          return ['undangan-extra-bg', 'undangan-kostum', 'undangan-spotlight', 'undangan-color-spotlight', 'undangan-extra-time'];
+        case 'self-studio':
+          return ['self-extra-person', 'self-kostum-dino', 'self-add-time-10m', 'self-cetak-strip', 'self-cetak-grid', 'self-keep-drive-1m'];
+        default:
+          return ['studio-extra-bg', 'studio-kostum', 'studio-edit', 'studio-extra-time-10m'];
+      }
+    }
+
+    function renderPackageSpecificAddonsEditor() {
+      const container = document.getElementById('packageSpecificAddonsList');
+      if (!container || !appConfig || !appConfig.addOns) return;
+
+      const addOns = appConfig.addOns.filter(a => a.active !== false);
+      const selectedSet = new Set(currentPackageSpecificAddOnIds || []);
+
+      container.innerHTML = '';
+      if (addOns.length === 0) {
+        container.innerHTML = '<div style="font-size: 0.75rem; color: #8A7D71; padding: 0.5rem; text-align: center;">Belum ada add-ons terdaftar di sistem.</div>';
+        updateSpecificAddonsBadge(0);
+        return;
+      }
+
+      // Urutkan: yang sudah terpilih ditampilkan di bagian atas
+      const sorted = [...addOns].sort((a, b) => {
+        const aSel = selectedSet.has(a.id) ? 1 : 0;
+        const bSel = selectedSet.has(b.id) ? 1 : 0;
+        if (aSel !== bSel) return bSel - aSel;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+      sorted.forEach(addon => {
+        const isChecked = selectedSet.has(addon.id);
+        const row = document.createElement('label');
+        row.className = 'specific-addon-row';
+        row.style.cssText = `display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 0.65rem; border-radius: 8px; background: ${isChecked ? '#F4F9F2' : '#FFFFFF'}; border: 1px solid ${isChecked ? '#A9BCA7' : '#E8DDD6'}; cursor: pointer; transition: all 0.15s;`;
+
+        const priceFmt = typeof addon.price === 'number'
+          ? (addon.price >= 1000 ? (addon.price / 1000) + 'K' : addon.price)
+          : (addon.price || '');
+
+        row.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
+            <input type="checkbox" value="${escapeHtml(addon.id)}" ${isChecked ? 'checked' : ''} style="cursor: pointer; width: 15px; height: 15px; accent-color: var(--sage);" onchange="toggleSpecificAddonRow(this)">
+            <div style="min-width: 0;">
+              <span style="font-size: 0.78rem; font-weight: 700; color: var(--charcoal); display: block; line-height: 1.2;">
+                ${escapeHtml(addon.name || 'Add-on')}
+              </span>
+              <span style="font-size: 0.68rem; color: #8A7D71; line-height: 1.1;">
+                ${escapeHtml(addon.id)} • Kategori: ${escapeHtml(addon.category || '-')}
+              </span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
+            <span style="font-size: 0.78rem; font-weight: 800; color: #3D6345; background: #EFF6EE; border: 1px solid #CDE0CB; padding: 0.15rem 0.45rem; border-radius: 6px;">
+              Rp ${escapeHtml(priceFmt)}
+            </span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      updateSpecificAddonsBadge(selectedSet.size);
+    }
+
+    function toggleSpecificAddonRow(checkbox) {
+      const row = checkbox.closest('.specific-addon-row');
+      if (row) {
+        if (checkbox.checked) {
+          row.style.background = '#F4F9F2';
+          row.style.borderColor = '#A9BCA7';
+        } else {
+          row.style.background = '#FFFFFF';
+          row.style.borderColor = '#E8DDD6';
+        }
+      }
+      const count = document.querySelectorAll('#packageSpecificAddonsList input[type="checkbox"]:checked').length;
+      updateSpecificAddonsBadge(count);
+    }
+
+    function updateSpecificAddonsBadge(count) {
+      const badge = document.getElementById('specificAddonsCountBadge');
+      if (badge) badge.textContent = `${count} Dipilih`;
+    }
+
+    function selectAllSpecificAddOns(check) {
+      const container = document.getElementById('packageSpecificAddonsList');
+      if (!container) return;
+      container.querySelectorAll('input[type="checkbox"]').forEach(c => {
+        c.checked = check;
+        const row = c.closest('.specific-addon-row');
+        if (row) {
+          row.style.background = check ? '#F4F9F2' : '#FFFFFF';
+          row.style.borderColor = check ? '#A9BCA7' : '#E8DDD6';
+        }
+      });
+      const count = check ? container.querySelectorAll('input[type="checkbox"]').length : 0;
+      updateSpecificAddonsBadge(count);
+    }
+
+    function autoSelectCategorySpecificAddOns() {
+      const cat = document.getElementById('indoorCategoryInput')?.value || 'grad-indoor';
+      const recIds = getRecommendedAddonIdsForCategory(cat);
+      currentPackageSpecificAddOnIds = recIds;
+      renderPackageSpecificAddonsEditor();
+      showToast(`Add-ons khusus disesuaikan otomatis dengan standar ${cat}!`, '⚡');
+    }
+
+    function filterPackageAddonList(query) {
+      const q = (query || '').toLowerCase().trim();
+      const container = document.getElementById('packageSpecificAddonsList');
+      if (!container) return;
+      container.querySelectorAll('.specific-addon-row').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+      });
+    }
+
     function openAddIndoorPackageModal() {
       document.getElementById('indoorEditIndex').value = '-1';
       document.getElementById('indoorModalTitle').textContent = 'Tambah Paket Studio Baru';
@@ -8063,6 +8308,10 @@
         { icon: '📁', label: 'Pengiriman Softfile', text: 'All File via Google Drive' }
       ];
       renderPackageFacilitiesEditor();
+
+      // Inisialisasi Add-On Khusus sesuai rekomendasi kategori
+      currentPackageSpecificAddOnIds = getRecommendedAddonIdsForCategory(targetCat);
+      renderPackageSpecificAddonsEditor();
 
       handlePkgCategoryChange(targetCat);
       openModal('indoorPackageModal');
@@ -8110,6 +8359,12 @@
       }
       renderPackageFacilitiesEditor();
 
+      // Muat Add-On Khusus yang tersimpan di paket (atau rekomendasi jika belum ada)
+      currentPackageSpecificAddOnIds = (Array.isArray(pkg.specificAddOnIds) && pkg.specificAddOnIds.length > 0)
+        ? [...pkg.specificAddOnIds]
+        : getRecommendedAddonIdsForCategory(pkg.category || 'grad-indoor');
+      renderPackageSpecificAddonsEditor();
+
       openModal('indoorPackageModal');
     }
 
@@ -8135,6 +8390,10 @@
       syncCurrentFacilitiesFromDOM();
       const validFacilities = (currentPackageFacilities || []).filter(f => (f.label && f.label.trim()) || (f.text && f.text.trim()));
 
+      // Ambil Add-Ons Khusus yang dicentang
+      const specificBoxes = document.querySelectorAll('#packageSpecificAddonsList input[type="checkbox"]:checked');
+      const specificAddOnIds = Array.from(specificBoxes).map(b => b.value);
+
       const meta = getCategoryBadgeMeta(cat);
       const itemData = {
         id: (document.getElementById('indoorIdInput').value.trim() ? document.getElementById('indoorIdInput').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') : (cat + '-' + Date.now())),
@@ -8153,6 +8412,7 @@
         print: '',
         fileDelivery: '',
         facilities: validFacilities,
+        specificAddOnIds: specificAddOnIds,
         note: document.getElementById('indoorNoteInput').value.trim(),
         imageUrl: (document.getElementById('indoorImageUrlInput1') ? document.getElementById('indoorImageUrlInput1').value.trim() : (document.getElementById('indoorImageUrlInput') ? document.getElementById('indoorImageUrlInput').value.trim() : '')),
         imageUrls: [
@@ -8186,6 +8446,7 @@
       syncPackagesSubArrays();
       closeModal('indoorPackageModal');
       renderIndoorPackages();
+      if (typeof renderQuickPackageAddonManager === 'function') renderQuickPackageAddonManager();
       saveConfigLocally(true);
     }
 
@@ -13764,6 +14025,176 @@
       }
     }
 
+    /* ==========================================================================
+       TAB ADD-ONS: PANEL CEPAT PENGATUR ADD-ON KHUSUS PER PAKET
+       ========================================================================== */
+    function renderQuickPackageAddonManager() {
+      const select = document.getElementById('quickPackageAddonSelect');
+      if (!select || !appConfig) return;
+
+      const pkgs = appConfig.studioPackages || [];
+      const currentSelectedVal = select.value;
+
+      select.innerHTML = '';
+      if (pkgs.length === 0) {
+        select.innerHTML = '<option value="">(Belum ada paket studio)</option>';
+        const grid = document.getElementById('quickPackageAddonsGrid');
+        if (grid) grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #8A7D71; padding: 1rem;">Belum ada paket terdaftar.</div>';
+        return;
+      }
+
+      pkgs.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = p.id || ('pkg-' + idx);
+        const meta = getCategoryBadgeMeta(p.category);
+        opt.textContent = `${meta.icon} [${meta.label}] ${p.name || 'Paket'} - ${p.price || ''}`;
+        select.appendChild(opt);
+      });
+
+      if (currentSelectedVal && pkgs.some(p => p.id === currentSelectedVal)) {
+        select.value = currentSelectedVal;
+      } else {
+        select.value = pkgs[0].id;
+      }
+
+      handleQuickPackageChange(select.value);
+    }
+
+    function handleQuickPackageChange(pkgId) {
+      if (!appConfig || !appConfig.studioPackages) return;
+      const pkg = appConfig.studioPackages.find(p => p.id === pkgId) || appConfig.studioPackages[0];
+      if (!pkg) return;
+
+      const container = document.getElementById('quickPackageAddonsGrid');
+      const badge = document.getElementById('quickPackageAddonCountBadge');
+      if (!container) return;
+
+      const addOns = (appConfig.addOns || []).filter(a => a.active !== false);
+      const specificIds = Array.isArray(pkg.specificAddOnIds) && pkg.specificAddOnIds.length > 0
+        ? pkg.specificAddOnIds
+        : getRecommendedAddonIdsForCategory(pkg.category || 'grad-indoor');
+
+      const selectedSet = new Set(specificIds);
+
+      container.innerHTML = '';
+      if (addOns.length === 0) {
+        container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #8A7D71; padding: 1rem;">Belum ada add-ons di sistem.</div>';
+        if (badge) badge.textContent = '0 Add-On Khusus';
+        return;
+      }
+
+      addOns.forEach(addon => {
+        const isChecked = selectedSet.has(addon.id);
+        const card = document.createElement('label');
+        card.className = 'quick-addon-toggle-card';
+        card.style.cssText = `display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 8px; background: ${isChecked ? '#EFF6EE' : '#FFFFFF'}; border: 1.5px solid ${isChecked ? '#A9BCA7' : '#E8DDD6'}; cursor: pointer; transition: all 0.15s;`;
+
+        const priceFmt = typeof addon.price === 'number'
+          ? (addon.price >= 1000 ? (addon.price / 1000) + 'K' : addon.price)
+          : (addon.price || '');
+
+        card.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
+            <input type="checkbox" value="${escapeHtml(addon.id)}" ${isChecked ? 'checked' : ''} style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--sage);" onchange="toggleQuickAddonCard(this)">
+            <div style="min-width: 0;">
+              <span style="font-size: 0.78rem; font-weight: 750; color: var(--charcoal); display: block; line-height: 1.2;">
+                ${escapeHtml(addon.name || 'Add-on')}
+              </span>
+              <span style="font-size: 0.66rem; color: #8A7D71; line-height: 1.1;">
+                ${escapeHtml(addon.id)}
+              </span>
+            </div>
+          </div>
+          <span style="font-size: 0.76rem; font-weight: 800; color: #2E6038; background: #FFFFFF; border: 1px solid #CDE0CB; padding: 0.15rem 0.45rem; border-radius: 6px; flex-shrink: 0;">
+            Rp ${escapeHtml(priceFmt)}
+          </span>
+        `;
+        container.appendChild(card);
+      });
+
+      if (badge) badge.textContent = `${selectedSet.size} Add-On Khusus Terpilih`;
+    }
+
+    function toggleQuickAddonCard(cb) {
+      const card = cb.closest('.quick-addon-toggle-card');
+      if (card) {
+        if (cb.checked) {
+          card.style.background = '#EFF6EE';
+          card.style.borderColor = '#A9BCA7';
+        } else {
+          card.style.background = '#FFFFFF';
+          card.style.borderColor = '#E8DDD6';
+        }
+      }
+      const count = document.querySelectorAll('#quickPackageAddonsGrid input[type="checkbox"]:checked').length;
+      const badge = document.getElementById('quickPackageAddonCountBadge');
+      if (badge) badge.textContent = `${count} Add-On Khusus Terpilih`;
+    }
+
+    function toggleAllQuickAddons(checked) {
+      const container = document.getElementById('quickPackageAddonsGrid');
+      if (!container) return;
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = checked;
+        const card = cb.closest('.quick-addon-toggle-card');
+        if (card) {
+          card.style.background = checked ? '#EFF6EE' : '#FFFFFF';
+          card.style.borderColor = checked ? '#A9BCA7' : '#E8DDD6';
+        }
+      });
+      const count = checked ? container.querySelectorAll('input[type="checkbox"]').length : 0;
+      const badge = document.getElementById('quickPackageAddonCountBadge');
+      if (badge) badge.textContent = `${count} Add-On Khusus Terpilih`;
+    }
+
+    function resetQuickAddonToCategory() {
+      const select = document.getElementById('quickPackageAddonSelect');
+      if (!select || !appConfig || !appConfig.studioPackages) return;
+      const pkg = appConfig.studioPackages.find(p => p.id === select.value);
+      if (!pkg) return;
+      const recIds = getRecommendedAddonIdsForCategory(pkg.category || 'grad-indoor');
+      const recSet = new Set(recIds);
+      const container = document.getElementById('quickPackageAddonsGrid');
+      if (!container) return;
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const isMatch = recSet.has(cb.value);
+        cb.checked = isMatch;
+        const card = cb.closest('.quick-addon-toggle-card');
+        if (card) {
+          card.style.background = isMatch ? '#EFF6EE' : '#FFFFFF';
+          card.style.borderColor = isMatch ? '#A9BCA7' : '#E8DDD6';
+        }
+      });
+      const badge = document.getElementById('quickPackageAddonCountBadge');
+      if (badge) badge.textContent = `${recSet.size} Add-On Khusus Terpilih`;
+      showToast(`Rekomendasi resmi untuk kategori ${pkg.category} dimuat!`, '⚡');
+    }
+
+    function filterQuickAddonList(query) {
+      const q = (query || '').toLowerCase().trim();
+      const container = document.getElementById('quickPackageAddonsGrid');
+      if (!container) return;
+      container.querySelectorAll('.quick-addon-toggle-card').forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+      });
+    }
+
+    function saveQuickPackageAddOns() {
+      const select = document.getElementById('quickPackageAddonSelect');
+      if (!select || !appConfig || !appConfig.studioPackages) return;
+      const pkg = appConfig.studioPackages.find(p => p.id === select.value);
+      if (!pkg) return;
+
+      const checkedBoxes = document.querySelectorAll('#quickPackageAddonsGrid input[type="checkbox"]:checked');
+      const selectedIds = Array.from(checkedBoxes).map(cb => cb.value);
+
+      pkg.specificAddOnIds = selectedIds;
+      syncPackagesSubArrays();
+      saveConfigLocally(true);
+      showToast(`Add-on khusus untuk paket "${pkg.name}" berhasil disimpan! (${selectedIds.length} layanan)`, '⭐');
+    }
+
     function renderAddOns() {
       if (!appConfig) return;
       syncLabAndFrameToAddOns(appConfig);
@@ -13949,6 +14380,11 @@
         `;
         container.appendChild(card);
       });
+
+      // Sinkronkan panel pengaturan cepat add-on khusus per paket studio
+      if (typeof renderQuickPackageAddonManager === 'function') {
+        renderQuickPackageAddonManager();
+      }
     }
 
     function filterAddonBranch(branch, btn) {

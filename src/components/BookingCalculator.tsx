@@ -4238,14 +4238,35 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
             const packageCatInfo = getPackageCategoryInfo(currentPackage);
             const isSelf = packageCatInfo.key === 'self-studio' || isSelfStudio;
 
-            // 1. ADD-ON DIUTAMAKAN: Add-ons spesifik untuk kategori paket yang dipilih (Foto 1 & Foto 2)
-            const priorityAddOns = activeAddOnsList.filter(addOn => {
-              if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
-                if (!addOn.applicableBranches.includes(selectedBranch)) return false;
-              }
-              if (!addOn.applicableCategories || addOn.applicableCategories.length === 0) return false;
-              return addOn.applicableCategories.includes(packageCatInfo.key);
-            });
+            // 1. ADD-ON DIUTAMAKAN: Prioritaskan specificAddOnIds (jika dikonfigurasi di paket/dashboard), atau fallback ke kategori resmi
+            const customSpecificIds: string[] | null = 
+              (Array.isArray(currentPackage?.specificAddOnIds) && currentPackage.specificAddOnIds.length > 0)
+                ? currentPackage.specificAddOnIds
+                : ((currentPackage as any)?.rawConfig?.specificAddOnIds && Array.isArray((currentPackage as any).rawConfig.specificAddOnIds) && (currentPackage as any).rawConfig.specificAddOnIds.length > 0)
+                  ? (currentPackage as any).rawConfig.specificAddOnIds
+                  : null;
+
+            let priorityAddOns: typeof activeAddOnsList = [];
+
+            if (customSpecificIds && customSpecificIds.length > 0) {
+              priorityAddOns = customSpecificIds
+                .map(id => activeAddOnsList.find(a => a.id === id))
+                .filter((a): a is typeof activeAddOnsList[0] => {
+                  if (!a) return false;
+                  if (a.applicableBranches && a.applicableBranches.length > 0 && !a.applicableBranches.includes('all')) {
+                    if (!a.applicableBranches.includes(selectedBranch)) return false;
+                  }
+                  return true;
+                });
+            } else {
+              priorityAddOns = activeAddOnsList.filter(addOn => {
+                if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
+                  if (!addOn.applicableBranches.includes(selectedBranch)) return false;
+                }
+                if (!addOn.applicableCategories || addOn.applicableCategories.length === 0) return false;
+                return addOn.applicableCategories.includes(packageCatInfo.key);
+              });
+            }
 
             const priorityIds = new Set(priorityAddOns.map(a => a.id));
 
