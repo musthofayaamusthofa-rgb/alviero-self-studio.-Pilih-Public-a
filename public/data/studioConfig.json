@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T02:58:06.474Z",
+  "lastUpdated": "2026-12-01T03:02:23.497Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1108,7 +1108,7 @@
         "Kode akan langsung memotong total biaya saat simulasi pembayaran."
       ],
       "preselectedPackageId": "grad-indoor-1",
-      "active": true,
+      "active": false,
       "_origIndex": 0,
       "images": [
         "/images/categories/graduation.jpg"
@@ -1138,7 +1138,7 @@
         "Potongan diskon 15% otomatis teraplikasikan pada tagihan reservasi."
       ],
       "preselectedPackageId": "couple-1",
-      "active": true,
+      "active": false,
       "_origIndex": 1,
       "images": [
         "/images/categories/couple.jpg"
