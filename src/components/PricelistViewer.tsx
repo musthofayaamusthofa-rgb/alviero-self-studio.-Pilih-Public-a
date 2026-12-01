@@ -302,11 +302,10 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
                   setActiveSlide(idx);
                 }
               }}
-              className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-sans font-bold flex items-center justify-center gap-1 transition-all cursor-pointer border text-center ${
-                isActive
+              className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-sans font-bold flex items-center justify-center gap-1 transition-all cursor-pointer border text-center ${isActive
                   ? 'bg-[#3A3A3A] text-white border-[#2A2A2A] shadow-xs scale-101'
                   : 'bg-white hover:bg-[#F2E9E4] text-[#3A3A3A] border-[#E8DDD6]'
-              }`}
+                }`}
               title={`Klik untuk preview ${slide.tabLabel}, atau klik lagi untuk membuka langsung`}
             >
               <span className="truncate">{slide.tabLabel}</span>
@@ -1899,10 +1898,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     // Bersihkan fasilitas agar tidak ada teks panjang S&K / Instagram yang merusak grid
     const cleanFacilities = Array.isArray(pkg.facilities) && pkg.facilities.length > 0
       ? pkg.facilities.filter((fac: any) => {
-          const lbl = (fac.label || '').toLowerCase();
-          const txt = (fac.text || '').toLowerCase();
-          return !lbl.includes('s&k') && !lbl.includes('syarat') && !txt.startsWith('- follow') && !txt.startsWith('- tag');
-        })
+        const lbl = (fac.label || '').toLowerCase();
+        const txt = (fac.text || '').toLowerCase();
+        return !lbl.includes('s&k') && !lbl.includes('syarat') && !txt.startsWith('- follow') && !txt.startsWith('- tag');
+      })
       : null;
 
     return (
