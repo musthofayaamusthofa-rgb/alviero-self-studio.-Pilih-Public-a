@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T04:22:57.919Z",
+  "lastUpdated": "2026-12-01T04:30:23.268Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -6421,11 +6421,10 @@
       "imageUrl": "/images/gallery/xh2a2339_1796057382567.jpg",
       "src": "/images/gallery/xh2a2339_1796057382567.jpg",
       "image": "/images/gallery/xh2a2339_1796057382567.jpg",
-      "description": "Ruang tunggu santai dengan sofa empuk, dispenser air mineral gratis, stopkontak untuk isi daya HP, dan suasana sejuk asri khas Junrejo untuk keluarga pendamping.",
+      "description": "Ruang tunggu santai dengan sofa empuk, stopkontak untuk isi daya HP, dan suasana sejuk asri khas Junrejo untuk keluarga pendamping.",
       "conceptNote": "Keluarga dan kerabat yang menemani dapat duduk bersantai tanpa rasa lelah selama pemotretan berlangsung.",
       "highlights": [
         "Sofa Empuk Keluarga",
-        "Air Mineral Gratis",
         "Free Charging Station",
         "Suasana Tenang"
       ],
@@ -6448,7 +6447,7 @@
       "imageUrl": "/images/gallery/xh2a2291_1796057224483.jpg",
       "src": "/images/gallery/xh2a2291_1796057224483.jpg",
       "image": "/images/gallery/xh2a2291_1796057224483.jpg",
-      "description": "Akses parkir luas tepat di depan studio untuk mobil keluarga maupun rombongan motor di pinggir jalan raya utama Karangploso - Junrejo.",
+      "description": "Akses parkir luas tepat di depan studio untuk mobil keluarga maupun rombongan motor di pinggir jalan raya utama Junrejo - Batu.",
       "conceptNote": "Memudahkan akses penurunan lansia, balita, dan pembawaan kostum/bunga wisuda tanpa harus berjalan jauh.",
       "highlights": [
         "Parkir Mobil Leluasa",
@@ -6601,9 +6600,11 @@
       "src": "/images/gallery/xh2a2408_1796057360551.jpg",
       "image": "/images/gallery/xh2a2408_1796057360551.jpg",
       "description": "Kamar Mandi",
-      "conceptNote": "",
+      "conceptNote": "Kamar mandi yang luas dan bersih serta lengkap",
       "highlights": [
-        "Kamar Mandi"
+        "Kamar Mandi Bersih",
+        "Wangi",
+        "Sabun"
       ],
       "tags": [
         "#StudioAlviero"
