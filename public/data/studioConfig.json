@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T05:02:04.181Z",
+  "lastUpdated": "2026-12-01T05:10:15.598Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -6463,56 +6463,6 @@
       "active": true
     },
     {
-      "id": "fac-c2-multibox",
-      "title": "3 Bilik Studio Pemotretan Simultan",
-      "subtitle": "3 Independent Photography Stages",
-      "category": "ruangan",
-      "packageName": "Fasilitas Studio 2",
-      "branchId": "cabang-2",
-      "icon": "🏛️",
-      "badge": "Kapasitas 3 Klien Bersamaan",
-      "imageUrl": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
-      "description": "Studio 2 Dinoyo dilengkapi 3 bilik panggung mandiri dengan sistem pencahayaan independen, memungkinkan hingga 3 sesi pemotretan klien berjalan nyaman bersamaan.",
-      "conceptNote": "Setiap bilik panggung memiliki alokasi background single-use untuk privasi dan ketepatan jadwal setiap sesi.",
-      "highlights": [
-        "3 Panggung Simultan",
-        "Privasi Tiap Klien Terjaga",
-        "Sistem Kuota Anti Bentrok",
-        "Modern & Efisien"
-      ],
-      "tags": [
-        "#3BilikStudio",
-        "#Studio2Dinoyo",
-        "#Kapasitas3Sesi"
-      ],
-      "active": true
-    },
-    {
-      "id": "fac-c2-selfstudio",
-      "title": "Bilik Mandiri Self Studio Ber-AC",
-      "subtitle": "Private Self Photo Booth with Wireless Remote",
-      "category": "ruangan",
-      "packageName": "Fasilitas Studio 2",
-      "branchId": "cabang-2",
-      "icon": "✨",
-      "badge": "Bilik Foto Mandiri",
-      "imageUrl": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=85",
-      "description": "Bilik khusus foto mandiri (Self Studio) berpendingin ruangan privat, bebas berekspresi tanpa fotografer, dilengkapi monitor display besar dan remote shutter nirkabel.",
-      "conceptNote": "Bebas bergaya sesuka hati bersama sahabat atau pasangan dengan hitungan jepret tak terbatas selama durasi sesi.",
-      "highlights": [
-        "Privasi 100% Tanpa Fotografer",
-        "AC Sejuk Dingin",
-        "Layar Monitor Besar",
-        "Remote Nirkabel Cepat"
-      ],
-      "tags": [
-        "#SelfStudioDinoyo",
-        "#BilikMandiri",
-        "#Studio2"
-      ],
-      "active": true
-    },
-    {
       "id": "fac-c2-rias",
       "title": "Ruang Rias & Vanity Mirror Modern Dinoyo",
       "subtitle": "Compact Grooming & Dressing Station",
@@ -6539,20 +6489,21 @@
     },
     {
       "id": "fac-c2-lounge",
+      "branchId": "cabang-2",
       "title": "Waiting Area Ruko Gajayana Dinoyo",
       "subtitle": "Comfortable Waiting Lounge with High-Speed Wi-Fi",
       "category": "ruangan",
       "packageName": "Fasilitas Studio 2",
-      "branchId": "cabang-2",
       "icon": "🛋️",
       "badge": "Area Tunggu Santai",
-      "imageUrl": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85",
-      "description": "Area tunggu santai dengan tempat duduk empuk, dispenser air minum, stopkontak pengisi daya, dan koneksi Wi-Fi berkecepatan tinggi di Ruko Gajayana.",
+      "imageUrl": "/images/gallery/dscf0696_jpg_1796101737171.jpg",
+      "src": "/images/gallery/dscf0696_jpg_1796101737171.jpg",
+      "image": "/images/gallery/dscf0696_jpg_1796101737171.jpg",
+      "description": "Area tunggu santai dengan tempat duduk, stopkontak pengisi daya, dan koneksi Wi-Fi berkecepatan tinggi di Ruko Gajayana.",
       "conceptNote": "Teman dan keluarga yang menunggu giliran dapat bersantai dengan nyaman sambil melihat katalog portofolio Alviero.",
       "highlights": [
-        "Tempat Duduk Empuk",
+        "Tempat Duduk",
         "Free High-Speed Wi-Fi",
-        "Air Minum Gratis",
         "Charging Station"
       ],
       "tags": [
@@ -9584,33 +9535,6 @@
       "backgroundIdB": "c2-self-putih",
       "scope": "both",
       "reason": "Bentrok area panggung yang sama (Biru Self ⇄ Putih Self)",
-      "active": true
-    },
-    {
-      "id": "rule-cabang-2-1796101301597",
-      "branch": "cabang-2",
-      "backgroundIdA": "c2-self-biru",
-      "backgroundIdB": "c2-self-tematik-cream",
-      "scope": "both",
-      "reason": "Bentrok area panggung yang sama (Biru Self ⇄ Tematik Cream Self)",
-      "active": true
-    },
-    {
-      "id": "rule-cabang-2-1796101311767",
-      "branch": "cabang-2",
-      "backgroundIdA": "c2-self-abu",
-      "backgroundIdB": "c2-self-putih",
-      "scope": "both",
-      "reason": "Bentrok area panggung yang sama (Abu-abu Self ⇄ Putih Self)",
-      "active": true
-    },
-    {
-      "id": "rule-cabang-2-1796101314282",
-      "branch": "cabang-2",
-      "backgroundIdA": "c2-self-abu",
-      "backgroundIdB": "c2-self-tematik-cream",
-      "scope": "both",
-      "reason": "Bentrok area panggung yang sama (Abu-abu Self ⇄ Tematik Cream Self)",
       "active": true
     }
   ],
