@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T11:57:40.011Z",
+  "lastUpdated": "2026-12-01T12:06:44.756Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -7609,23 +7609,69 @@
       "portfolioImages": [],
       "categories": [
         {
-          "id": "by-annisa-pass-foto",
-          "name": "Pass Foto",
-          "iconType": "camera",
-          "description": "Riasan wajah natural khusus sesi foto formal.",
+          "id": "cat-1796126433737",
+          "name": "Wedding",
+          "description": "Layanan Wedding Alviero Studio",
           "subPackages": [
             {
-              "id": "by-annisa-pf-1",
-              "name": "Paket 1 — Basic Touch Look",
-              "price": 75000,
-              "duration": "30 Menit",
+              "id": "pkg-1796126433737",
+              "name": "Paket 1 — Wedding",
+              "price": 100000,
+              "duration": "45 Menit",
               "features": [
-                "Complexion Natural Flawless",
-                "Rapikan Alis & Natural Blush On",
-                "Penataan Rambut Simple"
+                "Fasilitas rias lengkap",
+                "Softfile dokumentasi"
               ]
             }
-          ]
+          ],
+          "portfolioImages": [
+            "/images/mua/img_2133_1796126642754.jpg",
+            "/images/mua/img_2135_1796126643168.jpg",
+            "/images/mua/img_2137_1796126643566.jpg",
+            "/images/mua/img_2138_1796126643932.jpg",
+            "/images/mua/img_6630_1796126644638.jpg",
+            "/images/mua/img_6594_1796126644965.jpg"
+          ],
+          "portfolioImage": "/images/mua/img_2133_1796126642754.jpg"
+        },
+        {
+          "id": "cat-1796126695918",
+          "name": "Graduation",
+          "description": "Layanan Graduation Alviero Studio",
+          "subPackages": [
+            {
+              "id": "pkg-1796126695918",
+              "name": "Reguler",
+              "price": 275000,
+              "duration": "45 Menit",
+              "features": [
+                "Fasilitas rias lengkap",
+                "Softfile dokumentasi"
+              ]
+            },
+            {
+              "id": "subpkg-1796126749336",
+              "name": "Premium 1",
+              "price": 300000,
+              "duration": "45 Menit",
+              "features": [
+                "Fasilitas rias profesional",
+                "Styling rambut / hijab rapi"
+              ]
+            },
+            {
+              "id": "subpkg-1796126781007",
+              "name": "Premium 2",
+              "price": 400000,
+              "duration": "45 Menit",
+              "features": [
+                "Fasilitas rias profesional",
+                "Styling rambut / hijab rapi"
+              ]
+            }
+          ],
+          "portfolioImages": [],
+          "portfolioImage": ""
         }
       ]
     }
