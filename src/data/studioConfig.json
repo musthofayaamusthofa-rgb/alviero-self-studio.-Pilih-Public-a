@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T04:30:23.268Z",
+  "lastUpdated": "2026-12-01T04:59:23.800Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -9575,6 +9575,15 @@
       "backgroundIdB": "c2-putih",
       "scope": "both",
       "reason": "Peralatan lighting khusus bertabrakan",
+      "active": true
+    },
+    {
+      "id": "rule-cabang-2-1796101082779",
+      "branch": "cabang-2",
+      "backgroundIdA": "c2-self-biru",
+      "backgroundIdB": "c2-self-putih",
+      "scope": "both",
+      "reason": "Bentrok area panggung yang sama (Biru Self ⇄ Putih Self)",
       "active": true
     }
   ],
