@@ -4420,34 +4420,33 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
                         {/* Visual Perbandingan Ukuran Cetak */}
                         <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-700 text-white space-y-3 shadow-inner">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
                             <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                              <Sparkles className="w-3.5 h-3.5" />
+                              <Sparkles className="w-3.5 h-3.5 shrink-0" />
                               <span>Simulasi Skala Ukuran Cetak Foto Lab:</span>
                             </span>
-                            <span className="text-[10px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md">
+                            <span className="text-[10px] text-slate-300 bg-slate-800/90 px-2.5 py-0.5 rounded-md border border-slate-700">
                               Kertas Doff / Glossy Lab
                             </span>
                           </div>
 
-                          {/* Visual Skala Layered Frames */}
-                          <div className="relative aspect-[16/9] sm:aspect-[21/9] bg-slate-900 rounded-xl overflow-hidden border border-slate-700 flex items-end justify-start p-3 sm:p-4">
+                          {/* Visual Skala Penuh (Utuh tanpa terpotong / tanpa overlay gelap) */}
+                          <div className="relative w-full bg-slate-950/60 rounded-xl overflow-hidden border border-slate-700/80">
                             <img
                               src={labPrintBannerImage || "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=85"}
                               alt="Perbandingan Ukuran Cetak Foto"
-                              className="absolute inset-0 w-full h-full object-cover opacity-60"
+                              className="w-full h-auto block object-contain"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+                          </div>
 
-                            {/* Tag Penanda Ukuran */}
-                            <div className="relative z-10 flex flex-wrap gap-1.5 text-[9.5px] sm:text-xs font-bold">
-                              <span className="bg-red-600/90 text-white px-2 py-0.5 rounded-md border border-red-400/40">24Rs (60x90cm)</span>
-                              <span className="bg-amber-600/90 text-white px-2 py-0.5 rounded-md border border-amber-400/40">20Rs (50x75cm)</span>
-                              <span className="bg-emerald-600/90 text-white px-2 py-0.5 rounded-md border border-emerald-400/40">16Rs (40x60cm)</span>
-                              <span className="bg-blue-600/90 text-white px-2 py-0.5 rounded-md border border-blue-400/40">12Rs (30.5x45cm)</span>
-                              <span className="bg-purple-600/90 text-white px-2 py-0.5 rounded-md border border-purple-400/40">10Rs (20.3x30.5cm)</span>
-                              <span className="bg-pink-600/90 text-white px-2 py-0.5 rounded-md border border-pink-400/40">4R / 5R / 6R</span>
-                            </div>
+                          {/* Tag Penanda Ukuran (Di bawah foto agar tidak menutupi gambar) */}
+                          <div className="flex flex-wrap gap-1.5 text-[9.5px] sm:text-xs font-bold pt-0.5">
+                            <span className="bg-red-600/90 text-white px-2 py-0.5 rounded-md border border-red-400/40">24Rs (60x90cm)</span>
+                            <span className="bg-amber-600/90 text-white px-2 py-0.5 rounded-md border border-amber-400/40">20Rs (50x75cm)</span>
+                            <span className="bg-emerald-600/90 text-white px-2 py-0.5 rounded-md border border-emerald-400/40">16Rs (40x60cm)</span>
+                            <span className="bg-blue-600/90 text-white px-2 py-0.5 rounded-md border border-blue-400/40">12Rs (30.5x45cm)</span>
+                            <span className="bg-purple-600/90 text-white px-2 py-0.5 rounded-md border border-purple-400/40">10Rs (20.3x30.5cm)</span>
+                            <span className="bg-pink-600/90 text-white px-2 py-0.5 rounded-md border border-pink-400/40">4R / 5R / 6R</span>
                           </div>
                         </div>
 
