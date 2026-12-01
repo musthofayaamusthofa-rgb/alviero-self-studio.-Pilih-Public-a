@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-11-30T17:30:43.165Z",
+  "lastUpdated": "2026-12-01T02:02:04.518Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1201,7 +1201,7 @@
           "division": "",
           "role": "",
           "name": "Sheila",
-          "description": "",
+          "description": "Menyambut klien dengan ramah, memandu pemilihan hasil foto cetak, dan mengoordinasikan jadwal sesi agar tepat waktu tanpa antre panjang.",
           "badge": "",
           "photo": "/images/promos/team_kepala_admin_sheila_1792773484908_1792773484916.jpg"
         },
@@ -6383,17 +6383,65 @@
   ],
   "facilityItems": [
     {
-      "id": "fac-c1-rias",
+      "id": "fac-c1-limbo",
+      "title": "Panggung Limbo Putih Seamless (Infinity Curve)",
+      "subtitle": "Signature Seamless Floor Studio 1 Junrejo",
+      "category": "ruangan",
+      "packageName": "Fasilitas Studio 1",
       "branchId": "cabang-1",
-      "title": "Ruang Rias & Fitting",
+      "icon": "⚪",
+      "badge": "Ikonik Studio 1 (Infinity)",
+      "imageUrl": "/images/gallery/graduation-indoor/grad-indoor-1.jpg",
+      "description": "Panggung Limbo Putih lengkung tanpa batas sudut antara lantai dan dinding, memberikan kesan visual luas tanpa garis batas untuk wisuda dan rombongan keluarga besar.",
+      "conceptNote": "Didesain khusus untuk wisuda rombongan besar dan keluarga, mampu menampung pose formasi dinamis tanpa terganggu sudut lantai.",
+      "highlights": [
+        "Lengkung Seamless Tanpa Sudut",
+        "Kapasitas s.d 15 Orang",
+        "Favorit Wisuda & Grup",
+        "Pencahayaan Merata"
+      ],
+      "tags": [
+        "#LimboPutih",
+        "#Studio1Junrejo",
+        "#InfinityCurve"
+      ],
+      "active": true
+    },
+    {
+      "id": "fac-c1-ac",
+      "title": "Ruang Studio Utama Ber-AC Sejuk",
+      "subtitle": "Spacious Climate Controlled Studio",
+      "category": "ruangan",
+      "packageName": "Fasilitas Studio 1",
+      "branchId": "cabang-1",
+      "icon": "🛋️",
+      "badge": "Ruangan Luas & Sejuk",
+      "imageUrl": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1000&q=85",
+      "description": "Ruang studio utama berpendingin udara di kawasan sejuk Junrejo dengan daya tampung luas, sirkulasi udara bersih, dan suasana tenang untuk sesi foto santai bersama keluarga.",
+      "conceptNote": "Suhu ruangan selalu dijaga sejuk agar riasan makeup dan pakaian toga wisudawan tetap rapi dan prima sepanjang sesi.",
+      "highlights": [
+        "AC Dingin & Terawat",
+        "Kawasan Sejuk Junrejo",
+        "Bebas Pengap & Gerah",
+        "Daya Tampung Rombongan"
+      ],
+      "tags": [
+        "#StudioBerAC",
+        "#SejukJunrejo",
+        "#KapasitasLuas"
+      ],
+      "active": true
+    },
+    {
+      "id": "fac-c1-rias",
+      "title": "Ruang Rias & Fitting Toga Eksklusif",
       "subtitle": "Private Wardrobe & Vanity Mirror Area",
       "category": "ruangan",
       "packageName": "Fasilitas Studio 1",
-      "icon": "🛋️",
+      "branchId": "cabang-1",
+      "icon": "🪞",
       "badge": "Ruang Persiapan Khusus",
-      "imageUrl": "/images/gallery/xh2a2378_1796057260224.jpg",
-      "src": "/images/gallery/xh2a2378_1796057260224.jpg",
-      "image": "/images/gallery/xh2a2378_1796057260224.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=85",
       "description": "Area rias privat dengan cermin vanity LED daylight, colokan listrik untuk catokan/hairdryer, serta fitting room tertutup untuk kenyamanan persiapan toga wisuda dan kebaya.",
       "conceptNote": "Sangat ideal untuk wisudawan yang memakai toga atau calon pengantin yang berganti gaun prewedding.",
       "highlights": [
@@ -6411,16 +6459,14 @@
     },
     {
       "id": "fac-c1-lounge",
-      "branchId": "cabang-1",
-      "title": "Area Tunggu",
+      "title": "Lounge & Area Tunggu Keluarga Asri",
       "subtitle": "Comfortable Family Guest Lounge",
       "category": "ruangan",
       "packageName": "Fasilitas Studio 1",
-      "icon": "🛋️",
+      "branchId": "cabang-1",
+      "icon": "☕",
       "badge": "Kenyamanan Pengantar",
-      "imageUrl": "/images/gallery/xh2a2339_1796057382567.jpg",
-      "src": "/images/gallery/xh2a2339_1796057382567.jpg",
-      "image": "/images/gallery/xh2a2339_1796057382567.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85",
       "description": "Ruang tunggu santai dengan sofa empuk, dispenser air mineral gratis, stopkontak untuk isi daya HP, dan suasana sejuk asri khas Junrejo untuk keluarga pendamping.",
       "conceptNote": "Keluarga dan kerabat yang menemani dapat duduk bersantai tanpa rasa lelah selama pemotretan berlangsung.",
       "highlights": [
@@ -6438,16 +6484,14 @@
     },
     {
       "id": "fac-c1-parkir",
-      "branchId": "cabang-1",
       "title": "Area Parkir Luas & Aman Junrejo",
       "subtitle": "Spacious Roadside Parking Space",
-      "category": "ruangan",
+      "category": "layanan",
       "packageName": "Fasilitas Studio 1",
-      "icon": "🛋️",
+      "branchId": "cabang-1",
+      "icon": "🅿️",
       "badge": "Parkir Nyaman Roda 4 & 2",
-      "imageUrl": "/images/gallery/xh2a2291_1796057224483.jpg",
-      "src": "/images/gallery/xh2a2291_1796057224483.jpg",
-      "image": "/images/gallery/xh2a2291_1796057224483.jpg",
+      "imageUrl": "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=1000&q=85",
       "description": "Akses parkir luas tepat di depan studio untuk mobil keluarga maupun rombongan motor di pinggir jalan raya utama Karangploso - Junrejo.",
       "conceptNote": "Memudahkan akses penurunan lansia, balita, dan pembawaan kostum/bunga wisuda tanpa harus berjalan jauh.",
       "highlights": [
@@ -6587,44 +6631,20 @@
         "#Studio2Dinoyo"
       ],
       "active": true
-    },
-    {
-      "id": "fac-1796057361558",
-      "branchId": "cabang-1",
-      "title": "Kamar Mandi",
-      "subtitle": "Fasilitas Studio",
-      "category": "ruangan",
-      "packageName": "Fasilitas Studio 1",
-      "icon": "🛋️",
-      "badge": "Studio 1 Junrejo",
-      "imageUrl": "/images/gallery/xh2a2408_1796057360551.jpg",
-      "src": "/images/gallery/xh2a2408_1796057360551.jpg",
-      "image": "/images/gallery/xh2a2408_1796057360551.jpg",
-      "description": "Kamar Mandi",
-      "conceptNote": "",
-      "highlights": [
-        "Kamar Mandi"
-      ],
-      "tags": [
-        "#StudioAlviero"
-      ],
-      "active": true
     }
   ],
   "equipmentItems": [
     {
       "id": "eq-c1-lighting",
-      "branchId": "cabang-1",
       "title": "Godox Studio Flash & Giant Octabox Diffuser Ganda",
       "subtitle": "Professional Large-Scale Lighting System",
       "category": "peralatan",
       "packageName": "Peralatan Studio 1",
+      "branchId": "cabang-1",
       "icon": "💡",
       "badge": "Lighting Softbox Jumbo",
-      "imageUrl": "/images/gallery/xh2a7815_1796057631438.jpg",
-      "src": "/images/gallery/xh2a7815_1796057631438.jpg",
-      "image": "/images/gallery/xh2a7815_1796057631438.jpg",
-      "description": "Flash studio Godox berkekuatan tinggi dipadukan softbox oktagonal besar dan diffuser ganda, menghasilkan sebaran cahaya lembut tanpa bayangan keras untuk formasi wisuda, rombongan keluarga, dan foto group.",
+      "imageUrl": "https://images.unsplash.com/photo-1606986628253-33f7f8e5e2c2?auto=format&fit=crop&w=1000&q=85",
+      "description": "Flash studio Godox berkekuatan tinggi dipadukan softbox oktagonal besar dan diffuser ganda, menghasilkan sebaran cahaya lembut tanpa bayangan keras untuk formasi wisuda dan rombongan keluarga.",
       "conceptNote": "Dikalibrasi agar warna toga, kebaya, dan skin tone subjek tampak natural, bersih, dan mewah.",
       "highlights": [
         "Godox Professional Strobe",
@@ -6640,18 +6660,91 @@
       "active": true
     },
     {
+      "id": "eq-c1-camera",
+      "title": "Kamera Mirrorless Sensor Besar & Lensa Portrait 85mm",
+      "subtitle": "Ultra High-Resolution Studio Sensor",
+      "category": "peralatan",
+      "packageName": "Peralatan Studio 1",
+      "branchId": "cabang-1",
+      "icon": "📷",
+      "badge": "Sensor Resolusi Tinggi",
+      "imageUrl": "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1000&q=85",
+      "description": "Kamera beresolusi tinggi dengan ketajaman optik superior, menjamin setiap helai bordir kebaya dan ekspresi wajah tetap tajam saat dicetak ukuran besar hingga 24R.",
+      "conceptNote": "File master foto memiliki ketajaman piksel maksimal tanpa pecah untuk arsip kenangan seumur hidup.",
+      "highlights": [
+        "Sensor Resolusi Tinggi",
+        "Lensa Portrait Tajam",
+        "Hasil Cetak Bingkai Besar",
+        "Detail Tajam Maksimal"
+      ],
+      "tags": [
+        "#KameraStudio1",
+        "#LensaPortrait",
+        "#CetakBesar"
+      ],
+      "active": true
+    },
+    {
+      "id": "eq-c1-props",
+      "title": "Properti Wisuda & Keluarga Klasik Lengkap",
+      "subtitle": "Graduation Caps, Diplomas, Floral Bouquets & Classic Stools",
+      "category": "peralatan",
+      "packageName": "Peralatan Studio 1",
+      "branchId": "cabang-1",
+      "icon": "🎓",
+      "badge": "Properti Wisuda Lengkap",
+      "imageUrl": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=85",
+      "description": "Tersedia tabung ijazah wisuda, peminjaman topi toga, buket bunga wisuda artifisial, dan aneka bangku kayu studio untuk komposisi foto formal keluarga.",
+      "conceptNote": "Bebas digunakan tanpa biaya tambahan selama sesi foto wisuda dan keluarga berlangsung.",
+      "highlights": [
+        "Tabung Ijazah & Toga",
+        "Buket Bunga Wisuda",
+        "Bangku Kayu Klasik",
+        "Gratis Dipakai"
+      ],
+      "tags": [
+        "#PropertiWisuda",
+        "#TogaWisuda",
+        "#Studio1Junrejo"
+      ],
+      "active": true
+    },
+    {
+      "id": "eq-c1-monitor",
+      "title": "Monitor Display Review Hasil Foto Dikalibrasi",
+      "subtitle": "Instant Color-Calibrated Preview Display",
+      "category": "peralatan",
+      "packageName": "Peralatan Studio 1",
+      "branchId": "cabang-1",
+      "icon": "🖥️",
+      "badge": "Review Bersama Fotografer",
+      "imageUrl": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=85",
+      "description": "Layar monitor kalibrasi warna sRGB 100% untuk mengecek pose dan memilih foto terbaik bersama fotografer Alviero langsung setelah pemotretan.",
+      "conceptNote": "Memudahkan klien melihat kecocokan gaya dan ekspresi sebelum sesi berakhir.",
+      "highlights": [
+        "Kalibrasi Warna Akurat",
+        "Cek Pose Seketika",
+        "Layar Display Besar",
+        "Dipandu Fotografer"
+      ],
+      "tags": [
+        "#MonitorReview",
+        "#WarnaAkurat",
+        "#Studio1"
+      ],
+      "active": true
+    },
+    {
       "id": "eq-c2-lighting",
-      "branchId": "cabang-2",
       "title": "Multi-Setup Studio Lighting Godox 3 Panggung",
       "subtitle": "Triple-Stage Independent Illumination Grid",
       "category": "peralatan",
       "packageName": "Peralatan Studio 2",
+      "branchId": "cabang-2",
       "icon": "💡",
       "badge": "Setup 3 Panggung Mandiri",
-      "imageUrl": "/images/gallery/xh2a7815_1796057706185.jpg",
-      "src": "/images/gallery/xh2a7815_1796057706185.jpg",
-      "image": "/images/gallery/xh2a7815_1796057706185.jpg",
-      "description": "Flash studio Godox berkekuatan tinggi dipadukan softbox oktagonal besar dan diffuser ganda, menghasilkan sebaran cahaya lembut tanpa bayangan keras untuk formasi wisuda, rombongan keluarga, dan foto group.",
+      "imageUrl": "https://images.unsplash.com/photo-1606986628253-33f7f8e5e2c2?auto=format&fit=crop&w=1000&q=85",
+      "description": "Sistem pencahayaan 3 set studio flash Godox terpisah yang terpasang di masing-masing bilik panggung foto mandiri maupun pro studio Dinoyo.",
       "conceptNote": "Dikalibrasi agar warna background (Hitam, Putih, Abu, Coklat, Cream) dan pencahayaan klien selalu presisi.",
       "highlights": [
         "3 Set Lighting Terpisah",
@@ -6663,6 +6756,56 @@
         "#LightingDinoyo",
         "#MultiSetup",
         "#GodoxFlash"
+      ],
+      "active": true
+    },
+    {
+      "id": "eq-c2-selfremote",
+      "title": "Clicker Remote Nirkabel Self Studio Ergonomis",
+      "subtitle": "Zero-Lag Handheld Shutter Clicker",
+      "category": "peralatan",
+      "packageName": "Peralatan Studio 2",
+      "branchId": "cabang-2",
+      "icon": "📡",
+      "badge": "Khusus Self Studio Dinoyo",
+      "imageUrl": "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=85",
+      "description": "Remote clicker nirkabel tanpa jeda yang pas digenggam, mudah disembunyikan saat berpose, memberikan kebebasan jepret foto mandiri tanpa ribet kabel.",
+      "conceptNote": "Respon jepret instan 0.05 detik membuat momen candid dan ekspresi ceria tertangkap sempurna.",
+      "highlights": [
+        "Koneksi Wireless Cepat",
+        "Ringan & Pas di Tangan",
+        "Mudah Disembunyikan",
+        "Jepret Tak Terbatas"
+      ],
+      "tags": [
+        "#RemoteSelfStudio",
+        "#ClickerWireless",
+        "#Studio2Dinoyo"
+      ],
+      "active": true
+    },
+    {
+      "id": "eq-c2-livemonitor",
+      "title": "Layar Live Monitor Display Real-Time 1 Detik",
+      "subtitle": "Instant Pose & Smile Review Screen",
+      "category": "peralatan",
+      "packageName": "Peralatan Studio 2",
+      "branchId": "cabang-2",
+      "icon": "🖥️",
+      "badge": "Review Langsung di Depan Klien",
+      "imageUrl": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=85",
+      "description": "Layar monitor besar tepat di hadapan klien yang menampilkan hasil jepretan secara langsung dalam 1 detik setelah tombol ditekan.",
+      "conceptNote": "Klien dapat langsung mengecek gaya, senyum, dan kerapian rambut tanpa harus bergeser dari panggung.",
+      "highlights": [
+        "Layar Monitor Besar Menghadap Klien",
+        "Tampil Instan 1 Detik",
+        "Evaluasi Pose Seketika",
+        "Sangat Menyenangkan"
+      ],
+      "tags": [
+        "#LiveMonitorDinoyo",
+        "#CekGayaLangsung",
+        "#Studio2"
       ],
       "active": true
     },
@@ -6687,6 +6830,31 @@
       "tags": [
         "#KameraMirrorless",
         "#EyeAutofocus",
+        "#Studio2Dinoyo"
+      ],
+      "active": true
+    },
+    {
+      "id": "eq-c2-props",
+      "title": "Properti Fun, Balon Angka & Kacamata Pesta",
+      "subtitle": "Aesthetic Props, Party Sunglasses & Cube Stools",
+      "category": "peralatan",
+      "packageName": "Peralatan Studio 2",
+      "branchId": "cabang-2",
+      "icon": "🎉",
+      "badge": "Aksesoris Pose Seru",
+      "imageUrl": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1000&q=85",
+      "description": "Pilihan properti kekinian: aneka kacamata unik, balon foil angka ulang tahun, buket bunga aesthetic, bando lucu, dan stool kubus bertingkat untuk variasi foto grup.",
+      "conceptNote": "Bebas digunakan sepuasnya untuk membuat foto bersama sahabat dan pasangan makin berkesan.",
+      "highlights": [
+        "Kacamata Pesta Lucu",
+        "Balon Angka Ultah",
+        "Stool Kubus Bertingkat",
+        "Gratis Dipakai Sepuasnya"
+      ],
+      "tags": [
+        "#PropertiSeru",
+        "#KacamataUnik",
         "#Studio2Dinoyo"
       ],
       "active": true
@@ -10155,7 +10323,7 @@
       }
     ]
   },
-  "labPrintBannerImage": "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=85",
+  "labPrintBannerImage": "/images/banners/lab_banner_1796090520045_1796090520195.jpg",
   "albumPrices": [
     {
       "id": "album-1",
@@ -10376,9 +10544,10 @@
       "id": "grid-3",
       "title": "PILIHAN GRID CETAK",
       "subtitle": "SELF STUDIO",
-      "formatBadge": "Format Photo Strip 1 Grid",
+      "formatBadge": "Format Photo Strip 3 Baris Vertikal",
       "category": "grid-3",
-      "categoryLabel": "3R Grid 1",
+      "categoryLabel": "Grid 3 (Photo Strip 3)",
+      "categoryIcon": "🌸",
       "bgColor": "#eed1cb",
       "borderColor": "#e2beb7",
       "footerQuote": "“FEEL FREE TO EXPRESS YOUR STYLE”",
@@ -10386,9 +10555,9 @@
       "items": [
         {
           "id": "g3-a",
-          "code": "Grid 1 A",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_0_0_1796058665504_1796058665565.jpg",
+          "code": "Grid 3 A",
+          "title": "White Classic",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=300&q=80",
             "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
@@ -10402,9 +10571,9 @@
         },
         {
           "id": "g3-b",
-          "code": "Grid 1 B",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_0_1_1796058673922_1796058673986.jpg",
+          "code": "Grid 3 B",
+          "title": "Pastel Pink Grid",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=300&q=80",
             "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=300&q=80",
@@ -10418,9 +10587,9 @@
         },
         {
           "id": "g3-c",
-          "code": "Grid 1 C",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_0_2_1796058680941_1796058680987.jpg",
+          "code": "Grid 3 C",
+          "title": "Peach Vintage Doodle",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=300&q=80",
             "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=300&q=80",
@@ -10434,9 +10603,9 @@
         },
         {
           "id": "g3-d",
-          "code": "Grid 1 D",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_0_3_1796058688784_1796058688867.jpg",
+          "code": "Grid 3 D",
+          "title": "Minimal Black Frame",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=300&q=80",
             "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=300&q=80",
@@ -10450,9 +10619,9 @@
         },
         {
           "id": "g3-e",
-          "code": "Grid 1 E",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_0_4_1796058694588_1796058694639.jpg",
+          "code": "Grid 3 E",
+          "title": "35mm Cinema Film Roll",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=300&q=80",
             "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80",
@@ -10470,9 +10639,10 @@
       "id": "grid-1",
       "title": "PILIHAN GRID CETAK",
       "subtitle": "SELF STUDIO",
-      "formatBadge": "Format Photo Strip 4 Grid",
+      "formatBadge": "Format Single Big Polaroid (1 Frame Utuh)",
       "category": "grid-1",
-      "categoryLabel": "3R Grid 4 ",
+      "categoryLabel": "Grid 1 (Single Polaroid)",
+      "categoryIcon": "💜",
       "bgColor": "#cdd0e5",
       "borderColor": "#b9bed9",
       "footerQuote": "“FEEL FREE TO EXPRESS YOUR STYLE”",
@@ -10480,9 +10650,9 @@
       "items": [
         {
           "id": "g1-a",
-          "code": "Grid 4 A",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_1_0_1796059462287_1796059462366.jpg",
+          "code": "Grid 1 A",
+          "title": "White Classic Polaroid",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=500&q=80"
           ],
@@ -10494,9 +10664,9 @@
         },
         {
           "id": "g1-b",
-          "code": "Grid 4 B",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_1_1_1796059467381_1796059467460.jpg",
+          "code": "Grid 1 B",
+          "title": "Lavender Tint Polaroid",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=500&q=80"
           ],
@@ -10508,9 +10678,9 @@
         },
         {
           "id": "g1-c",
-          "code": "Grid 4 C",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_1_2_1796059472522_1796059472594.jpg",
+          "code": "Grid 1 C",
+          "title": "Warm Peach Polaroid",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80"
           ],
@@ -10522,9 +10692,9 @@
         },
         {
           "id": "g1-d",
-          "code": "Grid 4 D",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_1_3_1796059477415_1796059477489.jpg",
+          "code": "Grid 1 D",
+          "title": "Dark Modern Polaroid",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80"
           ],
@@ -10536,9 +10706,9 @@
         },
         {
           "id": "g1-e",
-          "code": "Grid 4 E",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_1_4_1796059488485_1796059488550.jpg",
+          "code": "Grid 1 E",
+          "title": "Film Border Polaroid",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"
           ],
@@ -10554,9 +10724,10 @@
       "id": "grid-4",
       "title": "PILIHAN GRID CETAK",
       "subtitle": "SELF STUDIO",
-      "formatBadge": "Format Photo Strip 3 Grid (Potong Tengah)",
+      "formatBadge": "Format 2x2 (4 Foto Quad Cut Grid)",
       "category": "grid-4",
-      "categoryLabel": "4R Grid 3",
+      "categoryLabel": "Grid 4 (2x2 Quad Cut)",
+      "categoryIcon": "🌿",
       "bgColor": "#b9bcab",
       "borderColor": "#a6aa96",
       "footerQuote": "“FEEL FREE TO EXPRESS YOUR STYLE”",
@@ -10564,9 +10735,9 @@
       "items": [
         {
           "id": "g4-a",
-          "code": "Grid 3 A",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_2_0_1796059581599_1796059581697.jpg",
+          "code": "Grid 4 A",
+          "title": "Quad White Classic",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=200&q=80",
@@ -10581,9 +10752,9 @@
         },
         {
           "id": "g4-b",
-          "code": "Grid 3 B",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_2_1_1796059588000_1796059588084.jpg",
+          "code": "Grid 4 B",
+          "title": "Quad Mint Pastel",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80",
@@ -10598,9 +10769,9 @@
         },
         {
           "id": "g4-c",
-          "code": "Grid 3 C",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_2_2_1796059593256_1796059593358.jpg",
+          "code": "Grid 4 C",
+          "title": "Quad Butter Soft",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=200&q=80",
@@ -10615,9 +10786,9 @@
         },
         {
           "id": "g4-d",
-          "code": "Grid 3 D",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_2_3_1796059599820_1796059599919.jpg",
+          "code": "Grid 4 D",
+          "title": "Quad Minimal Dark",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=200&q=80",
@@ -10632,9 +10803,9 @@
         },
         {
           "id": "g4-e",
-          "code": "Grid 3 E",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_2_4_1796059609196_1796059609301.jpg",
+          "code": "Grid 4 E",
+          "title": "Quad Film Border",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
@@ -10653,9 +10824,10 @@
       "id": "grid-6",
       "title": "PILIHAN GRID CETAK",
       "subtitle": "SELF STUDIO",
-      "formatBadge": "Format Photo Strip 6 Grid",
+      "formatBadge": "Format 2x3 (6 Foto Six-Cut Grid)",
       "category": "grid-6",
-      "categoryLabel": "4R Grid 6",
+      "categoryLabel": "Grid 6 (2x3 Six Cut)",
+      "categoryIcon": "🌊",
       "bgColor": "#8893a7",
       "borderColor": "#768297",
       "footerQuote": "“FEEL FREE TO EXPRESS YOUR STYLE”",
@@ -10664,8 +10836,8 @@
         {
           "id": "g6-a",
           "code": "Grid 6 A",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_3_0_1796059648180_1796059648255.jpg",
+          "title": "Six-Cut White Classic",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=200&q=80",
@@ -10683,8 +10855,8 @@
         {
           "id": "g6-b",
           "code": "Grid 6 B",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_3_1_1796059653276_1796059653359.jpg",
+          "title": "Six-Cut Blue Frost",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=200&q=80",
@@ -10702,8 +10874,8 @@
         {
           "id": "g6-c",
           "code": "Grid 6 C",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_3_2_1796059658434_1796059658510.jpg",
+          "title": "Six-Cut Peach Warmth",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=200&q=80",
@@ -10721,8 +10893,8 @@
         {
           "id": "g6-d",
           "code": "Grid 6 D",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_3_3_1796059664714_1796059664802.jpg",
+          "title": "Six-Cut 35mm Dual Roll",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=200&q=80",
@@ -10740,8 +10912,8 @@
         {
           "id": "g6-e",
           "code": "Grid 6 E",
-          "title": "",
-          "previewImage": "/images/packages/grid_design_3_4_1796059670052_1796059670122.jpg",
+          "title": "Six-Cut Dark Elegance",
+          "previewImage": "",
           "photos": [
             "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=200&q=80",
             "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=200&q=80",
