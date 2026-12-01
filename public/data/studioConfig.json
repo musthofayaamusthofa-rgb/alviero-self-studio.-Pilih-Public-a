@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T02:45:46.457Z",
+  "lastUpdated": "2026-12-01T02:53:53.860Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -10342,7 +10342,7 @@
       "price": 45500,
       "priceDisplay": "45,5K",
       "badge": "",
-      "image": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=400&q=80",
+      "image": "/images/albums/album_2_1796093240798_1796093240925.png",
       "active": true
     },
     {
@@ -10352,7 +10352,7 @@
       "price": 70000,
       "priceDisplay": "70K",
       "badge": "",
-      "image": "https://images.unsplash.com/photo-1582561424760-0321d75e81fa?auto=format&fit=crop&w=400&q=80",
+      "image": "/images/albums/album_3_1796093304364_1796093304457.jpg",
       "active": true
     },
     {
@@ -10362,7 +10362,7 @@
       "price": 75000,
       "priceDisplay": "75K",
       "badge": "",
-      "image": "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=400&q=80",
+      "image": "/images/albums/album_4_1796093372858_1796093372925.jpg",
       "active": true
     },
     {
@@ -10372,7 +10372,7 @@
       "price": 83000,
       "priceDisplay": "83K",
       "badge": "",
-      "image": "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=400&q=80",
+      "image": "/images/albums/album_5_1796093624932_1796093625088.jpg",
       "active": true
     },
     {
