@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T02:02:04.518Z",
+  "lastUpdated": "2026-12-01T02:45:46.457Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -10332,7 +10332,7 @@
       "price": 25000,
       "priceDisplay": "25K",
       "badge": "",
-      "image": "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=400&q=80",
+      "image": "/images/albums/album_1_1796093127159_1796093127247.jpg",
       "active": true
     },
     {
