@@ -8,7 +8,8 @@ import {
   parsePriceToNumber,
   getActiveTimeSlots,
   getActiveTimeSlotObjects,
-  getSlotExtraChargeInfo
+  getSlotExtraChargeInfo,
+  formatBackgroundDimension
 } from '../utils/studioConfigManager';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { StudioBranch } from '../types';
@@ -56,7 +57,8 @@ import {
   GraduationCap,
   Trees,
   ChevronDown,
-  Search
+  Search,
+  Ruler
 } from 'lucide-react';
 import { useMobileBackButton } from '../hooks/useMobileBackButton';
 
@@ -2279,12 +2281,23 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     if (preselectedFrameId) setSelectedFrameId(preselectedFrameId);
   }, [preselectedPackageId, preselectedBackdropId, preselectedFrameId]);
 
-  const availableBackdrops = selectedBranch === 'cabang-1' && isSelfStudio
-    ? SELF_STUDIO_1_BACKGROUNDS
-    : BACKDROPS.filter(b =>
-      (b.applicableBranches || ['cabang-1']).includes((selectedBranch as StudioBranch) || 'cabang-1') &&
+  const activeDynamicBackdrops = useMemo(() => {
+    const raw = (studioConfig as any)?.backgrounds;
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw.filter((b: any) => b.active !== false);
+    }
+    return BACKDROPS;
+  }, [studioConfig]);
+
+  const availableBackdrops = useMemo(() => {
+    const branchKey = (selectedBranch as StudioBranch) || 'cabang-1';
+    const filtered = activeDynamicBackdrops.filter((b: any) =>
+      (b.applicableBranches || ['cabang-1']).includes(branchKey) &&
       b.applicableTo?.includes(isSelfStudio ? 'self-studio' : 'pro-studio')
     );
+    if (filtered.length > 0) return filtered;
+    return selectedBranch === 'cabang-1' && isSelfStudio ? SELF_STUDIO_1_BACKGROUNDS : [];
+  }, [activeDynamicBackdrops, selectedBranch, isSelfStudio]);
 
   useEffect(() => {
     if (isPassFoto) return;
@@ -3935,6 +3948,12 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                                 <span className={`font-serif font-bold text-xs truncate ${!isAvailable && !isSelected ? 'text-stone-400 line-through' : 'text-[#3A3A3A]'}`}>
                                   {backdrop.name}
                                 </span>
+                                {formatBackgroundDimension(backdrop) && (
+                                  <span className="inline-flex items-center gap-0.5 text-[8.5px] font-mono font-bold bg-[#EFF6EE] text-[#2D5A34] border border-[#CCE0CB] px-1.5 py-0.2 rounded-full">
+                                    <Ruler className="w-2.5 h-2.5 shrink-0" />
+                                    {formatBackgroundDimension(backdrop)}
+                                  </span>
+                                )}
                                 {(backdrop.id.includes('cream') || backdrop.name.toLowerCase().includes('cream')) && (
                                   <span className="text-[8.5px] font-sans font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.2 rounded-full">
                                     Maks. 5 Orang
@@ -4063,14 +4082,22 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         )}
 
                         {/* Top Gradient & Quick Controls */}
-                        <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/65 via-black/25 to-transparent flex items-center justify-between pointer-events-auto">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[10px] font-sans font-semibold tracking-wide border border-white/20">
-                            <span
-                              className="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0"
-                              style={{ backgroundColor: activeBackdropDetail.hex }}
-                            />
-                            {selectedBranch === 'cabang-2' ? 'Studio 2 (Dinoyo)' : 'Studio 1 (Junrejo)'}
-                          </span>
+                        <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/65 via-black/25 to-transparent flex items-start justify-between gap-2 pointer-events-auto">
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[10px] font-sans font-semibold tracking-wide border border-white/20">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0"
+                                style={{ backgroundColor: activeBackdropDetail.hex }}
+                              />
+                              {selectedBranch === 'cabang-2' ? 'Studio 2 (Dinoyo)' : 'Studio 1 (Junrejo)'}
+                            </span>
+                            {formatBackgroundDimension(activeBackdropDetail) && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[#E2EFE0] text-[10px] font-mono font-bold tracking-wide border border-[#A9BCA7]/40">
+                                <Ruler className="w-3 h-3 text-[#A9BCA7] shrink-0" />
+                                {formatBackgroundDimension(activeBackdropDetail)}
+                              </span>
+                            )}
+                          </div>
                           <div className="flex items-center gap-1.5">
                             {currentPhoto && (
                               <button
@@ -4170,6 +4197,22 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         <p className="text-xs sm:text-sm leading-relaxed text-stone-600 font-sans">
                           {activeBackdropDetail.description}
                         </p>
+
+                        {formatBackgroundDimension(activeBackdropDetail) && (
+                          <div className="bg-[#FAF8F5] border border-[#D5E2D3] rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+                            <span className="w-8 h-8 rounded-xl bg-[#EFF6EE] border border-[#CCE0CB] text-[#5C725A] flex items-center justify-center shrink-0">
+                              <Ruler className="w-4 h-4" />
+                            </span>
+                            <div>
+                              <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-stone-500">
+                                Ukuran Background (P × T × L)
+                              </span>
+                              <span className="block text-xs sm:text-sm font-mono font-extrabold text-[#2D452B]">
+                                {formatBackgroundDimension(activeBackdropDetail)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
 
                         <div className="grid grid-cols-2 gap-2.5 text-[11px]">
                           <div className="rounded-2xl border border-[#E8DDD6] bg-white p-3 shadow-2xs">

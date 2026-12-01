@@ -1,5 +1,5 @@
 import studioConfig from '../data/studioConfig.json';
-import { useStudioConfig } from '../utils/studioConfigManager';
+import { useStudioConfig, formatBackgroundDimension } from '../utils/studioConfigManager';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   ChevronLeft,
@@ -11,7 +11,8 @@ import {
   Lightbulb,
   Layers,
   Maximize2,
-  Compass
+  Compass,
+  Ruler
 } from 'lucide-react';
 
 export interface GalleryItem {
@@ -28,6 +29,7 @@ export interface GalleryItem {
   highlights: string[];
   tags: string[];
   badge?: string;
+  dimensions?: string;
 }
 
 interface SynchronizedGalleryCarouselProps {
@@ -182,12 +184,21 @@ export const SynchronizedGalleryCarousel: React.FC<SynchronizedGalleryCarouselPr
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 transition-opacity" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent opacity-60" />
 
-            {/* Category / Package Badge Top Left */}
-            <div className="absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 flex items-center gap-2 z-10">
+            {/* Category / Package Badge Top Left + Dimension Pill */}
+            <div className="absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 right-24 sm:right-36 flex flex-wrap items-center gap-1.5 sm:gap-2 z-10 pointer-events-none">
               <div className="bg-black/75 backdrop-blur-md text-[#A9BCA7] text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-[#A9BCA7]/40 flex items-center gap-1.5 shadow-sm uppercase">
                 <span className="text-xs sm:text-sm">{activeItem.icon}</span>
                 <span>{activeItem.packageName}</span>
               </div>
+              {activeItem.dimensions && (
+                <div
+                  className="bg-black/75 backdrop-blur-md text-white text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/25 flex items-center gap-1.5 shadow-sm"
+                  title="Ukuran Background (Panjang × Tinggi × Lebar)"
+                >
+                  <Ruler className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A9BCA7] shrink-0" />
+                  <span>{activeItem.dimensions}</span>
+                </div>
+              )}
             </div>
 
             {/* Zoom Button Top Right */}
@@ -299,6 +310,23 @@ export const SynchronizedGalleryCarousel: React.FC<SynchronizedGalleryCarouselPr
                 </button>
               )}
             </div>
+
+            {/* Dimension Specification Card (Ukuran P × T × L) */}
+            {activeItem.dimensions && (
+              <div className="bg-white border border-[#D5E2D3] rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
+                <span className="w-7 h-7 rounded-lg bg-[#EFF6EE] border border-[#CCE0CB] text-[#5C725A] flex items-center justify-center shrink-0">
+                  <Ruler className="w-3.5 h-3.5" />
+                </span>
+                <div className="min-w-0">
+                  <span className="block text-[9.5px] sm:text-[10px] font-mono font-bold text-stone-500 uppercase tracking-wider">
+                    Ukuran Background (P × T × L)
+                  </span>
+                  <span className="block text-xs sm:text-sm font-mono font-extrabold text-[#2D452B] truncate">
+                    {activeItem.dimensions}
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* Highlights List / Features (Flexible Wrap Pill on Mobile) */}
             {activeItem.highlights && activeItem.highlights.length > 0 && (
@@ -823,6 +851,7 @@ export const StudioFacilityGallery: React.FC<StudioFacilityGalleryProps> = ({
             ? b.previewImages.filter((u: string) => Boolean(u) && !u.includes('unsplash.com'))
             : [cleanImg];
           const imgs = rawImgs.length > 0 ? rawImgs : [cleanImg];
+          const dimensions = formatBackgroundDimension(b);
 
           return {
             id: b.id,
@@ -840,6 +869,7 @@ export const StudioFacilityGallery: React.FC<StudioFacilityGalleryProps> = ({
             images: imgs,
             description: b.description || `Latar resmi pilihan ${b.name} untuk sesi foto Anda.`,
             conceptNote: `Warna HEX: ${b.hex || '#A9BCA7'}. Tersedia di ${selectedBranch === 'cabang-2' ? 'Studio 2 (Dinoyo)' : 'Studio 1 (Junrejo)'}.`,
+            dimensions: dimensions || undefined,
             highlights: [
               `Nuansa Warna: ${b.name}`,
               b.applicableTo?.includes('self-studio') ? 'Bisa untuk Self Studio' : 'Pro Studio Foto',
@@ -876,6 +906,7 @@ export const StudioFacilityGallery: React.FC<StudioFacilityGalleryProps> = ({
       images: item.images && item.images.length > 0 ? item.images : [img],
       description: item.description,
       conceptNote: item.conceptNote,
+      dimensions: item.dimensions,
       tags: item.tags
     };
     onPhotoZoom(mappedModalPhoto);

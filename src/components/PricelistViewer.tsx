@@ -1,5 +1,5 @@
 import studioConfig from '../data/studioConfig.json';
-import { useStudioConfig, formatPriceDisplay, getActiveLabPrintItems, getActiveLabPrintBanner, getActiveFrameItems, getActiveAlbumItems, getActiveCategories, getActivePackages, getActiveDisclaimer } from '../utils/studioConfigManager';
+import { useStudioConfig, formatPriceDisplay, formatBackgroundDimension, getActiveLabPrintItems, getActiveLabPrintBanner, getActiveFrameItems, getActiveAlbumItems, getActiveCategories, getActivePackages, getActiveDisclaimer } from '../utils/studioConfigManager';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { PRICELIST_SHEETS, PACKAGES, STUDIO_BRANCHES, BACKGROUNDS } from '../data/pricelistData';
 import { PricelistSheet, StudioBranch } from '../types';
@@ -8,7 +8,7 @@ import {
   Camera, Calendar, ChevronRight, MessageCircle,
   Instagram, Music2, CheckCircle2, ChevronLeft, Heart, Image as ImageIcon,
   Grid, PhoneCall, GraduationCap, Check, Trees, UserCheck, Users, Home, Cake, Baby, User, Gem, Building2, Mail, Star, Eye, MapPin,
-  HelpCircle, ShieldCheck, AlertCircle, FileText, ChevronDown, ChevronUp, BookOpen, Clock, Video
+  HelpCircle, ShieldCheck, AlertCircle, FileText, ChevronDown, ChevronUp, BookOpen, Clock, Video, Ruler
 } from 'lucide-react';
 import { StudioFacilityGallery } from './StudioFacilityGallery';
 
@@ -36,6 +36,7 @@ interface StudioGalleryPhoto {
   images?: string[];
   description: string;
   conceptNote: string;
+  dimensions?: string;
   tags: string[];
 }
 
@@ -1564,6 +1565,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
         ? bg.previewImages.filter((u: string) => Boolean(u) && !u.includes('unsplash.com'))
         : [cleanImg];
       const bgImages = rawBgImages.length > 0 ? rawBgImages : [cleanImg];
+      const dimensions = formatBackgroundDimension(bg);
       return {
         id: `background-${bg.id}`,
         title: bg.name,
@@ -1575,6 +1577,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
         images: bgImages,
         description: bg.description,
         conceptNote: `${bg.name} termasuk dalam pilihan background yang tersedia di ${currentBranchInfo.shortName}.`,
+        dimensions: dimensions || undefined,
         tags: [`#${bg.name.replace(/\s+/g, '')}`, `#${selectedBranch === 'cabang-1' ? 'Studio1' : 'Studio2'}`]
       };
     });
@@ -5417,10 +5420,18 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     className="w-full h-full object-contain transition-all duration-300"
                   />
 
-                  {/* Badge Label Paket */}
-                  <div className="absolute top-2.5 left-2.5 bg-black/80 backdrop-blur-xs text-[#A9BCA7] text-[9.5px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-md border border-[#A9BCA7]/50 z-10 shadow-xs flex items-center gap-1 uppercase">
-                    <span>{activeModalPhoto.icon}</span>
-                    <span>{activeModalPhoto.packageName}</span>
+                  {/* Badge Label Paket & Ukuran Background */}
+                  <div className="absolute top-2.5 left-2.5 right-12 flex flex-wrap items-center gap-1.5 z-10 pointer-events-none">
+                    <div className="bg-black/80 backdrop-blur-xs text-[#A9BCA7] text-[9.5px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-md border border-[#A9BCA7]/50 shadow-xs flex items-center gap-1 uppercase">
+                      <span>{activeModalPhoto.icon}</span>
+                      <span>{activeModalPhoto.packageName}</span>
+                    </div>
+                    {activeModalPhoto.dimensions && (
+                      <div className="bg-black/80 backdrop-blur-xs text-white text-[9.5px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-md border border-white/25 shadow-xs flex items-center gap-1">
+                        <Ruler className="w-3 h-3 text-[#A9BCA7] shrink-0" />
+                        <span>{activeModalPhoto.dimensions}</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Tombol Geser / Navigasi */}
@@ -5490,6 +5501,23 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   <p className="text-xs text-stone-300 font-sans leading-relaxed">
                     {activeModalPhoto.description}
                   </p>
+
+                  {/* Ukuran Background (P × T × L) */}
+                  {activeModalPhoto.dimensions && (
+                    <div className="bg-[#333333] p-3 border border-[#5C725A]/50 flex items-center gap-2.5 text-xs">
+                      <span className="w-7 h-7 rounded-lg bg-[#5C725A]/20 border border-[#A9BCA7]/40 text-[#A9BCA7] flex items-center justify-center shrink-0">
+                        <Ruler className="w-3.5 h-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-mono font-bold text-stone-400 uppercase tracking-wider">
+                          Ukuran Background (P × T × L)
+                        </div>
+                        <div className="text-sm font-mono font-extrabold text-white">
+                          {activeModalPhoto.dimensions}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Catatan Konsep Foto */}
                   <div className="bg-[#333333] p-3.5 border border-[#444444] space-y-1 text-xs">

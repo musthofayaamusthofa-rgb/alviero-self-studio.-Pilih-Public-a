@@ -1067,3 +1067,28 @@ export function getSlotExtraChargeInfo(
     isExtra: fee > 0
   };
 }
+
+/**
+ * Format ukuran dimensi background (P × T × L) untuk tampilan konsisten di seluruh website.
+ * Contoh output: "P 4 × T 3 × L 3 m" atau "P 300 × T 280 × L 250 cm"
+ */
+export function formatBackgroundDimension(bg: any): string {
+  if (!bg || typeof bg !== 'object') return '';
+  const p = String(bg.dimensionP ?? '').trim();
+  const t = String(bg.dimensionT ?? '').trim();
+  const l = String(bg.dimensionL ?? '').trim();
+  const unit = String(bg.dimensionUnit || 'm').trim() || 'm';
+
+  const parts: string[] = [];
+  if (p) parts.push(`P ${p}`);
+  if (t) parts.push(`T ${t}`);
+  if (l) parts.push(`L ${l}`);
+
+  if (parts.length > 0) {
+    return `${parts.join(' × ')} ${unit}`;
+  }
+  if (bg.dimensionLabel && String(bg.dimensionLabel).trim()) {
+    return String(bg.dimensionLabel).trim();
+  }
+  return '';
+}

@@ -4683,6 +4683,52 @@
           </div>
         </div>
 
+        <!-- UKURAN BACKGROUND (P x T x L) -->
+        <div class="form-group"
+          style="background: #F8FAF7; border: 1.5px solid #D5E2D3; border-radius: 14px; padding: 0.95rem 1.05rem; margin-bottom: 1.1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.55rem;">
+            <div>
+              <label class="form-label"
+                style="margin-bottom: 0.15rem; font-weight: 800; color: var(--charcoal); display: flex; align-items: center; gap: 0.4rem; font-size: 0.86rem;">
+                <span>📐</span> <span>Ukuran Background (P × T × L)</span>
+              </label>
+              <p style="font-size: 0.72rem; color: #5C725A; margin: 0; line-height: 1.35;">
+                Opsional — Masukkan Panjang, Tinggi, dan Lebar panggung/area background agar tampil pada foto &amp; detail website.
+              </p>
+            </div>
+            <span id="bgDimPreviewBadge"
+              style="font-size: 0.72rem; font-family: monospace; font-weight: 800; background: #2A2A2A; color: #A9BCA7; padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid #4A4A4A; white-space: nowrap;">
+              📐 Belum diisi
+            </span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem;">
+            <div>
+              <label for="bgDimPInput" style="display: block; font-size: 0.72rem; font-weight: 700; color: #4B5563; margin-bottom: 0.2rem;">Panjang (P)</label>
+              <input type="text" id="bgDimPInput" class="form-control" style="font-size: 0.84rem; padding: 0.42rem 0.55rem;"
+                placeholder="Mis: 4" oninput="updateBgDimensionPreview()">
+            </div>
+            <div>
+              <label for="bgDimTInput" style="display: block; font-size: 0.72rem; font-weight: 700; color: #4B5563; margin-bottom: 0.2rem;">Tinggi (T)</label>
+              <input type="text" id="bgDimTInput" class="form-control" style="font-size: 0.84rem; padding: 0.42rem 0.55rem;"
+                placeholder="Mis: 3" oninput="updateBgDimensionPreview()">
+            </div>
+            <div>
+              <label for="bgDimLInput" style="display: block; font-size: 0.72rem; font-weight: 700; color: #4B5563; margin-bottom: 0.2rem;">Lebar (L)</label>
+              <input type="text" id="bgDimLInput" class="form-control" style="font-size: 0.84rem; padding: 0.42rem 0.55rem;"
+                placeholder="Mis: 3" oninput="updateBgDimensionPreview()">
+            </div>
+            <div>
+              <label for="bgDimUnitSelect" style="display: block; font-size: 0.72rem; font-weight: 700; color: #4B5563; margin-bottom: 0.2rem;">Satuan</label>
+              <select id="bgDimUnitSelect" class="form-control" style="font-size: 0.84rem; padding: 0.42rem 0.5rem;"
+                onchange="updateBgDimensionPreview()">
+                <option value="m">Meter (m)</option>
+                <option value="cm">Senti (cm)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="form-group"
           style="background: #FDFCFA; border: 1.5px solid #EFE5DC; border-radius: 14px; padding: 1.1rem; margin-bottom: 1.1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.02);">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
@@ -9899,6 +9945,41 @@
       showToast('✅ Showcase Background dan Background Studio berhasil disinkronkan!', '🔄');
     }
 
+    function formatBgDimensionLabel(bg) {
+      if (!bg || typeof bg !== 'object') return '';
+      const p = String(bg.dimensionP ?? '').trim();
+      const t = String(bg.dimensionT ?? '').trim();
+      const l = String(bg.dimensionL ?? '').trim();
+      const unit = String(bg.dimensionUnit || 'm').trim() || 'm';
+      const parts = [];
+      if (p) parts.push('P ' + p);
+      if (t) parts.push('T ' + t);
+      if (l) parts.push('L ' + l);
+      if (parts.length > 0) return parts.join(' × ') + ' ' + unit;
+      if (bg.dimensionLabel && String(bg.dimensionLabel).trim()) return String(bg.dimensionLabel).trim();
+      return '';
+    }
+
+    function updateBgDimensionPreview() {
+      const badge = document.getElementById('bgDimPreviewBadge');
+      if (!badge) return;
+      const label = formatBgDimensionLabel({
+        dimensionP: document.getElementById('bgDimPInput')?.value || '',
+        dimensionT: document.getElementById('bgDimTInput')?.value || '',
+        dimensionL: document.getElementById('bgDimLInput')?.value || '',
+        dimensionUnit: document.getElementById('bgDimUnitSelect')?.value || 'm'
+      });
+      if (label) {
+        badge.textContent = '📐 ' + label;
+        badge.style.background = '#2A2A2A';
+        badge.style.color = '#A9BCA7';
+      } else {
+        badge.textContent = '📐 Belum diisi';
+        badge.style.background = '#F3F4F6';
+        badge.style.color = '#6B7280';
+      }
+    }
+
     function renderBackgrounds() {
       const container = document.getElementById('backgroundsGrid');
       const searchQuery = (document.getElementById('bgSearchInput').value || '').toLowerCase().trim();
@@ -9944,7 +10025,12 @@
 
         const totalPhotos = (bg.previewImages && bg.previewImages.length > 0) ? bg.previewImages.length : (bg.previewImage ? 1 : 0);
         const photoBadgeHtml = totalPhotos > 1
-          ? `<span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; backdrop-filter: blur(4px); box-shadow: 0 1px 4px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 3px;">📷 ${totalPhotos} Foto</span>`
+          ? `<span style="position: absolute; bottom: 8px; right: 10px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; backdrop-filter: blur(4px); box-shadow: 0 1px 4px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 3px; z-index: 2;">📷 ${totalPhotos} Foto</span>`
+          : '';
+
+        const dimText = formatBgDimensionLabel(bg);
+        const dimPhotoBadgeHtml = dimText
+          ? `<span style="position: absolute; bottom: 8px; left: 10px; background: rgba(24,24,27,0.82); color: #E2EFE0; font-size: 0.68rem; font-family: monospace; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(169,188,167,0.45); backdrop-filter: blur(4px); box-shadow: 0 1px 4px rgba(0,0,0,0.35); display: inline-flex; align-items: center; gap: 4px; z-index: 2;" title="Ukuran Background (P × T × L)">📐 ${escapeHtml(dimText)}</span>`
           : '';
 
         let thumbsHtml = '';
@@ -9971,6 +10057,7 @@
               ${branchTagHtml}
             </div>
             ${statusTagHtml}
+            ${dimPhotoBadgeHtml}
             ${photoBadgeHtml}
           </div>
           <div class="bg-content-area">
@@ -9987,6 +10074,7 @@
             
             <div class="bg-chips-row">
               ${(bg.applicableTo || []).map(s => `<span class="service-chip ${s === 'pro-studio' ? 'pro' : 'self'}">${s === 'pro-studio' ? 'Pro Studio' : 'Self Studio'}</span>`).join('')}
+              ${dimText ? `<span class="service-chip" style="background: #EFF6EE; color: #2D5A34; border: 1px solid #CDE0CB; font-family: monospace; font-weight: 700;">📐 ${escapeHtml(dimText)}</span>` : ''}
             </div>
 
             <div class="bg-card-bottom">
@@ -10137,6 +10225,11 @@
       document.getElementById('bgColorPicker').value = '#A9BCA7';
       document.getElementById('bgHexInput').value = '#A9BCA7';
       document.getElementById('bgDescInput').value = '';
+      if (document.getElementById('bgDimPInput')) document.getElementById('bgDimPInput').value = '';
+      if (document.getElementById('bgDimTInput')) document.getElementById('bgDimTInput').value = '';
+      if (document.getElementById('bgDimLInput')) document.getElementById('bgDimLInput').value = '';
+      if (document.getElementById('bgDimUnitSelect')) document.getElementById('bgDimUnitSelect').value = 'm';
+      updateBgDimensionPreview();
       document.getElementById('bgBranch1').checked = true;
       document.getElementById('bgBranch2').checked = false;
       document.getElementById('bgServicePro').checked = true;
@@ -10196,6 +10289,11 @@
       document.getElementById('bgColorPicker').value = bg.hex || '#A9BCA7';
       document.getElementById('bgHexInput').value = bg.hex || '#A9BCA7';
       document.getElementById('bgDescInput').value = bg.description || '';
+      if (document.getElementById('bgDimPInput')) document.getElementById('bgDimPInput').value = bg.dimensionP || '';
+      if (document.getElementById('bgDimTInput')) document.getElementById('bgDimTInput').value = bg.dimensionT || '';
+      if (document.getElementById('bgDimLInput')) document.getElementById('bgDimLInput').value = bg.dimensionL || '';
+      if (document.getElementById('bgDimUnitSelect')) document.getElementById('bgDimUnitSelect').value = bg.dimensionUnit || 'm';
+      updateBgDimensionPreview();
       document.getElementById('bgBranch1').checked = (bg.applicableBranches || []).includes('cabang-1');
       document.getElementById('bgBranch2').checked = (bg.applicableBranches || []).includes('cabang-2');
       document.getElementById('bgServicePro').checked = (bg.applicableTo || []).includes('pro-studio');
@@ -10228,6 +10326,11 @@
       const name = document.getElementById('bgNameInput').value.trim();
       const hex = document.getElementById('bgHexInput').value.trim();
       const description = document.getElementById('bgDescInput').value.trim();
+      const dimensionP = (document.getElementById('bgDimPInput')?.value || '').trim();
+      const dimensionT = (document.getElementById('bgDimTInput')?.value || '').trim();
+      const dimensionL = (document.getElementById('bgDimLInput')?.value || '').trim();
+      const dimensionUnit = (document.getElementById('bgDimUnitSelect')?.value || 'm').trim() || 'm';
+      const dimensionLabel = formatBgDimensionLabel({ dimensionP, dimensionT, dimensionL, dimensionUnit });
       const origIdx = parseInt(document.getElementById('bgEditIndex').value);
 
       const f1 = (document.getElementById('bgImageInput1').value || '').trim();
@@ -10268,6 +10371,11 @@
           previewImages,
           applicableBranches: branches,
           applicableTo: applicableTo,
+          dimensionP,
+          dimensionT,
+          dimensionL,
+          dimensionUnit,
+          dimensionLabel,
           active: true
         });
 
@@ -10316,11 +10424,17 @@
         item.description = description;
         item.applicableBranches = branches;
         item.applicableTo = applicableTo;
+        item.dimensionP = dimensionP;
+        item.dimensionT = dimensionT;
+        item.dimensionL = dimensionL;
+        item.dimensionUnit = dimensionUnit;
+        item.dimensionLabel = dimensionLabel;
         showToast(`Background '${name}' (${previewImages.length} foto) berhasil diperbarui!`);
       }
 
       closeModal('bgModal');
       renderBackgrounds();
+      saveConfigLocally(true);
     }
 
     function deleteBackground(origIdx) {

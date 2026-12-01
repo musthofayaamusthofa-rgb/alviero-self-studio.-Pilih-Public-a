@@ -80,6 +80,11 @@ export interface BackgroundOption {
   applicableBranches?: StudioBranch[];
   active?: boolean;
   incompatibleWith?: string[];
+  dimensionP?: string;
+  dimensionT?: string;
+  dimensionL?: string;
+  dimensionUnit?: string;
+  dimensionLabel?: string;
 }
 
 export interface BackgroundConflictRule {
