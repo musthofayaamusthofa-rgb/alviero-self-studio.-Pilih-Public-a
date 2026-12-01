@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T05:37:52.425Z",
+  "lastUpdated": "2026-12-01T07:47:17.452Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -6464,18 +6464,20 @@
     },
     {
       "id": "fac-c2-rias",
+      "branchId": "cabang-2",
       "title": "Ruang Rias & Vanity Mirror Modern Dinoyo",
       "subtitle": "Compact Grooming & Dressing Station",
       "category": "ruangan",
       "packageName": "Fasilitas Studio 2",
-      "branchId": "cabang-2",
-      "icon": "🪞",
+      "icon": "🛋️",
       "badge": "Area Persiapan Mahasiswa & Tamu",
-      "imageUrl": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=85",
-      "description": "Meja rias modern dengan cermin lampu LED, hair dryer, catokan, dan ruang ganti baju bersih untuk persiapan kilat sebelum sesi foto.",
+      "imageUrl": "/images/gallery/dscf0204_jpg_1796111187202.jpg",
+      "src": "/images/gallery/dscf0204_jpg_1796111187202.jpg",
+      "image": "/images/gallery/dscf0204_jpg_1796111187202.jpg",
+      "description": "Cermin dan ruang ganti baju bersih untuk persiapan kilat sebelum sesi foto.",
       "conceptNote": "Terletak strategis di lantai Ruko Gajayana Dinoyo, sangat cocok untuk touch-up kilat wisuda UB, UIN, dan ITN.",
       "highlights": [
-        "Cermin Vanity LED",
+        "Cermin",
         "Fitting Room Bersih",
         "Colokan Catokan & Hairdryer",
         "Rapi & Praktis"
