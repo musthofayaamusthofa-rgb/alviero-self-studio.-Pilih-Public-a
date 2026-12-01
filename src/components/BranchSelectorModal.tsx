@@ -1069,17 +1069,17 @@ export const StudioTourAndEducationShowcase: React.FC<{
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none" />
 
           {/* Top Floating Glassmorphism Tag & Preview Action Pill */}
-          <div className="relative top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-4 z-10 pointer-events-none flex items-center justify-between gap-1.5 sm:gap-2">
-            <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[8.5px] xs:text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider sm:tracking-widest text-[#2A2A2A] uppercase bg-[#FDFBF7]/95 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E8DDD6] backdrop-blur-md shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6E856C]" />
-              {activeSlide.tag || (activeSlide as any).badge || 'STUDIO SHOWCASE'}
+          <div className="absolute top-2.5 sm:top-4 inset-x-2.5 sm:inset-x-4 z-10 pointer-events-none flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[8.5px] sm:text-[10.5px] font-mono font-bold tracking-wider sm:tracking-widest text-[#2A2A2A] uppercase bg-[#FDFBF7]/95 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-[#E8DDD6] backdrop-blur-md shadow-sm max-w-[60%] sm:max-w-[65%]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#6E856C] shrink-0" />
+              <span className="truncate">{activeSlide.tag || (activeSlide as any).badge || 'STUDIO SHOWCASE'}</span>
             </span>
 
             {/* Click to Preview Indicator Badge */}
-            <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[8.5px] xs:text-[9.5px] sm:text-[10px] font-mono font-bold tracking-wider text-white uppercase bg-black/60 group-hover:bg-black/85 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-md transition-all duration-300 group-hover:scale-105">
-              <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A9BCA7]" />
-              <span className="hidden xs:inline sm:inline">Klik untuk Preview</span>
-              <span className="xs:hidden sm:hidden">Preview</span>
+            <span className="inline-flex items-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap text-[8.5px] sm:text-[10px] font-mono font-bold tracking-wider text-white uppercase bg-black/60 group-hover:bg-black/85 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-md transition-all duration-300 group-hover:scale-105">
+              <ZoomIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A9BCA7] shrink-0" />
+              <span className="hidden sm:inline">Klik untuk Preview</span>
+              <span className="sm:hidden">Preview</span>
             </span>
           </div>
 
