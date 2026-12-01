@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T04:59:23.800Z",
+  "lastUpdated": "2026-12-01T05:02:04.181Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -9584,6 +9584,33 @@
       "backgroundIdB": "c2-self-putih",
       "scope": "both",
       "reason": "Bentrok area panggung yang sama (Biru Self ⇄ Putih Self)",
+      "active": true
+    },
+    {
+      "id": "rule-cabang-2-1796101301597",
+      "branch": "cabang-2",
+      "backgroundIdA": "c2-self-biru",
+      "backgroundIdB": "c2-self-tematik-cream",
+      "scope": "both",
+      "reason": "Bentrok area panggung yang sama (Biru Self ⇄ Tematik Cream Self)",
+      "active": true
+    },
+    {
+      "id": "rule-cabang-2-1796101311767",
+      "branch": "cabang-2",
+      "backgroundIdA": "c2-self-abu",
+      "backgroundIdB": "c2-self-putih",
+      "scope": "both",
+      "reason": "Bentrok area panggung yang sama (Abu-abu Self ⇄ Putih Self)",
+      "active": true
+    },
+    {
+      "id": "rule-cabang-2-1796101314282",
+      "branch": "cabang-2",
+      "backgroundIdA": "c2-self-abu",
+      "backgroundIdB": "c2-self-tematik-cream",
+      "scope": "both",
+      "reason": "Bentrok area panggung yang sama (Abu-abu Self ⇄ Tematik Cream Self)",
       "active": true
     }
   ],
