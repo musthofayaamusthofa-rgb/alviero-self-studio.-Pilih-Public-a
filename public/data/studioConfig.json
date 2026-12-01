@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T05:10:15.598Z",
+  "lastUpdated": "2026-12-01T05:37:12.486Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -6515,14 +6515,16 @@
     },
     {
       "id": "fac-c2-parkir",
-      "title": "Akses Ruko Gajayana & Parkir Strategis",
-      "subtitle": "Prime Campus Hub Location & Parking Area",
-      "category": "layanan",
-      "packageName": "Fasilitas Studio 2",
       "branchId": "cabang-2",
-      "icon": "🅿️",
+      "title": "Akses Ruko Gajayana & Lokasi Parkir",
+      "subtitle": "Prime Campus Hub Location & Parking Area",
+      "category": "ruangan",
+      "packageName": "Fasilitas Studio 2",
+      "icon": "🛋️",
       "badge": "Akses Kampus Malang",
-      "imageUrl": "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=1000&q=85",
+      "imageUrl": "/images/gallery/dscf0698_jpg_1796103412919.jpg",
+      "src": "/images/gallery/dscf0698_jpg_1796103412919.jpg",
+      "image": "/images/gallery/dscf0698_jpg_1796103412919.jpg",
       "description": "Terletak di kawasan Ruko Simpang Gajayana Dinoyo, sangat dekat dengan kampus UB, UIN Maulana Malik Ibrahim, ITN, dan Polinema dengan area parkir ruko yang aman.",
       "conceptNote": "Akses penjemputan ojek online sangat mudah dan titik lokasi tepat di depan pintu masuk ruko.",
       "highlights": [
