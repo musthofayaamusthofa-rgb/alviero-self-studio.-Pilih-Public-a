@@ -183,62 +183,62 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
           </div>
         )}
 
-        {/* 3. GARIS LEBAR / KEDALAMAN RUANG (L) — Samping Sebelah Kanan Miring Mengikuti Perspektif Lantai (↘) */}
+        {/* 3. GARIS LEBAR / KEDALAMAN RUANG (L) — Samping Pinggir Luar Kanan dengan Kemiringan Perspektif Halus (~20°) */}
         {parsed.l && (
-          <div className="absolute right-0 bottom-0 w-24 h-20 sm:w-32 sm:h-28 md:w-36 md:h-30 flex items-center justify-center">
+          <div className="absolute -right-4 sm:-right-7 bottom-0 w-16 h-24 sm:w-20 sm:h-32 md:w-22 md:h-36 flex items-center justify-center">
             <svg
-              viewBox="0 0 120 100"
+              viewBox="0 0 80 120"
               className="w-full h-full overflow-visible"
               fill="none"
             >
-              {/* Outer dark shadow stroke agar garis 100% tajam di atas karpet/lantai terang maupun gelap */}
+              {/* Outer dark shadow stroke agar garis 100% tajam di segala warna background */}
               <line
-                x1="18"
-                y1="14"
-                x2="114"
-                y2="94"
+                x1="28"
+                y1="10"
+                x2="66"
+                y2="112"
                 stroke="rgba(0,0,0,0.55)"
                 strokeWidth="4.2"
                 strokeLinecap="round"
               />
               {/* Crisp bright white core line (serasi dengan garis T dan P) */}
               <line
-                x1="18"
-                y1="14"
-                x2="114"
-                y2="94"
+                x1="28"
+                y1="10"
+                x2="66"
+                y2="112"
                 stroke="#FFFFFF"
                 strokeWidth="1.8"
                 strokeLinecap="round"
               />
 
-              {/* End-cap tick kiri-atas (tegak lurus terhadap garis miring) */}
-              <line x1="12" y1="21" x2="23" y2="8" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
-              <line x1="12" y1="21" x2="23" y2="8" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
+              {/* End-cap tick atas (tegak lurus terhadap garis miring) */}
+              <line x1="21" y1="13" x2="35" y2="7" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="21" y1="13" x2="35" y2="7" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
 
-              {/* End-cap tick kanan-bawah (bertemu rapi di sudut kanan garis P) */}
-              <line x1="109" y1="100" x2="120" y2="87" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
-              <line x1="109" y1="100" x2="120" y2="87" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
+              {/* End-cap tick bawah */}
+              <line x1="59" y1="115" x2="73" y2="109" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="59" y1="115" x2="73" y2="109" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
 
-              {/* Arrowhead kiri-atas (mengarah ke dalam ruang) */}
+              {/* Arrowhead atas (mengarah ke dalam ruang) */}
               <polygon
-                points="15,12 27,16 21,23"
+                points="27,8 26,20 35,16"
                 fill="#A9BCA7"
                 stroke="rgba(0,0,0,0.6)"
                 strokeWidth="0.9"
               />
 
-              {/* Arrowhead kanan-bawah (mengarah ke depan ruang) */}
+              {/* Arrowhead bawah (mengarah ke depan ruang) */}
               <polygon
-                points="117,96 105,92 111,85"
+                points="67,114 68,102 59,106"
                 fill="#A9BCA7"
                 stroke="rgba(0,0,0,0.6)"
                 strokeWidth="0.9"
               />
             </svg>
 
-            {/* Floating Label L tepat di tengah garis miring samping kanan */}
-            <div className="absolute translate-x-1 translate-y-1 px-2.5 py-0.5 rounded-full bg-black/85 backdrop-blur-md border border-[#A9BCA7]/85 shadow-lg flex items-center gap-1 whitespace-nowrap">
+            {/* Floating Label L tepat di tengah garis miring di pinggir kanan */}
+            <div className="absolute left-[58%] top-[51%] -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full bg-black/85 backdrop-blur-md border border-[#A9BCA7]/85 shadow-lg flex items-center gap-1 whitespace-nowrap">
               <span className="text-[8.5px] sm:text-[9.5px] font-mono font-black text-[#A9BCA7]">L</span>
               <span className="text-[9px] sm:text-[10.5px] font-mono font-bold text-white">
                 {parsed.l} {parsed.unit}
