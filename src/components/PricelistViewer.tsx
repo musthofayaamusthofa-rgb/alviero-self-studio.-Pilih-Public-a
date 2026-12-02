@@ -5393,8 +5393,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     className="w-full h-full object-contain transition-all duration-300"
                   />
 
-                  {/* Garis Ukur Arsitektural P × T × L di atas Foto */}
-                  {activeModalPhoto.dimensions && (
+                  {/* Garis Ukur Arsitektural P × T × L di atas Foto (Hanya tampil di Foto Pertama) */}
+                  {activeModalPhoto.dimensions && (modalImageIndex % imageList.length) === 0 && (
                     <DimensionPhotoOverlay dimensions={activeModalPhoto.dimensions} compact />
                   )}
 

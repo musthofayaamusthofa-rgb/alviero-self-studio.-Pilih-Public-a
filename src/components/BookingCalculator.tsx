@@ -4081,8 +4081,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                           </div>
                         )}
 
-                        {/* Garis Ukur Arsitektural P × T × L di atas Foto */}
-                        {formatBackgroundDimension(activeBackdropDetail) && (
+                        {/* Garis Ukur Arsitektural P × T × L di atas Foto (Hanya tampil di Foto Pertama) */}
+                        {formatBackgroundDimension(activeBackdropDetail) && activeBackdropImgIndex === 0 && (
                           <DimensionPhotoOverlay
                             dimensions={activeBackdropDetail}
                             compact
@@ -4102,7 +4102,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            {formatBackgroundDimension(activeBackdropDetail) && (
+                            {formatBackgroundDimension(activeBackdropDetail) && activeBackdropImgIndex === 0 && (
                               <button
                                 type="button"
                                 onClick={() => setShowBackdropDimGuides((prev) => !prev)}
