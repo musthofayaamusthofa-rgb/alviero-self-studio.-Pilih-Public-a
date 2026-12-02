@@ -2836,7 +2836,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         ? muaCartDetails.map(item => `${item.vendorName} - ${item.serviceName} (${item.quantity}x)`).join(', ')
         : '-';
 
-      const studioType = isSelfStudio ? 'selfstudio' : (isWeddingPackage ? 'wedding' : 'studio_foto');
+      const studioType = isSelfStudio ? 'selfstudio' : 'studio_foto';
       const studioLabel = isSelfStudio ? 'Self Studio' : (isWeddingPackage ? 'Wedding & Prewedding' : 'Studio Foto Profesional');
 
       const payload = {

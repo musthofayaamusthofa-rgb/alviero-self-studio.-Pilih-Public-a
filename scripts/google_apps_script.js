@@ -327,7 +327,7 @@ function handleRequest(e) {
         });
       }
 
-      if (['studio_foto', 'selfstudio'].indexOf(studioType) === -1) {
+      if (['studio_foto', 'selfstudio', 'wedding'].indexOf(studioType) === -1) {
         return jsonResponse({
           status: 'ERROR',
           code: 'INVALID_STUDIO_TYPE',
@@ -431,6 +431,12 @@ function handleRequest(e) {
 
       var lastRow = sheet.getLastRow();
       sheet.getRange(lastRow, 15).setNote(internalBookingNote);
+      // Pastikan format sel konsisten agar angka tidak pernah tampil sebagai tanggal
+      try {
+        sheet.getRange(lastRow, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
+        sheet.getRange(lastRow, 11).setNumberFormat('@');
+        sheet.getRange(lastRow, 17, 1, 2).setNumberFormat('#,##0');
+      } catch (fmtErr) {}
 
       // ⚠️ LANGKAH 2: SIMPAN FOTO BUKTI KE GOOGLE DRIVE (TERISOLASI)
       if (params.image_base64 && typeof params.image_base64 === 'string' && params.image_base64.length > 50) {
@@ -908,13 +914,45 @@ function ensureSheetHeaders(sheet) {
     'Nama universitas / kampus', 'Total Biaya (Rp)', 'DP Dibayar (Rp)',
     'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status'
   ];
-  var existingHeaders = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
-  var isCurrentSchema = headers.every(function(header, index) {
-    return String(existingHeaders[index] || '').trim() === header;
-  });
 
-  if (isCurrentSchema) {
+  // Jika sheet benar-benar kosong, buat header baru
+  if (sheet.getLastRow() === 0) {
+    setupSheetHeaders(sheet);
+    return;
+  }
+
+  var maxCols = Math.max(sheet.getLastColumn(), headers.length);
+  var existingHeaders = sheet.getRange(1, 1, 1, maxCols).getValues()[0];
+  var firstHeaderLower = String(existingHeaders[0] || '').trim().toLowerCase();
+  var secondHeaderLower = String(existingHeaders[1] || '').trim().toLowerCase();
+
+  // PENGAMAN ANTI-ACAK (NON-DESTRUCTIVE):
+  // Jika kolom A sudah 'Timestamp Submit' (atau skema baru 21 kolom), JANGAN PERNAH
+  // mengacak/memigrasi ulang baris data meskipun ada 1 huruf header yang berbeda atau diedit admin!
+  var isAlreadyModernSchema = (
+    firstHeaderLower.indexOf('timestamp') !== -1 ||
+    secondHeaderLower.indexOf('label studio') !== -1
+  );
+
+  if (isAlreadyModernSchema) {
+    // Hanya lengkapi header kolom kosong di ujung kanan jika kurang dari 21 kolom (tanpa menyentuh data)
+    for (var colIdx = 0; colIdx < headers.length; colIdx++) {
+      if (!String(existingHeaders[colIdx] || '').trim()) {
+        sheet.getRange(1, colIdx + 1).setValue(headers[colIdx]).setFontWeight('bold').setBackground('#EFEFEF');
+      }
+    }
     cleanCurrentSchemaNotes(sheet);
+    return;
+  }
+
+  // Migrasi HANYA diizinkan jika 100% terkonfirmasi skema lama v1/v2 (Kolom A = "Tanggal Booking")
+  var isVerifiedLegacySchema = (
+    firstHeaderLower === 'tanggal booking' &&
+    secondHeaderLower.indexOf('jam') !== -1
+  );
+
+  if (!isVerifiedLegacySchema) {
+    // Jika struktur header tidak dikenali/diedit manual oleh admin, jangan hapus atau acak data!
     return;
   }
 
@@ -977,7 +1015,9 @@ function cleanCurrentSchemaNotes(sheet) {
 
 function getRowStudioType(row) {
   var label = String(row[1] || '').toLowerCase();
-  return label.indexOf('self') !== -1 ? 'selfstudio' : 'studio_foto';
+  if (label.indexOf('self') !== -1) return 'selfstudio';
+  if (label.indexOf('wedding') !== -1) return 'wedding';
+  return 'studio_foto';
 }
 
 function extractInstagram(notes) {
