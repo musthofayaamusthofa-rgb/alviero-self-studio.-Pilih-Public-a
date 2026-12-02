@@ -183,30 +183,48 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
           </div>
         )}
 
-        {/* 3. GARIS PERSPEKTIF LEBAR / KEDALAMAN (L) — Sudut Kanan Bawah */}
+        {/* 3. GARIS PERSPEKTIF LEBAR / KEDALAMAN RUANG (L) — Sudut Kanan Atas (Seimbang dengan T di Kiri, Arah Perspektif ↙ Tegas & Kontras Tinggi) */}
         {parsed.l && (
-          <div className="absolute right-1 bottom-4 sm:bottom-5 flex items-end gap-1">
+          <div className="absolute top-1.5 right-1 sm:top-2 sm:right-1.5 flex items-center justify-center w-24 h-12 sm:w-32 sm:h-16">
             <svg
-              viewBox="0 0 42 32"
-              className="w-8 h-6 sm:w-10 sm:h-7 overflow-visible drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
+              viewBox="0 0 112 56"
+              className="w-full h-full overflow-visible"
               fill="none"
             >
-              {/* Dashed perspective depth arrow */}
+              {/* Outer dark shadow stroke agar garis 100% tajam di atas background putih/terang maupun gelap */}
               <line
-                x1="4"
-                y1="28"
-                x2="36"
-                y2="6"
-                stroke="#A9BCA7"
-                strokeWidth="1.6"
-                strokeDasharray="3 2.5"
+                x1="100"
+                y1="7"
+                x2="14"
+                y2="49"
+                stroke="rgba(0,0,0,0.55)"
+                strokeWidth="4"
+                strokeLinecap="round"
               />
-              {/* Bottom-left arrowhead */}
-              <polygon points="1,30 8,28 5,23" fill="#A9BCA7" />
-              {/* Top-right arrowhead */}
-              <polygon points="39,4 32,6 35,11" fill="#A9BCA7" />
+              {/* Crisp bright white core line */}
+              <line
+                x1="100"
+                y1="7"
+                x2="14"
+                y2="49"
+                stroke="#FFFFFF"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+              {/* End-cap tick top-right */}
+              <line x1="99" y1="2" x2="106" y2="11" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="99" y1="2" x2="106" y2="11" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
+              {/* End-cap tick bottom-left */}
+              <line x1="8" y1="45" x2="15" y2="54" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="8" y1="45" x2="15" y2="54" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
+              {/* Top-right arrowhead pointing outward */}
+              <polygon points="103,6 92,7 96,14" fill="#A9BCA7" stroke="rgba(0,0,0,0.55)" strokeWidth="0.9" />
+              {/* Bottom-left arrowhead pointing inward */}
+              <polygon points="11,50 22,49 18,42" fill="#A9BCA7" stroke="rgba(0,0,0,0.55)" strokeWidth="0.9" />
             </svg>
-            <div className="mb-3 sm:mb-4 -ml-2 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-[#A9BCA7]/75 shadow-lg flex items-center gap-1 whitespace-nowrap">
+
+            {/* Floating Label L tepat di tengah garis perspektif */}
+            <div className="absolute px-2.5 py-0.5 rounded-full bg-black/85 backdrop-blur-md border border-[#A9BCA7]/85 shadow-lg flex items-center gap-1 whitespace-nowrap">
               <span className="text-[8.5px] sm:text-[9.5px] font-mono font-black text-[#A9BCA7]">L</span>
               <span className="text-[9px] sm:text-[10.5px] font-mono font-bold text-white">
                 {parsed.l} {parsed.unit}
