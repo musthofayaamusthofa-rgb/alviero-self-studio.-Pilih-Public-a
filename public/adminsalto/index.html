@@ -670,6 +670,7 @@
       flex: 1;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -1294,6 +1295,7 @@
       margin-bottom: 0.45rem;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -1305,6 +1307,7 @@
       margin-bottom: 0.85rem;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
       flex-grow: 1;
@@ -1843,6 +1846,7 @@
       margin-top: 0.35rem;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -4742,7 +4746,7 @@
               </p>
             </div>
             <span
-              style="font-size: 0.68rem; font-weight: 750; background: #EBF2EA; color: #2D5A34; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid #CDE0CB; white-space: nowrap; shrink-0;">
+              style="font-size: 0.68rem; font-weight: 750; background: #EBF2EA; color: #2D5A34; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid #CDE0CB; white-space: nowrap; flex-shrink: 0;">
               ✨ 3 Foto Slot
             </span>
           </div>
@@ -9258,7 +9262,7 @@
           <div>
             <label style="display:block; font-size:0.72rem; font-weight:600; color:#4B5563; margin-bottom:0.2rem;">Foto Profil Personil (Opsional URL)</label>
             <div style="display: flex; gap: 0.4rem; align-items: center;">
-              ${member.photo ? `<img src="${escapeHtml(member.photo)}" style="width:34px; height:34px; border-radius:50%; object-fit:cover; border:1.5px solid #5C725A; shrink-0;" title="Foto profil personil">` : ''}
+              ${member.photo ? `<img src="${escapeHtml(member.photo)}" style="width:34px; height:34px; border-radius:50%; object-fit:cover; border:1.5px solid #5C725A; flex-shrink: 0;" title="Foto profil personil">` : ''}
               <input type="text" class="form-control" style="font-size:0.8rem; padding:0.35rem 0.5rem; flex: 1;" value="${escapeHtml(member.photo || '')}" placeholder="/images/... atau https://..." oninput="updateTeamStructureField(${index}, 'photo', this.value)">
               <input type="file" id="teamMemberPhotoFile_${index}" accept="image/*" style="display:none;" onchange="handleTeamMemberUpload(event, ${index})">
               <button type="button" class="btn btn-preview" style="padding: 0.35rem 0.55rem; font-size: 0.72rem; white-space:nowrap;" onclick="document.getElementById('teamMemberPhotoFile_${index}').click()">
@@ -16115,7 +16119,7 @@
             </div>
 
             <!-- Stars Badge -->
-            <div style="display: flex; flex-direction: column; align-items: flex-end; shrink-0;">
+            <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0;">
               <span style="color: #F59E0B; font-size: 0.82rem; letter-spacing: 1px; font-weight: 700;">${starDisplay}</span>
               <span style="font-size: 0.68rem; font-weight: 800; color: #B45309;">${starVal}.0</span>
             </div>
