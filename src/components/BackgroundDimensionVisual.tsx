@@ -183,33 +183,66 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
           </div>
         )}
 
-        {/* 3. GARIS LEBAR / KEDALAMAN RUANG (L) — Samping Sebelah Kanan (Presisi & Simetris sejajar dengan T di Kiri) */}
+        {/* 3. GARIS LEBAR / KEDALAMAN RUANG (L) — Samping Sebelah Kanan Miring Mengikuti Perspektif Lantai (↘) */}
         {parsed.l && (
-          <div className="absolute right-0 top-1 bottom-1 translate-x-1/2 flex flex-col items-center">
-            {/* Top Tick + Arrow */}
-            <div className="flex flex-col items-center">
-              <span className="w-2.5 h-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
-              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-b-[5px] border-l-transparent border-r-transparent border-b-[#6E856C] -mt-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
-            </div>
+          <div className="absolute right-0 bottom-0 w-24 h-20 sm:w-32 sm:h-28 md:w-36 md:h-30 flex items-center justify-center">
+            <svg
+              viewBox="0 0 120 100"
+              className="w-full h-full overflow-visible"
+              fill="none"
+            >
+              {/* Outer dark shadow stroke agar garis 100% tajam di atas karpet/lantai terang maupun gelap */}
+              <line
+                x1="18"
+                y1="14"
+                x2="114"
+                y2="94"
+                stroke="rgba(0,0,0,0.55)"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+              />
+              {/* Crisp bright white core line (serasi dengan garis T dan P) */}
+              <line
+                x1="18"
+                y1="14"
+                x2="114"
+                y2="94"
+                stroke="#FFFFFF"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
 
-            {/* Upper Vertical Hairline */}
-            <div className="w-[1.5px] flex-[0.35] bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
+              {/* End-cap tick kiri-atas (tegak lurus terhadap garis miring) */}
+              <line x1="12" y1="21" x2="23" y2="8" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="12" y1="21" x2="23" y2="8" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
 
-            {/* Floating Label L */}
-            <div className="my-1 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-[#A9BCA7]/80 shadow-lg flex items-center gap-1 whitespace-nowrap">
+              {/* End-cap tick kanan-bawah (bertemu rapi di sudut kanan garis P) */}
+              <line x1="109" y1="100" x2="120" y2="87" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="109" y1="100" x2="120" y2="87" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
+
+              {/* Arrowhead kiri-atas (mengarah ke dalam ruang) */}
+              <polygon
+                points="15,12 27,16 21,23"
+                fill="#A9BCA7"
+                stroke="rgba(0,0,0,0.6)"
+                strokeWidth="0.9"
+              />
+
+              {/* Arrowhead kanan-bawah (mengarah ke depan ruang) */}
+              <polygon
+                points="117,96 105,92 111,85"
+                fill="#A9BCA7"
+                stroke="rgba(0,0,0,0.6)"
+                strokeWidth="0.9"
+              />
+            </svg>
+
+            {/* Floating Label L tepat di tengah garis miring samping kanan */}
+            <div className="absolute translate-x-1 translate-y-1 px-2.5 py-0.5 rounded-full bg-black/85 backdrop-blur-md border border-[#A9BCA7]/85 shadow-lg flex items-center gap-1 whitespace-nowrap">
               <span className="text-[8.5px] sm:text-[9.5px] font-mono font-black text-[#A9BCA7]">L</span>
               <span className="text-[9px] sm:text-[10.5px] font-mono font-bold text-white">
                 {parsed.l} {parsed.unit}
               </span>
-            </div>
-
-            {/* Lower Vertical Hairline */}
-            <div className="w-[1.5px] flex-1 bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
-
-            {/* Bottom Arrow + Tick */}
-            <div className="flex flex-col items-center">
-              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-t-[5px] border-l-transparent border-r-transparent border-t-[#6E856C] -mb-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
-              <span className="w-2.5 h-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
             </div>
           </div>
         )}
