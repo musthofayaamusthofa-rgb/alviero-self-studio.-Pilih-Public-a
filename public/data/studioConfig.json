@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-02T01:03:12.175Z",
+  "lastUpdated": "2026-12-02T03:43:27.479Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -69,11 +69,11 @@
         "/images/backgrounds/bg_classic_white_window_foto2_1795943576482_1795943576713.jpg",
         "/images/backgrounds/bg_classic_white_window_foto3_1795943590788_1795943591253.jpg"
       ],
-      "dimensionP": "4",
+      "dimensionP": "5,5",
       "dimensionT": "3,2",
-      "dimensionL": "5,5",
+      "dimensionL": "4",
       "dimensionUnit": "m",
-      "dimensionLabel": "P 4 × T 3,2 × L 5,5 m"
+      "dimensionLabel": "P 5,5 × T 3,2 × L 4 m"
     },
     {
       "id": "hitam-list",
@@ -96,11 +96,11 @@
         "/images/backgrounds/bg_black_noir_foto2_1795943503118_1795943503475.jpg",
         "/images/backgrounds/bg_black_noir_foto3_1795943505785_1795943506139.jpg"
       ],
-      "dimensionP": "4",
+      "dimensionP": "6,5",
       "dimensionT": "3,8",
-      "dimensionL": "6,5",
+      "dimensionL": "4",
       "dimensionUnit": "m",
-      "dimensionLabel": "P 4 × T 3,8 × L 6,5 m"
+      "dimensionLabel": "P 6,5 × T 3,8 × L 4 m"
     },
     {
       "id": "ivory-mediterania",
@@ -122,7 +122,12 @@
         "/images/backgrounds/bg_ivory_mediterania_foto1_1795943812690_1795943813009.jpg",
         "/images/backgrounds/bg_ivory_mediterania_foto2_1795943819664_1795943819878.jpg",
         "/images/backgrounds/bg_ivory_mediterania_foto3_1795943829819_1795943830065.jpg"
-      ]
+      ],
+      "dimensionP": "3,5",
+      "dimensionT": "3",
+      "dimensionL": "4",
+      "dimensionUnit": "m",
+      "dimensionLabel": "P 3,5 × T 3 × L 4 m"
     },
     {
       "id": "coklat-tematik",
@@ -144,7 +149,12 @@
         "/images/backgrounds/bg_amber_wood_foto1_1795943784170_1795943784443.jpg",
         "/images/backgrounds/bg_amber_wood_foto2_1795943797053_1795943797419.jpg",
         "/images/backgrounds/bg_amber_wood_foto3_1795943800509_1795943800762.jpg"
-      ]
+      ],
+      "dimensionP": "4,5",
+      "dimensionT": "3,6",
+      "dimensionL": "4,5",
+      "dimensionUnit": "m",
+      "dimensionLabel": "P 4,5 × T 3,6 × L 4,5 m"
     },
     {
       "id": "putih-list",
@@ -166,7 +176,12 @@
         "/images/backgrounds/bg_list_white_panel_foto1_1795943627008_1795943627435.jpg",
         "/images/backgrounds/bg_list_white_panel_foto2_1795943629990_1795943630385.jpg",
         "/images/backgrounds/bg_list_white_panel_foto3_1795943632689_1795943633111.jpg"
-      ]
+      ],
+      "dimensionP": "7,5",
+      "dimensionT": "3,6",
+      "dimensionL": "3",
+      "dimensionUnit": "m",
+      "dimensionLabel": "P 7,5 × T 3,6 × L 3 m"
     },
     {
       "id": "bg-1796037513782",
@@ -187,7 +202,12 @@
         "pro-studio"
       ],
       "active": true,
-      "_origIndex": 5
+      "_origIndex": 5,
+      "dimensionP": "5,2",
+      "dimensionT": "3,6",
+      "dimensionL": "3,5",
+      "dimensionUnit": "m",
+      "dimensionLabel": "P 5,2 × T 3,6 × L 3,5 m"
     },
     {
       "id": "c1-self-polos-putih",
