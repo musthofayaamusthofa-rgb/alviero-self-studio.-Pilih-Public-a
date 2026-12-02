@@ -1066,7 +1066,7 @@ export const calculateEndTime = (startTimeStr: string, durationMinutes: number):
 
   const totalStartMinutes = hh * 60 + mm;
   const totalEndMinutes = totalStartMinutes + durationMinutes;
-  const endHh = Math.floor(totalEndMinutes / 60);
+  const endHh = Math.floor(totalEndMinutes / 60) % 24;
   const endMm = totalEndMinutes % 60;
 
   return `${String(endHh).padStart(2, '0')}:${String(endMm).padStart(2, '0')}`;
@@ -4676,6 +4676,13 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
                 if (!addOn.applicableBranches.includes(selectedBranch)) return false;
               }
+              // Khusus Wedding & Prewedding: tampilkan hanya add-on global/cetak/frame/file/wedding (sembunyikan add-on studio indoor seperti balon, tambah background, pass foto, sewa lighting)
+              if (isWeddingPackage) {
+                const cats = addOn.applicableCategories || [];
+                const isRelevantCat = cats.includes('wedding') || cats.includes('all');
+                const isMediaOrPrint = addOn.category === 'frame' || addOn.category === 'file';
+                if (!isRelevantCat && !isMediaOrPrint) return false;
+              }
               // Jika paket self studio, jangan tampilkan add-on spesifik studio foto pro
               if (isSelf && !addOn.applicableCategories?.includes('self-studio') && !addOn.applicableCategories?.includes('all')) return false;
               // Jika paket studio pro, jangan tampilkan add-on spesifik bilik self studio
@@ -5159,7 +5166,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   </label>
                   <input
                     type="text"
-                    placeholder="Misal: Perayaan ulang tahun / minta disiapkan properti toga wisuda"
+                    placeholder={isWeddingPackage
+                      ? 'Misal: Lokasi akad & resepsi berbeda / request jadwal Free Foto Studio / jam standby tim'
+                      : 'Misal: Perayaan ulang tahun / minta disiapkan properti toga wisuda'}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
