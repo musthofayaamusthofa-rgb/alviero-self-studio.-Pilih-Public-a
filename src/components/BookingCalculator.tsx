@@ -61,6 +61,7 @@ import {
   Ruler
 } from 'lucide-react';
 import { useMobileBackButton } from '../hooks/useMobileBackButton';
+import { DimensionPhotoOverlay, DimensionSpecCard } from './BackgroundDimensionVisual';
 
 interface BookingCalculatorProps {
   isOpen: boolean;
@@ -1588,6 +1589,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [activeBackdropDetail, setActiveBackdropDetail] = useState<typeof BACKDROPS[number] | null>(null);
   const [activeBackdropImgIndex, setActiveBackdropImgIndex] = useState<number>(0);
   const [isBackdropImageZoomed, setIsBackdropImageZoomed] = useState<boolean>(false);
+  const [showBackdropDimGuides, setShowBackdropDimGuides] = useState<boolean>(true);
   const [passFotoBgOption, setPassFotoBgOption] = useState<'Biru' | 'Merah' | 'Putih' | 'custom'>('Biru');
   const [passFotoCustomColor, setPassFotoCustomColor] = useState<string>('');
 
@@ -4079,8 +4081,17 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                           </div>
                         )}
 
+                        {/* Garis Ukur Arsitektural P × T × L di atas Foto */}
+                        {formatBackgroundDimension(activeBackdropDetail) && (
+                          <DimensionPhotoOverlay
+                            dimensions={activeBackdropDetail}
+                            compact
+                            visible={showBackdropDimGuides}
+                          />
+                        )}
+
                         {/* Top Gradient & Quick Controls */}
-                        <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/65 via-black/25 to-transparent flex items-start justify-between gap-2 pointer-events-auto">
+                        <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/65 via-black/25 to-transparent flex items-start justify-between gap-2 pointer-events-auto z-20">
                           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[10px] font-sans font-semibold tracking-wide border border-white/20">
                               <span
@@ -4089,14 +4100,23 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                               />
                               {selectedBranch === 'cabang-2' ? 'Studio 2 (Dinoyo)' : 'Studio 1 (Junrejo)'}
                             </span>
-                            {formatBackgroundDimension(activeBackdropDetail) && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[#E2EFE0] text-[10px] font-mono font-bold tracking-wide border border-[#A9BCA7]/40">
-                                <Ruler className="w-3 h-3 text-[#A9BCA7] shrink-0" />
-                                {formatBackgroundDimension(activeBackdropDetail)}
-                              </span>
-                            )}
                           </div>
                           <div className="flex items-center gap-1.5">
+                            {formatBackgroundDimension(activeBackdropDetail) && (
+                              <button
+                                type="button"
+                                onClick={() => setShowBackdropDimGuides((prev) => !prev)}
+                                className={`h-8 px-2.5 rounded-full flex items-center gap-1 text-[10px] font-bold transition-all cursor-pointer backdrop-blur-md border ${
+                                  showBackdropDimGuides
+                                    ? 'bg-[#2D452B]/85 text-[#EBF2EA] border-[#A9BCA7]/60'
+                                    : 'bg-black/50 text-stone-300 border-white/20 hover:bg-black/75 hover:text-white'
+                                }`}
+                                title={showBackdropDimGuides ? 'Sembunyikan garis ukuran' : 'Tampilkan garis ukuran'}
+                              >
+                                <Ruler className="w-3.5 h-3.5 text-[#A9BCA7]" />
+                                <span className="hidden sm:inline">Ukuran</span>
+                              </button>
+                            )}
                             {currentPhoto && (
                               <button
                                 type="button"
@@ -4197,19 +4217,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         </p>
 
                         {formatBackgroundDimension(activeBackdropDetail) && (
-                          <div className="bg-[#FAF8F5] border border-[#D5E2D3] rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
-                            <span className="w-8 h-8 rounded-xl bg-[#EFF6EE] border border-[#CCE0CB] text-[#5C725A] flex items-center justify-center shrink-0">
-                              <Ruler className="w-4 h-4" />
-                            </span>
-                            <div>
-                              <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-stone-500">
-                                Ukuran Background (P × T × L)
-                              </span>
-                              <span className="block text-xs sm:text-sm font-mono font-extrabold text-[#2D452B]">
-                                {formatBackgroundDimension(activeBackdropDetail)}
-                              </span>
-                            </div>
-                          </div>
+                          <DimensionSpecCard dimensions={activeBackdropDetail} theme="light" />
                         )}
 
                         <div className="grid grid-cols-2 gap-2.5 text-[11px]">

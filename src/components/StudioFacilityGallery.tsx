@@ -14,6 +14,7 @@ import {
   Compass,
   Ruler
 } from 'lucide-react';
+import { DimensionPhotoOverlay, DimensionSpecCard } from './BackgroundDimensionVisual';
 
 export interface GalleryItem {
   id: string;
@@ -55,6 +56,7 @@ export const SynchronizedGalleryCarousel: React.FC<SynchronizedGalleryCarouselPr
 }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isDescExpanded, setIsDescExpanded] = useState<boolean>(false);
+  const [showDimensionGuides, setShowDimensionGuides] = useState<boolean>(true);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
@@ -184,35 +186,55 @@ export const SynchronizedGalleryCarousel: React.FC<SynchronizedGalleryCarouselPr
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 transition-opacity" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent opacity-60" />
 
-            {/* Category / Package Badge Top Left + Dimension Pill */}
-            <div className="absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 right-24 sm:right-36 flex flex-wrap items-center gap-1.5 sm:gap-2 z-10 pointer-events-none">
+            {/* Architectural Dimension Measurement Lines Overlay on Photo */}
+            {activeItem.dimensions && (
+              <DimensionPhotoOverlay
+                dimensions={activeItem.dimensions}
+                visible={showDimensionGuides}
+              />
+            )}
+
+            {/* Category / Package Badge Top Left */}
+            <div className="absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 right-36 sm:right-56 flex flex-wrap items-center gap-1.5 sm:gap-2 z-20 pointer-events-none">
               <div className="bg-black/75 backdrop-blur-md text-[#A9BCA7] text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-[#A9BCA7]/40 flex items-center gap-1.5 shadow-sm uppercase">
                 <span className="text-xs sm:text-sm">{activeItem.icon}</span>
-                <span>{activeItem.packageName}</span>
+                <span className="truncate">{activeItem.packageName}</span>
               </div>
-              {activeItem.dimensions && (
-                <div
-                  className="bg-black/75 backdrop-blur-md text-white text-[9.5px] sm:text-[10.5px] font-mono font-bold tracking-wider px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/25 flex items-center gap-1.5 shadow-sm"
-                  title="Ukuran Background (Panjang × Tinggi × Lebar)"
-                >
-                  <Ruler className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A9BCA7] shrink-0" />
-                  <span>{activeItem.dimensions}</span>
-                </div>
-              )}
             </div>
 
-            {/* Zoom Button Top Right */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                if (onPhotoZoom) onPhotoZoom(activeItem);
-              }}
-              aria-label="Lihat Foto HD Penuh"
-              className="absolute top-2.5 sm:top-3.5 right-2.5 sm:right-3.5 px-2.5 py-1 sm:py-1.5 rounded-full bg-black/70 hover:bg-black/90 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-bold border border-white/30 flex items-center gap-1 transition-all z-10 cursor-pointer shadow-xs active:scale-95"
-            >
-              <ZoomIn className="w-3.5 h-3.5 text-[#A9BCA7]" />
-              <span className="hidden sm:inline">Perbesar HD</span>
-            </button>
+            {/* Top Right Controls: Toggle Garis Ukuran + Zoom HD */}
+            <div className="absolute top-2.5 sm:top-3.5 right-2.5 sm:right-3.5 flex items-center gap-1.5 z-20">
+              {activeItem.dimensions && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowDimensionGuides((prev) => !prev);
+                  }}
+                  aria-label="Tampilkan atau sembunyikan garis ukuran pada foto"
+                  title={showDimensionGuides ? 'Sembunyikan garis ukuran pada foto' : 'Tampilkan garis ukuran pada foto'}
+                  className={`px-2.5 py-1 sm:py-1.5 rounded-full backdrop-blur-md text-[10px] sm:text-[11px] font-bold border flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 ${
+                    showDimensionGuides
+                      ? 'bg-[#2D452B]/85 text-[#EBF2EA] border-[#A9BCA7]/60 hover:bg-[#2D452B]'
+                      : 'bg-black/65 text-stone-300 border-white/25 hover:bg-black/85 hover:text-white'
+                  }`}
+                >
+                  <Ruler className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A9BCA7]" />
+                  <span className="hidden sm:inline">{showDimensionGuides ? 'Garis Ukuran' : 'Ukuran'}</span>
+                </button>
+              )}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (onPhotoZoom) onPhotoZoom(activeItem);
+                }}
+                aria-label="Lihat Foto HD Penuh"
+                className="px-2.5 py-1 sm:py-1.5 rounded-full bg-black/70 hover:bg-black/90 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-bold border border-white/30 flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95"
+              >
+                <ZoomIn className="w-3.5 h-3.5 text-[#A9BCA7]" />
+                <span className="hidden sm:inline">Perbesar HD</span>
+              </button>
+            </div>
 
             {/* Floating Navigation Arrows Inside Viewport (Overlay On Image for Mobile & Desktop) */}
             <button
@@ -311,21 +333,9 @@ export const SynchronizedGalleryCarousel: React.FC<SynchronizedGalleryCarouselPr
               )}
             </div>
 
-            {/* Dimension Specification Card (Ukuran P × T × L) */}
+            {/* Dimension Specification Card (Ukuran P × T × L + Sketsa 3D) */}
             {activeItem.dimensions && (
-              <div className="bg-white border border-[#D5E2D3] rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-2xs">
-                <span className="w-7 h-7 rounded-lg bg-[#EFF6EE] border border-[#CCE0CB] text-[#5C725A] flex items-center justify-center shrink-0">
-                  <Ruler className="w-3.5 h-3.5" />
-                </span>
-                <div className="min-w-0">
-                  <span className="block text-[9.5px] sm:text-[10px] font-mono font-bold text-stone-500 uppercase tracking-wider">
-                    Ukuran Background (P × T × L)
-                  </span>
-                  <span className="block text-xs sm:text-sm font-mono font-extrabold text-[#2D452B] truncate">
-                    {activeItem.dimensions}
-                  </span>
-                </div>
-              </div>
+              <DimensionSpecCard dimensions={activeItem.dimensions} theme="light" />
             )}
 
             {/* Highlights List / Features (Flexible Wrap Pill on Mobile) */}

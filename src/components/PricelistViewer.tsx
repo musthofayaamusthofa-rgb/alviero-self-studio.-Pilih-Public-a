@@ -11,6 +11,7 @@ import {
   HelpCircle, ShieldCheck, AlertCircle, FileText, ChevronDown, ChevronUp, BookOpen, Clock, Video, Ruler
 } from 'lucide-react';
 import { StudioFacilityGallery } from './StudioFacilityGallery';
+import { DimensionPhotoOverlay, DimensionSpecCard } from './BackgroundDimensionVisual';
 
 interface PricelistViewerProps {
   onSelectPackageForBooking: (packageId: string) => void;
@@ -5392,18 +5393,17 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     className="w-full h-full object-contain transition-all duration-300"
                   />
 
-                  {/* Badge Label Paket & Ukuran Background */}
+                  {/* Garis Ukur Arsitektural P × T × L di atas Foto */}
+                  {activeModalPhoto.dimensions && (
+                    <DimensionPhotoOverlay dimensions={activeModalPhoto.dimensions} compact />
+                  )}
+
+                  {/* Badge Label Paket */}
                   <div className="absolute top-2.5 left-2.5 right-12 flex flex-wrap items-center gap-1.5 z-10 pointer-events-none">
                     <div className="bg-black/80 backdrop-blur-xs text-[#A9BCA7] text-[9.5px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-md border border-[#A9BCA7]/50 shadow-xs flex items-center gap-1 uppercase">
                       <span>{activeModalPhoto.icon}</span>
                       <span>{activeModalPhoto.packageName}</span>
                     </div>
-                    {activeModalPhoto.dimensions && (
-                      <div className="bg-black/80 backdrop-blur-xs text-white text-[9.5px] font-mono font-bold tracking-wider px-2.5 py-1 rounded-md border border-white/25 shadow-xs flex items-center gap-1">
-                        <Ruler className="w-3 h-3 text-[#A9BCA7] shrink-0" />
-                        <span>{activeModalPhoto.dimensions}</span>
-                      </div>
-                    )}
                   </div>
 
                   {/* Tombol Geser / Navigasi */}
@@ -5474,21 +5474,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     {activeModalPhoto.description}
                   </p>
 
-                  {/* Ukuran Background (P × T × L) */}
+                  {/* Ukuran Background (P × T × L + Sketsa 3D) */}
                   {activeModalPhoto.dimensions && (
-                    <div className="bg-[#333333] p-3 border border-[#5C725A]/50 flex items-center gap-2.5 text-xs">
-                      <span className="w-7 h-7 rounded-lg bg-[#5C725A]/20 border border-[#A9BCA7]/40 text-[#A9BCA7] flex items-center justify-center shrink-0">
-                        <Ruler className="w-3.5 h-3.5" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-mono font-bold text-stone-400 uppercase tracking-wider">
-                          Ukuran Background (P × T × L)
-                        </div>
-                        <div className="text-sm font-mono font-extrabold text-white">
-                          {activeModalPhoto.dimensions}
-                        </div>
-                      </div>
-                    </div>
+                    <DimensionSpecCard dimensions={activeModalPhoto.dimensions} theme="dark" />
                   )}
 
                   {/* Catatan Konsep Foto */}
