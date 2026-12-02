@@ -3952,12 +3952,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                                 <span className={`font-serif font-bold text-xs truncate ${!isAvailable && !isSelected ? 'text-stone-400 line-through' : 'text-[#3A3A3A]'}`}>
                                   {backdrop.name}
                                 </span>
-                                {formatBackgroundDimension(backdrop) && (
-                                  <span className="inline-flex items-center gap-0.5 text-[8.5px] font-mono font-bold bg-[#EFF6EE] text-[#2D5A34] border border-[#CCE0CB] px-1.5 py-0.2 rounded-full">
-                                    <Ruler className="w-2.5 h-2.5 shrink-0" />
-                                    {formatBackgroundDimension(backdrop)}
-                                  </span>
-                                )}
                                 {(backdrop.id.includes('cream') || backdrop.name.toLowerCase().includes('cream')) && (
                                   <span className="text-[8.5px] font-sans font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.2 rounded-full">
                                     Maks. 5 Orang
