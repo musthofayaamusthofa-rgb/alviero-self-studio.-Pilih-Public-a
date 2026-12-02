@@ -111,30 +111,30 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
       <div
         className={`absolute ${
           compact
-            ? 'top-12 bottom-9 left-10 right-10 sm:top-13 sm:bottom-10 sm:left-12 sm:right-12'
-            : 'top-12 bottom-10 left-11 right-11 sm:top-14 sm:bottom-11 sm:left-14 sm:right-14'
+            ? 'top-12 bottom-9 left-11 right-11 sm:top-13 sm:bottom-10 sm:left-14 sm:right-14'
+            : 'top-12 bottom-10 left-12 right-12 sm:top-14 sm:bottom-11 sm:left-16 sm:right-16'
         }`}
       >
         {/* Subtle Corner Blueprint Crosshairs */}
-        <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[#A9BCA7]/70" />
-        <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[#A9BCA7]/70" />
-        <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-[#A9BCA7]/70" />
-        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-[#A9BCA7]/70" />
+        <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-[#A9BCA7]/80" />
+        <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-[#A9BCA7]/80" />
+        <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-[#A9BCA7]/80" />
+        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-[#A9BCA7]/80" />
 
-        {/* 1. GARIS VERTIKAL TINGGI (T) — Sisi Kiri (Label diletakkan di 1/3 atas agar bebas dari tombol panah tengah) */}
+        {/* 1. GARIS VERTIKAL TINGGI (T) — Samping Sebelah Kiri (Presisi di tepi frame, label di 1/3 atas bebas dari panah <) */}
         {parsed.t && (
-          <div className="absolute left-0 top-1 bottom-1 flex flex-col items-center">
+          <div className="absolute left-0 top-1 bottom-1 -translate-x-1/2 flex flex-col items-center">
             {/* Top Tick + Arrow */}
             <div className="flex flex-col items-center">
               <span className="w-2.5 h-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
               <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-b-[5px] border-l-transparent border-r-transparent border-b-[#6E856C] -mt-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
             </div>
 
-            {/* Upper Vertical Hairline (lebih pendek agar label di bagian atas, tidak menabrak panah <) */}
+            {/* Upper Vertical Hairline */}
             <div className="w-[1.5px] flex-[0.35] bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
 
             {/* Floating Label T */}
-            <div className="my-1 -ml-0.5 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-[#A9BCA7]/80 shadow-lg flex items-center gap-1 whitespace-nowrap">
+            <div className="my-1 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-[#A9BCA7]/80 shadow-lg flex items-center gap-1 whitespace-nowrap">
               <span className="text-[8.5px] sm:text-[9.5px] font-mono font-black text-[#A9BCA7]">T</span>
               <span className="text-[9px] sm:text-[10.5px] font-mono font-bold text-white">
                 {parsed.t} {parsed.unit}
@@ -154,7 +154,7 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
 
         {/* 2. GARIS HORIZONTAL PANJANG (P) — Sisi Bawah */}
         {parsed.p && (
-          <div className="absolute bottom-0 left-2 right-2 flex items-center justify-between">
+          <div className="absolute bottom-0 left-1 right-1 translate-y-1/2 flex items-center justify-between">
             {/* Left Tick + Arrow */}
             <div className="flex items-center">
               <span className="h-2.5 w-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
@@ -183,52 +183,33 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
           </div>
         )}
 
-        {/* 3. GARIS PERSPEKTIF LEBAR / KEDALAMAN RUANG (L) — Sudut Kanan Atas (Seimbang dengan T di Kiri, Arah Perspektif ↙ Tegas & Kontras Tinggi) */}
+        {/* 3. GARIS LEBAR / KEDALAMAN RUANG (L) — Samping Sebelah Kanan (Presisi & Simetris sejajar dengan T di Kiri) */}
         {parsed.l && (
-          <div className="absolute top-1.5 right-1 sm:top-2 sm:right-1.5 flex items-center justify-center w-24 h-12 sm:w-32 sm:h-16">
-            <svg
-              viewBox="0 0 112 56"
-              className="w-full h-full overflow-visible"
-              fill="none"
-            >
-              {/* Outer dark shadow stroke agar garis 100% tajam di atas background putih/terang maupun gelap */}
-              <line
-                x1="100"
-                y1="7"
-                x2="14"
-                y2="49"
-                stroke="rgba(0,0,0,0.55)"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              {/* Crisp bright white core line */}
-              <line
-                x1="100"
-                y1="7"
-                x2="14"
-                y2="49"
-                stroke="#FFFFFF"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-              {/* End-cap tick top-right */}
-              <line x1="99" y1="2" x2="106" y2="11" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
-              <line x1="99" y1="2" x2="106" y2="11" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
-              {/* End-cap tick bottom-left */}
-              <line x1="8" y1="45" x2="15" y2="54" stroke="rgba(0,0,0,0.55)" strokeWidth="3.5" strokeLinecap="round" />
-              <line x1="8" y1="45" x2="15" y2="54" stroke="#A9BCA7" strokeWidth="1.8" strokeLinecap="round" />
-              {/* Top-right arrowhead pointing outward */}
-              <polygon points="103,6 92,7 96,14" fill="#A9BCA7" stroke="rgba(0,0,0,0.55)" strokeWidth="0.9" />
-              {/* Bottom-left arrowhead pointing inward */}
-              <polygon points="11,50 22,49 18,42" fill="#A9BCA7" stroke="rgba(0,0,0,0.55)" strokeWidth="0.9" />
-            </svg>
+          <div className="absolute right-0 top-1 bottom-1 translate-x-1/2 flex flex-col items-center">
+            {/* Top Tick + Arrow */}
+            <div className="flex flex-col items-center">
+              <span className="w-2.5 h-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
+              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-b-[5px] border-l-transparent border-r-transparent border-b-[#6E856C] -mt-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+            </div>
 
-            {/* Floating Label L tepat di tengah garis perspektif */}
-            <div className="absolute px-2.5 py-0.5 rounded-full bg-black/85 backdrop-blur-md border border-[#A9BCA7]/85 shadow-lg flex items-center gap-1 whitespace-nowrap">
+            {/* Upper Vertical Hairline */}
+            <div className="w-[1.5px] flex-[0.35] bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
+
+            {/* Floating Label L */}
+            <div className="my-1 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-[#A9BCA7]/80 shadow-lg flex items-center gap-1 whitespace-nowrap">
               <span className="text-[8.5px] sm:text-[9.5px] font-mono font-black text-[#A9BCA7]">L</span>
               <span className="text-[9px] sm:text-[10.5px] font-mono font-bold text-white">
                 {parsed.l} {parsed.unit}
               </span>
+            </div>
+
+            {/* Lower Vertical Hairline */}
+            <div className="w-[1.5px] flex-1 bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
+
+            {/* Bottom Arrow + Tick */}
+            <div className="flex flex-col items-center">
+              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-t-[5px] border-l-transparent border-r-transparent border-t-[#6E856C] -mb-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+              <span className="w-2.5 h-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
             </div>
           </div>
         )}
