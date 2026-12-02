@@ -1808,7 +1808,7 @@ export const PromoDetailModal: React.FC<{
   const whatsappUrl = `https://wa.me/${whatsappPhone}?text=Halo%20Admin%20Alviero%20Studio,%20saya%20tertarik%20dengan%20promo:%20${encodeURIComponent(promo.title)}%20(Kode%20Promo:%20${promo.code}).%20Bagaimana%20cara%20klaimnya?`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[72] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
       <div className="bg-[#FDFBF7] max-w-lg w-full rounded-2xl sm:rounded-3xl border border-[#E8DDD6] shadow-2xl overflow-hidden flex flex-col my-auto relative max-h-[92vh] text-left animate-in zoom-in-95 duration-200">
 
         {/* Minimalist Top Modal Header */}
@@ -3736,7 +3736,7 @@ export const BranchSelectorModal: React.FC<BranchSelectorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-fade-in">
+    <div className="fixed inset-0 z-[72] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-fade-in">
       <div className="bg-[#FDFBF7] max-w-xl w-full rounded-2xl sm:rounded-3xl border border-[#E8DDD6] shadow-2xl overflow-hidden flex flex-col my-auto relative">
 
         {/* Minimalist Modal Header */}

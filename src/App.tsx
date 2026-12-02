@@ -9,14 +9,44 @@ import { useAutoHideScrollbar } from './hooks/useAutoHideScrollbar';
 import { useMobileBackButton } from './hooks/useMobileBackButton';
 import { useStudioConfig, getActivePhotoStripConfig, getActiveDisclaimer } from './utils/studioConfigManager';
 
-// Code-splitting (React.lazy) untuk komponen & modal berat agar muat awal di mobile jauh lebih cepat
-const PricelistViewer = lazy(() => import('./components/PricelistViewer').then(m => ({ default: m.PricelistViewer })));
-const PhotoStripCustomizer = lazy(() => import('./components/PhotoStripCustomizer').then(m => ({ default: m.PhotoStripCustomizer })));
-const StudioInfoAndRules = lazy(() => import('./components/StudioInfoAndRules').then(m => ({ default: m.StudioInfoAndRules })));
-const BookingCalculator = lazy(() => import('./components/BookingCalculator').then(m => ({ default: m.BookingCalculator })));
-const DisclaimerModal = lazy(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })));
-const MUAPricelistModal = lazy(() => import('./components/MUAPricelistModal').then(m => ({ default: m.MUAPricelistModal })));
-const ExtraCheckoutModal = lazy(() => import('./components/ExtraCheckoutModal').then(m => ({ default: m.ExtraCheckoutModal })));
+// Helper React.lazy dengan proteksi auto-retry jika chunk lama 404 setelah redeploy Vercel
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+  chunkKey: string
+) {
+  return lazy(async () => {
+    try {
+      const mod = await factory();
+      try {
+        sessionStorage.removeItem(`alviero_chunk_retry_${chunkKey}`);
+      } catch {}
+      return mod;
+    } catch (err) {
+      let alreadyRetried = false;
+      try {
+        alreadyRetried = sessionStorage.getItem(`alviero_chunk_retry_${chunkKey}`) === '1';
+        if (!alreadyRetried) {
+          sessionStorage.setItem(`alviero_chunk_retry_${chunkKey}`, '1');
+        }
+      } catch {}
+      if (!alreadyRetried && typeof window !== 'undefined') {
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+      throw err;
+    }
+  });
+}
+
+// Code-splitting (React.lazy + auto-retry) untuk komponen & modal berat agar muat awal di mobile jauh lebih cepat
+const loadBookingCalculator = () => import('./components/BookingCalculator').then(m => ({ default: m.BookingCalculator }));
+const PricelistViewer = lazyWithRetry(() => import('./components/PricelistViewer').then(m => ({ default: m.PricelistViewer })), 'pricelist');
+const PhotoStripCustomizer = lazyWithRetry(() => import('./components/PhotoStripCustomizer').then(m => ({ default: m.PhotoStripCustomizer })), 'strip');
+const StudioInfoAndRules = lazyWithRetry(() => import('./components/StudioInfoAndRules').then(m => ({ default: m.StudioInfoAndRules })), 'rules');
+const BookingCalculator = lazyWithRetry(loadBookingCalculator, 'booking');
+const DisclaimerModal = lazyWithRetry(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })), 'disclaimer');
+const MUAPricelistModal = lazyWithRetry(() => import('./components/MUAPricelistModal').then(m => ({ default: m.MUAPricelistModal })), 'mua');
+const ExtraCheckoutModal = lazyWithRetry(() => import('./components/ExtraCheckoutModal').then(m => ({ default: m.ExtraCheckoutModal })), 'extra');
 
 // Nomor WhatsApp Admin Studio 1 dalam format internasional tanpa tanda plus.
 const ADMIN_STUDIO_1_WA = '6287777538164';
@@ -293,9 +323,17 @@ export default function App() {
     setIsDisclaimerModalOpen(true);
   };
 
+  // Preload chunk BookingCalculator secara diam-diam saat user membaca Disclaimer agar klik "Paham" terbuka instan (0ms)
+  useEffect(() => {
+    if (isDisclaimerModalOpen) {
+      loadBookingCalculator().catch(() => {});
+    }
+  }, [isDisclaimerModalOpen]);
+
   const handleConfirmDisclaimer = () => {
+    const targetPackageId = pendingBookingPackageId;
     setIsDisclaimerModalOpen(false);
-    setPreselectedPackageId(pendingBookingPackageId);
+    setPreselectedPackageId(targetPackageId);
     setIsBookingOpen(true);
   };
 
@@ -423,36 +461,60 @@ export default function App() {
         onOpenExtraCheckout={() => setIsExtraCheckoutOpen(true)}
       />
 
-      {/* Lazy-Loaded Modals */}
-      <Suspense fallback={null}>
-      {/* Disclaimer Agreement Modal (Wajib membaca sampai bawah & klik Paham sebelum masuk ke Foto 1 / BookingCalculator) */}
+      {/* Lazy-Loaded Modals (masing-masing punya Suspense terisolasi & overlay loading agar transisi selalu mulus) */}
+      {/* Disclaimer Agreement Modal */}
       {isDisclaimerModalOpen && (
-      <DisclaimerModal
-        isOpen={isDisclaimerModalOpen}
-        onClose={handleCloseDisclaimer}
-        onConfirm={handleConfirmDisclaimer}
-        selectedPackageName={pendingBookingPackageName}
-        selectedBranch={selectedBranch}
-        disclaimerData={activeDisclaimer}
-      />
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl px-6 py-4 border border-[#E8DDD6] shadow-xl flex items-center gap-3">
+                <div className="w-5 h-5 rounded-full border-2 border-[#A9BCA7] border-t-[#3A3A3A] animate-spin" />
+                <span className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">Membuka Ketentuan...</span>
+              </div>
+            </div>
+          }
+        >
+          <DisclaimerModal
+            isOpen={isDisclaimerModalOpen}
+            onClose={handleCloseDisclaimer}
+            onConfirm={handleConfirmDisclaimer}
+            selectedPackageName={pendingBookingPackageName}
+            selectedBranch={selectedBranch}
+            disclaimerData={activeDisclaimer}
+          />
+        </Suspense>
       )}
 
       {/* Booking Modal */}
       {isBookingOpen && (
-      <BookingCalculator
-        isOpen={isBookingOpen}
-        onClose={() => {
-          setIsBookingOpen(false);
-          setInitialPromoCode(undefined);
-        }}
-        selectedBranch={selectedBranch}
-        onSelectBranch={handleSelectBranch}
-        onOpenBranchModal={() => setIsBranchModalOpen(true)}
-        preselectedPackageId={preselectedPackageId}
-        preselectedBackdropId={preselectedBackdropId}
-        preselectedFrameId={preselectedFrameId}
-        initialPromoCode={initialPromoCode}
-      />
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl px-6 py-5 border border-[#E8DDD6] shadow-2xl flex items-center gap-3.5">
+                <div className="w-6 h-6 rounded-full border-2 border-[#A9BCA7] border-t-[#3A3A3A] animate-spin shrink-0" />
+                <div>
+                  <div className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">Membuka Form Reservasi...</div>
+                  <div className="text-[11px] font-sans text-stone-500">Menyiapkan jadwal &amp; kalkulator booking</div>
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <BookingCalculator
+            isOpen={isBookingOpen}
+            onClose={() => {
+              setIsBookingOpen(false);
+              setInitialPromoCode(undefined);
+            }}
+            selectedBranch={selectedBranch}
+            onSelectBranch={handleSelectBranch}
+            onOpenBranchModal={() => setIsBranchModalOpen(true)}
+            preselectedPackageId={preselectedPackageId}
+            preselectedBackdropId={preselectedBackdropId}
+            preselectedFrameId={preselectedFrameId}
+            initialPromoCode={initialPromoCode}
+          />
+        </Suspense>
       )}
 
       {/* Branch Selector Modal (Popup inside Booking Calculator or Header) */}
@@ -468,30 +530,33 @@ export default function App() {
       />
 
       {isBeautyModalOpen && (
-      <MUAPricelistModal
-        isOpen={isBeautyModalOpen}
-        onClose={() => setIsBeautyModalOpen(false)}
-        cartItems={extraCart}
-        onAddExtraItem={handleAddExtraItem}
-        onRemoveExtraItem={handleRemoveExtraItem}
-        onUpdateQty={handleUpdateExtraQty}
-        onOpenExtraCheckout={() => setIsExtraCheckoutOpen(true)}
-      />
+        <Suspense fallback={null}>
+          <MUAPricelistModal
+            isOpen={isBeautyModalOpen}
+            onClose={() => setIsBeautyModalOpen(false)}
+            cartItems={extraCart}
+            onAddExtraItem={handleAddExtraItem}
+            onRemoveExtraItem={handleRemoveExtraItem}
+            onUpdateQty={handleUpdateExtraQty}
+            onOpenExtraCheckout={() => setIsExtraCheckoutOpen(true)}
+          />
+        </Suspense>
       )}
 
       {isExtraCheckoutOpen && (
-      <ExtraCheckoutModal
-        isOpen={isExtraCheckoutOpen}
-        items={extraCart}
-        onClose={() => setIsExtraCheckoutOpen(false)}
-        onUpdateQty={handleUpdateExtraQty}
-        onRemoveItem={handleRemoveExtraItem}
-        selectedMuaStudio={selectedMuaStudio}
-        onSelectStudio={(studio) => setSelectedMuaStudio(studio)}
-        onSubmit={handleExtraCheckoutSubmit}
-      />
+        <Suspense fallback={null}>
+          <ExtraCheckoutModal
+            isOpen={isExtraCheckoutOpen}
+            items={extraCart}
+            onClose={() => setIsExtraCheckoutOpen(false)}
+            onUpdateQty={handleUpdateExtraQty}
+            onRemoveItem={handleRemoveExtraItem}
+            selectedMuaStudio={selectedMuaStudio}
+            onSelectStudio={(studio) => setSelectedMuaStudio(studio)}
+            onSubmit={handleExtraCheckoutSubmit}
+          />
+        </Suspense>
       )}
-      </Suspense>
 
       {extraCart.length > 0 && (
         <button
