@@ -1,19 +1,22 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { PricelistViewer } from './components/PricelistViewer';
-import { PhotoStripCustomizer } from './components/PhotoStripCustomizer';
-import { StudioInfoAndRules } from './components/StudioInfoAndRules';
-import { BookingCalculator } from './components/BookingCalculator';
-import { DisclaimerModal } from './components/DisclaimerModal';
 import { BranchSelectorModal, BranchSelectorLanding } from './components/BranchSelectorModal';
-import { MUAPricelistModal } from './components/MUAPricelistModal';
-import { ExtraCheckoutModal, type ExtraCartItem } from './components/ExtraCheckoutModal';
+import type { ExtraCartItem } from './components/ExtraCheckoutModal';
 import { StudioBranch } from './types';
 import { PACKAGES } from './data/pricelistData';
 import { useAutoHideScrollbar } from './hooks/useAutoHideScrollbar';
 import { useMobileBackButton } from './hooks/useMobileBackButton';
 import { useStudioConfig, getActivePhotoStripConfig, getActiveDisclaimer } from './utils/studioConfigManager';
+
+// Code-splitting (React.lazy) untuk komponen & modal berat agar muat awal di mobile jauh lebih cepat
+const PricelistViewer = lazy(() => import('./components/PricelistViewer').then(m => ({ default: m.PricelistViewer })));
+const PhotoStripCustomizer = lazy(() => import('./components/PhotoStripCustomizer').then(m => ({ default: m.PhotoStripCustomizer })));
+const StudioInfoAndRules = lazy(() => import('./components/StudioInfoAndRules').then(m => ({ default: m.StudioInfoAndRules })));
+const BookingCalculator = lazy(() => import('./components/BookingCalculator').then(m => ({ default: m.BookingCalculator })));
+const DisclaimerModal = lazy(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })));
+const MUAPricelistModal = lazy(() => import('./components/MUAPricelistModal').then(m => ({ default: m.MUAPricelistModal })));
+const ExtraCheckoutModal = lazy(() => import('./components/ExtraCheckoutModal').then(m => ({ default: m.ExtraCheckoutModal })));
 
 // Nomor WhatsApp Admin Studio 1 dalam format internasional tanpa tanda plus.
 const ADMIN_STUDIO_1_WA = '6287777538164';
@@ -21,17 +24,6 @@ const ADMIN_STUDIO_2_WA = '6285168879214';
 
 export default function App() {
   const studioConfig = useStudioConfig();
-  // Shortcut keyboard untuk membuka Dashboard Admin secara instan: Ctrl + Shift + A
-  useEffect(() => {
-    const handleAdminShortcut = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        window.open('/adminsalto', '_blank');
-      }
-    };
-    window.addEventListener('keydown', handleAdminShortcut);
-    return () => window.removeEventListener('keydown', handleAdminShortcut);
-  }, []);
 
   useAutoHideScrollbar();
 
@@ -356,6 +348,16 @@ export default function App() {
 
       {/* Main View Area */}
       <main className="flex-1 pb-2 sm:pb-8">
+        <Suspense
+          fallback={
+            <div className="min-h-[55vh] flex items-center justify-center p-8">
+              <div className="flex flex-col items-center gap-3 text-center">
+                <div className="w-8 h-8 rounded-full border-2 border-[#A9BCA7] border-t-[#3A3A3A] animate-spin" />
+                <span className="text-xs font-serif tracking-wider text-stone-500 uppercase">Memuat Alviero Studio...</span>
+              </div>
+            </div>
+          }
+        >
         {(activeTab === 'katalog' || activeTab === 'pricelist-sheets') && (
           !hasEnteredBranch ? (
             /* Gambar 1: Halaman Utama Pilih Lokasi Studio & Layanan Khusus */
@@ -407,6 +409,7 @@ export default function App() {
             onNavigateToFacilities={handleNavigateToFacilities}
           />
         )}
+        </Suspense>
       </main>
 
       {/* Floating Bottom Navigation Bar for Mobile */}
@@ -420,7 +423,10 @@ export default function App() {
         onOpenExtraCheckout={() => setIsExtraCheckoutOpen(true)}
       />
 
+      {/* Lazy-Loaded Modals */}
+      <Suspense fallback={null}>
       {/* Disclaimer Agreement Modal (Wajib membaca sampai bawah & klik Paham sebelum masuk ke Foto 1 / BookingCalculator) */}
+      {isDisclaimerModalOpen && (
       <DisclaimerModal
         isOpen={isDisclaimerModalOpen}
         onClose={handleCloseDisclaimer}
@@ -429,8 +435,10 @@ export default function App() {
         selectedBranch={selectedBranch}
         disclaimerData={activeDisclaimer}
       />
+      )}
 
       {/* Booking Modal */}
+      {isBookingOpen && (
       <BookingCalculator
         isOpen={isBookingOpen}
         onClose={() => {
@@ -445,6 +453,7 @@ export default function App() {
         preselectedFrameId={preselectedFrameId}
         initialPromoCode={initialPromoCode}
       />
+      )}
 
       {/* Branch Selector Modal (Popup inside Booking Calculator or Header) */}
       <BranchSelectorModal
@@ -458,6 +467,7 @@ export default function App() {
         canDismiss={true}
       />
 
+      {isBeautyModalOpen && (
       <MUAPricelistModal
         isOpen={isBeautyModalOpen}
         onClose={() => setIsBeautyModalOpen(false)}
@@ -467,7 +477,9 @@ export default function App() {
         onUpdateQty={handleUpdateExtraQty}
         onOpenExtraCheckout={() => setIsExtraCheckoutOpen(true)}
       />
+      )}
 
+      {isExtraCheckoutOpen && (
       <ExtraCheckoutModal
         isOpen={isExtraCheckoutOpen}
         items={extraCart}
@@ -478,6 +490,8 @@ export default function App() {
         onSelectStudio={(studio) => setSelectedMuaStudio(studio)}
         onSubmit={handleExtraCheckoutSubmit}
       />
+      )}
+      </Suspense>
 
       {extraCart.length > 0 && (
         <button

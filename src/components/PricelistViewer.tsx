@@ -1243,7 +1243,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
         print: 'Softfile Only (Cetak opsional)',
         fileDelivery: 'All File via Google Drive',
         note: '*Waktu lebih puas untuk berekspresi bersama bestie / pasangan',
-        imageUrl: '/images/packages/spesial_super_narsis_1791787920000.jpg'
+        imageUrl: '/images/packages/spesial_super_narsis_1791787926134.jpg'
       },
       {
         id: 'self-normal-narsis',

@@ -69,7 +69,7 @@ export const AlvieroHistoryModal: React.FC<AlvieroHistoryModalProps> = ({
       id: 'milestone-1',
       icon: 'pin',
       title: 'Lahirnya Alviero Studio 1 — Junrejo',
-      badge: 'Cabang Pertama (Pusat)',
+      badge: 'Studio Pertama (Pusat)',
       badgeStyle: 'green',
       description: 'Dibuka di kawasan sejuk Junrejo. Hadir dengan fasilitas ikonik Limbo Putih Seamless (Infinity Curve) tanpa batas sudut lantai, pencahayaan softbox besar berdifuser ganda, dan ruangan berdaya tampung luas yang menjadi favorit wisudawan serta keluarga besar di Malang Raya.'
     },
@@ -77,9 +77,9 @@ export const AlvieroHistoryModal: React.FC<AlvieroHistoryModalProps> = ({
       id: 'milestone-2',
       icon: 'sparkles',
       title: 'Ekspansi Alviero Studio 2 — Dinoyo (Gajayana)',
-      badge: 'Cabang Kedua (Pusat Kota)',
+      badge: 'Studio Kedua (Pusat Kota)',
       badgeStyle: 'dark',
-      description: 'Merespons antusiasme ribuan mahasiswa dan keluarga muda di pusat Kota Malang, Alviero Studio membuka cabang kedua di Ruko Gajayana Dinoyo. Menghadirkan teknologi modern Self Studio Nirkabel mandiri tanpa rasa canggung, spotlight pencahayaan warna warni (RGB), serta dekorasi tematik cream yang homey dan berkarakter.'
+      description: 'Merespons antusiasme ribuan mahasiswa dan keluarga muda di pusat Kota Malang, Alviero Studio membuka studio kedua di Ruko Gajayana Dinoyo. Menghadirkan teknologi modern Self Studio Nirkabel mandiri tanpa rasa canggung, spotlight pencahayaan warna warni (RGB), serta dekorasi tematik cream yang homey dan berkarakter.'
     },
     {
       id: 'milestone-3',

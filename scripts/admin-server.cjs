@@ -439,10 +439,21 @@ app.post('/api/config', async (req, res) => {
     syncAddOnsToLabAndFrame(newConfig);
     syncLabAndFrameToAddOns(newConfig);
 
-    // Create timestamped backup
+    // Create timestamped backup & auto-prune (simpan maksimal 15 backup terbaru)
     const backupName = `config-backup-${Date.now()}.json`;
     if (fs.existsSync(CONFIG_PATH)) {
       fs.copyFileSync(CONFIG_PATH, path.join(BACKUP_DIR, backupName));
+      try {
+        const allBackups = fs.readdirSync(BACKUP_DIR)
+          .filter(f => f.startsWith('config-backup-') && f.endsWith('.json'))
+          .sort();
+        if (allBackups.length > 15) {
+          const toDelete = allBackups.slice(0, allBackups.length - 15);
+          toDelete.forEach(f => {
+            try { fs.unlinkSync(path.join(BACKUP_DIR, f)); } catch {}
+          });
+        }
+      } catch {}
     }
 
     // Write new config to both local data paths

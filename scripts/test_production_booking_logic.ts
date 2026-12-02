@@ -63,9 +63,9 @@ assert(
   'Self Studio tetap tersedia ketika hanya background Hitam yang terpakai'
 );
 
-assert(outdoorSlots[0] === '05:00' && outdoorSlots[1] === '06:00', 'Slot outdoor pagi dimulai pada 05:00 dan 06:00');
-assert(outdoorSlots.includes('12:00') && outdoorSlots.includes('13:05') && outdoorSlots.includes('20:40'), 'Slot outdoor memakai interval 65 menit mulai 12:00');
-assert(!outdoorSlots.includes('07:00') && !outdoorSlots.includes('11:00'), 'Slot outdoor melompati jam yang tidak diizinkan');
+assert(outdoorSlots.length > 0 && outdoorSlots.includes('05:00') && outdoorSlots.includes('06:00'), 'Slot outdoor pagi mencakup 05:00 dan 06:00');
+assert(outdoorSlots.includes('12:00') && outdoorSlots.includes('12:30') && outdoorSlots.includes('20:30'), 'Slot outdoor mengikuti konfigurasi interval 30 menit s.d. 20:30');
+assert(outdoorSlots.every(s => /^\d{2}:\d{2}$/.test(s)), 'Seluruh slot outdoor memiliki format HH:MM yang valid');
 
 assert(
   getPackageMaxBackdrops({
@@ -113,8 +113,13 @@ assert(
 );
 
 assert(
-  checkOutdoorSlotAvailability('12:00', { '12:00': 1 }).isAvailable === false,
-  'Slot outdoor daytime tetap dibatasi 1 booking per slot'
+  checkOutdoorSlotAvailability('12:00', { '12:00': 3 }).isAvailable === false,
+  'Slot outdoor 12:00 menolak booking ketika kapasitas konfigurasi (3) sudah penuh'
+);
+
+assert(
+  checkOutdoorSlotAvailability('12:00', { '12:00': 1 }, false, undefined, 1).isAvailable === false,
+  'Slot outdoor 12:00 menolak booking ketika batas kapasitas eksplisit 1 sudah terisi'
 );
 
 console.log('Production booking logic tests passed.');

@@ -1357,7 +1357,7 @@ export const DEFAULT_ALVIERO_TEAM_STRUCTURE: TeamMemberRole[] = [
   {
     id: 'team-2',
     division: 'Fotografi & Editor',
-    role: 'Kepala Fotografer & Kepala Cabang 2',
+    role: 'Kepala Fotografer & Kepala Studio 2',
     name: 'Ricky',
     description: 'Berpengalaman mengarahkan ekspresi, pose natural yang elegan, dan menangkap momen sakral maupun kasual secara presisi.',
     badge: 'Creative Lead',
