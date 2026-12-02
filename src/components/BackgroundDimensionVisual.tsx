@@ -121,20 +121,20 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
         <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-[#A9BCA7]/70" />
         <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-[#A9BCA7]/70" />
 
-        {/* 1. GARIS VERTIKAL TINGGI (T) — Sisi Kiri */}
+        {/* 1. GARIS VERTIKAL TINGGI (T) — Sisi Kiri (Label diletakkan di 1/3 atas agar bebas dari tombol panah tengah) */}
         {parsed.t && (
-          <div className="absolute left-0 top-1 bottom-1 flex flex-col items-center justify-between">
+          <div className="absolute left-0 top-1 bottom-1 flex flex-col items-center">
             {/* Top Tick + Arrow */}
             <div className="flex flex-col items-center">
-              <span className="w-2.5 h-[1.5px] bg-[#A9BCA7] shadow-[0_0_6px_rgba(0,0,0,0.9)]" />
-              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-b-[5px] border-l-transparent border-r-transparent border-b-[#A9BCA7] -mt-[1px]" />
+              <span className="w-2.5 h-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
+              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-b-[5px] border-l-transparent border-r-transparent border-b-[#6E856C] -mt-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
             </div>
 
-            {/* Upper Vertical Hairline */}
-            <div className="w-[1.5px] flex-1 bg-gradient-to-b from-[#A9BCA7]/90 via-white/75 to-[#A9BCA7]/90 shadow-[0_0_4px_rgba(0,0,0,0.85)]" />
+            {/* Upper Vertical Hairline (lebih pendek agar label di bagian atas, tidak menabrak panah <) */}
+            <div className="w-[1.5px] flex-[0.35] bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
 
             {/* Floating Label T */}
-            <div className="my-1 -ml-0.5 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-[#A9BCA7]/75 shadow-lg flex items-center gap-1 whitespace-nowrap">
+            <div className="my-1 -ml-0.5 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-[#A9BCA7]/80 shadow-lg flex items-center gap-1 whitespace-nowrap">
               <span className="text-[8.5px] sm:text-[9.5px] font-mono font-black text-[#A9BCA7]">T</span>
               <span className="text-[9px] sm:text-[10.5px] font-mono font-bold text-white">
                 {parsed.t} {parsed.unit}
@@ -142,12 +142,12 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
             </div>
 
             {/* Lower Vertical Hairline */}
-            <div className="w-[1.5px] flex-1 bg-gradient-to-b from-[#A9BCA7]/90 via-white/75 to-[#A9BCA7]/90 shadow-[0_0_4px_rgba(0,0,0,0.85)]" />
+            <div className="w-[1.5px] flex-1 bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
 
             {/* Bottom Arrow + Tick */}
             <div className="flex flex-col items-center">
-              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-t-[5px] border-l-transparent border-r-transparent border-t-[#A9BCA7] -mb-[1px]" />
-              <span className="w-2.5 h-[1.5px] bg-[#A9BCA7] shadow-[0_0_6px_rgba(0,0,0,0.9)]" />
+              <span className="w-0 h-0 border-l-[3.5px] border-r-[3.5px] border-t-[5px] border-l-transparent border-r-transparent border-t-[#6E856C] -mb-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+              <span className="w-2.5 h-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
             </div>
           </div>
         )}
@@ -157,15 +157,15 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
           <div className="absolute bottom-0 left-2 right-2 flex items-center justify-between">
             {/* Left Tick + Arrow */}
             <div className="flex items-center">
-              <span className="h-2.5 w-[1.5px] bg-[#A9BCA7] shadow-[0_0_6px_rgba(0,0,0,0.9)]" />
-              <span className="w-0 h-0 border-t-[3.5px] border-b-[3.5px] border-r-[5px] border-t-transparent border-b-transparent border-r-[#A9BCA7] -ml-[1px]" />
+              <span className="h-2.5 w-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
+              <span className="w-0 h-0 border-t-[3.5px] border-b-[3.5px] border-r-[5px] border-t-transparent border-b-transparent border-r-[#6E856C] -ml-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
             </div>
 
             {/* Left Horizontal Hairline */}
-            <div className="h-[1.5px] flex-1 bg-gradient-to-r from-[#A9BCA7]/90 via-white/75 to-[#A9BCA7]/90 shadow-[0_0_4px_rgba(0,0,0,0.85)]" />
+            <div className="h-[1.5px] flex-1 bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
 
             {/* Floating Label P */}
-            <div className="mx-1.5 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-md border border-[#A9BCA7]/75 shadow-lg flex items-center gap-1 whitespace-nowrap">
+            <div className="mx-1.5 px-2.5 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-[#A9BCA7]/80 shadow-lg flex items-center gap-1 whitespace-nowrap">
               <span className="text-[8.5px] sm:text-[9.5px] font-mono font-black text-[#A9BCA7]">P</span>
               <span className="text-[9px] sm:text-[10.5px] font-mono font-bold text-white">
                 {parsed.p} {parsed.unit}
@@ -173,12 +173,12 @@ export const DimensionPhotoOverlay: React.FC<DimensionPhotoOverlayProps> = ({
             </div>
 
             {/* Right Horizontal Hairline */}
-            <div className="h-[1.5px] flex-1 bg-gradient-to-r from-[#A9BCA7]/90 via-white/75 to-[#A9BCA7]/90 shadow-[0_0_4px_rgba(0,0,0,0.85)]" />
+            <div className="h-[1.5px] flex-1 bg-white/95 shadow-[0_0_4px_rgba(0,0,0,0.85)] ring-[0.5px] ring-black/25" />
 
             {/* Right Arrow + Tick */}
             <div className="flex items-center">
-              <span className="w-0 h-0 border-t-[3.5px] border-b-[3.5px] border-l-[5px] border-t-transparent border-b-transparent border-l-[#A9BCA7] -mr-[1px]" />
-              <span className="h-2.5 w-[1.5px] bg-[#A9BCA7] shadow-[0_0_6px_rgba(0,0,0,0.9)]" />
+              <span className="w-0 h-0 border-t-[3.5px] border-b-[3.5px] border-l-[5px] border-t-transparent border-b-transparent border-l-[#6E856C] -mr-[1px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]" />
+              <span className="h-2.5 w-[1.5px] bg-[#6E856C] ring-1 ring-white/70 shadow-sm" />
             </div>
           </div>
         )}

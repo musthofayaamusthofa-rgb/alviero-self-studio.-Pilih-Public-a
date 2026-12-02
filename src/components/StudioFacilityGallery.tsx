@@ -182,9 +182,8 @@ export const SynchronizedGalleryCarousel: React.FC<SynchronizedGalleryCarouselPr
               loading="lazy"
             />
 
-            {/* Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 transition-opacity" />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent opacity-60" />
+            {/* Subtle Bottom Edge Scrim Only (Foto tetap 100% cerah & jernih) */}
+            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent pointer-events-none" />
 
             {/* Architectural Dimension Measurement Lines Overlay on Photo */}
             {activeItem.dimensions && (

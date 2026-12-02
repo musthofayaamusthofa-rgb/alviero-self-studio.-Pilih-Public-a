@@ -4090,8 +4090,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                           />
                         )}
 
-                        {/* Top Gradient & Quick Controls */}
-                        <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/65 via-black/25 to-transparent flex items-start justify-between gap-2 pointer-events-auto z-20">
+                        {/* Top Quick Controls (Tanpa lapisan gelap menutupi foto) */}
+                        <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/25 to-transparent flex items-start justify-between gap-2 pointer-events-auto z-20">
                           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[10px] font-sans font-semibold tracking-wide border border-white/20">
                               <span

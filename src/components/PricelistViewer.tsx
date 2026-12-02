@@ -237,8 +237,8 @@ const StudioFacilitySpotlightBanner: React.FC<StudioFacilitySpotlightBannerProps
           }}
         />
 
-        {/* Ambient Dark Gradient Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />
+        {/* Subtle Bottom Gradient Scrim (Foto tetap terang & jernih) */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none" />
 
         {/* Top Badges (Section Tag & Slide Counter) */}
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
