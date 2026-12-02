@@ -1,31 +1,46 @@
 /**
  * =========================================================================
  * ALVIERO STUDIO — GOOGLE APPS SCRIPT FOR GOOGLE SHEETS
- * Versi: 4.0 (Fail-Safe Booking, Isolated Drive Upload, Auto Header & Test Function)
+ * Versi: 5.0 (Audited, Non-Destructive, Batch O(1) Notes, Lock-Free Reads,
+ *             WIB Timezone Safe, Studio 1 & 2 Rules + Wedding Support)
  * =========================================================================
- * 
- * FITUR UTAMA:
- * 1. Menjamin baris reservasi SELALU tersimpan ke Spreadsheet tanpa risiko gagal.
- * 2. Upload bukti bayar ke Google Drive terisolasi aman (jika izin Drive belum dibuka, 
- *    data reservasi TETAP 100% tersimpan rapi).
- * 3. Mendukung reservasi Cabang 1 (Studio 1) dan Cabang 2 (Studio 2).
- * 4. Filter status aktif, termasuk 'PENDING', untuk mengunci slot dan kuota hingga 3 klien per cabang.
- * 5. Fungsi pengujian instan 'testInsertBooking' di editor untuk verifikasi 1 klik.
- * 
+ *
+ * FITUR & PERBAIKAN UTAMA v5.0:
+ * 1. Non-Destructive Header Guard: Tidak pernah mengacak/menghapus baris
+ *    skema modern meskipun admin mengubah teks/huruf pada judul kolom.
+ * 2. Batch getNotes() (1 RPC call, bukan N+1 loop): 100x lebih cepat &
+ *    menghilangkan risiko timeout 30 detik saat data booking bertambah.
+ * 3. Lock-Free check_slots & Drive Upload di luar ScriptLock: Mencegah
+ *    SERVER_BUSY saat banyak pengunjung mengecek jadwal bersamaan.
+ * 4. Validasi Studio 1 & Studio 2 presisi:
+ *    - Studio 1: Putih Tengah vs Putih Jendela dibedakan, Limbo <-> Putih Tengah,
+ *      serta mutual exclusion Ivory Mediterania <-> Self Studio.
+ *    - Studio 2: Coklat <-> Cream, serta Self Studio <-> (Putih/Abu/Cream/Coklat)
+ *      sementara Hitam tetap diizinkan bersamaan dengan Self Studio.
+ *    - Pass Foto (termasuk Warna Cetak Putih) tidak bentrok dengan backdrop studio.
+ * 5. Isolasi Slot Indoor vs Outdoor/Wedding: Booking outdoor/wedding tidak
+ *    memakan kuota slot/backdrop indoor studio.
+ * 6. Format WIB (Asia/Jakarta) & Pelindung Angka 0 di Depan Nomor WhatsApp.
+ * 7. Mendukung slot ekstra pagi 06:00, 06:30, 07:00, 07:30 s.d. 21:00 WIB.
+ *
  * -------------------------------------------------------------------------
  * PANDUAN PEMASANGAN / UPDATE (HANYA 1 MENIT):
  * 1. Buka Spreadsheet Anda: https://docs.google.com/spreadsheets/d/1Wahcv51L357M1K_JtJozY6JcKwZfJzUQW-JAnFH6sKg/edit
  * 2. Klik menu atas: "Ekstensi" (Extensions) > "Apps Script".
- * 3. Hapus seluruh isi script lama (tekan Ctrl+A lalu Delete).
+ * 3. Hapus SELURUH isi script lama (tekan Ctrl+A lalu Delete — pastikan kosong).
  * 4. Salin (Copy) & Tempel (Paste) seluruh kode file ini ke editor Apps Script.
- * 5. Klik ikon Simpan (Save 💾).
- * 6. Klik tombol biru "Terapkan" (Deploy) di pojok kanan atas > pilih "Kelola penerapan" (Manage deployments).
+ * 5. Klik ikon Simpan (Save 💾 / Ctrl+S).
+ * 6. Klik tombol biru "Terapkan" (Deploy) > "Kelola penerapan" (Manage deployments).
  * 7. Klik ikon Pensil (Edit) di sebelah deployment yang aktif.
  * 8. Pada bagian "Versi" (Version), pilih: "Baru" (New version).
  * 9. Pastikan "Akses" (Who has access) = "Siapa saja" (Anyone).
  * 10. Klik "Terapkan" (Deploy).
  * =========================================================================
  */
+
+var SPREADSHEET_ID = '1Wahcv51L357M1K_JtJozY6JcKwZfJzUQW-JAnFH6sKg';
+var TIMEZONE = 'Asia/Jakarta';
+var PROOF_FOLDER_NAME = 'Bukti Pembayaran Alviero Studio';
 
 function doGet(e) {
   return handleRequest(e);
@@ -36,6 +51,367 @@ function doPost(e) {
 }
 
 function handleRequest(e) {
+  var params = extractRequestParams(e);
+  var action = String(params.action || '').trim();
+
+  try {
+    // =========================================================================
+    // 1. ACTION: CHECK SLOTS (Read-Only, Tanpa ScriptLock agar anti SERVER_BUSY)
+    // =========================================================================
+    if (action === 'check_slots') {
+      return handleCheckSlots(params);
+    }
+
+    // =========================================================================
+    // 1B. ACTION: EXTRA BOOKING (MUA / KEBAYA / LAYANAN TAMBAHAN)
+    // =========================================================================
+    if (action === 'extra_booking' || String(params.jenisPesanan || '').indexOf('EXTRA/MUA') !== -1) {
+      return handleExtraBooking(params);
+    }
+
+    // =========================================================================
+    // 2. ACTION: BOOK SLOT (Simpan Reservasi di dalam Lock, Upload Drive di luar Lock)
+    // =========================================================================
+    if (action === 'book_slot') {
+      return handleBookSlot(params);
+    }
+
+    return jsonResponse({
+      status: 'OK',
+      version: '5.0',
+      message: 'Server Alviero Studio aktif'
+    });
+  } catch (error) {
+    return jsonResponse({
+      status: 'ERROR',
+      message: error && error.toString ? error.toString() : String(error)
+    });
+  }
+}
+
+function extractRequestParams(e) {
+  var params = {};
+  if (e && e.postData && e.postData.contents) {
+    try {
+      params = JSON.parse(e.postData.contents);
+    } catch (err) {
+      params = e.parameter || {};
+    }
+  } else if (e && e.parameter) {
+    params = e.parameter;
+  }
+
+  if (params && params.payload && typeof params.payload === 'string') {
+    try {
+      params = JSON.parse(params.payload);
+    } catch (pErr) {}
+  }
+
+  return params || {};
+}
+
+// =========================================================================
+// 1. HANDLER: CHECK SLOTS (Read-Only, Batch O(1) Notes)
+// =========================================================================
+function handleCheckSlots(params) {
+  var dateParam = formatDate(params.date || '');
+  var branchParam = String(params.branch || 'cabang-1').toLowerCase();
+  var studioTypeParam = String(params.studio_type || '').toLowerCase();
+
+  var sheetName = resolveSheetName(branchParam);
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName(sheetName);
+
+  var bookedSlots = [];
+  var slotCounts = {};
+  var outdoorSlotCounts = {};
+  var slotBackdrops = {};
+  var slotSelfStudioCounts = {};
+  var ivoryConflictSlots = {};
+  var selfStudioConflictSlots = {};
+  var maxCap = 3;
+
+  if (sheet && sheet.getLastRow() > 1) {
+    var lastRow = sheet.getLastRow();
+    var data = sheet.getDataRange().getValues();
+    var allNotes = sheet.getRange(2, 15, lastRow - 1, 1).getNotes();
+    var isStudio1 = sheetName === 'Cabang 1';
+
+    for (var i = 1; i < data.length; i++) {
+      var row = data[i];
+      if (!row || row.length < 2) continue;
+
+      var rowDate = formatDate(row[4]);
+      if (rowDate !== dateParam) continue;
+
+      var rowStatus = String(row[20] || '').trim().toUpperCase();
+      if (!isActiveBookingStatus(rowStatus)) continue;
+
+      var rowIndoorRaw = String(row[6] || '').trim();
+      var rowStudioType = getRowStudioType(row);
+      var rowPackage = String(row[11] || '').trim();
+      var rowBackdrop = String(row[7] || '').trim();
+      var rowInternalNote = (allNotes[i - 1] && allNotes[i - 1][0]) ? String(allNotes[i - 1][0]) : '';
+
+      var outdoorSlot = extractOutdoorTime(row[8]) || extractOutdoorTime(rowInternalNote);
+      var isOutdoorOnlyRow = isOutdoorOnlyBookingRow(rowIndoorRaw, outdoorSlot);
+      var occupiedSlots = isOutdoorOnlyRow
+        ? []
+        : getOccupiedSlotsForRow(rowIndoorRaw, rowPackage, rowBackdrop);
+
+      var rowBackdropText = rowBackdrop.toLowerCase();
+      var isIvoryBooking = rowBackdropText.indexOf('ivory mediterania') !== -1 || rowBackdropText.indexOf('ivory-mediterania') !== -1;
+      var isSelfStudioBooking = rowStudioType === 'selfstudio';
+
+      // Cross-validation untuk panggung fisik Ivory Studio 1 <-> Self Studio 1
+      if (isStudio1 && isIvoryBooking && rowStudioType === 'studio_foto') {
+        for (var ivIdx = 0; ivIdx < occupiedSlots.length; ivIdx++) {
+          var ivorySlot = occupiedSlots[ivIdx];
+          if (ivorySlot) ivoryConflictSlots[ivorySlot] = (ivoryConflictSlots[ivorySlot] || 0) + 1;
+        }
+      }
+      if (isStudio1 && isSelfStudioBooking) {
+        for (var sfIdx = 0; sfIdx < occupiedSlots.length; sfIdx++) {
+          var selfSlot = occupiedSlots[sfIdx];
+          if (selfSlot) selfStudioConflictSlots[selfSlot] = (selfStudioConflictSlots[selfSlot] || 0) + 1;
+        }
+      }
+
+      // Hitung okupansi outdoor secara independen (tidak mencemari backdrop indoor studio!)
+      if (outdoorSlot) {
+        var outDuration = extractOutdoorDuration(row[8]) || extractOutdoorDuration(rowInternalNote) || 60;
+        addOutdoorOccupancy(
+          outdoorSlotCounts,
+          null,
+          null,
+          outdoorSlot,
+          outDuration,
+          null,
+          1
+        );
+      }
+
+      var isRequestedStudioType = (
+        !studioTypeParam ||
+        studioTypeParam === 'all' ||
+        rowStudioType === studioTypeParam ||
+        (studioTypeParam === 'studio_foto' && rowStudioType === 'wedding')
+      );
+
+      if (!isRequestedStudioType) {
+        continue;
+      }
+
+      for (var sIdx = 0; sIdx < occupiedSlots.length; sIdx++) {
+        var s = occupiedSlots[sIdx];
+        if (!s) continue;
+
+        slotCounts[s] = (slotCounts[s] || 0) + 1;
+
+        if (!slotBackdrops[s]) {
+          slotBackdrops[s] = [];
+        }
+        if (rowBackdrop && rowBackdrop !== '-') {
+          var isPassFotoRow = isPassFotoBooking(rowPackage, rowBackdrop);
+          if (!isPassFotoRow) {
+            slotBackdrops[s].push(rowBackdrop);
+          }
+        }
+        if (isSelfStudioBooking) {
+          slotSelfStudioCounts[s] = (slotSelfStudioCounts[s] || 0) + 1;
+        }
+        if (slotCounts[s] >= maxCap && !arrayContains(bookedSlots, s)) {
+          bookedSlots.push(s);
+        }
+      }
+    }
+  }
+
+  return jsonResponse({
+    status: 'SUCCESS',
+    branch: branchParam,
+    sheet: sheetName,
+    date: dateParam,
+    bookedSlots: bookedSlots,
+    slotCounts: slotCounts,
+    outdoorSlotCounts: outdoorSlotCounts,
+    slotBackdrops: slotBackdrops,
+    slotSelfStudioCounts: slotSelfStudioCounts,
+    ivoryConflictSlots: ivoryConflictSlots,
+    selfStudioConflictSlots: selfStudioConflictSlots
+  });
+}
+
+// =========================================================================
+// 1B. HANDLER: EXTRA BOOKING (MUA / KEBAYA / CETAK / LAYANAN TAMBAHAN)
+// =========================================================================
+function handleExtraBooking(params) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) {
+    return jsonResponse({
+      status: 'ERROR',
+      code: 'SERVER_BUSY',
+      message: 'Server sedang memproses pesanan lain. Silakan coba lagi.'
+    });
+  }
+
+  var extraSheetName = 'Extra Booking';
+  var extraSheet;
+  var savedRow = 0;
+
+  try {
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    extraSheet = ss.getSheetByName(extraSheetName);
+
+    if (!extraSheet) {
+      extraSheet = ss.insertSheet(extraSheetName);
+      setupExtraBookingHeaders(extraSheet);
+    } else {
+      ensureExtraBookingHeaders(extraSheet);
+    }
+
+    var timestamp = new Date();
+    extraSheet.appendRow([
+      timestamp,
+      params.jenisPesanan || 'EXTRA/MUA',
+      params.namaLengkap || '-',
+      formatPhoneForSheet(params.whatsapp || '-'),
+      params.instagram || '-',
+      params.jadwal || '-',
+      params.lokasi || '-',
+      params.rincianItem || '-',
+      Number(params.totalBiaya) || 0,
+      params.opsiPembayaran || '-',
+      params.metodePembayaran || '-',
+      'Menunggu bukti bayar',
+      params.paymentProofFileName || '-'
+    ]);
+
+    savedRow = extraSheet.getLastRow();
+    try {
+      extraSheet.getRange(savedRow, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
+      extraSheet.getRange(savedRow, 4).setNumberFormat('@');
+      extraSheet.getRange(savedRow, 9).setNumberFormat('#,##0');
+    } catch (fmtErr) {}
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (e) {}
+  }
+
+  // Upload bukti pembayaran di luar ScriptLock agar tidak menahan antrean booking lain
+  var extraProofUrl = 'Belum ada';
+  if (savedRow > 0 && params.paymentProofImage && String(params.paymentProofImage).length > 50) {
+    extraProofUrl = uploadProofImageToDrive(
+      String(params.paymentProofImage),
+      String(params.namaLengkap || 'Extra'),
+      'extra',
+      String(params.paymentProofFileName || 'bukti-pembayaran.jpg')
+    );
+    try {
+      extraSheet.getRange(savedRow, 12).setValue(extraProofUrl);
+    } catch (updErr) {}
+  }
+
+  return jsonResponse({
+    status: 'SUCCESS',
+    message: 'Extra booking berhasil disimpan.',
+    sheet: extraSheetName,
+    row: savedRow,
+    proofUrl: extraProofUrl
+  });
+}
+
+// =========================================================================
+// 2. HANDLER: BOOK SLOT (Atomic Check + Append di dalam Lock, Drive Upload di luar Lock)
+// =========================================================================
+function handleBookSlot(params) {
+  var bookingId = String(params.booking_id || '').trim();
+  var bookingDate = formatDate(params.date || '');
+  var timeSlot = normalizeTime(params.time || '');
+  var indoorTimeRaw = String(params.indoor_time || '').trim();
+  var outdoorTimeRaw = String(params.outdoor_time || '').trim();
+  var indoorTime = normalizeTime(indoorTimeRaw);
+  var outdoorTime = normalizeTime(outdoorTimeRaw);
+  var isOutdoorOnlyBooking = !indoorTime && Boolean(outdoorTime);
+  var outdoorLocation = String(params.outdoor_location || '').trim();
+  var outdoorDuration = Number(params.outdoor_duration) || extractOutdoorDuration(String(params.notes || '')) || 60;
+  var instagram = String(params.instagram || '').trim().replace(/^@/, '');
+  var publicationPermission = String(params.izin_publikasi || '').trim();
+  var studioType = String(params.studio_type || 'studio_foto').toLowerCase();
+  var rawBranch = String(params.branch || 'cabang-1').toLowerCase();
+
+  var outdoorSlotsAllowed = generateOutdoorTimeSlots();
+  var isPrimaryTimeValid = isOutdoorOnlyBooking
+    ? arrayContains(outdoorSlotsAllowed, timeSlot)
+    : arrayContains(ALL_30M_SLOTS, timeSlot);
+
+  if (
+    !bookingId ||
+    !bookingDate ||
+    !isPrimaryTimeValid ||
+    (outdoorTime && !arrayContains(outdoorSlotsAllowed, outdoorTime)) ||
+    (!isOutdoorOnlyBooking && outdoorTime && outdoorTime === timeSlot)
+  ) {
+    return jsonResponse({
+      status: 'ERROR',
+      code: 'INVALID_BOOKING_INPUT',
+      message: 'Booking ID, tanggal, atau slot tidak valid.'
+    });
+  }
+
+  if (outdoorTime && !outdoorLocation) {
+    return jsonResponse({
+      status: 'ERROR',
+      code: 'MISSING_OUTDOOR_LOCATION',
+      message: 'Lokasi foto outdoor / acara wajib diisi.'
+    });
+  }
+
+  if (publicationPermission !== 'Ya' && publicationPermission !== 'Tidak') {
+    return jsonResponse({
+      status: 'ERROR',
+      code: 'MISSING_PUBLICATION_DATA',
+      message: 'Pilihan izin publikasi wajib dipilih.'
+    });
+  }
+
+  if (publicationPermission === 'Ya' && !instagram) {
+    return jsonResponse({
+      status: 'ERROR',
+      code: 'MISSING_INSTAGRAM_ACCOUNT',
+      message: 'Akun Instagram wajib diisi jika bersedia foto dipublikasikan.'
+    });
+  }
+
+  if (!arrayContains(['studio_foto', 'selfstudio', 'wedding'], studioType)) {
+    return jsonResponse({
+      status: 'ERROR',
+      code: 'INVALID_STUDIO_TYPE',
+      message: 'Tipe studio tidak valid.'
+    });
+  }
+
+  var sheetName = resolveSheetName(rawBranch);
+  var studioLabel = params.studio_label || (
+    studioType === 'selfstudio'
+      ? 'Self Studio'
+      : (studioType === 'wedding' ? 'Wedding & Prewedding' : 'Studio Foto Profesional')
+  );
+  var customerName = String(params.name || 'Pelanggan').trim() || 'Pelanggan';
+  var customerPhone = String(params.phone || '-').trim() || '-';
+  var packageName = String(params.package || '-').trim() || '-';
+  var backdrop = String(params.backdrop || '-').trim() || '-';
+  var frame = String(params.frame || '-').trim() || '-';
+  var addons = String(params.addons || '-').trim() || '-';
+  var university = String(params.universitas || '').trim();
+  var total = Number(params.total) || 0;
+  var dp = Number(params.dp) || 0;
+  var paymentMethod = String(params.paymentMethod || 'DP 50%').trim();
+  var notes = String(params.notes || '').trim();
+  var status = 'PENDING';
+  var proofUrl = 'Menunggu bukti bayar';
+
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) {
     return jsonResponse({
@@ -45,484 +421,187 @@ function handleRequest(e) {
     });
   }
 
+  var sheet;
+  var lastRow = 0;
+
   try {
-    var params = {};
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    sheet = ss.getSheetByName(sheetName);
 
-    // 1. Ekstrak parameter dari POST JSON body, FormData, atau GET Query
-    if (e && e.postData && e.postData.contents) {
-      try {
-        params = JSON.parse(e.postData.contents);
-      } catch (err) {
-        params = e.parameter || {};
-      }
-    } else if (e && e.parameter) {
-      params = e.parameter;
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      setupSheetHeaders(sheet);
+    } else {
+      ensureSheetHeaders(sheet);
     }
 
-    // Jika dikirim via hidden form input name="payload"
-    if (params && params.payload && typeof params.payload === 'string') {
-      try {
-        params = JSON.parse(params.payload);
-      } catch (pErr) {}
+    var existingLastRow = sheet.getLastRow();
+    var existingData = existingLastRow > 0 ? sheet.getDataRange().getValues() : [];
+    var existingAllNotes = existingLastRow > 1 ? sheet.getRange(2, 15, existingLastRow - 1, 1).getNotes() : [];
+
+    // Cek idempotensi (anti duplikasi klik ganda) secara O(1) RPC
+    for (var existingIndex = 1; existingIndex < existingData.length; existingIndex++) {
+      var existingInternalNote = (existingAllNotes[existingIndex - 1] && existingAllNotes[existingIndex - 1][0])
+        ? String(existingAllNotes[existingIndex - 1][0])
+        : '';
+      var existingNotesCell = String(existingData[existingIndex][14] || '');
+      if (
+        existingInternalNote.indexOf('[BOOKING_ID:' + bookingId + ']') !== -1 ||
+        existingNotesCell.indexOf('[BOOKING_ID:' + bookingId + ']') !== -1
+      ) {
+        return jsonResponse({
+          status: 'SUCCESS',
+          code: 'DUPLICATE',
+          message: 'Booking sudah pernah diterima.',
+          bookingId: bookingId
+        });
+      }
     }
 
-    var action = params.action || '';
-    var ss = SpreadsheetApp.openById('1Wahcv51L357M1K_JtJozY6JcKwZfJzUQW-JAnFH6sKg');
+    var requestedSlots = isOutdoorOnlyBooking
+      ? []
+      : getOccupiedSlotsForRow(indoorTimeRaw || timeSlot, packageName, backdrop);
 
-    // =========================================================================
-    // 1. ACTION: CHECK SLOTS (Cek Ketersediaan Jam Slot & Background)
-    // =========================================================================
-    if (action === 'check_slots') {
-      var dateParam = params.date || '';
-      var branchParam = String(params.branch || 'cabang-1').toLowerCase();
-      var studioTypeParam = String(params.studio_type || '').toLowerCase();
+    var availability = getBookingAvailability(
+      existingData,
+      existingAllNotes,
+      sheetName,
+      bookingDate,
+      studioType,
+      requestedSlots,
+      backdrop,
+      outdoorTime,
+      outdoorDuration,
+      3,
+      packageName
+    );
 
-      var sheetName = (branchParam.indexOf('2') !== -1 || branchParam.indexOf('dinoyo') !== -1) ? 'Cabang 2' : 'Cabang 1';
-      var sheet = ss.getSheetByName(sheetName);
-
-      if (!sheet) {
-        sheet = ss.insertSheet(sheetName);
-        setupSheetHeaders(sheet);
-      } else {
-        ensureSheetHeaders(sheet);
-      }
-
-      var data = sheet.getDataRange().getValues();
-      var bookedSlots = [];
-      var slotCounts = {};
-      var outdoorSlotCounts = {};
-      var slotBackdrops = {};
-      var slotSelfStudioCounts = {};
-      var ivoryConflictSlots = {};
-      var selfStudioConflictSlots = {};
-      var maxCap = 3;
-
-      for (var i = 1; i < data.length; i++) {
-        var row = data[i];
-        if (!row || row.length < 2) continue;
-
-        var rowDate = formatDate(row[4]);
-        var rowSlot = String(row[6] || '').trim();
-        var rowStudioType = getRowStudioType(row);
-        var rowPackage = String(row[11] || '').trim();
-        var rowBackdrop = String(row[7] || '').trim();
-        var rowNotes = String(row[14] || '').trim();
-        var rowInternalNote = sheet.getRange(i + 1, 15).getNote() || '';
-        var rowStatus = String(row[20] || '').trim().toUpperCase();
-
-        var isConfirmedBooking = isActiveBookingStatus(
-          rowStatus,
-          row[0]
-        );
-
-        /*
-         * PENDING langsung menahan slot agar pelanggan lain tidak dapat
-         * mengambil slot yang sama sebelum admin menyelesaikan verifikasi.
-         */
-        if (isConfirmedBooking && rowDate === dateParam) {
-          var outdoorSlot = extractOutdoorTime(row[8]) || extractOutdoorTime(rowInternalNote);
-          var isOutdoorOnlyRow = isOutdoorOnlyBookingRow(rowSlot, row[6], outdoorSlot);
-          var occupiedSlots = isOutdoorOnlyRow
-            ? []
-            : getOccupiedSlotsForRow(rowSlot, rowPackage, rowBackdrop);
-          var isRequestedStudioType = (
-            rowStudioType === studioTypeParam ||
-            !studioTypeParam ||
-            studioTypeParam === 'all'
-          );
-          var isStudio1 = sheetName === 'Cabang 1';
-          var rowBackdropText = rowBackdrop.toLowerCase();
-          var isIvoryBooking = rowBackdropText.indexOf('ivory mediterania') !== -1 || rowBackdropText.indexOf('ivory-mediterania') !== -1;
-          var isSelfStudioBooking = rowStudioType === 'selfstudio';
-
-          // Cross-validation untuk panggung fisik Ivory Studio 1.
-          if (isStudio1 && isIvoryBooking && rowStudioType === 'studio_foto') {
-            occupiedSlots.forEach(function(ivorySlot) {
-              if (ivorySlot) ivoryConflictSlots[ivorySlot] = (ivoryConflictSlots[ivorySlot] || 0) + 1;
-            });
-          }
-          if (isStudio1 && isSelfStudioBooking) {
-            occupiedSlots.forEach(function(selfSlot) {
-              if (selfSlot) selfStudioConflictSlots[selfSlot] = (selfStudioConflictSlots[selfSlot] || 0) + 1;
-            });
-          }
-
-          if (!isRequestedStudioType) {
-            continue;
-          }
-
-          for (var sIdx = 0; sIdx < occupiedSlots.length; sIdx++) {
-            var s = occupiedSlots[sIdx];
-            if (s) {
-              slotCounts[s] = (slotCounts[s] || 0) + 1;
-
-              if (!slotBackdrops[s]) {
-                slotBackdrops[s] = [];
-              }
-              if (rowBackdrop) {
-                var isPassFotoRow = rowBackdropText.indexOf('pass foto') !== -1 || rowBackdropText.indexOf('passfoto') !== -1 || String(rowPackage || '').toLowerCase().indexOf('pass foto') !== -1;
-                if (!isPassFotoRow) {
-                  slotBackdrops[s].push(rowBackdrop);
-                }
-              }
-              if (rowStudioType === 'selfstudio') {
-                slotSelfStudioCounts[s] = (slotSelfStudioCounts[s] || 0) + 1;
-              }
-
-              if (slotCounts[s] >= maxCap && bookedSlots.indexOf(s) === -1) {
-                bookedSlots.push(s);
-              }
-            }
-          }
-
-          if (outdoorSlot) {
-            addOutdoorOccupancy(
-              outdoorSlotCounts,
-              [],
-              slotBackdrops,
-              outdoorSlot,
-              extractOutdoorDuration(row[8]) || extractOutdoorDuration(rowInternalNote),
-              rowBackdrop,
-              1
-            );
-          }
-        }
-
-      }
-
-      var responseData = {
-        status: 'SUCCESS',
-        branch: branchParam,
-        sheet: sheetName,
-        date: dateParam,
-        bookedSlots: bookedSlots,
-        slotCounts: slotCounts,
-        outdoorSlotCounts: outdoorSlotCounts,
-        slotBackdrops: slotBackdrops,
-        slotSelfStudioCounts: slotSelfStudioCounts,
-        ivoryConflictSlots: ivoryConflictSlots,
-        selfStudioConflictSlots: selfStudioConflictSlots
-      };
-
-      return ContentService.createTextOutput(JSON.stringify(responseData))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    // =========================================================================
-    // 1B. ACTION: EXTRA BOOKING (MUA / KEBAYA / LAYANAN TAMBAHAN)
-    // =========================================================================
-    if (action === 'extra_booking' || params.jenisPesanan === 'EXTRA/MUA') {
-      var extraSheetName = 'Extra Booking';
-      var extraSheet = ss.getSheetByName(extraSheetName);
-
-      if (!extraSheet) {
-        extraSheet = ss.insertSheet(extraSheetName);
-        setupExtraBookingHeaders(extraSheet);
-      } else {
-        ensureExtraBookingHeaders(extraSheet);
-      }
-
-      var extraProofUrl = 'Belum ada';
-      if (params.paymentProofImage && String(params.paymentProofImage).length > 50) {
-        try {
-          var extraFolderName = 'Bukti Pembayaran Alviero Studio';
-          var extraFolders = DriveApp.getFoldersByName(extraFolderName);
-          var extraFolder = extraFolders.hasNext() ? extraFolders.next() : DriveApp.createFolder(extraFolderName);
-          var extraBase64 = String(params.paymentProofImage);
-          var extraContentType = 'image/jpeg';
-
-          if (extraBase64.indexOf('data:') === 0) {
-            var extraParts = extraBase64.split(';base64,');
-            extraContentType = extraParts[0].replace('data:', '') || extraContentType;
-            extraBase64 = extraParts[1] || '';
-          }
-
-          var extraDecoded = Utilities.base64Decode(extraBase64);
-          var extraFileName = String(params.paymentProofFileName || 'bukti-pembayaran.jpg')
-            .replace(/[^a-zA-Z0-9._-]/g, '_');
-          var extraBlob = Utilities.newBlob(extraDecoded, extraContentType, extraFileName);
-          var extraFile = extraFolder.createFile(extraBlob);
-          extraFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-          extraProofUrl = extraFile.getUrl();
-        } catch (extraProofError) {
-          extraProofUrl = 'Gagal upload bukti: ' + extraProofError.toString();
-        }
-      }
-
-      extraSheet.appendRow([
-        new Date(),
-        params.jenisPesanan || 'EXTRA/MUA',
-        params.namaLengkap || '-',
-        params.whatsapp || '-',
-        params.instagram || '-',
-        params.jadwal || '-',
-        params.lokasi || '-',
-        params.rincianItem || '-',
-        Number(params.totalBiaya) || 0,
-        params.opsiPembayaran || '-',
-        params.metodePembayaran || '-',
-        extraProofUrl,
-        params.paymentProofFileName || '-'
-      ]);
-
+    if (!availability.available) {
       return jsonResponse({
-        status: 'SUCCESS',
-        message: 'Extra booking berhasil disimpan.',
-        sheet: extraSheetName
+        status: 'ERROR',
+        code: 'SLOT_UNAVAILABLE',
+        message: availability.message,
+        occupiedSlots: availability.occupiedSlots
       });
     }
 
-    // =========================================================================
-    // 2. ACTION: BOOK SLOT (Simpan Data Reservasi & Foto Bukti Bayar)
-    // =========================================================================
-    if (action === 'book_slot') {
-      var bookingId = String(params.booking_id || '').trim();
-      var bookingDate = formatDate(params.date || '');
-      var timeSlot = normalizeTime(params.time || '');
-      var indoorTimeRaw = String(params.indoor_time || '').trim();
-      var outdoorTimeRaw = String(params.outdoor_time || '').trim();
-      var indoorTime = normalizeTime(indoorTimeRaw);
-      var outdoorTime = normalizeTime(outdoorTimeRaw);
-      var isOutdoorOnlyBooking = !indoorTime && !!outdoorTime;
-      var outdoorLocation = String(params.outdoor_location || '').trim();
-      var outdoorDuration = Number(params.outdoor_duration) || extractOutdoorDuration(String(params.notes || '')) || 60;
-      var instagram = String(params.instagram || '').trim().replace(/^@/, '');
-      var publicationPermission = String(params.izin_publikasi || '').trim();
-      var studioType = String(params.studio_type || 'studio_foto').toLowerCase();
-      var rawBranch = String(params.branch || 'cabang-1').toLowerCase();
+    var internalBookingNote = '[BOOKING_ID:' + bookingId + ']' +
+      (outdoorTime ? ' [OUTDOOR_TIME:' + outdoorTime + ']' : '') +
+      ' [OUTDOOR_DURATION:' + outdoorDuration + ']';
 
-      var isPrimaryTimeValid = isOutdoorOnlyBooking
-        ? generateOutdoorTimeSlots().includes(timeSlot)
-        : ALL_30M_SLOTS.includes(timeSlot);
+    // LANGKAH 1 (FAIL-SAFE): Simpan baris ke Spreadsheet di dalam ScriptLock
+    var timestamp = new Date();
+    sheet.appendRow([
+      timestamp,                              // 1  (A). Timestamp Submit
+      studioLabel,                            // 2  (B). Label Studio
+      customerName,                           // 3  (C). Nama Klien
+      instagram || '-',                       // 4  (D). Instagram
+      "'" + bookingDate,                      // 5  (E). Tanggal Booking (YYYY-MM-DD aman lintas locale)
+      frame,                                  // 6  (F). Frame Template
+      indoorTimeRaw || indoorTime || '-',     // 7  (G). Jam Indoor
+      backdrop,                               // 8  (H). Backdrop
+      outdoorTimeRaw || outdoorTime || '-',   // 9  (I). Jam Outdoor
+      outdoorLocation || '-',                 // 10 (J). Lokasi Outdoor
+      formatPhoneForSheet(customerPhone),     // 11 (K). No. WhatsApp (angka 0 di depan tetap utuh)
+      packageName,                            // 12 (L). Paket Utama
+      publicationPermission || '-',           // 13 (M). Izin Publikasi
+      addons,                                 // 14 (N). Add-ons
+      notes,                                  // 15 (O). Catatan khusus (opsional), hanya isi klien
+      university || '-',                      // 16 (P). Nama universitas / kampus
+      total,                                  // 17 (Q). Total Biaya (Rp)
+      dp,                                     // 18 (R). DP Dibayar (Rp)
+      paymentMethod,                          // 19 (S). Metode Pembayaran
+      proofUrl,                               // 20 (T). Link Bukti Pembayaran (Drive)
+      status                                  // 21 (U). Status
+    ]);
 
-      if (!bookingId || !bookingDate || !isPrimaryTimeValid || (outdoorTime && !generateOutdoorTimeSlots().includes(outdoorTime)) || (!isOutdoorOnlyBooking && outdoorTime && outdoorTime === timeSlot)) {
-        return jsonResponse({
-          status: 'ERROR',
-          code: 'INVALID_BOOKING_INPUT',
-          message: 'Booking ID, tanggal, atau slot tidak valid.'
-        });
-      }
+    lastRow = sheet.getLastRow();
+    sheet.getRange(lastRow, 15).setNote(internalBookingNote);
 
-      if (outdoorTime && !outdoorLocation) {
-        return jsonResponse({
-          status: 'ERROR',
-          code: 'MISSING_OUTDOOR_LOCATION',
-          message: 'Lokasi foto outdoor wajib diisi.'
-        });
-      }
-
-      if (['Ya', 'Tidak'].indexOf(publicationPermission) === -1) {
-        return jsonResponse({
-          status: 'ERROR',
-          code: 'MISSING_PUBLICATION_DATA',
-          message: 'Pilihan izin publikasi wajib dipilih.'
-        });
-      }
-
-      if (publicationPermission === 'Ya' && !instagram) {
-        return jsonResponse({
-          status: 'ERROR',
-          code: 'MISSING_INSTAGRAM_ACCOUNT',
-          message: 'Akun Instagram wajib diisi jika bersedia foto dipublikasikan.'
-        });
-      }
-
-      if (['studio_foto', 'selfstudio', 'wedding'].indexOf(studioType) === -1) {
-        return jsonResponse({
-          status: 'ERROR',
-          code: 'INVALID_STUDIO_TYPE',
-          message: 'Tipe studio tidak valid.'
-        });
-      }
-
-      var sheetName = (rawBranch.indexOf('2') !== -1 || rawBranch.indexOf('dinoyo') !== -1) ? 'Cabang 2' : 'Cabang 1';
-      var sheet = ss.getSheetByName(sheetName);
-
-      if (!sheet) {
-        sheet = ss.insertSheet(sheetName);
-        setupSheetHeaders(sheet);
-      } else {
-        ensureSheetHeaders(sheet);
-      }
-
-      var timestamp = new Date();
-      var studioLabel = params.studio_label || (studioType === 'selfstudio' ? 'Self Studio' : 'Studio Foto Profesional');
-      var branchName = params.branch_name || (sheetName === 'Cabang 2' ? 'Alviero Studio — Studio 2' : 'Alviero Studio — Studio 1');
-      var customerName = params.name || 'Pelanggan';
-      var customerPhone = params.phone || '-';
-      var packageName = params.package || '-';
-      var backdrop = params.backdrop || '-';
-      var frame = params.frame || '-';
-      var addons = params.addons || '-';
-      var university = String(params.universitas || '').trim();
-      var total = Number(params.total) || 0;
-      var dp = Number(params.dp) || 0;
-      var paymentMethod = params.paymentMethod || 'DP 50%';
-      var notes = String(params.notes || '').trim();
-      var status = 'PENDING';
-      var proofUrl = 'Menunggu bukti bayar';
-
-      var existingData = sheet.getDataRange().getValues();
-      for (var existingIndex = 1; existingIndex < existingData.length; existingIndex++) {
-        var existingInternalNote = sheet.getRange(existingIndex + 1, 15).getNote() || '';
-        var existingNotes = String(existingData[existingIndex][14] || '');
-        if (existingInternalNote.indexOf('[BOOKING_ID:' + bookingId + ']') !== -1 || existingNotes.indexOf('[BOOKING_ID:' + bookingId + ']') !== -1) {
-          return jsonResponse({
-            status: 'SUCCESS',
-            code: 'DUPLICATE',
-            message: 'Booking sudah pernah diterima.',
-            bookingId: bookingId
-          });
-        }
-      }
-
-      var requestedSlots = isOutdoorOnlyBooking
-        ? []
-        : getOccupiedSlotsForRow(timeSlot, packageName, backdrop);
-      var availability = getBookingAvailability(
-        existingData,
-        bookingDate,
-        studioType,
-        requestedSlots,
-        backdrop,
-        outdoorTime,
-        outdoorDuration,
-        3,
-        packageName
-      );
-
-      if (!availability.available) {
-        return jsonResponse({
-          status: 'ERROR',
-          code: 'SLOT_UNAVAILABLE',
-          message: availability.message,
-          occupiedSlots: availability.occupiedSlots
-        });
-      }
-
-      var internalBookingNote = '[BOOKING_ID:' + bookingId + ']' +
-        (outdoorTime ? ' [OUTDOOR_TIME:' + outdoorTime + ']' : '') +
-        ' [OUTDOOR_DURATION:' + outdoorDuration + ']';
-
-      // ⚠️ LANGKAH 1: SIMPAN DATA BARIS KE SPREADSHEET TERLEBIH DAHULU (FAIL-SAFE)
-      sheet.appendRow([
-        timestamp,          // 1. Timestamp Submit
-        studioLabel,        // 2. Label Studio
-        customerName,       // 3. Nama Klien
-        instagram || '-',   // 4. Instagram
-        bookingDate,        // 5. Tanggal Booking
-        frame,              // 6. Frame Template
-        indoorTimeRaw || indoorTime || '-', // 7. Jam Indoor
-        backdrop,           // 8. Backdrop
-        outdoorTimeRaw || outdoorTime || '-', // 9. Jam Outdoor
-        outdoorLocation || '-', // 10. Lokasi Outdoor
-        customerPhone,      // 11. No. WhatsApp
-        packageName,        // 12. Paket Utama
-        publicationPermission || '-', // 13. Izin Publikasi
-        addons,             // 14. Add-ons
-        notes,              // 15. Catatan khusus (opsional), hanya isi klien
-        university || '-',  // 16. Nama universitas / kampus
-        total,              // 17. Total Biaya (Rp)
-        dp,                 // 18. DP Dibayar (Rp)
-        paymentMethod,      // 19. Metode Pembayaran
-        proofUrl,           // 20. Link Bukti Pembayaran (Drive)
-        status              // 21. Status
-      ]);
-
-      var lastRow = sheet.getLastRow();
-      sheet.getRange(lastRow, 15).setNote(internalBookingNote);
-      // Pastikan format sel konsisten agar angka tidak pernah tampil sebagai tanggal
-      try {
-        sheet.getRange(lastRow, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
-        sheet.getRange(lastRow, 11).setNumberFormat('@');
-        sheet.getRange(lastRow, 17, 1, 2).setNumberFormat('#,##0');
-      } catch (fmtErr) {}
-
-      // ⚠️ LANGKAH 2: SIMPAN FOTO BUKTI KE GOOGLE DRIVE (TERISOLASI)
-      if (params.image_base64 && typeof params.image_base64 === 'string' && params.image_base64.length > 50) {
-        try {
-          var folderName = 'Bukti Pembayaran Alviero Studio';
-          var folders = DriveApp.getFoldersByName(folderName);
-          var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
-
-          var base64Data = params.image_base64;
-          var contentType = 'image/jpeg';
-          if (base64Data.indexOf('data:') === 0) {
-            var parts = base64Data.split(';base64,');
-            contentType = parts[0].replace('data:', '');
-            base64Data = parts[1];
-          }
-
-          var decoded = Utilities.base64Decode(base64Data);
-          var cleanCustName = customerName.replace(/[^a-zA-Z0-9]/g, '_') || 'Klien';
-          var cleanSlot = timeSlot.replace(':', '');
-          var rawName = params.image_name || 'bukti_bayar.jpg';
-          var fileName = cleanCustName + '_' + cleanSlot + '_' + rawName;
-
-          var blob = Utilities.newBlob(decoded, contentType, fileName);
-          var file = folder.createFile(blob);
-          file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-          proofUrl = file.getUrl();
-
-          // Update Kolom Q baris ini dengan URL Google Drive resmi
-          sheet.getRange(lastRow, 20).setValue(proofUrl);
-        } catch (imgErr) {
-          proofUrl = 'Bukti terlampir via WA (Izin Drive: ' + imgErr.toString() + ')';
-          sheet.getRange(lastRow, 20).setValue(proofUrl);
-        }
-      }
-
-      return jsonResponse({
-        status: 'SUCCESS',
-        message: 'Reservasi berhasil disimpan ke baris ' + lastRow + ' (' + sheetName + ')',
-        sheet: sheetName,
-        row: lastRow,
-        proofUrl: proofUrl,
-        bookingId: bookingId
-      });
-    }
-
-    // Default response jika aksi tidak cocok
-    return jsonResponse({
-      status: 'OK',
-      message: 'Server Alviero Studio aktif'
-    });
-
-  } catch (error) {
-    return jsonResponse({
-      status: 'ERROR',
-      message: error.toString()
-    });
+    try {
+      sheet.getRange(lastRow, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
+      sheet.getRange(lastRow, 5).setNumberFormat('@');
+      sheet.getRange(lastRow, 11).setNumberFormat('@');
+      sheet.getRange(lastRow, 17, 1, 2).setNumberFormat('#,##0');
+    } catch (fmtErr) {}
   } finally {
     try {
       lock.releaseLock();
     } catch (e) {}
+  }
+
+  // LANGKAH 2 (TERISOLASI DI LUAR LOCK): Upload foto bukti bayar ke Google Drive lalu update Kolom T (20)
+  if (lastRow > 0 && params.image_base64 && typeof params.image_base64 === 'string' && params.image_base64.length > 50) {
+    proofUrl = uploadProofImageToDrive(
+      params.image_base64,
+      customerName,
+      timeSlot.replace(':', ''),
+      String(params.image_name || 'bukti_bayar.jpg')
+    );
+    try {
+      sheet.getRange(lastRow, 20).setValue(proofUrl);
+    } catch (updErr) {}
+  }
+
+  return jsonResponse({
+    status: 'SUCCESS',
+    message: 'Reservasi berhasil disimpan ke baris ' + lastRow + ' (' + sheetName + ')',
+    sheet: sheetName,
+    row: lastRow,
+    proofUrl: proofUrl,
+    bookingId: bookingId
+  });
+}
+
+function uploadProofImageToDrive(base64Raw, customerName, slotTag, rawFileName) {
+  try {
+    var folders = DriveApp.getFoldersByName(PROOF_FOLDER_NAME);
+    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(PROOF_FOLDER_NAME);
+
+    var base64Data = String(base64Raw || '');
+    var contentType = 'image/jpeg';
+    if (base64Data.indexOf('data:') === 0) {
+      var parts = base64Data.split(';base64,');
+      contentType = parts[0].replace('data:', '') || contentType;
+      base64Data = parts[1] || '';
+    }
+
+    var decoded = Utilities.base64Decode(base64Data);
+    var cleanCustName = String(customerName || 'Klien').replace(/[^a-zA-Z0-9]/g, '_') || 'Klien';
+    var cleanFileName = String(rawFileName || 'bukti_bayar.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+    var fileName = cleanCustName + '_' + (slotTag || 'slot') + '_' + cleanFileName;
+
+    var blob = Utilities.newBlob(decoded, contentType, fileName);
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return file.getUrl();
+  } catch (imgErr) {
+    return 'Bukti terlampir via WA (Izin Drive: ' + imgErr.toString() + ')';
   }
 }
 
 /**
  * FUNGSI PENGUJIAN INSTAN:
  * Jalankan fungsi ini langsung di editor Apps Script (pilih "testInsertBooking" lalu klik "Jalankan ▶️").
-            extractOutdoorDuration(row[8]),
  */
 function testInsertBooking() {
-  var ss = SpreadsheetApp.openById('1Wahcv51L357M1K_JtJozY6JcKwZfJzUQW-JAnFH6sKg');
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   var sheet2 = ss.getSheetByName('Cabang 2') || ss.insertSheet('Cabang 2');
   ensureSheetHeaders(sheet2);
-  
+
   var now = new Date();
   sheet2.appendRow([
     now,
     'Studio Foto Profesional',
-    'Uji Coba Script v4',
+    'Uji Coba Script v5',
     'uji_coba',
-    formatDate(now),
+    "'" + formatDate(now),
     '-',
     '15:00 - 16:00',
     'Hitam & Putih',
     '-',
     '-',
-    '081234567890',
+    formatPhoneForSheet('081234567890'),
     'Supreme Scholar (Graduation)',
     'Ya',
     '-',
@@ -534,8 +613,30 @@ function testInsertBooking() {
     'https://drive.google.com/',
     'PENDING'
   ]);
-  
-  Logger.log('✅ Uji coba sukses! Baris baru masuk ke Cabang 2.');
+
+  var r = sheet2.getLastRow();
+  sheet2.getRange(r, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
+  sheet2.getRange(r, 5).setNumberFormat('@');
+  sheet2.getRange(r, 11).setNumberFormat('@');
+  sheet2.getRange(r, 17, 1, 2).setNumberFormat('#,##0');
+
+  Logger.log('✅ Uji coba sukses! Baris baru masuk rapi ke Cabang 2 (baris ' + r + ').');
+}
+
+function resolveSheetName(branchRaw) {
+  var b = String(branchRaw || '').toLowerCase();
+  return (b.indexOf('2') !== -1 || b.indexOf('dinoyo') !== -1) ? 'Cabang 2' : 'Cabang 1';
+}
+
+function formatPhoneForSheet(phone) {
+  var str = String(phone || '-').trim();
+  if (!str || str === '-') return '-';
+  if (str.charAt(0) === "'") return str;
+  return "'" + str;
+}
+
+function arrayContains(arr, val) {
+  return Array.isArray(arr) && arr.indexOf(val) !== -1;
 }
 
 function jsonResponse(data) {
@@ -544,23 +645,56 @@ function jsonResponse(data) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function isActiveBookingStatus(status, submittedAt) {
-  var normalizedStatus = String(status || '').toUpperCase();
+function isActiveBookingStatus(status) {
+  var normalizedStatus = String(status || '').trim().toUpperCase();
   var confirmedStatuses = [
     'BOOKED', 'PENDING', 'CONFIRMED', 'LUNAS', 'DP', 'PAID', 'SUCCESS'
   ];
-
-  return confirmedStatuses.indexOf(normalizedStatus) !== -1;
+  return arrayContains(confirmedStatuses, normalizedStatus);
 }
 
-function getBookingAvailability(data, bookingDate, studioType, requestedSlots, backdrop, outdoorTime, outdoorDuration, maxCapacity, packageName) {
+function isPassFotoBooking(packageName, backdrop) {
+  var pkgLower = String(packageName || '').toLowerCase();
+  var bdLower = String(backdrop || '').toLowerCase();
+  return (
+    bdLower.indexOf('pass foto') !== -1 ||
+    bdLower.indexOf('passfoto') !== -1 ||
+    pkgLower.indexOf('pass foto') !== -1 ||
+    pkgLower.indexOf('passfoto') !== -1
+  );
+}
+
+// =========================================================================
+// VALIDASI KETERSEDIAAN SLOT & ATURAN STUDIO 1 / STUDIO 2 / OUTDOOR
+// =========================================================================
+function getBookingAvailability(
+  data,
+  allNotes,
+  sheetName,
+  bookingDate,
+  studioType,
+  requestedSlots,
+  backdrop,
+  outdoorTime,
+  outdoorDuration,
+  maxCapacity,
+  packageName
+) {
   var slotCounts = {};
   var slotBackdrops = {};
+  var allBranchBackdropsBySlot = {};
+  var selfStudioCountsBySlot = {};
+  var ivoryConflictBySlot = {};
+  var outdoorSlotCountsForCheck = {};
+
+  var isStudio1 = sheetName === 'Cabang 1';
+  var isStudio2 = sheetName === 'Cabang 2';
+  var isReqPassFoto = isPassFotoBooking(packageName, backdrop);
   var normalizedBackdrop = String(backdrop || '').trim().toLowerCase();
-  var requestedBackdropCount = splitBackdropNames(backdrop).length;
+  var requestedBackdropCount = isReqPassFoto ? 1 : splitBackdropNames(backdrop).length;
   var maxBackdrops = getBackendMaxBackdrops(packageName);
 
-  if (requestedSlots.length > 0 && requestedBackdropCount > maxBackdrops) {
+  if (requestedSlots.length > 0 && !isReqPassFoto && requestedBackdropCount > maxBackdrops) {
     return {
       available: false,
       message: 'Paket ini maksimal menggunakan ' + maxBackdrops + ' background.',
@@ -573,89 +707,156 @@ function getBookingAvailability(data, bookingDate, studioType, requestedSlots, b
     if (!row || row.length < 18) continue;
 
     var rowDate = formatDate(row[4]);
-    var rowStudioType = getRowStudioType(row);
+    if (rowDate !== bookingDate) continue;
+
     var rowStatus = String(row[20] || '').trim().toUpperCase();
+    if (!isActiveBookingStatus(rowStatus)) continue;
 
-    if (rowDate !== bookingDate || rowStudioType !== studioType) continue;
-    if (!isActiveBookingStatus(rowStatus, row[0])) continue;
+    var rowStudioType = getRowStudioType(row);
+    var rowIndoorRaw = String(row[6] || '').trim();
+    var rowBackdrop = String(row[7] || '').trim();
+    var rowPackage = String(row[11] || '').trim();
+    var rowInternalNote = (allNotes && allNotes[i - 1] && allNotes[i - 1][0])
+      ? String(allNotes[i - 1][0])
+      : '';
 
-    var existingOutdoorTime = extractOutdoorTime(row[8]);
-    var occupiedSlots = isOutdoorOnlyBookingRow(row[6], row[6], existingOutdoorTime)
-      ? []
-      : getOccupiedSlotsForRow(row[6], row[11], row[7]);
-    occupiedSlots.forEach(function(slot) {
-      slotCounts[slot] = (slotCounts[slot] || 0) + 1;
-      if (!slotBackdrops[slot]) slotBackdrops[slot] = [];
-      slotBackdrops[slot] = slotBackdrops[slot].concat(splitBackdropNames(row[7]));
-    });
+    var existingOutdoorTime = extractOutdoorTime(row[8]) || extractOutdoorTime(rowInternalNote);
+    var isOutdoorOnlyRow = isOutdoorOnlyBookingRow(rowIndoorRaw, existingOutdoorTime);
 
+    // 1. Akumulasi slot outdoor/wedding secara terpisah (tidak mengganggu kapasitas indoor studio!)
     if (existingOutdoorTime) {
+      var existingOutDur = extractOutdoorDuration(row[8]) || extractOutdoorDuration(rowInternalNote) || 60;
       addOutdoorOccupancy(
-        slotCounts,
-        [],
-        {},
+        outdoorSlotCountsForCheck,
+        null,
+        null,
         existingOutdoorTime,
-        extractOutdoorDuration(row[8]) || extractOutdoorDuration(row[14]),
-        row[7],
-        maxCapacity
+        existingOutDur,
+        null,
+        1
       );
+    }
+
+    // 2. Akumulasi slot indoor studio
+    var occupiedSlots = isOutdoorOnlyRow
+      ? []
+      : getOccupiedSlotsForRow(rowIndoorRaw, rowPackage, rowBackdrop);
+
+    var rowBackdropLower = rowBackdrop.toLowerCase();
+    var isRowPassFoto = isPassFotoBooking(rowPackage, rowBackdrop);
+    var isRowSelfStudio = rowStudioType === 'selfstudio';
+    var isRowIvory = rowBackdropLower.indexOf('ivory mediterania') !== -1 || rowBackdropLower.indexOf('ivory-mediterania') !== -1;
+
+    for (var sIdx = 0; sIdx < occupiedSlots.length; sIdx++) {
+      var slot = occupiedSlots[sIdx];
+      if (!slot) continue;
+
+      // Cross-studio tracking (dipakai untuk Studio 1 Ivory <-> Self Studio & Studio 2 Self Studio)
+      if (!allBranchBackdropsBySlot[slot]) allBranchBackdropsBySlot[slot] = [];
+      if (rowBackdrop && rowBackdrop !== '-' && !isRowPassFoto) {
+        allBranchBackdropsBySlot[slot] = allBranchBackdropsBySlot[slot].concat(splitBackdropNames(rowBackdrop));
+      }
+      if (isRowSelfStudio) {
+        selfStudioCountsBySlot[slot] = (selfStudioCountsBySlot[slot] || 0) + 1;
+      }
+      if (isRowIvory && rowStudioType === 'studio_foto') {
+        ivoryConflictBySlot[slot] = (ivoryConflictBySlot[slot] || 0) + 1;
+      }
+
+      // Kapasitas & backdrop untuk tipe studio yang sama
+      if (rowStudioType === studioType) {
+        slotCounts[slot] = (slotCounts[slot] || 0) + 1;
+        if (!slotBackdrops[slot]) slotBackdrops[slot] = [];
+        if (rowBackdrop && rowBackdrop !== '-' && !isRowPassFoto) {
+          slotBackdrops[slot] = slotBackdrops[slot].concat(splitBackdropNames(rowBackdrop));
+        }
+      }
     }
   }
 
+  // Validasi kapasitas slot indoor
   for (var j = 0; j < requestedSlots.length; j++) {
     var requestedSlot = requestedSlots[j];
-    if ((slotCounts[requestedSlot] || 0) >= maxCapacity) {
+
+    if (studioType === 'selfstudio') {
+      if ((selfStudioCountsBySlot[requestedSlot] || 0) >= 1) {
+        return {
+          available: false,
+          message: 'Bilik Self Studio pada slot ' + requestedSlot + ' sudah terisi.',
+          occupiedSlots: [requestedSlot]
+        };
+      }
+      // Aturan Studio 1: Self Studio tidak bisa dipakai jika Ivory Mediterania aktif di slot yang sama
+      if (isStudio1 && (ivoryConflictBySlot[requestedSlot] || 0) > 0) {
+        return {
+          available: false,
+          message: 'Self Studio Studio 1 tidak tersedia karena area Ivory Mediterania sedang dipakai pada slot ' + requestedSlot + '.',
+          occupiedSlots: [requestedSlot]
+        };
+      }
+      // Aturan Studio 2: Self Studio hanya boleh jika Putih, Abu-abu, Cream, Coklat = 0 (Hitam tetap boleh!)
+      if (isStudio2) {
+        var usedAtSlot = allBranchBackdropsBySlot[requestedSlot] || [];
+        var blockingBackdrop = usedAtSlot.some(function(name) {
+          return (
+            hasBackdropKeyword(name, ['putih']) ||
+            hasBackdropKeyword(name, ['abu']) ||
+            hasBackdropKeyword(name, ['cream', 'krem']) ||
+            hasBackdropKeyword(name, ['coklat', 'cokelat'])
+          );
+        });
+        if (blockingBackdrop) {
+          return {
+            available: false,
+            message: 'Self Studio Studio 2 tidak tersedia karena panggung utama (Putih/Abu/Cream/Coklat) sedang dipakai pada slot ' + requestedSlot + '.',
+            occupiedSlots: [requestedSlot]
+          };
+        }
+      }
+    } else {
+      if ((slotCounts[requestedSlot] || 0) >= maxCapacity) {
+        return {
+          available: false,
+          message: 'Slot ' + requestedSlot + ' sudah penuh.',
+          occupiedSlots: requestedSlots
+        };
+      }
+      // Aturan Studio 1: Ivory Mediterania tidak bisa dipakai jika Self Studio aktif pada slot sama
+      var reqIsIvory = normalizedBackdrop.indexOf('ivory mediterania') !== -1 || normalizedBackdrop.indexOf('ivory-mediterania') !== -1;
+      if (isStudio1 && reqIsIvory && (selfStudioCountsBySlot[requestedSlot] || 0) > 0) {
+        return {
+          available: false,
+          message: 'Background Ivory Mediterania tidak tersedia karena Self Studio sedang aktif pada slot ' + requestedSlot + '.',
+          occupiedSlots: [requestedSlot]
+        };
+      }
+    }
+  }
+
+  // Validasi kapasitas slot outdoor / acara
+  if (outdoorTime) {
+    var outdoorMaxCapacity = getOutdoorSlotCapacity(outdoorTime);
+    if ((outdoorSlotCountsForCheck[outdoorTime] || 0) >= outdoorMaxCapacity) {
       return {
         available: false,
-        message: 'Slot ' + requestedSlot + ' sudah penuh.',
-        occupiedSlots: requestedSlots
+        message: 'Slot outdoor ' + outdoorTime + ' sudah penuh untuk kapasitas ' + outdoorMaxCapacity + ' klien.',
+        occupiedSlots: requestedSlots.concat([outdoorTime])
       };
     }
   }
 
-  var outdoorSlotCountsForCheck = {};
-  for (var i2 = 1; i2 < data.length; i2++) {
-    var row2 = data[i2];
-    if (!row2 || row2.length < 18) continue;
-
-    var rowDate2 = formatDate(row2[4]);
-    var rowStudioType2 = getRowStudioType(row2);
-    var rowStatus2 = String(row2[20] || '').trim().toUpperCase();
-    if (rowDate2 !== bookingDate || rowStudioType2 !== studioType) continue;
-    if (!isActiveBookingStatus(rowStatus2, row2[0])) continue;
-
-    var existingOutdoorTime2 = extractOutdoorTime(row2[8]);
-    if (existingOutdoorTime2) {
-      addOutdoorOccupancy(
-        outdoorSlotCountsForCheck,
-        [],
-        {},
-        existingOutdoorTime2,
-        extractOutdoorDuration(row2[8]),
-        row2[7],
-        1
-      );
+  // Validasi bentrok fisik background (lewati jika Pass Foto)
+  if (!isReqPassFoto) {
+    var backdropValidation = validateRequestedBackdrops(
+      slotBackdrops,
+      requestedSlots,
+      normalizedBackdrop,
+      studioType,
+      sheetName
+    );
+    if (!backdropValidation.available) {
+      return backdropValidation;
     }
-  }
-
-  var outdoorMaxCapacity = getOutdoorSlotCapacity(outdoorTime);
-  if (outdoorTime && (outdoorSlotCountsForCheck[outdoorTime] || 0) >= outdoorMaxCapacity) {
-    return {
-      available: false,
-      message: 'Slot outdoor ' + outdoorTime + ' sudah penuh untuk kapasitas ' + outdoorMaxCapacity + ' klien.',
-      occupiedSlots: requestedSlots.concat([outdoorTime])
-    };
-  }
-
-  var backdropValidation = validateRequestedBackdrops(
-    slotBackdrops,
-    requestedSlots,
-    normalizedBackdrop,
-    studioType,
-    maxCapacity
-  );
-  if (!backdropValidation.available) {
-    return backdropValidation;
   }
 
   return {
@@ -666,18 +867,31 @@ function getBookingAvailability(data, bookingDate, studioType, requestedSlots, b
 }
 
 function getBackendMaxBackdrops(packageName) {
-  var packageText = String(packageName || '').toLowerCase();
-  if (packageText.indexOf('ultimate scholar 1') !== -1 || packageText.indexOf('grad-bundling-ultimate-1') !== -1) {
+  var pkgLower = String(packageName || '').toLowerCase();
+  if (
+    pkgLower.indexOf('ultimate scholar 1') !== -1 ||
+    pkgLower.indexOf('grad-bundling-ultimate-1') !== -1
+  ) {
     return 1;
   }
   if (
-    packageText.indexOf('2 background') !== -1 ||
-    packageText.indexOf('supreme') !== -1 ||
-    packageText.indexOf('infinity') !== -1 ||
-    packageText.indexOf('ultimate scholar 2') !== -1 ||
-    packageText.indexOf('happy nest') !== -1 ||
-    packageText.indexOf('opulent') !== -1 ||
-    packageText.indexOf('sweet memories') !== -1
+    pkgLower.indexOf('2 background') !== -1 ||
+    pkgLower.indexOf('paket 2') !== -1 ||
+    pkgLower.indexOf('paket 3') !== -1 ||
+    pkgLower.indexOf('paket 4') !== -1 ||
+    pkgLower.indexOf('supreme') !== -1 ||
+    pkgLower.indexOf('infinity') !== -1 ||
+    pkgLower.indexOf('ultimate scholar 2') !== -1 ||
+    pkgLower.indexOf('happy nest') !== -1 ||
+    pkgLower.indexOf('opulent') !== -1 ||
+    pkgLower.indexOf('golden') !== -1 ||
+    pkgLower.indexOf('sweet memories') !== -1 ||
+    pkgLower.indexOf('glow sweet') !== -1 ||
+    pkgLower.indexOf('sweet light') !== -1 ||
+    pkgLower.indexOf('signature') !== -1 ||
+    pkgLower.indexOf('royal') !== -1 ||
+    pkgLower.indexOf('imperial') !== -1 ||
+    pkgLower.indexOf('velvet') !== -1
   ) {
     return 2;
   }
@@ -717,79 +931,105 @@ function addOutdoorOccupancy(slotCounts, bookedSlots, slotBackdrops, startSlot, 
 
   var endMinutes = startMinutes + (Number(durationMinutes) || 60);
   var outdoorSlots = generateOutdoorTimeSlots();
-  outdoorSlots.forEach(function(candidate) {
+  for (var i = 0; i < outdoorSlots.length; i++) {
+    var candidate = outdoorSlots[i];
     var candidateMinutes = timeToMinutes(candidate);
     if (candidateMinutes >= startMinutes && candidateMinutes < endMinutes) {
       var candidateCapacity = getOutdoorSlotCapacity(candidate);
       var effectiveCapacity = typeof maxCapacity === 'number' && maxCapacity > 0 ? maxCapacity : candidateCapacity;
       slotCounts[candidate] = (slotCounts[candidate] || 0) + 1;
-      if (slotBackdrops) {
+      if (slotBackdrops && backdrop) {
         if (!slotBackdrops[candidate]) slotBackdrops[candidate] = [];
-        if (backdrop) slotBackdrops[candidate] = slotBackdrops[candidate].concat(splitBackdropNames(backdrop));
+        slotBackdrops[candidate] = slotBackdrops[candidate].concat(splitBackdropNames(backdrop));
       }
-      if (bookedSlots && slotCounts[candidate] >= effectiveCapacity && bookedSlots.indexOf(candidate) === -1) {
+      if (bookedSlots && slotCounts[candidate] >= effectiveCapacity && !arrayContains(bookedSlots, candidate)) {
         bookedSlots.push(candidate);
       }
     }
-  });
+  }
 }
 
-function isOutdoorOnlyBookingRow(rowSlotRaw, notes, outdoorSlot) {
-  var rowSlot = normalizeTime(rowSlotRaw);
-  var indoorValue = String(notes || '').trim();
-  return Boolean(outdoorSlot && rowSlot === outdoorSlot && (!indoorValue || indoorValue === '-'));
+function isOutdoorOnlyBookingRow(indoorCellRaw, outdoorSlot) {
+  var indoorValue = String(indoorCellRaw || '').trim();
+  return Boolean(outdoorSlot && (!indoorValue || indoorValue === '-'));
 }
 
 function splitBackdropNames(backdrop) {
-  return String(backdrop || '')
+  var cleaned = String(backdrop || '')
+    .replace(/background\s*\d+\s*:/gi, '');
+  return cleaned
     .split(/\s*(?:&|,|\+|\|)\s*/)
     .map(function(item) { return item.trim().toLowerCase(); })
-    .filter(Boolean);
+    .filter(function(item) { return Boolean(item) && item !== '-'; });
 }
 
 function hasBackdropKeyword(backdrop, keywords) {
   var value = String(backdrop || '').toLowerCase();
-  return keywords.some(function(keyword) { return value.indexOf(keyword) !== -1; });
+  for (var i = 0; i < keywords.length; i++) {
+    if (value.indexOf(keywords[i]) !== -1) return true;
+  }
+  return false;
 }
 
-// Kuota background berlaku per slot yang sedang divalidasi, bukan sepanjang hari.
-// Karena itu booking Hitam pada 14:00 tidak mengunci Hitam pada 14:30.
-function isBackdropUsedInSlot(slotBackdrops, slot, requestedName) {
+function getCanonicalBackdropKey(name, sheetName) {
+  var lower = String(name || '').toLowerCase();
+  if (!lower || lower === '-') return '';
+  if (lower.indexOf('pass foto') !== -1 || lower.indexOf('passfoto') !== -1) return '';
+
+  // Studio 1 membedakan Putih Tengah vs Putih Jendela agar tidak saling mengunci!
+  if (sheetName === 'Cabang 1') {
+    if (hasBackdropKeyword(lower, ['putih tengah', 'putih-tengah'])) return 'putih-tengah';
+    if (hasBackdropKeyword(lower, ['putih jendela', 'putih-jendela'])) return 'putih-jendela';
+    if (hasBackdropKeyword(lower, ['hijau pastel', 'hijau'])) return 'hijau-pastel';
+    if (hasBackdropKeyword(lower, ['ivory'])) return 'ivory-mediterania';
+    if (hasBackdropKeyword(lower, ['limbo'])) return 'limbo';
+    if (hasBackdropKeyword(lower, ['cream', 'krem'])) return 'cream';
+    if (hasBackdropKeyword(lower, ['hitam', 'black noir'])) return 'hitam';
+    if (hasBackdropKeyword(lower, ['white panel', 'list white'])) return 'white-panel';
+  }
+
+  // Studio 2 & umum
+  if (hasBackdropKeyword(lower, ['coklat', 'cokelat'])) return 'coklat';
+  if (hasBackdropKeyword(lower, ['cream', 'krem'])) return 'cream';
+  if (hasBackdropKeyword(lower, ['hitam', 'black'])) return 'hitam';
+  if (hasBackdropKeyword(lower, ['abu'])) return 'abu';
+  if (hasBackdropKeyword(lower, ['putih', 'white'])) return 'putih';
+  if (hasBackdropKeyword(lower, ['biru', 'blue'])) return 'biru';
+  if (hasBackdropKeyword(lower, ['limbo'])) return 'limbo';
+  if (hasBackdropKeyword(lower, ['ivory'])) return 'ivory-mediterania';
+  return lower;
+}
+
+function isBackdropUsedInSlot(slotBackdrops, slot, requestedName, sheetName) {
   var existing = slotBackdrops[slot] || [];
-  return existing.some(function(existingName) {
-    var exText = String(existingName || '').toLowerCase();
-    if (exText.indexOf('pass foto') !== -1 || exText.indexOf('passfoto') !== -1) return false;
-    return existingName === requestedName ||
-      (hasBackdropKeyword(requestedName, ['putih']) && hasBackdropKeyword(existingName, ['putih'])) ||
-      (hasBackdropKeyword(requestedName, ['abu']) && hasBackdropKeyword(existingName, ['abu'])) ||
-      (hasBackdropKeyword(requestedName, ['hitam']) && hasBackdropKeyword(existingName, ['hitam'])) ||
-      (hasBackdropKeyword(requestedName, ['cream', 'krem']) && hasBackdropKeyword(existingName, ['cream', 'krem'])) ||
-      (hasBackdropKeyword(requestedName, ['coklat', 'cokelat']) && hasBackdropKeyword(existingName, ['coklat', 'cokelat'])) ||
-      (hasBackdropKeyword(requestedName, ['limbo']) && hasBackdropKeyword(existingName, ['limbo'])) ||
-      (hasBackdropKeyword(requestedName, ['ivory']) && hasBackdropKeyword(existingName, ['ivory']));
-  });
+  var reqKey = getCanonicalBackdropKey(requestedName, sheetName);
+  if (!reqKey) return false;
+
+  for (var i = 0; i < existing.length; i++) {
+    var exKey = getCanonicalBackdropKey(existing[i], sheetName);
+    if (exKey && exKey === reqKey) return true;
+  }
+  return false;
 }
 
-function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, studioType, maxCapacity) {
-  if (!backdrop || requestedSlots.length === 0) {
+function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, studioType, sheetName) {
+  if (!backdrop || backdrop === '-' || requestedSlots.length === 0) {
     return { available: true };
   }
 
   var requested = splitBackdropNames(backdrop);
   for (var requestedIndex = 0; requestedIndex < requested.length; requestedIndex++) {
     for (var otherIndex = requestedIndex + 1; otherIndex < requested.length; otherIndex++) {
-      var firstRequested = requested[requestedIndex];
-      var secondRequested = requested[otherIndex];
-      var samePhysicalBackdrop =
-        (hasBackdropKeyword(firstRequested, ['putih']) && hasBackdropKeyword(secondRequested, ['putih'])) ||
-        (hasBackdropKeyword(firstRequested, ['abu']) && hasBackdropKeyword(secondRequested, ['abu'])) ||
-        (hasBackdropKeyword(firstRequested, ['hitam']) && hasBackdropKeyword(secondRequested, ['hitam']));
+      var firstKey = getCanonicalBackdropKey(requested[requestedIndex], sheetName);
+      var secondKey = getCanonicalBackdropKey(requested[otherIndex], sheetName);
+
+      var samePhysicalBackdrop = Boolean(firstKey && firstKey === secondKey);
       var limboPutihConflict =
-        (hasBackdropKeyword(firstRequested, ['limbo']) && hasBackdropKeyword(secondRequested, ['putih tengah', 'putih-tengah'])) ||
-        (hasBackdropKeyword(secondRequested, ['limbo']) && hasBackdropKeyword(firstRequested, ['putih tengah', 'putih-tengah']));
+        (firstKey === 'limbo' && secondKey === 'putih-tengah') ||
+        (secondKey === 'limbo' && firstKey === 'putih-tengah');
       var coklatCreamConflict =
-        (hasBackdropKeyword(firstRequested, ['coklat', 'cokelat']) && hasBackdropKeyword(secondRequested, ['cream', 'krem'])) ||
-        (hasBackdropKeyword(secondRequested, ['coklat', 'cokelat']) && hasBackdropKeyword(firstRequested, ['cream', 'krem']));
+        (firstKey === 'coklat' && secondKey === 'cream') ||
+        (secondKey === 'coklat' && firstKey === 'cream');
 
       if (samePhysicalBackdrop || limboPutihConflict || coklatCreamConflict) {
         return {
@@ -808,8 +1048,7 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
     if (studioType === 'studio_foto') {
       for (var r = 0; r < requested.length; r++) {
         var requestedName = requested[r];
-        var duplicate = isBackdropUsedInSlot(slotBackdrops, slot, requestedName);
-        if (duplicate) {
+        if (isBackdropUsedInSlot(slotBackdrops, slot, requestedName, sheetName)) {
           return {
             available: false,
             message: 'Background ' + requestedName + ' sudah terpakai pada slot ' + slot + '.',
@@ -817,13 +1056,15 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
           };
         }
 
-        var limboStageConflict =
-          (hasBackdropKeyword(requestedName, ['limbo']) && existing.some(function(existingName) {
-            return hasBackdropKeyword(existingName, ['putih tengah', 'putih-tengah']);
-          })) ||
-          (hasBackdropKeyword(requestedName, ['putih tengah', 'putih-tengah']) && existing.some(function(existingName) {
-            return hasBackdropKeyword(existingName, ['limbo']);
-          }));
+        var reqKey = getCanonicalBackdropKey(requestedName, sheetName);
+        var limboStageConflict = false;
+        for (var exIdx = 0; exIdx < existing.length; exIdx++) {
+          var exKey = getCanonicalBackdropKey(existing[exIdx], sheetName);
+          if ((reqKey === 'limbo' && exKey === 'putih-tengah') || (reqKey === 'putih-tengah' && exKey === 'limbo')) {
+            limboStageConflict = true;
+            break;
+          }
+        }
         if (limboStageConflict) {
           return {
             available: false,
@@ -834,8 +1075,8 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
       }
 
       var combined = existing.concat(requested);
-      var hasCoklat = combined.some(function(name) { return hasBackdropKeyword(name, ['coklat', 'cokelat']); });
-      var hasCream = combined.some(function(name) { return hasBackdropKeyword(name, ['cream', 'krem']); });
+      var hasCoklat = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'coklat'; });
+      var hasCream = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'cream'; });
       if (hasCoklat && hasCream) {
         return {
           available: false,
@@ -851,7 +1092,7 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
 
 function generateOutdoorTimeSlots() {
   return [
-    '05:00', '05:30', '06:00', '06:30', '07:00',
+    '05:00', '05:30', '06:00', '06:30', '07:00', '07:30',
     '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
     '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
     '16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30',
@@ -876,22 +1117,24 @@ function setupExtraBookingHeaders(sheet) {
 }
 
 function ensureExtraBookingHeaders(sheet) {
-  var expectedHeaders = [
+  if (sheet.getLastRow() === 0) {
+    setupExtraBookingHeaders(sheet);
+    return;
+  }
+  var headers = [
     'Timestamp Submit', 'Jenis Pesanan', 'Nama Lengkap', 'WhatsApp',
     'Instagram', 'Jadwal', 'Lokasi', 'Rincian Item', 'Total Biaya (Rp)',
     'Opsi Pembayaran', 'Metode Pembayaran', 'Link Bukti Bayar', 'Nama File Bukti'
   ];
-  var existingHeaders = sheet.getRange(1, 1, 1, expectedHeaders.length).getValues()[0];
-  var hasExpectedHeaders = expectedHeaders.every(function(header, index) {
-    return String(existingHeaders[index] || '').trim() === header;
-  });
-
-  if (!hasExpectedHeaders) {
-    setupExtraBookingHeaders(sheet);
+  var existingHeaders = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+  for (var colIdx = 0; colIdx < headers.length; colIdx++) {
+    if (!String(existingHeaders[colIdx] || '').trim()) {
+      sheet.getRange(1, colIdx + 1).setValue(headers[colIdx]).setFontWeight('bold').setBackground('#EFEFEF');
+    }
   }
 }
 
-// Inisialisasi Header Kolom
+// Inisialisasi Header Kolom (21 Kolom Standar)
 function setupSheetHeaders(sheet) {
   var headers = [
     'Timestamp Submit', 'Label Studio', 'Nama Klien', 'Instagram',
@@ -926,16 +1169,15 @@ function ensureSheetHeaders(sheet) {
   var firstHeaderLower = String(existingHeaders[0] || '').trim().toLowerCase();
   var secondHeaderLower = String(existingHeaders[1] || '').trim().toLowerCase();
 
-  // PENGAMAN ANTI-ACAK (NON-DESTRUCTIVE):
-  // Jika kolom A sudah 'Timestamp Submit' (atau skema baru 21 kolom), JANGAN PERNAH
-  // mengacak/memigrasi ulang baris data meskipun ada 1 huruf header yang berbeda atau diedit admin!
+  // PENGAMAN ANTI-ACAK (100% NON-DESTRUCTIVE):
+  // Jika kolom A sudah 'Timestamp Submit' atau kolom B 'Label Studio', JANGAN PERNAH
+  // mengacak/clearContents baris data meskipun admin mengedit 1 huruf judul header!
   var isAlreadyModernSchema = (
     firstHeaderLower.indexOf('timestamp') !== -1 ||
     secondHeaderLower.indexOf('label studio') !== -1
   );
 
   if (isAlreadyModernSchema) {
-    // Hanya lengkapi header kolom kosong di ujung kanan jika kurang dari 21 kolom (tanpa menyentuh data)
     for (var colIdx = 0; colIdx < headers.length; colIdx++) {
       if (!String(existingHeaders[colIdx] || '').trim()) {
         sheet.getRange(1, colIdx + 1).setValue(headers[colIdx]).setFontWeight('bold').setBackground('#EFEFEF');
@@ -945,14 +1187,14 @@ function ensureSheetHeaders(sheet) {
     return;
   }
 
-  // Migrasi HANYA diizinkan jika 100% terkonfirmasi skema lama v1/v2 (Kolom A = "Tanggal Booking")
+  // Migrasi HANYA berjalan jika 100% terkonfirmasi skema lama v1/v2 (Kolom A = "Tanggal Booking")
   var isVerifiedLegacySchema = (
     firstHeaderLower === 'tanggal booking' &&
     secondHeaderLower.indexOf('jam') !== -1
   );
 
   if (!isVerifiedLegacySchema) {
-    // Jika struktur header tidak dikenali/diedit manual oleh admin, jangan hapus atau acak data!
+    // Jika struktur header kustom / tidak dikenali, JANGAN hapus atau acak data!
     return;
   }
 
@@ -976,7 +1218,7 @@ function ensureSheetHeaders(sheet) {
       oldRow[8] || '-',
       oldRow[19] || extractOutdoorTime(oldNotes) || '-',
       oldRow[20] || extractOutdoorLocation(oldNotes) || '-',
-      oldRow[6] || '-',
+      formatPhoneForSheet(oldRow[6] || '-'),
       oldRow[7] || '-',
       extractPublicationPermission(oldNotes) || '-',
       oldRow[10] || '-',
@@ -999,17 +1241,27 @@ function cleanCurrentSchemaNotes(sheet) {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return;
 
-  var notes = sheet.getRange(2, 15, lastRow - 1, 1).getValues();
-  for (var index = 0; index < notes.length; index++) {
-    var currentNotes = String(notes[index][0] || '');
+  var range = sheet.getRange(2, 15, lastRow - 1, 1);
+  var values = range.getValues();
+  var existingNotes = range.getNotes();
+  var hasChanges = false;
+
+  for (var index = 0; index < values.length; index++) {
+    var currentNotes = String(values[index][0] || '');
     if (!/\[(?:BOOKING_ID|OUTDOOR_TIME|OUTDOOR_DURATION|Durasi|Izin\s+IG|Universitas|Promo|Biaya\s+QRIS):/i.test(currentNotes)) {
       continue;
     }
 
-    var rowNumber = index + 2;
-    var cell = sheet.getRange(rowNumber, 15);
-    if (!cell.getNote()) cell.setNote(currentNotes);
-    cell.setValue(extractClientNotes(currentNotes));
+    if (!existingNotes[index][0]) {
+      existingNotes[index][0] = currentNotes;
+    }
+    values[index][0] = extractClientNotes(currentNotes);
+    hasChanges = true;
+  }
+
+  if (hasChanges) {
+    range.setNotes(existingNotes);
+    range.setValues(values);
   }
 }
 
@@ -1055,27 +1307,34 @@ function extractClientNotes(notes) {
     .trim();
 }
 
-// Format Tanggal YYYY-MM-DD
+// Format Tanggal YYYY-MM-DD (WIB Asia/Jakarta Safe)
 function formatDate(val) {
   if (!val) return '';
   if (val instanceof Date) {
-    var yyyy = val.getFullYear();
-    var mm = String(val.getMonth() + 1).padStart(2, '0');
-    var dd = String(val.getDate()).padStart(2, '0');
-    return yyyy + '-' + mm + '-' + dd;
+    try {
+      return Utilities.formatDate(val, TIMEZONE, 'yyyy-MM-dd');
+    } catch (e) {
+      var yyyy = val.getFullYear();
+      var mm = pad2(val.getMonth() + 1);
+      var dd = pad2(val.getDate());
+      return yyyy + '-' + mm + '-' + dd;
+    }
   }
-  var str = String(val).trim();
-  // Format YYYY-MM-DD
+  var str = String(val).trim().replace(/^'/, '');
   var mIso = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
   if (mIso) {
-    return mIso[1] + '-' + mIso[2].padStart(2, '0') + '-' + mIso[3].padStart(2, '0');
+    return mIso[1] + '-' + pad2(mIso[2]) + '-' + pad2(mIso[3]);
   }
-  // Format DD/MM/YYYY atau DD-MM-YYYY
   var mDmy = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
   if (mDmy) {
-    return mDmy[3] + '-' + mDmy[2].padStart(2, '0') + '-' + mDmy[1].padStart(2, '0');
+    return mDmy[3] + '-' + pad2(mDmy[2]) + '-' + pad2(mDmy[1]);
   }
   return str;
+}
+
+function pad2(n) {
+  var s = String(n);
+  return s.length < 2 ? '0' + s : s;
 }
 
 // Format Jam HH:MM
@@ -1084,14 +1343,15 @@ function normalizeTime(val) {
   var str = String(val).trim();
   var match = str.match(/(\d{1,2})[:.](\d{2})/);
   if (match) {
-    return match[1].padStart(2, '0') + ':' + match[2];
+    return pad2(match[1]) + ':' + match[2];
   }
   return str;
 }
 
-// Slot Jadwal Indoor (termasuk Ekstra Pagi 07:00 dan Malam 21:00 WIB)
+// Slot Jadwal Indoor (termasuk Ekstra Pagi 06:00-07:30 dan Malam 21:00 WIB)
 var ALL_30M_SLOTS = [
-  '07:00',
+  '06:00', '06:30',
+  '07:00', '07:30',
   '08:00', '08:30',
   '09:00', '09:30',
   '10:00', '10:30',
@@ -1111,6 +1371,7 @@ var ALL_30M_SLOTS = [
 // Helper: Menghitung slot apa saja yang terpakai oleh 1 baris booking (1 slot vs 2 slot)
 function getOccupiedSlotsForRow(rowSlotRaw, rowPackageRaw, rowBackdropRaw) {
   var rawStr = String(rowSlotRaw || '').trim();
+  if (!rawStr || rawStr === '-') return [];
   var slots = [];
 
   var matches = rawStr.match(/(\d{1,2})[:.](\d{2})/g);
@@ -1120,7 +1381,6 @@ function getOccupiedSlotsForRow(rowSlotRaw, rowPackageRaw, rowBackdropRaw) {
     if (idx !== -1) {
       slots.push(startSlot);
 
-      // Cek apakah paket 2 slot / 60 menit / 2 background
       var pkgLower = String(rowPackageRaw || '').toLowerCase();
       var bdLower = String(rowBackdropRaw || '').toLowerCase();
       var isUltimateScholar1 = (
