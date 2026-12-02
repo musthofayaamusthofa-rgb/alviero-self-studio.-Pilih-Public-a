@@ -2606,7 +2606,7 @@
         <span>❌ Username atau password salah! Akses ditolak.</span>
       </div>
 
-      <form onsubmit="submitLogin(event)" class="login-form">
+      <form onsubmit="submitLogin(event); return false;" class="login-form">
         <div class="input-group">
           <label for="authUsername">Username</label>
           <div class="input-field-wrap">
@@ -10669,7 +10669,8 @@
         }
       });
 
-      const branchName = targetBranch === 'cabang-1' ? 'Studio 1' : (targetBranch === 'cabang-2' ? 'Studio 2' : 'Semua Cabang');
+      const branchName = targetBranch === 'cabang-1' ? 'Studio 1' : (targetBranch === 'cabang-2' ? 'Studio 2' : 'Semua Studio');
+      if (presetType === 'all-on') showToast(`Seluruh slot jam berhasil diaktifkan (${branchName}).`);
       else if (presetType === 'night-off') showToast(`Slot malam (20:30 & 21:00) dinonaktifkan (${branchName}).`);
       else if (presetType === 'early-on') showToast(`Slot pagi 07:00 telah diaktifkan (${branchName}).`);
 
