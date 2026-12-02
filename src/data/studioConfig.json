@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-02T03:43:27.479Z",
+  "lastUpdated": "2026-12-02T04:59:52.910Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2073,7 +2073,7 @@
       "price": "745K",
       "priceUnit": "Paket Bundling Hemat",
       "duration": "40 Menit Studio Indoor (2 Background)",
-      "background": "30 Menit Sesi Kampus Malang",
+      "background": "60 Menit Sesi Kampus Malang",
       "people": "1 Wisudawan + Keluarga / Sahabat",
       "edit": "Edit 14 Foto High-Res Pilihan",
       "print": "Cetak 2 Uk 10Rs + 6 Uk 4R",
@@ -2087,7 +2087,7 @@
         {
           "icon": "🌳",
           "label": "Sesi Outdoor",
-          "text": "30 Menit Sesi Kampus Malang"
+          "text": "60 Menit Sesi Kampus Malang"
         },
         {
           "icon": "👥",
@@ -2110,26 +2110,28 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-outdoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-outdoor-extra-time",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "✓ Jadwal sesi indoor & outdoor dapat diatur berurutan atau berbeda jam (min. selisih 90m)",
+      "terms": "",
+      "hasTerms": false,
       "imageUrl": "/images/packages/bundling_smart_2_foto1_1794068326174.jpg",
       "imageUrls": [
         "/images/packages/bundling_smart_2_foto1_1794068326174.jpg",
         "/images/packages/bundling_smart_2_foto2_1794068309829.jpg"
       ],
-      "_origIndex": 4,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-makeup",
-        "grad-outdoor-extra-time"
-      ]
+      "_origIndex": 4
     },
     {
       "id": "grad-outdoor-smart-30",
@@ -4890,7 +4892,7 @@
       "price": "745K",
       "priceUnit": "Paket Bundling Hemat",
       "duration": "40 Menit Studio Indoor (2 Background)",
-      "background": "30 Menit Sesi Kampus Malang",
+      "background": "60 Menit Sesi Kampus Malang",
       "people": "1 Wisudawan + Keluarga / Sahabat",
       "edit": "Edit 14 Foto High-Res Pilihan",
       "print": "Cetak 2 Uk 10Rs + 6 Uk 4R",
@@ -4904,7 +4906,7 @@
         {
           "icon": "🌳",
           "label": "Sesi Outdoor",
-          "text": "30 Menit Sesi Kampus Malang"
+          "text": "60 Menit Sesi Kampus Malang"
         },
         {
           "icon": "👥",
@@ -4927,26 +4929,28 @@
           "text": "All File via Google Drive"
         }
       ],
+      "specificAddOnIds": [
+        "grad-indoor-extra-bg",
+        "grad-indoor-color-spotlight",
+        "grad-indoor-extra-time",
+        "grad-indoor-edit",
+        "grad-outdoor-hairdo",
+        "grad-indoor-kostum",
+        "grad-indoor-makeup",
+        "grad-outdoor-makeup",
+        "grad-indoor-extra-person",
+        "grad-outdoor-extra-time",
+        "grad-indoor-wisudawan-saudara"
+      ],
       "note": "✓ Jadwal sesi indoor & outdoor dapat diatur berurutan atau berbeda jam (min. selisih 90m)",
+      "terms": "",
+      "hasTerms": false,
       "imageUrl": "/images/packages/bundling_smart_2_foto1_1794068326174.jpg",
       "imageUrls": [
         "/images/packages/bundling_smart_2_foto1_1794068326174.jpg",
         "/images/packages/bundling_smart_2_foto2_1794068309829.jpg"
       ],
-      "_origIndex": 4,
-      "specificAddOnIds": [
-        "grad-indoor-extra-bg",
-        "grad-indoor-kostum",
-        "grad-indoor-edit",
-        "grad-indoor-extra-person",
-        "grad-indoor-makeup",
-        "grad-indoor-extra-time",
-        "grad-indoor-color-spotlight",
-        "grad-indoor-wisudawan-saudara",
-        "grad-outdoor-hairdo",
-        "grad-outdoor-makeup",
-        "grad-outdoor-extra-time"
-      ]
+      "_origIndex": 4
     }
   ],
   "outdoorPackages": [
