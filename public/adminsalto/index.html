@@ -10670,7 +10670,6 @@
       });
 
       const branchName = targetBranch === 'cabang-1' ? 'Studio 1' : (targetBranch === 'cabang-2' ? 'Studio 2' : 'Semua Cabang');
-      if (presetType === 'all-on') showToast(`Semua slot jam kini telah diaktifkan (${branchName})!`);
       else if (presetType === 'night-off') showToast(`Slot malam (20:30 & 21:00) dinonaktifkan (${branchName}).`);
       else if (presetType === 'early-on') showToast(`Slot pagi 07:00 telah diaktifkan (${branchName}).`);
 
