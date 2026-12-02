@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-01T12:06:44.756Z",
+  "lastUpdated": "2026-12-02T01:03:12.175Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -68,7 +68,12 @@
         "/images/backgrounds/bg_classic_white_window_foto1_1795943558811_1795943559094.jpg",
         "/images/backgrounds/bg_classic_white_window_foto2_1795943576482_1795943576713.jpg",
         "/images/backgrounds/bg_classic_white_window_foto3_1795943590788_1795943591253.jpg"
-      ]
+      ],
+      "dimensionP": "4",
+      "dimensionT": "3,2",
+      "dimensionL": "5,5",
+      "dimensionUnit": "m",
+      "dimensionLabel": "P 4 × T 3,2 × L 5,5 m"
     },
     {
       "id": "hitam-list",
@@ -90,7 +95,12 @@
         "/images/backgrounds/bg_black_noir_foto1_1795943499638_1795943500139.jpg",
         "/images/backgrounds/bg_black_noir_foto2_1795943503118_1795943503475.jpg",
         "/images/backgrounds/bg_black_noir_foto3_1795943505785_1795943506139.jpg"
-      ]
+      ],
+      "dimensionP": "4",
+      "dimensionT": "3,8",
+      "dimensionL": "6,5",
+      "dimensionUnit": "m",
+      "dimensionLabel": "P 4 × T 3,8 × L 6,5 m"
     },
     {
       "id": "ivory-mediterania",

@@ -249,31 +249,21 @@ export const BackgroundHeroSlider: React.FC<BackgroundHeroSliderProps> = ({ onVi
           Studio foto &amp; self-studio modern di Malang dengan tema background estetik, pencahayaan profesional, dan fasilitas lengkap.
         </p>
 
-        {/* Balanced Action Buttons (Primary Pricelist CTA + Secondary Tentang Alviero) */}
-        <div className="pt-2.5 sm:pt-3 flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
-          {onViewPlans && (
-            <button
-              type="button"
-              onClick={onViewPlans}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white text-xs sm:text-sm font-serif font-bold tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 cursor-pointer border border-[#3A3A3A]"
-            >
-              <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A9BCA7]" />
-              <span>Lihat Pricelist</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#A9BCA7]" />
-            </button>
-          )}
-          {onOpenAbout && (
+        {/* Tombol Tentang Alviero & Sejarah Berdirinya Studio */}
+        {onOpenAbout && (
+          <div className="pt-2.5 sm:pt-3">
             <button
               type="button"
               onClick={onOpenAbout}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-white hover:bg-[#F2E9E4] text-[#3A3A3A] text-xs sm:text-sm font-serif font-bold tracking-wider uppercase transition-all duration-300 shadow-2xs hover:shadow-sm active:scale-95 cursor-pointer border border-[#D8CCC4] group"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white text-xs sm:text-sm font-serif font-bold tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer border border-[#3A3A3A] group"
               aria-label="Buka Sejarah Berdirinya Alviero Studio Foto"
             >
-              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#6E856C]" />
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A9BCA7] group-hover:rotate-12 transition-transform" />
               <span>Tentang Alviero</span>
+              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A9BCA7]" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
     </div>
