@@ -3171,15 +3171,12 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setDevNoticeModal({
-                                  isOpen: true,
-                                  serviceName: 'Wedding & Prewedding',
-                                  branchName: 'Studio 1 (Junrejo)',
-                                  phoneDisplay: '0877-7753-8164',
-                                  phoneRaw: '6287777538164',
-                                  address: studio1Branch.address || 'Ruko Hijau, Jl. Ir. Soekarno No.2, Dadaprejo, Kec. Junrejo, Kota Batu',
-                                  waUrl: 'https://wa.me/6287777538164?text=' + encodeURIComponent('Halo Admin Alviero Studio 1 (Junrejo), saya ingin konsultasi mengenai pricelist & reservasi layanan Wedding & Prewedding.')
-                                });
+                                localStorage.setItem('alviero_expanded_service', 'wedding');
+                                if (onSelectCategory) {
+                                  onSelectCategory('wedding-package', 'cabang-1');
+                                } else {
+                                  onSelectBranch('cabang-1');
+                                }
                               }}
                               className="p-2 sm:p-2.5 rounded-xl bg-[#FDFBF7] hover:bg-[#1E1E1E] text-[#3A3A3A] hover:text-white border border-[#E8DDD6] hover:border-[#1E1E1E] transition-all flex items-center justify-between gap-2 shadow-xs group/w1 cursor-pointer active:scale-98 text-left"
                             >
@@ -3195,7 +3192,7 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                                 </p>
                               </div>
                               <div className="flex items-center gap-1 text-[10.5px] font-serif font-bold text-[#6E856C] group-hover/w1:text-[#A9BCA7] shrink-0">
-                                <span>Hubungi WA</span>
+                                <span>Buka</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[2] group-hover/w1:translate-x-0.5 group-hover/w1:-translate-y-0.5 transition-transform" />
                               </div>
                             </button>
@@ -3205,15 +3202,12 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setDevNoticeModal({
-                                  isOpen: true,
-                                  serviceName: 'Wedding & Prewedding',
-                                  branchName: 'Studio 2 (Dinoyo)',
-                                  phoneDisplay: '0851-6887-9214',
-                                  phoneRaw: '6285168879214',
-                                  address: studio2Branch.address || 'Ruko Gajayana, Jl. Simpang Gajayana No.Kav.P, Dinoyo, Kec. Lowokwaru, Kota Malang',
-                                  waUrl: 'https://wa.me/6285168879214?text=' + encodeURIComponent('Halo Admin Alviero Studio 2 (Dinoyo), saya ingin konsultasi mengenai pricelist & reservasi layanan Wedding & Prewedding.')
-                                });
+                                localStorage.setItem('alviero_expanded_service', 'wedding');
+                                if (onSelectCategory) {
+                                  onSelectCategory('wedding-package', 'cabang-2');
+                                } else {
+                                  onSelectBranch('cabang-2');
+                                }
                               }}
                               className="p-2 sm:p-2.5 rounded-xl bg-[#FDFBF7] hover:bg-[#1E1E1E] text-[#3A3A3A] hover:text-white border border-[#E8DDD6] hover:border-[#1E1E1E] transition-all flex items-center justify-between gap-2 shadow-xs group/w2 cursor-pointer active:scale-98 text-left"
                             >
@@ -3229,7 +3223,7 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                                 </p>
                               </div>
                               <div className="flex items-center gap-1 text-[10.5px] font-serif font-bold text-[#6E856C] group-hover/w2:text-[#A9BCA7] shrink-0">
-                                <span>Hubungi WA</span>
+                                <span>Buka</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[2] group-hover/w2:translate-x-0.5 group-hover/w2:-translate-y-0.5 transition-transform" />
                               </div>
                             </button>

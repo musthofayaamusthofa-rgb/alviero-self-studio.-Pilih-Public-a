@@ -759,6 +759,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   const [selectedBingkaiSubTab, setSelectedBingkaiSubTab] = useState<'all' | 'cetak' | 'bingkai' | 'album'>('all');
   const [selectedGradSubTab, setSelectedGradSubTab] = useState<'all' | 'indoor' | 'bundling' | 'outdoor'>('all');
   const [selectedPrewedSubTab, setSelectedPrewedSubTab] = useState<'all' | 'studio' | 'bundling'>('all');
+  const [selectedWeddingSubTab, setSelectedWeddingSubTab] = useState<'all' | 'akad-engagement' | 'resepsi' | 'akad-resepsi' | 'prewed-outdoor'>('all');
   const [selectedGroupSubTab, setSelectedGroupSubTab] = useState<'all' | 'small' | 'large'>('all');
   const [selectedBirthdaySubTab, setSelectedBirthdaySubTab] = useState<'all' | 'sweet' | 'spotlight'>('all');
   const [isMobilePopupOpen, setIsMobilePopupOpen] = useState<boolean>(!!initialCategory);
@@ -1198,6 +1199,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   }, [studioConfig]);
 
   const isSelfStudioOnlyMode = activeMenuCategory === 'selfstudio' || activeMenuCategory === 'self-studio';
+  const isWeddingOnlyMode = activeMenuCategory === 'wedding-package' || activeMenuCategory === 'wedding';
+  const isDedicatedFullView = isSelfStudioOnlyMode || isWeddingOnlyMode;
 
   // Paket SelfStudio Dinamis Terhubung Langsung ke Dashboard (studioConfig.studioPackages)
   const selfStudioPackagesFromConfig = useMemo(() => {
@@ -2104,7 +2107,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-start w-full">
 
           {/* Left Column: The Studio Menu Card (Minimalist & Elegant) */}
-          <div className={`${isSelfStudioOnlyMode ? 'hidden md:block' : ''} md:col-span-5 lg:col-span-4 xl:col-span-4 max-w-md w-full mx-auto md:sticky md:top-20 overflow-hidden shadow-md border border-[#E8DDD6] bg-white relative rounded-2xl`}>
+          <div className={`${isDedicatedFullView ? 'hidden md:block' : ''} md:col-span-5 lg:col-span-4 xl:col-span-4 max-w-md w-full mx-auto md:sticky md:top-20 overflow-hidden shadow-md border border-[#E8DDD6] bg-white relative rounded-2xl`}>
             {/* Subtle Studio Ambient Header Glow */}
             <div className="absolute top-0 left-0 right-0 h-36 bg-gradient-to-b from-[#FDFBF7] to-transparent pointer-events-none" />
 
@@ -2354,14 +2357,14 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           {/* Right Column: Dynamic Category Details (Responsive: Side-by-Side on Desktop, Inline / Popup Modal on Mobile/HP) */}
           <div
             className={
-              isSelfStudioOnlyMode
+              isDedicatedFullView
                 ? 'w-full block md:col-span-7 lg:col-span-8 xl:col-span-8 animate-in fade-in duration-200'
                 : isMobilePopupOpen
                   ? 'fixed inset-0 z-50 md:static md:col-span-7 lg:col-span-8 xl:col-span-8 bg-slate-950/80 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none flex items-end md:block justify-center p-0 md:p-0 overflow-y-auto md:overflow-visible animate-in fade-in duration-200'
                   : 'hidden md:block md:col-span-7 lg:col-span-8 xl:col-span-8'
             }
           >
-            <div className={`bg-white text-slate-900 w-full ${isSelfStudioOnlyMode
+            <div className={`bg-white text-slate-900 w-full ${isDedicatedFullView
               ? 'rounded-2xl shadow-md border border-slate-200 overflow-hidden relative'
               : 'max-h-[92vh] md:max-h-none rounded-t-[32px] md:rounded-2xl shadow-2xl md:shadow-md flex flex-col md:block overflow-hidden md:overflow-visible border border-slate-200 relative my-auto md:my-0 animate-in slide-in-from-bottom md:animate-none duration-300'
               }`}>
@@ -2383,7 +2386,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   <span className="text-[10.5px] font-serif font-bold uppercase tracking-wider bg-white text-stone-700 px-3 py-1 border border-[#E0D9CE] rounded-full">
                     {currentBranchInfo.shortName}
                   </span>
-                  {!isSelfStudioOnlyMode && (
+                  {!isDedicatedFullView && (
                     <button
                       onClick={handleClosePopup}
                       className="p-1.5 rounded-full hover:bg-stone-200 text-stone-600 hover:text-stone-900 transition-colors cursor-pointer"
@@ -2395,8 +2398,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 </div>
               </div>
 
-              {/* Header Khusus HP / Mobile untuk Mode SelfStudio (Clean, Ringkas, Satu Halaman Utuh - Mengatasi Foto 1) */}
-              {isSelfStudioOnlyMode && (
+              {/* Header Khusus HP / Mobile untuk Mode SelfStudio & Wedding (Clean, Ringkas, Satu Halaman Utuh) */}
+              {isDedicatedFullView && (
                 <div className="md:hidden bg-[#FAF8F5] p-3 sm:p-4 border-b border-[#E0D9CE] space-y-2.5 shadow-2xs">
                   {/* Bar Atas: Tombol Kembali & Lokasi Studio */}
                   <div className="flex items-center justify-between gap-2">
@@ -2448,17 +2451,19 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     </button>
                   </div>
 
-                  {/* Header Editorial SelfStudio */}
+                  {/* Header Editorial SelfStudio / Wedding */}
                   <div className="pt-1 text-center space-y-0.5">
                     <div className="inline-flex items-center gap-1.5 text-[9.5px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-2.5 py-0.5 rounded-full border border-[#D0E2CE]">
                       <Sparkles className="w-3 h-3 text-[#5C725A]" />
-                      PRIVATE BOOTH • WIRELESS SHUTTER
+                      {isWeddingOnlyMode ? 'WEDDING & PREWEDDING SUITE' : 'PRIVATE BOOTH • WIRELESS SHUTTER'}
                     </div>
                     <h3 className="font-editorial text-lg font-bold text-stone-900 tracking-wide">
-                      SelfStudio {currentBranchInfo.name}
+                      {isWeddingOnlyMode ? `Wedding & Prewedding — ${currentBranchInfo.shortName}` : `SelfStudio ${currentBranchInfo.name}`}
                     </h3>
                     <p className="text-[10.5px] font-sans text-stone-500 font-medium">
-                      Foto Mandiri Wireless Shutter Bebas Berekspresi &amp; Cetak Kolase Strip
+                      {isWeddingOnlyMode
+                        ? 'Akad, Engagement, Resepsi & Prewedding Outdoor — Foto + Video Cinematic'
+                        : 'Foto Mandiri Wireless Shutter Bebas Berekspresi & Cetak Kolase Strip'}
                     </p>
                   </div>
 
@@ -2473,7 +2478,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   >
                     <span className="flex items-center gap-1.5">
                       <span>📸</span>
-                      <span>Mau Foto dengan Fotografer Studio?</span>
+                      <span>{isWeddingOnlyMode ? 'Lihat Katalog Foto Studio Lainnya?' : 'Mau Foto dengan Fotografer Studio?'}</span>
                     </span>
                     <span className="text-[#6E856C] font-bold flex items-center gap-1 text-[10.5px]">
                       Buka Studio Foto <ChevronRight className="w-3 h-3" />
@@ -2483,7 +2488,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               )}
 
               {/* Sticky Header Khusus Penggunaan HP / Mobile (Untuk Studio Foto Biasa dengan Tombol Tutup [X]) */}
-              {!isSelfStudioOnlyMode && (
+              {!isDedicatedFullView && (
                 <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 flex md:hidden items-center justify-between shadow-2xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-base sm:text-lg">{activeMenuInfo.icon}</span>
@@ -4957,8 +4962,182 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   </div>
                 )}
 
-                {/* 15. STANDARD VIEW FOR OTHER CATEGORIES (WEDDING, BINGKAI) */}
-                {(!activeMenuInfo.specialView || activeMenuCategory === 'wedding-package' || activeMenuCategory === 'wedding') && (
+                {/* 14B. DEDICATED LUXURY WEDDING & PREWEDDING CATALOG (100% DINAMIS DARI DASHBOARD) */}
+                {(activeMenuCategory === 'wedding-package' || activeMenuCategory === 'wedding') && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    {/* Header Editorial */}
+                    <div className="space-y-2 border-b border-[#E8DDD6] pb-3.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-2.5 py-0.5 rounded-full border border-[#D0E2CE]">
+                          <Sparkles className="w-3 h-3 text-[#5C725A]" />
+                          WEDDING &amp; PREWEDDING SUITE 2026
+                        </span>
+                        <span className="text-[11px] font-medium text-slate-400 font-serif">
+                          {currentBranchInfo.shortName}
+                        </span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-serif font-black text-[#2A2A2A] tracking-tight">
+                        Pricelist Prewedding &amp; Wedding Alviero
+                      </h3>
+                      <p className="text-xs text-slate-600 font-century leading-relaxed">
+                        Abadikan momen sakral Akad, Engagement, Resepsi, hingga Prewedding Outdoor bersama tim fotografer &amp; videographer profesional Alviero Studio.
+                      </p>
+                    </div>
+
+                    {/* Sub-Kategori Filter Pills */}
+                    {(() => {
+                      const allWeddingPkgs = getPackagesForCategory(['wedding']);
+                      const getSubCat = (p: any) => {
+                        if (p.subCategory) return p.subCategory;
+                        const text = `${p.id || ''} ${p.subtitle || ''} ${p.name || ''}`.toLowerCase();
+                        if (text.includes('prewed') || text.includes('outdoor')) return 'prewed-outdoor';
+                        if ((text.includes('akad') && text.includes('resepsi')) || text.includes('akad-resepsi')) return 'akad-resepsi';
+                        if (text.includes('resepsi')) return 'resepsi';
+                        return 'akad-engagement';
+                      };
+
+                      const weddingSubTabs = [
+                        { id: 'all', label: `✨ Semua Paket (${allWeddingPkgs.length})` },
+                        { id: 'akad-engagement', label: '💍 Akad & Engagement' },
+                        { id: 'resepsi', label: '🥂 Resepsi' },
+                        { id: 'akad-resepsi', label: '👑 Akad & Resepsi' },
+                        { id: 'prewed-outdoor', label: '🌿 Prewedding Outdoor' }
+                      ] as const;
+
+                      const weddingSections = [
+                        { id: 'akad-engagement', title: 'Akad & Engagement', desc: 'Dokumentasi momen sakral akad nikah & lamaran.' },
+                        { id: 'resepsi', title: 'Resepsi Pernikahan', desc: 'Liputan resepsi penuh hingga 9 jam dengan tim profesional.' },
+                        { id: 'akad-resepsi', title: 'Bundling Akad & Resepsi', desc: 'Paket seharian penuh (12 jam) untuk Akad & Resepsi.' },
+                        { id: 'prewed-outdoor', title: 'Prewedding Outdoor', desc: 'Sesi prewedding outdoor fleksibel (tersedia bonus Free Foto Studio).' }
+                      ].filter(sec => selectedWeddingSubTab === 'all' || sec.id === selectedWeddingSubTab);
+
+                      const weddingAddOns = (((studioConfig as any)?.addOns || []) as any[]).filter(
+                        (a: any) => a && a.active !== false && Array.isArray(a.applicableCategories) && a.applicableCategories.includes('wedding')
+                      );
+
+                      return (
+                        <>
+                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-mask-x no-scrollbar">
+                            {weddingSubTabs.map((tab) => {
+                              const isSelected = selectedWeddingSubTab === tab.id;
+                              return (
+                                <button
+                                  key={tab.id}
+                                  type="button"
+                                  onClick={() => setSelectedWeddingSubTab(tab.id)}
+                                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
+                                    ? 'bg-[#2A2A2A] text-white shadow-sm'
+                                    : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
+                                    }`}
+                                >
+                                  <span>{tab.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Daftar Paket Per Sub-Kategori */}
+                          <div className="space-y-6">
+                            {weddingSections.map((sec) => {
+                              const secPackages = allWeddingPkgs.filter(p => getSubCat(p) === sec.id);
+                              if (secPackages.length === 0) return null;
+                              return (
+                                <div key={sec.id} className="space-y-3.5">
+                                  <div className="flex items-center justify-between gap-2 pt-1">
+                                    <div>
+                                      <div className="flex items-center gap-2">
+                                        <span className="w-2 h-2 rounded-full bg-[#5C725A]" />
+                                        <h4 className="font-serif font-bold text-sm sm:text-base text-[#2A2A2A] tracking-wide uppercase">
+                                          {sec.title}
+                                        </h4>
+                                      </div>
+                                      <p className="text-[11px] text-slate-500 font-century pl-4">
+                                        {sec.desc}
+                                      </p>
+                                    </div>
+                                    <span className="text-[10.5px] font-bold text-stone-500 bg-[#FAF8F5] border border-[#E8DDD6] px-2.5 py-0.5 rounded-full shrink-0">
+                                      {secPackages.length} Paket
+                                    </span>
+                                  </div>
+
+                                  <div className="space-y-3.5">
+                                    {secPackages.map((pkg: any, idx: number) =>
+                                      renderLuxuryPackageCard(pkg, idx, '*Klik Pilih Paket untuk jadwalkan tanggal acara & tambah Drone / Photo Booth')
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Additional Add-Ons Khusus Wedding & Prewedding (Drone & Photo Booth) */}
+                          <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-2xs">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <div>
+                                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E856C]">
+                                  LAYANAN TAMBAHAN ACARA
+                                </span>
+                                <h4 className="font-serif font-bold text-base sm:text-lg text-[#2A2A2A]">
+                                  Additional Wedding &amp; Prewedding
+                                </h4>
+                              </div>
+                              <span className="text-[10px] font-bold bg-[#EBF2EA] text-[#3D6345] border border-[#CDE0CB] px-2.5 py-1 rounded-full">
+                                Dapat dipilih saat Booking (Tahap 2)
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {(weddingAddOns.length > 0 ? weddingAddOns : [
+                                { id: 'wedding-drone', name: 'Drone Dokumentasi', price: 500000, unit: 'sesi', description: 'Pengambilan foto & video udara menggunakan Drone profesional.' },
+                                { id: 'wedding-photobooth', name: 'Photo Booth (Per Jam)', price: 150000, unit: 'jam', description: 'Layanan Photo Booth instan di lokasi acara (Rp 150K per jam).' }
+                              ]).map((addon: any) => (
+                                <div
+                                  key={addon.id}
+                                  className="bg-white rounded-2xl border border-[#E8DDD6] p-3.5 flex items-center justify-between gap-3 shadow-2xs"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="font-serif font-bold text-sm text-[#2A2A2A] flex items-center gap-1.5">
+                                      <span>{addon.name.toLowerCase().includes('drone') ? '🚁' : '📸'}</span>
+                                      <span className="truncate">{addon.name}</span>
+                                    </div>
+                                    {addon.description && (
+                                      <p className="text-[11px] text-stone-500 font-century mt-0.5 leading-snug">
+                                        {addon.description}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="text-right shrink-0">
+                                    <div className="font-serif font-black text-base text-[#2D452B] leading-none">
+                                      {formatPriceDisplay(addon.price, '150K')}
+                                    </div>
+                                    <span className="text-[10px] text-stone-500 font-century">
+                                      / {addon.unit || 'sesi'}
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Disclaimer Link */}
+                          <div className="text-center pt-1">
+                            <button
+                              type="button"
+                              onClick={handleGoToDisclaimer}
+                              className="inline-flex items-center gap-1.5 text-xs text-[#5C725A] hover:text-[#3D6345] font-bold underline cursor-pointer transition-all hover:scale-105 active:scale-95 bg-[#EBF2EA] hover:bg-[#DEE9DD] px-4 py-2 rounded-full border border-[#D0E2CE] shadow-2xs font-century"
+                            >
+                              <span>📖 Harap Membaca Ketentuan &amp; Disclaimer Studio</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+
+                {/* 15. STANDARD VIEW FOR OTHER CATEGORIES */}
+                {(!activeMenuInfo.specialView && activeMenuCategory !== 'wedding-package' && activeMenuCategory !== 'wedding') && (
                   <div className="space-y-5 animate-in fade-in duration-200">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>

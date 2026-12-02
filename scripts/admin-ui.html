@@ -2747,6 +2747,9 @@
       <button class="tab-btn" id="topTabSelfStudioBtn" onclick="openSelfStudioPackagesTab(this)" style="background: rgba(126, 34, 206, 0.08); color: #7E22CE; border: 1px solid rgba(126, 34, 206, 0.25);">
         ✨ Paket Self Studio <span class="tab-badge" id="selfCountTopBadge" style="background: #7E22CE; color: #FFFFFF;">6</span>
       </button>
+      <button class="tab-btn" id="topTabWeddingBtn" onclick="openWeddingPackagesTab(this)" style="background: rgba(168, 100, 82, 0.10); color: #7C4A3A; border: 1px solid rgba(168, 100, 82, 0.30);">
+        💐 Wedding &amp; Prewed <span class="tab-badge" id="weddingCountTopBadge" style="background: #7C4A3A; color: #FFFFFF;">10</span>
+      </button>
       <button class="tab-btn" id="topTabPhotoStripBtn" onclick="openPhotoStripManagerTab(this)">
         🎞️ Photo Strip & Grid Cetak <span class="tab-badge" id="stripStatusTopBadge"
           style="background:#DCFCE7; color:#166534;">AKTIF</span>
@@ -3398,6 +3401,8 @@
                   id="catCountCouple">0</span>)</button>
               <button class="pill-btn" onclick="filterPackagesCategory('prewed', this)">💍 Prewedding (<span
                   id="catCountPrewed">0</span>)</button>
+              <button class="pill-btn" onclick="filterPackagesCategory('wedding', this)">💐 Wedding &amp; Prewed (<span
+                  id="catCountWedding">0</span>)</button>
               <button class="pill-btn" onclick="filterPackagesCategory('personal', this)">👤 Personal (<span
                   id="catCountPersonal">0</span>)</button>
               <button class="pill-btn" onclick="filterPackagesCategory('maternity', this)">🤰 Maternity (<span
@@ -4279,6 +4284,7 @@
               <button class="pill-btn" onclick="filterAddonPkg('grad', this)">Wisuda</button>
               <button class="pill-btn" onclick="filterAddonPkg('group_family', this)">Group & Family</button>
               <button class="pill-btn" onclick="filterAddonPkg('couple_prewed', this)">Couple & Prewed</button>
+              <button class="pill-btn" onclick="filterAddonPkg('wedding', this)">💐 Wedding &amp; Prewed</button>
               <button class="pill-btn" onclick="filterAddonPkg('personal_maternity', this)">Personal &
                 Maternity</button>
               <button class="pill-btn" onclick="filterAddonPkg('birthday', this)">Birthday</button>
@@ -5402,6 +5408,7 @@
               <option value="group">👥 Group Squad Photo</option>
               <option value="couple">👩‍❤️‍👨 Couple Romance</option>
               <option value="prewed">💍 Prewedding Studio & Bundling</option>
+              <option value="wedding">💐 Wedding &amp; Prewedding (Akad, Resepsi, Prewed Outdoor)</option>
               <option value="personal">👤 Personal Portrait</option>
               <option value="maternity">🤰 Maternity Motherhood</option>
               <option value="birthday">🎂 Birthday Celebration</option>
@@ -5422,6 +5429,21 @@
               style="background: #FFFFFF; font-family: monospace; font-size: 0.85rem;">
             <div style="font-size: 0.68rem; color: #78716C; margin-top: 3px;">ID pengenal sistem (huruf kecil &amp;
               tanda strip). <strong>Bebas Anda ubah!</strong></div>
+          </div>
+        </div>
+
+        <div class="form-group" id="weddingSubCategoryGroup" style="display: none; background: #FDF6F3; border: 1.5px solid #EBD6CE; border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem;">
+          <label class="form-label" style="color: #7C4A3A; font-weight: 800; display: flex; align-items: center; gap: 0.4rem;">
+            <span>💐</span> <span>Sub-Kategori Wedding &amp; Prewedding (Grup Tampilan di Web)</span>
+          </label>
+          <select id="indoorWeddingSubCategoryInput" class="form-control" style="background: #FFFFFF; border-color: #EBD6CE;">
+            <option value="akad-engagement">💍 Akad &amp; Engagement</option>
+            <option value="resepsi">🎊 Resepsi</option>
+            <option value="akad-resepsi">👑 Akad &amp; Resepsi</option>
+            <option value="prewed-outdoor">🌿 Prewedding Outdoor</option>
+          </select>
+          <div style="font-size: 0.7rem; color: #7C4A3A; margin-top: 4px;">
+            Menentukan di tab &amp; bagian mana paket ini muncul pada halaman <strong>Wedding &amp; Prewedding</strong> (Akad &amp; Engagement, Resepsi, Akad &amp; Resepsi, atau Prewedding Outdoor).
           </div>
         </div>
 
@@ -6729,6 +6751,8 @@
             <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="couple"> 💑 Couple</label>
             <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="prewedding"> 💍
               Prewedding</label>
+            <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="wedding"> 💐 Wedding &amp;
+              Prewedding</label>
             <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="personal"> 👤 Personal</label>
             <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="maternity"> 🤰
               Maternity</label>
@@ -7626,6 +7650,8 @@
         case 'prewed':
         case 'prewedding':
           return { label: 'Prewedding', bg: '#FDF0F3', color: '#A13253', border: '#F8CBD5', icon: '💍' };
+        case 'wedding':
+          return { label: 'Wedding & Prewed', bg: '#FDF6F3', color: '#7C4A3A', border: '#EBD6CE', icon: '💐' };
         case 'personal':
           return { label: 'Personal', bg: '#FEF3C7', color: '#B45309', border: '#FDE68A', icon: '👤' };
         case 'maternity':
@@ -7692,6 +7718,10 @@
       updateCount('catCountGroup', pkgs.filter(p => p.category === 'group').length);
       updateCount('catCountCouple', pkgs.filter(p => p.category === 'couple').length);
       updateCount('catCountPrewed', pkgs.filter(p => p.category === 'prewed' || p.category === 'prewedding').length);
+      const weddingPkgsList = pkgs.filter(p => p.category === 'wedding');
+      updateCount('catCountWedding', weddingPkgsList.length);
+      const weddingCountTop = document.getElementById('weddingCountTopBadge');
+      if (weddingCountTop) weddingCountTop.textContent = weddingPkgsList.length;
       updateCount('catCountPersonal', pkgs.filter(p => p.category === 'personal').length);
       updateCount('catCountMaternity', pkgs.filter(p => p.category === 'maternity').length);
       updateCount('catCountBirthday', pkgs.filter(p => p.category === 'birthday').length);
@@ -7731,6 +7761,37 @@
           </div>
         `;
         container.appendChild(gridBanner);
+      }
+
+      if (currentPkgCategoryFilter === 'wedding') {
+        const wPkgs = pkgs.filter(p => p.category === 'wedding');
+        const cAkad = wPkgs.filter(p => p.subCategory === 'akad-engagement' || (p.id || '').includes('wedding-akad-1') || (p.id || '').includes('wedding-akad-2') || (p.id || '').includes('wedding-akad-3')).length;
+        const cResepsi = wPkgs.filter(p => p.subCategory === 'resepsi').length;
+        const cAkadResepsi = wPkgs.filter(p => p.subCategory === 'akad-resepsi').length;
+        const cPrewedOut = wPkgs.filter(p => p.subCategory === 'prewed-outdoor').length;
+        const weddingBanner = document.createElement('div');
+        weddingBanner.style = "grid-column: 1 / -1; background: linear-gradient(135deg, #FDFBF7, #FDF6F3); border: 1.5px solid #EBD6CE; border-radius: 14px; padding: 1.15rem 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 4px 15px rgba(124,74,58,0.06); margin-bottom: 0.5rem;";
+        weddingBanner.innerHTML = `
+          <div style="flex: 1; min-width: 260px;">
+            <div style="font-size: 0.98rem; font-weight: 800; color: #5A3227; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span style="font-size: 1.3rem;">💐</span>
+              <span>Panel Pengaturan Paket Wedding &amp; Prewedding</span>
+              <span style="font-size: 0.72rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;">✅ TERHUBUNG LANGSUNG KE WEB &amp; BOOKING</span>
+            </div>
+            <p style="font-size: 0.8rem; color: #7C4A3A; margin: 0.35rem 0 0.55rem 0; line-height: 1.45;">
+              Kelola seluruh paket <strong>Akad &amp; Engagement (${cAkad})</strong>, <strong>Resepsi (${cResepsi})</strong>, <strong>Akad &amp; Resepsi (${cAkadResepsi})</strong>, dan <strong>Prewedding Outdoor (${cPrewedOut})</strong>. Setiap perubahan harga, durasi, fasilitas, dan add-on Drone / Photo Booth langsung tersinkron ke halaman Wedding &amp; Prewedding dan Kalkulator Reservasi.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-add" style="font-size: 0.82rem; padding: 0.5rem 1rem; background: #7C4A3A; border-color: #5A3227; color: #FFF; font-weight: 700; cursor: pointer;" onclick="openAddWeddingPackageModal()">
+              ➕ Tambah Paket Wedding / Prewed
+            </button>
+            <button type="button" class="btn" style="font-size: 0.82rem; padding: 0.5rem 1rem; background: #FFFFFF; border: 1.5px solid #EBD6CE; color: #7C4A3A; font-weight: 700; cursor: pointer; border-radius: 8px;" onclick="openWeddingAddonsManager()">
+              🚁 Add-On Drone &amp; Photo Booth ➔
+            </button>
+          </div>
+        `;
+        container.appendChild(weddingBanner);
       }
 
       const filtered = pkgs.filter((pkg, idx) => {
@@ -7938,6 +7999,10 @@
     }
 
     function handlePkgCategoryChange(val) {
+      const weddingSubGrp = document.getElementById('weddingSubCategoryGroup');
+      if (weddingSubGrp) {
+        weddingSubGrp.style.display = (val === 'wedding') ? 'block' : 'none';
+      }
       const sub = document.getElementById('indoorSubtitleInput');
       const dur = document.getElementById('indoorDurationInput');
       const bg = document.getElementById('indoorBackgroundInput');
@@ -8025,6 +8090,16 @@
         if (!print.value) print.value = 'Cetak 12R + Frame Minimalis';
         if (!del.value) del.value = 'All File via Google Drive';
         if (!unit.value) unit.value = 'per paket prewedding';
+      } else if (val === 'wedding') {
+        if (sub && !sub.value) sub.value = 'Akad & Engagement';
+        if (dur && !dur.value) dur.value = 'Unlimited Foto 4 Jam';
+        if (bg && !bg.value) bg.value = 'Lokasi Acara / Venue';
+        if (peop && !peop.value) peop.value = '1 Fotografer + Asisten';
+        if (edit && !edit.value) edit.value = 'All File High-Res';
+        if (print && !print.value) print.value = '40 Foto Cetak 4R + Album Magnetik';
+        if (del && !del.value) del.value = 'All File via Google Drive';
+        if (unit && !unit.value) unit.value = 'per acara • all-in';
+        if (note && !note.value) note.value = '*Tersedia Additional Drone (500K) & Photo Booth (150K/jam) di tahap Add-Ons';
       } else if (val === 'personal') {
         if (!sub.value) sub.value = 'Personal Portrait';
         if (!dur.value) dur.value = '20 Menit Sesi Foto';
@@ -8318,6 +8393,8 @@
         case 'prewed':
         case 'prewedding':
           return ['studio-extra-bg', 'prewed-hairdo', 'prewed-mua', 'studio-edit', 'studio-spotlight', 'studio-color-spotlight'];
+        case 'wedding':
+          return ['wedding-drone', 'wedding-photobooth'];
         case 'personal':
           return ['studio-extra-bg', 'studio-kostum', 'couple-mua', 'studio-spotlight', 'studio-color-spotlight', 'studio-extra-time-10m', 'studio-edit'];
         case 'maternity':
@@ -8530,6 +8607,10 @@
       document.getElementById('indoorModalTitle').textContent = 'Edit Rincian Paket: ' + (pkg.name || 'Paket');
 
       document.getElementById('indoorCategoryInput').value = pkg.category || 'grad-indoor';
+      const weddingSubGrp = document.getElementById('weddingSubCategoryGroup');
+      const weddingSubInput = document.getElementById('indoorWeddingSubCategoryInput');
+      if (weddingSubGrp) weddingSubGrp.style.display = (pkg.category === 'wedding') ? 'block' : 'none';
+      if (weddingSubInput) weddingSubInput.value = pkg.subCategory || 'akad-engagement';
       document.getElementById('indoorIdInput').value = pkg.id || ('pkg-' + Date.now());
       document.getElementById('indoorSubtitleInput').value = pkg.subtitle || '';
       document.getElementById('indoorNameInput').value = pkg.name || '';
@@ -8604,10 +8685,15 @@
       const specificAddOnIds = Array.from(specificBoxes).map(b => b.value);
 
       const meta = getCategoryBadgeMeta(cat);
+      const weddingSubVal = (cat === 'wedding' && document.getElementById('indoorWeddingSubCategoryInput'))
+        ? document.getElementById('indoorWeddingSubCategoryInput').value
+        : undefined;
       const itemData = {
         id: (document.getElementById('indoorIdInput').value.trim() ? document.getElementById('indoorIdInput').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') : (cat + '-' + Date.now())),
         category: cat,
         categoryLabel: meta.label,
+        ...(weddingSubVal ? { subCategory: weddingSubVal } : {}),
+        ...(cat === 'wedding' || cat === 'grad-outdoor' || cat === 'grad-bundling' ? { hasOutdoorSession: true } : {}),
         subtitle: document.getElementById('indoorSubtitleInput').value.trim(),
         badge: document.getElementById('indoorBadgeInput').value.trim(),
         name: name,
@@ -11336,9 +11422,63 @@
       }, 100);
     }
 
+    function openWeddingPackagesTab(btn) {
+      switchTab('tab-indoor', btn || document.getElementById('topTabWeddingBtn'));
+      switchIndoorSubView('packages', document.getElementById('indoorSubBtnPackages'));
+      currentPkgCategoryFilter = 'wedding';
+      const filterGroup = document.querySelector('#tab-indoor .filter-group');
+      if (filterGroup) {
+        filterGroup.querySelectorAll('.pill-btn').forEach(b => {
+          b.classList.remove('active');
+          if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'wedding'")) {
+            b.classList.add('active');
+          }
+        });
+      }
+      renderIndoorPackages();
+      setTimeout(() => {
+        const grid = document.getElementById('indoorPackagesGrid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    function openAddWeddingPackageModal() {
+      openAddIndoorPackageModal();
+      setTimeout(() => {
+        const catSelect = document.getElementById('indoorCategoryInput');
+        if (catSelect) {
+          catSelect.value = 'wedding';
+          handlePkgCategoryChange('wedding');
+        }
+        const weddingSubInput = document.getElementById('indoorWeddingSubCategoryInput');
+        if (weddingSubInput) weddingSubInput.value = 'akad-engagement';
+        const subtitleInput = document.getElementById('indoorSubtitleInput');
+        if (subtitleInput && !subtitleInput.value) {
+          subtitleInput.value = 'Akad & Engagement';
+        }
+        currentPackageSpecificAddOnIds = getRecommendedAddonIdsForCategory('wedding');
+        renderPackageSpecificAddonsEditor();
+      }, 60);
+    }
+
+    function openWeddingAddonsManager() {
+      switchTab('tab-addons', document.querySelector('.tab-btn[onclick*="tab-addons"]'));
+      setTimeout(() => {
+        const wedBtn = Array.from(document.querySelectorAll('#tab-addons .pill-btn')).find(
+          b => b.getAttribute('onclick') && b.getAttribute('onclick').includes("'wedding'")
+        );
+        if (wedBtn) {
+          filterAddonPkg('wedding', wedBtn);
+        }
+      }, 100);
+    }
+
     window.openSelfStudioPackagesTab = openSelfStudioPackagesTab;
     window.openAddSelfStudioPackageModal = openAddSelfStudioPackageModal;
     window.openSelfStudioAddonsManager = openSelfStudioAddonsManager;
+    window.openWeddingPackagesTab = openWeddingPackagesTab;
+    window.openAddWeddingPackageModal = openAddWeddingPackageModal;
+    window.openWeddingAddonsManager = openWeddingAddonsManager;
     window.switchTab = switchTab;
     window.openModal = openModal;
     window.closeModal = closeModal;

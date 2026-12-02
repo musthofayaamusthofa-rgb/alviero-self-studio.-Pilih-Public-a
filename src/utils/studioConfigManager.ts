@@ -295,11 +295,16 @@ export function parsePriceToNumber(val: any, fallback = 0): number {
 }
 
 /**
- * Parsing durasi menit dari format teks (misal: "25 Menit Unlimited Foto", "60 Menit", "15 Menit")
+ * Parsing durasi menit dari format teks (misal: "25 Menit Unlimited Foto", "60 Menit", "4 Jam", "12 Jam")
  */
 export function parseDurationMinutes(val: any, fallback = 30): number {
   if (typeof val === 'number') return isNaN(val) ? fallback : val;
   if (!val || typeof val !== 'string') return fallback;
+  const h = val.match(/(\d+(?:[.,]\d+)?)\s*jam/i);
+  if (h) {
+    const parsedHours = parseFloat(h[1].replace(',', '.'));
+    if (!isNaN(parsedHours) && parsedHours > 0) return Math.round(parsedHours * 60);
+  }
   const m = val.match(/(\d+)\s*menit/i);
   if (m) {
     const parsed = parseInt(m[1], 10);
@@ -400,6 +405,8 @@ export function getActivePackages(cfg?: any, basePackages: any[] = []): any[] {
         highlights: [cp.duration, cp.background, cp.people, cp.edit, cp.print].filter(Boolean),
         image: (Array.isArray(cp.imageUrls) && cp.imageUrls[0]) || cp.imageUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80',
         backdropCount: cp.background && (cp.background.includes('2') || cp.background.includes('dua')) ? 2 : 1,
+        hasOutdoorSession: Boolean(cp.hasOutdoorSession || cp.category === 'wedding' || cp.category === 'grad-outdoor' || cp.category === 'graduation-outdoor'),
+        subCategory: cp.subCategory,
         facilities: cp.facilities || [],
         specificAddOnIds: cp.specificAddOnIds,
         rawConfig: cp

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-02T04:59:52.910Z",
+  "lastUpdated": "2026-12-02T12:57:05.671Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4804,6 +4804,533 @@
         "sewa-extra-time-30m",
         "sewa-extra-time-60m"
       ]
+    },
+    {
+      "id": "wedding-akad-1",
+      "category": "wedding",
+      "subCategory": "akad-engagement",
+      "subtitle": "Akad & Engagement",
+      "badge": "Best Value",
+      "name": "Paket 1 — Akad & Engagement",
+      "price": "650K",
+      "priceUnit": "per acara • 120 menit",
+      "duration": "Unlimited Foto 120 Menit",
+      "people": "1 Fotografer + Asisten",
+      "background": "Lokasi Acara / Venue",
+      "print": "1 Foto Cetak Uk. 10Rs + Frame",
+      "fileDelivery": "All File via Google Drive",
+      "note": "*Dokumentasi Akad Nikah / Engagement lengkap, tersedia additional Drone & Photo Booth.",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Fotografer + Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 120 Menit"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File via Google Drive"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak & Frame",
+          "text": "1 Foto Cetak Uk. 10Rs + Frame"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-akad-2",
+      "category": "wedding",
+      "subCategory": "akad-engagement",
+      "subtitle": "Akad & Engagement",
+      "badge": "Favorit",
+      "name": "Paket 2 — Akad & Engagement",
+      "price": "1JT",
+      "priceUnit": "per acara • 4 jam",
+      "duration": "Unlimited Foto 4 Jam",
+      "people": "1 Fotografer + Asisten",
+      "background": "Lokasi Acara / Venue",
+      "print": "40 Foto Cetak 4R + Album Magnetik",
+      "fileDelivery": "All File via Google Drive",
+      "note": "*Termasuk 40 cetak 4R + Album Magnetik eksklusif, tersedia additional Drone & Photo Booth.",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Fotografer + Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 4 Jam"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File via Google Drive"
+        },
+        {
+          "icon": "📖",
+          "label": "Cetak & Album",
+          "text": "40 Foto Cetak 4R + Album Magnetik"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-akad-3",
+      "category": "wedding",
+      "subCategory": "akad-engagement",
+      "subtitle": "Akad & Engagement • Foto + Video",
+      "badge": "Foto + Video",
+      "name": "Paket 3 — Akad & Engagement (Foto + Video)",
+      "price": "2JT",
+      "priceUnit": "per acara • 4 jam",
+      "duration": "Unlimited Foto 4 Jam",
+      "people": "1 Fotografer + Asisten + 1 Videographer",
+      "background": "Lokasi Acara / Venue",
+      "print": "40 Foto 4R + Album Magnetik & 12Rs + Bingkai",
+      "fileDelivery": "All File via Google Drive",
+      "note": "*Lengkap dengan Video Cinematic 3–4 Menit, Album Magnetik, dan Cetak 12Rs + Bingkai.",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Fotografer + Asisten"
+        },
+        {
+          "icon": "🎬",
+          "label": "Videographer",
+          "text": "1 Videographer (Cinematic 3–4 Menit)"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 4 Jam"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File via Google Drive"
+        },
+        {
+          "icon": "📖",
+          "label": "Cetak & Album",
+          "text": "40 Foto Cetak 4R + Album Magnetik"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak Besar",
+          "text": "Cetak Uk. 12Rs + Bingkai"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-resepsi-1",
+      "category": "wedding",
+      "subCategory": "resepsi",
+      "subtitle": "Resepsi",
+      "badge": "Full Day 9 Jam",
+      "name": "Paket 1 — Resepsi",
+      "price": "2.150K",
+      "priceUnit": "per acara • 9 jam",
+      "duration": "Unlimited Foto 9 Jam",
+      "people": "2 Fotografer + Asisten",
+      "background": "Lokasi Acara / Venue",
+      "print": "40 Foto 4R + Album Magnetik & 12Rs + Frame",
+      "fileDelivery": "All File via Flashdisk Free",
+      "note": "*Liputan resepsi penuh 9 jam dengan 2 Fotografer + Asisten & Free Flashdisk.",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "2 Fotografer + Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 9 Jam"
+        },
+        {
+          "icon": "💾",
+          "label": "Pengiriman File",
+          "text": "All File via Flashdisk Free"
+        },
+        {
+          "icon": "📖",
+          "label": "Cetak & Album",
+          "text": "40 Foto Cetak 4R + Album Magnetik"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak Besar",
+          "text": "Cetak 12Rs + Frame"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-resepsi-2",
+      "category": "wedding",
+      "subCategory": "resepsi",
+      "subtitle": "Resepsi • Foto + Video",
+      "badge": "Foto + Video",
+      "name": "Paket 2 — Resepsi (Foto + Video)",
+      "price": "3.500K",
+      "priceUnit": "per acara • 9 jam",
+      "duration": "Unlimited Foto 9 Jam",
+      "people": "2 Fotografer, 1 Asisten & 1 Videographer",
+      "background": "Lokasi Acara / Venue",
+      "print": "40 Foto 4R + Album Magnetik & 12Rs + Frame",
+      "fileDelivery": "All File via Flashdisk Free",
+      "note": "*Termasuk Video Teaser 30–60 Detik & Video Cinematic 3–5 Menit + Free Flashdisk.",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Liputan",
+          "text": "2 Fotografer, 1 Asisten & 1 Videographer"
+        },
+        {
+          "icon": "🎞️",
+          "label": "Video Teaser",
+          "text": "Video Teaser 30–60 Detik"
+        },
+        {
+          "icon": "🎬",
+          "label": "Video Cinematic",
+          "text": "Video Cinematic 3–5 Menit"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 9 Jam"
+        },
+        {
+          "icon": "💾",
+          "label": "Pengiriman File",
+          "text": "All File via Flashdisk Free"
+        },
+        {
+          "icon": "📖",
+          "label": "Cetak & Album",
+          "text": "40 Foto Cetak 4R + Album Magnetik"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak Besar",
+          "text": "Cetak Uk. 12Rs + Frame"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-akad-resepsi-1",
+      "category": "wedding",
+      "subCategory": "akad-resepsi",
+      "subtitle": "Akad & Resepsi",
+      "badge": "Full 12 Jam",
+      "name": "Paket 1 — Akad & Resepsi",
+      "price": "3.250K",
+      "priceUnit": "per acara • 12 jam",
+      "duration": "Unlimited Foto 12 Jam",
+      "people": "2 Fotografer, 1 Asisten",
+      "background": "Lokasi Acara / Venue",
+      "print": "100 Foto 4R + Album Magnetik & 16Rs + Frame",
+      "fileDelivery": "All File via Flashdisk Free",
+      "note": "*Liputan seharian Akad & Resepsi (12 Jam) lengkap dengan 100 cetak 4R & Cetak 16Rs + Frame.",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "2 Fotografer, 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 12 Jam"
+        },
+        {
+          "icon": "💾",
+          "label": "Pengiriman File",
+          "text": "All File via Flashdisk Free"
+        },
+        {
+          "icon": "📖",
+          "label": "Cetak & Album",
+          "text": "100 Foto Cetak 4R + Album Magnetik"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak Besar",
+          "text": "Cetak Uk. 16Rs + Frame"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-akad-resepsi-2",
+      "category": "wedding",
+      "subCategory": "akad-resepsi",
+      "subtitle": "Akad & Resepsi • Foto + Video",
+      "badge": "Royal Complete",
+      "name": "Paket 2 — Akad & Resepsi (Foto + Video)",
+      "price": "4.750K",
+      "priceUnit": "per acara • 12 jam",
+      "duration": "Unlimited Foto 12 Jam",
+      "people": "2 Fotografer, 1 Asisten & 1 Videographer",
+      "background": "Lokasi Acara / Venue",
+      "print": "Album Magazine 10 Sheet (Maks. 100 Foto) & 16Rs + Frame",
+      "fileDelivery": "All File via Flashdisk Free",
+      "note": "*Paket terlengkap: Video Teaser + Cinematic, Album Magazine 10 Sheet & Cetak 16Rs + Frame.",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Liputan",
+          "text": "2 Fotografer, 1 Asisten & 1 Videographer"
+        },
+        {
+          "icon": "🎞️",
+          "label": "Video Teaser",
+          "text": "Video Teaser 30–60 Detik"
+        },
+        {
+          "icon": "🎬",
+          "label": "Video Cinematic",
+          "text": "Video Cinematic 3–5 Menit"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 12 Jam"
+        },
+        {
+          "icon": "💾",
+          "label": "Pengiriman File",
+          "text": "All File via Flashdisk Free"
+        },
+        {
+          "icon": "📖",
+          "label": "Album Magazine",
+          "text": "Cetak Album Magazine 10 Sheet (Maks. 100 Foto)"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak Besar",
+          "text": "Cetak Uk. 16Rs + Frame"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-prewed-outdoor-1",
+      "category": "wedding",
+      "subCategory": "prewed-outdoor",
+      "subtitle": "Prewedding Outdoor",
+      "badge": "Outdoor 2 Jam",
+      "name": "Paket 1 — Prewedding Outdoor",
+      "price": "900K",
+      "priceUnit": "per sesi • 2 jam",
+      "duration": "Unlimited Foto 2 Jam",
+      "people": "1 Fotografer & 1 Asisten",
+      "background": "Lokasi Outdoor Pilihan",
+      "print": "Cetak Uk. 12Rs + Frame",
+      "fileDelivery": "All File via Google Drive",
+      "note": "*Sesi Prewedding Outdoor fleksibel sesuai lokasi pilihan Anda.",
+      "imageUrl": "/images/categories/prewedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Fotografer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Sesi",
+          "text": "Unlimited Foto 2 Jam"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File via Google Drive"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak & Frame",
+          "text": "Cetak Uk. 12Rs + Frame"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-prewed-outdoor-2",
+      "category": "wedding",
+      "subCategory": "prewed-outdoor",
+      "subtitle": "Prewedding Outdoor",
+      "badge": "Free Foto Studio",
+      "name": "Paket 2 — Prewedding Outdoor",
+      "price": "1.500K",
+      "priceUnit": "per sesi • 4 jam",
+      "duration": "Unlimited Foto 4 Jam",
+      "people": "1 Fotografer & 1 Asisten",
+      "background": "Lokasi Outdoor + Free Studio",
+      "edit": "40 Foto Edit",
+      "print": "Cetak Uk. 12Rs + Frame",
+      "fileDelivery": "All File via Flashdisk Free",
+      "note": "*Sudah termasuk Free Foto Studio, 40 Foto Edit & Free Flashdisk.",
+      "imageUrl": "/images/categories/prewedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Fotografer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Sesi",
+          "text": "Unlimited Foto 4 Jam"
+        },
+        {
+          "icon": "💾",
+          "label": "Pengiriman File",
+          "text": "All File via Flashdisk Free"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak & Frame",
+          "text": "Cetak Uk. 12Rs + Frame"
+        },
+        {
+          "icon": "🏛️",
+          "label": "Bonus Studio",
+          "text": "Free Foto Studio"
+        },
+        {
+          "icon": "✨",
+          "label": "Jatah Edit",
+          "text": "40 Foto Edit"
+        }
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-prewed-outdoor-3",
+      "category": "wedding",
+      "subCategory": "prewed-outdoor",
+      "subtitle": "Prewedding Outdoor • Foto + Video",
+      "badge": "Foto + Video",
+      "name": "Paket 3 — Prewedding Outdoor (Foto + Video)",
+      "price": "3.150K",
+      "priceUnit": "per sesi • 5 jam",
+      "duration": "Unlimited Foto & Video 5 Jam",
+      "people": "2 Fotografer, 1 Asisten & 1 Videographer",
+      "background": "Lokasi Outdoor + Free Studio",
+      "edit": "40 Foto Edit",
+      "print": "Cetak Uk. 12Rs + Frame",
+      "fileDelivery": "All File via Flashdisk Free",
+      "note": "*Lengkap dengan Video Cinematic 3–5 Menit, Free Foto Studio, 40 Foto Edit & Free Flashdisk.",
+      "imageUrl": "/images/categories/prewedding.jpg",
+      "hasOutdoorSession": true,
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Liputan",
+          "text": "2 Fotografer, 1 Asisten & 1 Videographer"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Sesi",
+          "text": "Unlimited Foto & Video 5 Jam"
+        },
+        {
+          "icon": "🎬",
+          "label": "Video Cinematic",
+          "text": "Video Cinematic 3–5 Menit"
+        },
+        {
+          "icon": "💾",
+          "label": "Pengiriman File",
+          "text": "All File via Flashdisk Free"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak & Frame",
+          "text": "Cetak Uk. 12Rs + Frame"
+        },
+        {
+          "icon": "🏛️",
+          "label": "Bonus Studio",
+          "text": "Free Foto Studio"
+        },
+        {
+          "icon": "✨",
+          "label": "Jatah Edit",
+          "text": "40 Foto Edit"
+        }
+      ],
+      "active": true
     }
   ],
   "bundlingPackages": [
@@ -9532,6 +10059,38 @@
       "category": "time",
       "applicableCategories": [
         "undangan"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-drone",
+      "name": "Drone Dokumentasi",
+      "price": 500000,
+      "unit": "sesi",
+      "description": "Tambahan pengambilan gambar & video udara menggunakan Drone profesional untuk acara Wedding & Prewedding.",
+      "category": "prop",
+      "applicableCategories": [
+        "wedding",
+        "prewedding"
+      ],
+      "applicableBranches": [
+        "all"
+      ],
+      "active": true
+    },
+    {
+      "id": "wedding-photobooth",
+      "name": "Photo Booth (Per Jam)",
+      "price": 150000,
+      "unit": "jam",
+      "description": "Additional layanan Photo Booth di lokasi acara — Rp 150.000 per jam (bisa atur jumlah jam sesuai kebutuhan).",
+      "category": "prop",
+      "applicableCategories": [
+        "wedding",
+        "prewedding"
       ],
       "applicableBranches": [
         "all"

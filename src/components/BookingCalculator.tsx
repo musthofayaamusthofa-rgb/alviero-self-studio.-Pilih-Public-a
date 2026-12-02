@@ -138,12 +138,32 @@ const compressImage = (file: File, maxWidth = 1200, quality = 0.75): Promise<str
 // =============================================================================
 
 /**
+ * Format durasi menit menjadi label ramah pengguna (misal: 30 -> "30 Menit", 60 -> "60 Menit", 240 -> "4 Jam", 720 -> "12 Jam")
+ */
+export const formatDurationLabel = (mins?: number): string => {
+  const num = Number(mins) || 0;
+  if (num <= 0) return '60 Menit';
+  if (num > 60 && num % 60 === 0) {
+    return `${num / 60} Jam`;
+  }
+  return `${num} Menit`;
+};
+
+/**
  * Mendapatkan info kategori paket untuk filtering add-on & catatan khusus
  */
 export const getPackageCategoryInfo = (pkg: { id?: string; category?: string; name?: string } | any) => {
   const id = (pkg?.id || '').toLowerCase();
   const cat = (pkg?.category || '').toLowerCase();
 
+  if (cat === 'wedding' || id.startsWith('wedding-')) {
+    return {
+      key: 'wedding',
+      label: 'Wedding & Prewedding',
+      badge: 'Wedding Suite',
+      note: 'Tersedia layanan tambahan Drone (500K) & Photo Booth (150K/jam) pada tahap Add-Ons.'
+    };
+  }
   if (id.includes('outdoor') || cat.includes('outdoor')) {
     return { key: 'grad-outdoor', label: 'Wisuda Outdoor', badge: 'Wisuda Outdoor', note: '' };
   }
@@ -366,6 +386,23 @@ export const getPackagePastelTheme = (pkg?: { id?: string; category?: string; na
         accent: '#CA8A04',
         dotColor: '#FACC15',
         description: 'Tema Pastel Sunshine Lemon'
+      };
+
+    case 'wedding':
+      // Pastel Champagne Rose Gold
+      return {
+        key: 'wedding',
+        categoryLabel: 'Wedding & Prewed',
+        bg: '#FDF6F3',
+        hoverBg: '#F9ECE6',
+        border: '#EBD6CE',
+        activeBorder: '#A86452',
+        text: '#6E3B2E',
+        badgeBg: '#F5E5DD',
+        badgeText: '#7C4A3A',
+        accent: '#A86452',
+        dotColor: '#B87C6A',
+        description: 'Tema Pastel Champagne Rose'
       };
 
     case 'prewedding':
@@ -1534,7 +1571,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
   const goToStepSafely = (newStep: number) => {
     if (newStep >= 2 && hasOutdoorSession && !outdoorLocation.trim()) {
-      alert('Lokasi foto outdoor wajib diisi!');
+      alert(isWeddingPackage ? 'Lokasi acara / venue wajib diisi!' : 'Lokasi foto outdoor wajib diisi!');
       return;
     }
 
@@ -1776,7 +1813,12 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     String(currentPackage?.id || '').startsWith('grad-bundling') ||
     ((currentPackage?.name || '').toLowerCase().includes('bundling') && currentPackage?.category !== 'prewed' && !String(currentPackage?.id || '').startsWith('prewed'))
   );
+  const isWeddingPackage = Boolean(
+    currentPackage?.category === 'wedding' ||
+    String(currentPackage?.id || '').toLowerCase().startsWith('wedding-')
+  );
   const hasOutdoorSession = Boolean(
+    isWeddingPackage ||
     currentPackage?.hasOutdoorSession ||
     currentPackage?.category === 'graduation-outdoor' ||
     currentPackage?.category === 'grad-outdoor' ||
@@ -1785,6 +1827,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     ((currentPackage?.description || '').toLowerCase().includes('outdoor') && currentPackage?.category !== 'prewed' && !String(currentPackage?.id || '').startsWith('prewed'))
   );
   const isOutdoorOnly = hasOutdoorSession && !isGradBundling && (
+    isWeddingPackage ||
     currentPackage?.category === 'graduation-outdoor' ||
     currentPackage?.category === 'grad-outdoor' ||
     ((currentPackage?.name || '').toLowerCase().includes('outdoor') && !isGradBundling)
@@ -2591,23 +2634,29 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       lines.push(`• Akun Instagram: @${socialUsername.trim().replace(/^@/, '')}`);
     }
     lines.push(`• Tanggal Foto: ${bookingDate}`);
-    lines.push(`• Jam Sesi Foto: *${formattedSessionTime} WIB* (Durasi: ${sessionDurationMinutes} Menit / ${maxBackdrops} Background)`);
-    if (hasOutdoorSession) {
-      if (!isOutdoorOnly) {
-        lines.push(`• Waktu Indoor: *${formattedIndoorTime} WIB*`);
+    if (isWeddingPackage) {
+      lines.push(`• Jadwal Acara: *${formattedSessionTime} WIB* (Durasi: ${formatDurationLabel(sessionDurationMinutes)})`);
+      lines.push(`• Lokasi Acara / Venue: *${outdoorLocation.trim()}*`);
+      lines.push(`• Tipe Layanan: *Wedding & Prewedding Documentation Team*`);
+    } else {
+      lines.push(`• Jam Sesi Foto: *${formattedSessionTime} WIB* (Durasi: ${formatDurationLabel(sessionDurationMinutes)} / ${maxBackdrops} Background)`);
+      if (hasOutdoorSession) {
+        if (!isOutdoorOnly) {
+          lines.push(`• Waktu Indoor: *${formattedIndoorTime} WIB*`);
+        }
+        lines.push(`• Waktu Outdoor: *${formattedOutdoorTime} WIB* (Durasi sesi ${formatDurationLabel(outdoorSessionDurationMinutes)})`);
+        lines.push(`• Lokasi Foto Outdoor: *${outdoorLocation.trim()}*`);
       }
-      lines.push(`• Waktu Outdoor: *${formattedOutdoorTime} WIB* (Durasi sesi ${outdoorSessionDurationMinutes} menit)`);
-      lines.push(`• Lokasi Foto Outdoor: *${outdoorLocation.trim()}*`);
+      lines.push(`• Tipe Ruangan: *${isSelfStudio ? 'Bilik Self Studio (Shutter Mandiri)' : 'Studio Foto Profesional (Fotografer)'}*`);
     }
-    lines.push(`• Tipe Ruangan: *${isSelfStudio ? 'Bilik Self Studio (Shutter Mandiri)' : 'Studio Foto Profesional (Fotografer)'}*`);
     lines.push(`• Lokasi Studio: *${currentBranchInfo.name}*`);
     lines.push('');
 
-    lines.push('*PAKET & KONSEP STUDIO:*');
+    lines.push(isWeddingPackage ? '*PAKET WEDDING & PREWEDDING:*' : '*PAKET & KONSEP STUDIO:*');
     lines.push(`• Paket Utama: *${currentPackage.name}* (Rp ${currentPackage.price.toLocaleString('id-ID')})`);
     if (isPassFoto) {
       lines.push(`• Warna Background Cetak: *${passFotoColor || '-'}*`);
-    } else {
+    } else if (!isWeddingPackage) {
       lines.push(`• Pencahayaan / Background: ${backdropDisplayName}`);
     }
     if (isSelfStudio) {
@@ -2684,7 +2733,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     }
 
     if (hasOutdoorSession && !outdoorLocation.trim()) {
-      alert('Lokasi foto outdoor wajib diisi!');
+      alert(isWeddingPackage ? 'Lokasi acara / venue wajib diisi!' : 'Lokasi foto outdoor wajib diisi!');
       goToStep(1);
       return;
     }
@@ -2715,7 +2764,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       return;
     }
     if (hasOutdoorSession && !outdoorLocation.trim()) {
-      alert('Lokasi foto outdoor wajib diisi!');
+      alert(isWeddingPackage ? 'Lokasi acara / venue wajib diisi!' : 'Lokasi foto outdoor wajib diisi!');
       goToStep(1);
       return;
     }
@@ -2787,8 +2836,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         ? muaCartDetails.map(item => `${item.vendorName} - ${item.serviceName} (${item.quantity}x)`).join(', ')
         : '-';
 
-      const studioType = isSelfStudio ? 'selfstudio' : 'studio_foto';
-      const studioLabel = isSelfStudio ? 'Self Studio' : 'Studio Foto Profesional';
+      const studioType = isSelfStudio ? 'selfstudio' : (isWeddingPackage ? 'wedding' : 'studio_foto');
+      const studioLabel = isSelfStudio ? 'Self Studio' : (isWeddingPackage ? 'Wedding & Prewedding' : 'Studio Foto Profesional');
 
       const payload = {
         action: 'book_slot',
@@ -3027,7 +3076,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               {/* 1. Pilih Paket Utama */}
               <div>
                 <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider mb-2">
-                  1. PILIH PAKET {isSelfStudio ? 'SELFSTUDIO' : 'STUDIO FOTO'}:
+                  1. PILIH PAKET {isSelfStudio ? 'SELFSTUDIO' : isWeddingPackage ? 'WEDDING & PREWEDDING' : 'STUDIO FOTO'}:
                 </label>
                 {isSelfStudio ? (
                   <div className="space-y-2.5">
@@ -3120,7 +3169,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                               {currentPackagePastelTheme.categoryLabel}
                             </span>
                             <span className="text-[11px] font-medium text-stone-500 font-century">
-                              {currentPackage.durationMinutes} Menit • {currentPackage.includedPeople} Orang
+                              {formatDurationLabel(currentPackage.durationMinutes)}{isWeddingPackage ? ' • Tim Profesional' : ` • ${currentPackage.includedPeople} Orang`}
                             </span>
                           </div>
                           <div className="font-serif font-bold text-sm sm:text-[15px] text-[#3A3A3A] truncate">
@@ -3185,6 +3234,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                               { id: 'couple', label: 'Couple', pastelDot: '#FB7185' },
                               { id: 'birthday', label: 'Birthday', pastelDot: '#FACC15' },
                               { id: 'prewedding', label: 'Prewedding', pastelDot: '#C084FC' },
+                              { id: 'wedding', label: 'Wedding & Prewed', pastelDot: '#B87C6A' },
                               { id: 'pass-foto', label: 'Pass Foto', pastelDot: '#2DD4BF' },
                               { id: 'sewa-studio', label: 'Sewa Studio', pastelDot: '#A88870' },
                               { id: 'undangan', label: 'Undangan Digital', pastelDot: '#E11D48' },
@@ -3250,7 +3300,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                                         {pkgTheme.categoryLabel}
                                       </span>
                                       <span className="text-[10.5px] font-century text-stone-500">
-                                        {pkg.durationMinutes} Min • {pkg.includedPeople} Orang
+                                        {formatDurationLabel(pkg.durationMinutes)}{pkg.category === 'wedding' ? ' • Tim Profesional' : ` • ${pkg.includedPeople} Orang`}
                                       </span>
                                     </div>
                                     <div className="font-serif font-bold text-xs sm:text-[13px] text-[#3A3A3A] group-hover:text-stone-900 leading-tight">
@@ -3354,7 +3404,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     2. PILIH TANGGAL & WAKTU SESI FOTO:
                   </label>
                   <span className="text-[10.5px] sm:text-[11px] font-sans font-bold text-[#3A3A3A] bg-white px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
-                    {formatIndonesianDate(bookingDate)} • {formattedSessionTime} WIB ({sessionDurationMinutes} Menit)
+                    {formatIndonesianDate(bookingDate)} • {formattedSessionTime} WIB ({formatDurationLabel(sessionDurationMinutes)})
                   </span>
                 </div>
 
@@ -3453,7 +3503,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                 </div>
 
                 {/* Room & Studio Type Identifier Banner */}
-                {isOutdoorOnly ? (
+                {isWeddingPackage ? (
+                  <div className="p-3.5 sm:p-4 bg-[#FDF6F3] border border-[#EBD6CE] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
+                    <div className="w-10 h-10 rounded-xl bg-white border border-[#EBD6CE] text-[#7C4A3A] flex items-center justify-center shrink-0 shadow-2xs">
+                      <Sparkles className="w-5 h-5 text-[#A86452]" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-serif font-bold text-[#5A3227] uppercase tracking-wider flex items-center gap-2 flex-wrap">
+                        SESI KHUSUS: WEDDING &amp; PREWEDDING
+                        <span className="text-[9px] bg-[#F5E5DD] text-[#7C4A3A] border border-[#EBD6CE] px-2.5 py-0.5 rounded-full font-bold">WEDDING SUITE</span>
+                      </p>
+                      <p className="text-[11px] text-[#7C4A3A]/90 mt-0.5">Dokumentasi Akad, Resepsi, atau Prewedding Outdoor bersama tim fotografer &amp; videografer profesional Alviero Studio. Tambahan Drone &amp; Photo Booth tersedia di tahap Add-Ons.</p>
+                    </div>
+                  </div>
+                ) : isOutdoorOnly ? (
                   <div className="p-3.5 sm:p-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
                     <div className="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 shadow-2xs">
                       <Trees className="w-5 h-5 text-emerald-700" />
@@ -3607,24 +3670,30 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   )}
 
                   {hasOutdoorSession && (
-                    <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-2.5">
+                    <div className={`mt-4 rounded-2xl border p-3.5 space-y-2.5 ${isWeddingPackage ? 'border-[#EBD6CE] bg-[#FDF6F3]/80' : 'border-emerald-200 bg-emerald-50/60'}`}>
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <label className="text-xs font-serif font-bold text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
-                          <Trees className="w-3.5 h-3.5 text-emerald-700" />
-                          {isOutdoorOnly ? '1.' : '2.'} PILIH WAKTU OUTDOOR
+                        <label className={`text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-1.5 ${isWeddingPackage ? 'text-[#5A3227]' : 'text-emerald-950'}`}>
+                          {isWeddingPackage ? <MapPin className="w-3.5 h-3.5 text-[#A86452]" /> : <Trees className="w-3.5 h-3.5 text-emerald-700" />}
+                          {isWeddingPackage
+                            ? '1. PILIH JAM MULAI & LOKASI ACARA'
+                            : `${isOutdoorOnly ? '1.' : '2.'} PILIH WAKTU OUTDOOR`}
                         </label>
-                        <span className="text-[10px] font-bold text-emerald-800 bg-white border border-emerald-200 rounded-full px-2.5 py-1">
-                          Durasi {outdoorSessionDurationMinutes} Menit • Jeda Min. 90 Menit
+                        <span className={`text-[10px] font-bold bg-white border rounded-full px-2.5 py-1 ${isWeddingPackage ? 'text-[#7C4A3A] border-[#EBD6CE]' : 'text-emerald-800 border-emerald-200'}`}>
+                          {isOutdoorOnly
+                            ? `Durasi ${formatDurationLabel(outdoorSessionDurationMinutes)}`
+                            : `Durasi ${formatDurationLabel(outdoorSessionDurationMinutes)} • Jeda Min. 90 Menit`}
                         </span>
                       </div>
-                      <p className="text-[11px] text-emerald-900">
-                        {isOutdoorOnly
-                          ? 'Pilih waktu sesi outdoor Anda sesuai jadwal yang tersedia.'
-                          : 'Sesi outdoor wajib memiliki jarak minimal 1 jam 30 menit (90 menit) dari sesi indoor.'}
+                      <p className={`text-[11px] ${isWeddingPackage ? 'text-[#7C4A3A]' : 'text-emerald-900'}`}>
+                        {isWeddingPackage
+                          ? 'Pilih jam mulai acara (Akad / Resepsi / Prewedding Outdoor) dan tuliskan alamat lengkap venue.'
+                          : isOutdoorOnly
+                            ? 'Pilih waktu sesi outdoor Anda sesuai jadwal yang tersedia.'
+                            : 'Sesi outdoor wajib memiliki jarak minimal 1 jam 30 menit (90 menit) dari sesi indoor.'}
                       </p>
                       <div className="space-y-1.5">
-                        <label htmlFor="outdoor-location" className="block text-[11px] font-sans font-bold text-emerald-950">
-                          Lokasi Foto Outdoor
+                        <label htmlFor="outdoor-location" className={`block text-[11px] font-sans font-bold ${isWeddingPackage ? 'text-[#5A3227]' : 'text-emerald-950'}`}>
+                          {isWeddingPackage ? 'Lokasi Acara / Venue Wedding atau Prewedding' : 'Lokasi Foto Outdoor'}
                         </label>
                         <input
                           id="outdoor-location"
@@ -3632,8 +3701,12 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                           value={outdoorLocation}
                           onChange={(e) => setOutdoorLocation(e.target.value)}
                           required
-                          placeholder="Masukkan Lokasi Foto Outdoor (Contoh: Taman Kampus X)"
-                          className="w-full min-h-[44px] rounded-xl border border-emerald-200 bg-white px-3 py-2.5 text-xs text-emerald-950 placeholder:text-emerald-700/60 focus:outline-none focus:border-emerald-700"
+                          placeholder={isWeddingPackage
+                            ? 'Masukkan Lokasi Acara / Venue (Contoh: Gedung / Rumah Mempelai / Batu / Malang)'
+                            : 'Masukkan Lokasi Foto Outdoor (Contoh: Taman Kampus X)'}
+                          className={`w-full min-h-[44px] rounded-xl border bg-white px-3 py-2.5 text-xs focus:outline-none ${isWeddingPackage
+                            ? 'border-[#EBD6CE] text-[#3A3A3A] placeholder:text-[#A86452]/60 focus:border-[#A86452]'
+                            : 'border-emerald-200 text-emerald-950 placeholder:text-emerald-700/60 focus:border-emerald-700'}`}
                         />
                       </div>
                       <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
@@ -3650,10 +3723,14 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                               className={`min-h-[44px] p-1 rounded-xl border text-xs font-mono font-bold transition-all flex flex-col items-center justify-center ${!availability.isAvailable
                                 ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-60 line-through'
                                 : isSelected
-                                  ? 'bg-emerald-800 text-white border-emerald-800 ring-2 ring-emerald-300'
-                                  : 'bg-white text-emerald-950 border-emerald-200 hover:border-emerald-700 cursor-pointer'
+                                  ? (isWeddingPackage
+                                    ? 'bg-[#7C4A3A] text-white border-[#7C4A3A] ring-2 ring-[#EBD6CE]'
+                                    : 'bg-emerald-800 text-white border-emerald-800 ring-2 ring-emerald-300')
+                                  : (isWeddingPackage
+                                    ? 'bg-white text-[#5A3227] border-[#EBD6CE] hover:border-[#A86452] cursor-pointer'
+                                    : 'bg-white text-emerald-950 border-emerald-200 hover:border-emerald-700 cursor-pointer')
                                 }`}
-                              title={!availability.isAvailable ? availability.reason : `Outdoor ${slot} - ${calculateEndTime(slot, outdoorSessionDurationMinutes)} WIB`}
+                              title={!availability.isAvailable ? availability.reason : `${isWeddingPackage ? 'Acara' : 'Outdoor'} ${slot} - ${calculateEndTime(slot, outdoorSessionDurationMinutes)} WIB`}
                             >
                               <span className="leading-tight">{slot}</span>
                               {!availability.isAvailable ? (
@@ -3665,9 +3742,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                           );
                         })}
                       </div>
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-emerald-950 font-medium">
+                      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] font-medium ${isWeddingPackage ? 'text-[#5A3227]' : 'text-emerald-950'}`}>
                         {!isOutdoorOnly && <span>Indoor: <strong>{formattedIndoorTime} WIB</strong></span>}
-                        <span>Outdoor: <strong>{formattedOutdoorTime} WIB</strong></span>
+                        <span>{isWeddingPackage ? 'Jadwal Acara' : 'Outdoor'}: <strong>{formattedOutdoorTime} WIB</strong> ({formatDurationLabel(outdoorSessionDurationMinutes)})</span>
                       </div>
                     </div>
                   )}
