@@ -92,18 +92,18 @@ export const StudioInfoAndRules: React.FC<StudioInfoAndRulesProps> = ({
   });
 
   return (
-    <section className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 sm:space-y-12 text-left animate-in fade-in duration-300">
+    <section className="py-5 sm:py-10 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6 sm:space-y-12 text-left animate-in fade-in duration-300">
 
       {/* 1. Header Lokasi Studio */}
-      <div className="bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-10 border border-[#E8DDD6] shadow-sm relative overflow-hidden text-center space-y-3">
+      <div className="bg-white rounded-2xl sm:rounded-[32px] p-5 sm:p-10 border border-[#E8DDD6] shadow-sm relative overflow-hidden text-center space-y-2.5 sm:space-y-3">
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#A9BCA7] via-[#6E856C] to-[#3A3A3A]" />
 
-        <div className="inline-flex items-center gap-1.5 bg-[#FDFBF7] text-[#6E856C] text-[11px] font-mono font-bold tracking-widest uppercase px-3.5 py-1 rounded-full border border-[#E8DDD6]">
+        <div className="inline-flex items-center gap-1.5 bg-[#FDFBF7] text-[#6E856C] text-[10px] sm:text-[11px] font-mono font-bold tracking-widest uppercase px-3 py-1 rounded-full border border-[#E8DDD6]">
           <MapPin className="w-3.5 h-3.5 text-[#6E856C]" />
           <span>Informasi Alamat & Petunjuk Arah</span>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-serif font-black text-[#3A3A3A] tracking-wide uppercase">
+        <h1 className="text-xl sm:text-4xl font-serif font-black text-[#3A3A3A] tracking-wide uppercase leading-snug">
           Lokasi Alviero Studio Foto
         </h1>
 
@@ -113,7 +113,7 @@ export const StudioInfoAndRules: React.FC<StudioInfoAndRulesProps> = ({
       </div>
 
       {/* 2. Grid Dua Lokasi Studio Side-by-Side */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8 items-stretch">
         {studios.map((studio) => {
           const isSelected = selectedBranch === studio.id;
           const isCopied = copiedBranch === studio.id;
@@ -121,7 +121,7 @@ export const StudioInfoAndRules: React.FC<StudioInfoAndRulesProps> = ({
           return (
             <div
               key={studio.id}
-              className={`bg-white rounded-3xl border transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-sm relative group ${isSelected
+              className={`bg-white rounded-2xl sm:rounded-3xl border transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-sm relative group ${isSelected
                 ? 'border-[#6E856C] ring-2 ring-[#A9BCA7]/40 shadow-md'
                 : 'border-[#E8DDD6] hover:border-[#6E856C]'
                 }`}
@@ -129,7 +129,7 @@ export const StudioInfoAndRules: React.FC<StudioInfoAndRulesProps> = ({
               {/* Top Accent Bar */}
               <div className={`h-2 w-full ${isSelected ? 'bg-[#6E856C]' : 'bg-[#3A3A3A]'}`} />
 
-              <div className="p-6 sm:p-8 space-y-5 flex-1">
+              <div className="p-4 sm:p-8 space-y-4 sm:space-y-5 flex-1">
 
                 {/* Header Card */}
                 <div className="flex items-start justify-between gap-3">

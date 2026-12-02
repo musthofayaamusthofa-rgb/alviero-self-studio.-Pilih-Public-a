@@ -2911,73 +2911,77 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       <div className="bg-[#FDFBF7] max-w-3xl w-full border-x-0 sm:border sm:border-[#E8DDD6] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-screen sm:max-h-[94vh] my-auto relative text-left">
 
         {/* Modal Header */}
-        <div className="bg-[#2A2A2A] text-white p-4 sm:p-5 flex items-center justify-between shrink-0 border-b border-[#3A3A3A]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#3A3A3A] border border-[#5A5A5A] flex items-center justify-center text-[#A9BCA7] shrink-0 shadow-xs">
-              <Calculator className="w-5 h-5 stroke-[1.8]" />
+        <div className="bg-[#2A2A2A] text-white px-4 py-3.5 sm:p-5 flex items-center justify-between shrink-0 border-b border-[#3A3A3A]">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#3A3A3A] border border-[#5A5A5A] flex items-center justify-center text-[#A9BCA7] shrink-0 shadow-xs">
+              <Calculator className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.8]" />
             </div>
-            <div>
-              <h3 className="font-serif font-bold text-sm sm:text-base md:text-lg text-white uppercase tracking-wider leading-tight">
+            <div className="min-w-0">
+              <h3 className="font-serif font-bold text-sm sm:text-base md:text-lg text-white uppercase tracking-wider leading-tight truncate">
                 RESERVASI JADWAL
               </h3>
-              <p className="text-[11px] sm:text-xs text-stone-300 font-sans tracking-wide">
-                Alviero Studio Foto • Konfirmasi Cepat & Otomatis via WhatsApp
+              <p className="text-[10.5px] sm:text-xs text-stone-300 font-sans tracking-wide truncate">
+                <span className="sm:hidden">Konfirmasi Otomatis via WhatsApp</span>
+                <span className="hidden sm:inline">Alviero Studio Foto • Konfirmasi Cepat &amp; Otomatis via WhatsApp</span>
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="w-9 h-9 rounded-xl bg-[#3A3A3A] hover:bg-[#4A4A4A] text-stone-300 hover:text-white flex items-center justify-center border border-[#5A5A5A] transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-[#3A3A3A] hover:bg-[#4A4A4A] text-stone-300 hover:text-white flex items-center justify-center border border-[#5A5A5A] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4.5 h-4.5 stroke-[2]" />
           </button>
         </div>
 
-        {/* Step Navigation Bar */}
-        <div className="bg-white border-b border-[#E8DDD6] px-3 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between text-xs font-serif uppercase tracking-wider overflow-x-auto shrink-0">
-          <div className="flex items-center gap-2 w-full justify-between sm:justify-start">
+        {/* Step Navigation Bar (Pas 3 Kolom Rapi di Mobile Tanpa Terpotong) */}
+        <div className="bg-white border-b border-[#E8DDD6] px-3 py-2.5 sm:px-6 sm:py-3 text-[11px] sm:text-xs font-serif uppercase tracking-wider shrink-0">
+          <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full">
             <button
               onClick={() => goToStep(1)}
-              className={`px-3.5 py-1.5 rounded-full flex items-center gap-2 shrink-0 cursor-pointer transition-all border ${step === 1
+              className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 1
                 ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
-                : 'bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
                 }`}
             >
-              <span className={`text-[11px] font-bold ${step === 1 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>1.</span>
-              <span>Paket & Jadwal</span>
+              <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 1 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>1.</span>
+              <span className="sm:hidden truncate">Paket</span>
+              <span className="hidden sm:inline">Paket &amp; Jadwal</span>
             </button>
 
-            <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+            <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-stone-400 shrink-0" />
 
             <button
               onClick={() => goToStepSafely(2)}
-              className={`px-3.5 py-1.5 rounded-full flex items-center gap-2 shrink-0 cursor-pointer transition-all border ${step === 2
+              className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 2
                 ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
-                : 'bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
                 }`}
             >
-              <span className={`text-[11px] font-bold ${step === 2 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>2.</span>
-              <span>Add-Ons & Diskon</span>
+              <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 2 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>2.</span>
+              <span className="sm:hidden truncate">Add-Ons</span>
+              <span className="hidden sm:inline">Add-Ons &amp; Diskon</span>
             </button>
 
-            <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+            <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-stone-400 shrink-0" />
 
             <button
               onClick={() => goToStepSafely(3)}
-              className={`px-3.5 py-1.5 rounded-full flex items-center gap-2 shrink-0 cursor-pointer transition-all border ${step === 3
+              className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 3
                 ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
-                : 'bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
                 }`}
             >
-              <span className={`text-[11px] font-bold ${step === 3 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>3.</span>
-              <span>Data & Pembayaran</span>
+              <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 3 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>3.</span>
+              <span className="sm:hidden truncate">Bayar</span>
+              <span className="hidden sm:inline">Data &amp; Pembayaran</span>
             </button>
           </div>
         </div>
 
         {/* Modal Body Content */}
-        <div ref={modalBodyRef} className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1 bg-[#FDFBF7]">
+        <div ref={modalBodyRef} className="p-3.5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6 flex-1 bg-[#FDFBF7]">
 
           {/* STEP 1: PILIH PAKET, CABANG, JADWAL & LATAR */}
           {step === 1 && (
@@ -3519,7 +3523,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </div>
                   )}
 
-                  <div className={`grid gap-1.5 sm:gap-2 ${isOutdoorOnly ? 'hidden' : ''} ${maxBackdrops > 1 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8' : 'grid-cols-4 sm:grid-cols-6 md:grid-cols-8'}`}>
+                  <div className={`grid gap-2 ${isOutdoorOnly ? 'hidden' : ''} ${maxBackdrops > 1 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8' : 'grid-cols-3 sm:grid-cols-6 md:grid-cols-8'}`}>
                     {activeTimeSlots.map((slot) => {
                       const isStartSlot = timeSlot === slot;
                       const clientCount = getSlotClientCount(slot);
@@ -5701,7 +5705,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         </div>
 
         {/* MODAL FOOTER CONTROLS */}
-        <div className="p-4 sm:p-5 bg-white border-t border-[#E8DDD6] flex items-center justify-between gap-2 shrink-0">
+        <div className="px-3.5 py-3 sm:p-5 pb-safe bg-white border-t border-[#E8DDD6] flex items-center justify-between gap-2 shrink-0">
           <button
             onClick={handleCopySummary}
             className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-serif uppercase tracking-wider bg-white text-stone-800 border border-[#E8DDD6] hover:bg-[#FDFBF7] transition-colors flex items-center gap-2 cursor-pointer active:scale-95 shadow-2xs"

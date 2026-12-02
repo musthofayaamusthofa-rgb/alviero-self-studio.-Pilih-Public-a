@@ -147,12 +147,14 @@ img {
     font-family: 'Century Gothic', CenturyGothic, AppleGothic, sans-serif;
     color: var(--studio-body);
     background-color: var(--studio-bg);
+    overflow-x: clip;
   }
 
   body {
     font-family: 'Century Gothic', CenturyGothic, AppleGothic, sans-serif;
     background-color: var(--studio-bg);
     line-height: 1.6;
+    overflow-x: clip;
   }
 
   /* Book Antiqua Editorial Luxury Headings */
@@ -256,4 +258,9 @@ img {
 
 .animate-fade-in {
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Safe area bottom padding for modern mobile devices */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

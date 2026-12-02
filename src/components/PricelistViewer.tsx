@@ -1910,63 +1910,49 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     return (
       <div
         key={pkg.id || idx}
-        className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DDD6] hover:border-[#A9BCA7] p-5 sm:p-6 shadow-[0_2px_12px_-2px_rgba(0,0,0,0.04)] hover:shadow-md transition-all duration-200 space-y-4"
+        className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DDD6] hover:border-[#A9BCA7] p-4 sm:p-6 shadow-[0_2px_12px_-2px_rgba(0,0,0,0.04)] hover:shadow-md transition-all duration-200 space-y-3.5 sm:space-y-4"
       >
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold text-[#8A7D71] uppercase tracking-wider font-century">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#8A7D71] uppercase tracking-wider font-century">
                 {pkg.subtitle || pkg.tag || `Paket ${idx + 1}`}
               </span>
               {pkg.badge && (
-                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeColorClass}`}>
-                  {idx === 0 ? <Star className="w-3 h-3 fill-current" /> : idx === 1 ? <Sparkles className="w-3 h-3" /> : <Users className="w-3 h-3" />}
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold border ${badgeColorClass}`}>
+                  {idx === 0 ? <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" /> : idx === 1 ? <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> : <Users className="w-2.5 h-2.5 sm:w-3 sm:h-3" />}
                   {pkg.badge}
                 </span>
               )}
-              {hasTerms && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openSnkModal(pkg, rawTerms);
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF0E6] text-[#8A5A36] border border-[#EAD5C3] hover:bg-[#F2E4D4] active:scale-95 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
-                  title="Klik untuk membuka Syarat & Ketentuan lengkap paket ini"
-                >
-                  <FileText className="w-3 h-3" />
-                  <span>S&K Berlaku</span>
-                </button>
-              )}
             </div>
-            <h4 className="text-2xl sm:text-3xl font-serif font-black text-[#2A2A2A] tracking-tight mt-0.5">
+            <h4 className="text-xl sm:text-3xl font-serif font-black text-[#2A2A2A] tracking-tight mt-0.5 leading-snug">
               {pkg.name}
             </h4>
           </div>
-          <div className="sm:text-right">
+          <div className="text-right shrink-0">
             {pkg.originalPrice && (
-              <span className="text-[11px] text-slate-400 line-through font-century block">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 line-through font-century block">
                 {pkg.originalPrice}
               </span>
             )}
-            <div className="text-2xl sm:text-3xl font-serif font-black text-[#2A2A2A] tracking-tight leading-none">
+            <div className="text-xl sm:text-3xl font-serif font-black text-[#2A2A2A] tracking-tight leading-none">
               {pkg.price}
             </div>
-            <span className="text-[10px] text-slate-500 font-century">
+            <span className="text-[9.5px] sm:text-[10px] text-slate-500 font-century block mt-0.5">
               {pkg.priceUnit || 'per sesi • all-in'}
             </span>
           </div>
         </div>
 
         {/* Dynamic Specification Badges Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 font-century text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5 font-century text-[11px] sm:text-xs">
           {cleanFacilities && cleanFacilities.length > 0 ? (
             cleanFacilities.map((fac: any, fIdx: number) => (
-              <div key={fIdx} className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-start sm:items-center gap-2 hover:border-[#A9BCA7] transition-colors">
-                <span className="text-base shrink-0 leading-none">{fac.icon || '✨'}</span>
+              <div key={fIdx} className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-start sm:items-center gap-1.5 sm:gap-2 hover:border-[#A9BCA7] transition-colors">
+                <span className="text-sm sm:text-base shrink-0 leading-none mt-0.5 sm:mt-0">{fac.icon || '✨'}</span>
                 <div className="min-w-0 flex-1">
                   {fac.label && (
-                    <span className="text-[10px] text-stone-500 font-bold block leading-tight uppercase tracking-wider">
+                    <span className="text-[9px] sm:text-[10px] text-stone-500 font-bold block leading-tight uppercase tracking-wider truncate">
                       {fac.label}
                     </span>
                   )}
@@ -1979,70 +1965,56 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           ) : (
             <>
               {pkg.people && (
-                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-center gap-2">
-                  <Users className="w-4 h-4 text-[#5C725A] shrink-0" />
-                  <span className="text-[#3A3A3A] font-medium">{pkg.people}</span>
+                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-center gap-1.5 sm:gap-2">
+                  <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5C725A] shrink-0" />
+                  <span className="text-[#3A3A3A] font-medium leading-snug">{pkg.people}</span>
                 </div>
               )}
               {pkg.duration && (
-                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#5C725A] shrink-0" />
-                  <span className="text-[#3A3A3A] font-medium">{pkg.duration}</span>
+                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-center gap-1.5 sm:gap-2">
+                  <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5C725A] shrink-0" />
+                  <span className="text-[#3A3A3A] font-medium leading-snug">{pkg.duration}</span>
                 </div>
               )}
               {pkg.background && (
-                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#5C725A] shrink-0" />
-                  <span className="text-[#3A3A3A] font-medium">{pkg.background}</span>
+                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-center gap-1.5 sm:gap-2">
+                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5C725A] shrink-0" />
+                  <span className="text-[#3A3A3A] font-medium leading-snug">{pkg.background}</span>
                 </div>
               )}
               {pkg.edit && (
-                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#5C725A] shrink-0" />
-                  <span className="text-[#3A3A3A] font-medium">{pkg.edit}</span>
+                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-center gap-1.5 sm:gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5C725A] shrink-0" />
+                  <span className="text-[#3A3A3A] font-medium leading-snug">{pkg.edit}</span>
                 </div>
               )}
               {pkg.print && (
-                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4 text-[#5C725A] shrink-0" />
-                  <span className="text-[#3A3A3A] font-medium">{pkg.print}</span>
+                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-center gap-1.5 sm:gap-2">
+                  <ImageIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5C725A] shrink-0" />
+                  <span className="text-[#3A3A3A] font-medium leading-snug">{pkg.print}</span>
                 </div>
               )}
               {pkg.fileDelivery ? (
-                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#5C725A] shrink-0" />
-                  <span className="text-[#3A3A3A] font-medium">{pkg.fileDelivery}</span>
+                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-center gap-1.5 sm:gap-2">
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5C725A] shrink-0" />
+                  <span className="text-[#3A3A3A] font-medium leading-snug">{pkg.fileDelivery}</span>
                 </div>
               ) : (
-                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2.5 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#5C725A] shrink-0" />
-                  <span className="text-[#3A3A3A] font-medium">All File via Google Drive</span>
+                <div className="bg-[#FAF8F5] border border-[#EFE5DC] rounded-xl p-2 sm:p-2.5 flex items-center gap-1.5 sm:gap-2">
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5C725A] shrink-0" />
+                  <span className="text-[#3A3A3A] font-medium leading-snug">All File via Google Drive</span>
                 </div>
               )}
             </>
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#F2E9E4]">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <span className="text-[11px] text-slate-500 font-century italic">
-              {hasTerms
-                ? '*Wajib memenuhi Syarat & Ketentuan (S&K)'
-                : (pkg.note || defaultNote)}
-            </span>
-            {hasTerms && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openSnkModal(pkg, rawTerms);
-                }}
-                className="text-[11px] text-[#3D6345] hover:text-[#27402c] bg-[#EBF2EA] hover:bg-[#DEEBDC] border border-[#CDE0CB] font-bold font-century px-2 py-0.5 rounded-md cursor-pointer inline-flex items-center gap-1 transition-colors"
-              >
-                <span>Lihat S&K Lengkap ↗</span>
-              </button>
-            )}
-          </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-2.5 border-t border-[#F2E9E4]">
+          <span className="text-[11px] text-slate-500 font-century italic leading-snug">
+            {hasTerms
+              ? '*Wajib memenuhi Syarat & Ketentuan (S&K)'
+              : (pkg.note || defaultNote)}
+          </span>
           <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
             {hasTerms && (
               <button
@@ -2051,7 +2023,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   e.stopPropagation();
                   openSnkModal(pkg, rawTerms);
                 }}
-                className="px-3.5 py-2.5 rounded-full border border-[#D5C7BC] bg-[#FAF8F5] hover:bg-[#F2EBE3] text-[#3A3A3A] font-bold text-xs tracking-wider uppercase shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
+                className="min-h-[42px] px-3.5 py-2 rounded-full border border-[#D5C7BC] bg-[#FAF8F5] hover:bg-[#F2EBE3] text-[#3A3A3A] font-bold text-xs tracking-wider uppercase shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5"
                 title="Lihat Syarat & Ketentuan lengkap paket ini"
               >
                 <FileText className="w-3.5 h-3.5 text-[#8A5A36]" />
@@ -2060,7 +2032,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
             )}
             <button
               onClick={() => onSelectPackageForBooking(pkg.id)}
-              className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[#2A2A2A] hover:bg-[#1A1A1A] active:bg-black text-[#FDFBF7] font-bold text-xs tracking-wider uppercase shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-initial min-h-[42px] px-5 sm:px-6 py-2.5 rounded-full bg-[#2A2A2A] hover:bg-[#1A1A1A] active:bg-black text-[#FDFBF7] font-bold text-xs tracking-wider uppercase shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
             >
               <span>Pilih Paket Ini</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -2072,7 +2044,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   };
 
   return (
-    <div className="w-full py-2 sm:py-6 px-2 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-3 sm:space-y-6">
+    <div className="w-full py-3 sm:py-6 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
       {/* Top Segmented Navigation Tabs (Khusus Desktop) */}
       <div className="hidden lg:flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 sm:p-4 border border-[#E8DDD6] shadow-xs">
@@ -2188,34 +2160,34 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 </button>
               </div>
 
-              {/* 4. Switcher Mode: Menu Pricelist vs Fasilitas vs Panduan (Khusus HP) */}
-              <div className="w-full lg:hidden bg-[#FAF8F5] p-1.5 rounded-2xl flex items-stretch gap-1.5 border border-[#E8DDD6] shadow-xs">
+              {/* 4. Switcher Mode: Menu Pricelist vs Fasilitas vs Panduan (Khusus HP - Elegan & Ringkas) */}
+              <div className="w-full lg:hidden bg-[#F2E9E4]/70 p-1 rounded-2xl grid grid-cols-3 gap-1 border border-[#E8DDD6]">
                 <button
                   onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${isTabActive('menu')
-                    ? 'bg-[#3F613E] text-white border-[#334F32] shadow-sm font-extrabold ring-2 ring-[#3F613E]/20'
-                    : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
+                  className={`min-h-[38px] px-2 py-1.5 rounded-xl text-[11px] font-serif font-bold transition-all flex items-center justify-center text-center cursor-pointer active:scale-95 ${isTabActive('menu')
+                    ? 'bg-[#3A3A3A] text-white shadow-xs'
+                    : 'text-[#5A5A5A] hover:text-[#3A3A3A]'
                     }`}
                 >
-                  <span>📱 Menu</span>
+                  <span>Menu</span>
                 </button>
                 <button
                   onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${isTabActive('gallery')
-                    ? 'bg-[#2B5777] text-white border-[#21435D] shadow-sm font-extrabold ring-2 ring-[#2B5777]/20'
-                    : 'bg-[#F0F5F9] text-[#224762] border-[#C8DCED] hover:bg-[#E3EFF7] font-bold'
+                  className={`min-h-[38px] px-2 py-1.5 rounded-xl text-[11px] font-serif font-bold transition-all flex items-center justify-center text-center cursor-pointer active:scale-95 ${isTabActive('gallery')
+                    ? 'bg-[#3A3A3A] text-white shadow-xs'
+                    : 'text-[#5A5A5A] hover:text-[#3A3A3A]'
                     }`}
                 >
-                  <span>🏢 Fasilitas &amp; Background</span>
+                  <span>Fasilitas</span>
                 </button>
                 <button
                   onClick={() => { setActiveTab('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`flex-1 min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] sm:text-xs transition-all flex items-center justify-center text-center leading-tight gap-1 cursor-pointer active:scale-95 border ${isTabActive('guide')
-                    ? 'bg-[#A33636] text-white border-[#872929] shadow-sm font-extrabold ring-2 ring-[#A33636]/20'
-                    : 'bg-[#FDF2F2] text-[#8C2B2B] border-[#F4CDCD] hover:bg-[#FCE5E5] font-bold'
+                  className={`min-h-[38px] px-2 py-1.5 rounded-xl text-[11px] font-serif font-bold transition-all flex items-center justify-center text-center cursor-pointer active:scale-95 ${isTabActive('guide')
+                    ? 'bg-[#3A3A3A] text-white shadow-xs'
+                    : 'text-[#5A5A5A] hover:text-[#3A3A3A]'
                     }`}
                 >
-                  <span>📖 Disclaimer</span>
+                  <span>Disclaimer</span>
                 </button>
               </div>
 
@@ -2292,7 +2264,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-4 gap-y-3.5 gap-x-1 sm:gap-x-2 text-center">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-y-4 gap-x-2.5 sm:gap-x-2 text-center pt-1">
                     {photoStudioGridItems.map((item) => {
                       const isSelected = activeMenuCategory === item.id;
 
@@ -2305,7 +2277,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                           }}
                           className="group flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all p-1"
                         >
-                          <div className={`w-13 h-13 sm:w-15 sm:h-15 rounded-full overflow-hidden flex items-center justify-center text-xl sm:text-2xl mb-1.5 transition-all shadow-2xs border relative ${isSelected
+                          <div className={`w-14 h-14 sm:w-15 sm:h-15 rounded-full overflow-hidden flex items-center justify-center text-xl sm:text-2xl mb-1.5 transition-all shadow-2xs border relative ${isSelected
                             ? 'bg-[#232d38] text-white border-[#55735b] ring-3 ring-[#55735b]/35 scale-105 shadow-md'
                             : `${item.colorBg} ${item.colorBorder} ${item.colorText} group-hover:scale-105 group-hover:shadow-xs`
                             }`}>
@@ -2323,7 +2295,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                               <span className="group-hover:scale-110 transition-transform">{item.icon}</span>
                             )}
                           </div>
-                          <span className={`text-[10.5px] sm:text-xs leading-tight line-clamp-2 transition-colors ${isSelected ? 'text-[#232d38] font-black' : 'font-semibold text-stone-700 group-hover:text-stone-900'
+                          <span className={`text-[11px] sm:text-xs leading-tight line-clamp-2 transition-colors ${isSelected ? 'text-[#232d38] font-black' : 'font-semibold text-stone-700 group-hover:text-stone-900'
                             }`}>
                             {item.name}
                           </span>
@@ -2444,34 +2416,34 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     </button>
                   </div>
 
-                  {/* Tab Switcher: Menu Paket vs Fasilitas vs Disclaimer */}
-                  <div className="w-full bg-white p-1 rounded-xl flex items-stretch gap-1 border border-[#E8DDD6] shadow-2xs">
+                  {/* Tab Switcher: Menu Paket vs Fasilitas vs Disclaimer (Elegan & Ringkas) */}
+                  <div className="w-full bg-[#F2E9E4]/70 p-1 rounded-xl grid grid-cols-3 gap-1 border border-[#E8DDD6]">
                     <button
                       onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${isTabActive('menu')
-                        ? 'bg-[#3F613E] text-white shadow-xs'
-                        : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
+                      className={`py-2 px-2 rounded-lg text-[11px] font-serif font-bold transition-all text-center cursor-pointer ${isTabActive('menu')
+                        ? 'bg-[#3A3A3A] text-white shadow-xs'
+                        : 'text-[#5A5A5A] hover:text-[#3A3A3A]'
                         }`}
                     >
-                      📱 Menu Paket
+                      Menu Paket
                     </button>
                     <button
                       onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${isTabActive('gallery')
-                        ? 'bg-[#2B5777] text-white shadow-xs'
-                        : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
+                      className={`py-2 px-2 rounded-lg text-[11px] font-serif font-bold transition-all text-center cursor-pointer ${isTabActive('gallery')
+                        ? 'bg-[#3A3A3A] text-white shadow-xs'
+                        : 'text-[#5A5A5A] hover:text-[#3A3A3A]'
                         }`}
                     >
-                      🏢 Fasilitas
+                      Fasilitas
                     </button>
                     <button
                       onClick={() => { setActiveTab('guide'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold font-century transition-all text-center ${isTabActive('guide')
-                        ? 'bg-[#A33636] text-white shadow-xs'
-                        : 'text-[#3A3A3A] hover:bg-[#F2E9E4]'
+                      className={`py-2 px-2 rounded-lg text-[11px] font-serif font-bold transition-all text-center cursor-pointer ${isTabActive('guide')
+                        ? 'bg-[#3A3A3A] text-white shadow-xs'
+                        : 'text-[#5A5A5A] hover:text-[#3A3A3A]'
                         }`}
                     >
-                      📖 Disclaimer
+                      Disclaimer
                     </button>
                   </div>
 

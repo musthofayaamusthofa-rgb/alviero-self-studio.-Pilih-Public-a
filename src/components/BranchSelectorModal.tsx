@@ -144,19 +144,19 @@ export const BackgroundHeroSlider: React.FC<BackgroundHeroSliderProps> = ({ onVi
       onTouchEnd={handleTouchEnd}
     >
       {/* 1. Top Minimalist Navbar (Tegas & Mewah - Hanya Tampil di Mobile) */}
-      <div className="w-full bg-[#FDFBF7] px-4 py-3 sm:px-8 flex lg:hidden flex-col items-center justify-center gap-1.5 border-b border-[#E8DDD6] z-30">
+      <div className="w-full bg-[#FDFBF7] px-5 py-3.5 sm:px-8 flex lg:hidden flex-col items-center justify-center gap-1 border-b border-[#E8DDD6] z-30">
         <img
           src="/images/alviero-logo-official.png"
           alt="Alviero Studio"
           className="h-8 sm:h-9 w-auto object-contain"
         />
-        <p className="font-serif italic text-[10px] sm:text-[11px] text-[#6E856C] tracking-wide">
+        <p className="font-serif italic text-[10.5px] sm:text-[11px] text-[#6E856C] tracking-wide">
           Perfecting Happiness in Every Moment
         </p>
       </div>
 
       {/* 2. Full Image Banner Container */}
-      <div className="w-full h-56 sm:h-72 md:h-[420px] lg:h-[480px] relative overflow-hidden bg-[#2A2A2A]">
+      <div className="w-full aspect-[16/10] sm:aspect-auto sm:h-72 md:h-[420px] lg:h-[480px] relative overflow-hidden bg-[#2A2A2A]">
         {/* Slide Photo with Smooth Transition */}
         <img
           key={currentItem.id}
@@ -166,14 +166,14 @@ export const BackgroundHeroSlider: React.FC<BackgroundHeroSliderProps> = ({ onVi
         />
 
         {/* Subtle Bottom Gradient for Caption & Controls Only */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none" />
 
         {/* Bottom Left Background Theme Label */}
-        <div className="absolute bottom-3.5 left-3.5 sm:left-6 z-20 text-left pointer-events-none">
-          <span className="inline-block text-[9px] sm:text-[10px] font-mono font-bold tracking-widest text-[#A9BCA7] uppercase bg-black/70 px-2.5 py-1 border border-[#A9BCA7]/50 backdrop-blur-xs">
+        <div className="absolute bottom-3 left-3.5 right-20 sm:bottom-4 sm:left-6 sm:right-auto z-20 text-left pointer-events-none">
+          <span className="inline-block text-[8.5px] sm:text-[10px] font-mono font-bold tracking-widest text-[#A9BCA7] uppercase bg-black/65 px-2.5 py-0.5 rounded-full border border-[#A9BCA7]/40 backdrop-blur-xs">
             {currentItem.theme}
           </span>
-          <p className="text-xs sm:text-sm font-serif text-white font-bold drop-shadow-md mt-1">
+          <p className="text-xs sm:text-sm font-serif text-white font-bold drop-shadow-md mt-1 truncate">
             {currentItem.title}
           </p>
         </div>
@@ -183,7 +183,7 @@ export const BackgroundHeroSlider: React.FC<BackgroundHeroSliderProps> = ({ onVi
           type="button"
           onClick={handlePrev}
           aria-label="Previous Slide"
-          className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-black/50 hover:bg-black/85 text-white backdrop-blur-xs flex items-center justify-center border border-white/20 cursor-pointer transition-all z-20 active:scale-90"
+          className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/80 text-white backdrop-blur-xs flex items-center justify-center border border-white/25 cursor-pointer transition-all z-20 active:scale-90"
         >
           <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
         </button>
@@ -192,63 +192,88 @@ export const BackgroundHeroSlider: React.FC<BackgroundHeroSliderProps> = ({ onVi
           type="button"
           onClick={handleNext}
           aria-label="Next Slide"
-          className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-black/50 hover:bg-black/85 text-white backdrop-blur-xs flex items-center justify-center border border-white/20 cursor-pointer transition-all z-20 active:scale-90"
+          className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/80 text-white backdrop-blur-xs flex items-center justify-center border border-white/25 cursor-pointer transition-all z-20 active:scale-90"
         >
           <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
         </button>
 
-        {/* Minimalist Bar Pagination */}
-        <div className="absolute bottom-3.5 right-3.5 sm:right-6 flex items-center gap-1.5 z-20 bg-black/60 backdrop-blur-xs px-3 py-1.5 border border-white/15">
-          {bannerSlides.map((slide: any, idx: number) => {
-            const isActive = currentIdx === idx;
-            return (
-              <button
-                key={slide.id}
-                onClick={() => setCurrentIdx(idx)}
-                aria-label={`Slide ${idx + 1}`}
-                className={`transition-all cursor-pointer ${isActive
-                  ? 'w-6 h-0.5 bg-[#A9BCA7]'
-                  : 'w-2 h-0.5 bg-white/40 hover:bg-white'
-                  }`}
-              />
-            );
-          })}
+        {/* Mobile Compact Counter Pill (Anti Penuh & Anti Nabrak Judul) */}
+        {bannerSlides.length > 1 && (
+          <div className="sm:hidden absolute bottom-3 right-3.5 z-20 flex items-center gap-1 bg-black/60 backdrop-blur-xs px-2.5 py-1 rounded-full border border-white/20 text-[10px] font-mono font-bold text-white/90">
+            <span className="text-[#A9BCA7]">{safeIdx + 1}</span>
+            <span className="text-white/40">/</span>
+            <span>{bannerSlides.length}</span>
+          </div>
+        )}
+
+        {/* Desktop Minimalist Bar Pagination */}
+        <div className="hidden sm:flex absolute bottom-4 right-6 items-center gap-1.5 z-20 bg-black/55 backdrop-blur-xs px-3 py-1.5 rounded-full border border-white/15">
+          {bannerSlides.length <= 10 ? (
+            bannerSlides.map((slide: any, idx: number) => {
+              const isActive = safeIdx === idx;
+              return (
+                <button
+                  key={slide.id}
+                  onClick={() => setCurrentIdx(idx)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`transition-all rounded-full cursor-pointer ${isActive
+                    ? 'w-6 h-1 bg-[#A9BCA7]'
+                    : 'w-2 h-1 bg-white/40 hover:bg-white'
+                    }`}
+                />
+              );
+            })
+          ) : (
+            <span className="text-[11px] font-mono font-bold text-white/90">
+              <span className="text-[#A9BCA7]">{safeIdx + 1}</span> / {bannerSlides.length}
+            </span>
+          )}
         </div>
       </div>
 
       {/* 3. Hero Content Container */}
-      <div className="w-full bg-[#FDFBF7] px-5 py-7 sm:py-9 md:py-11 text-center flex flex-col items-center justify-center space-y-3 sm:space-y-3.5 border-t border-[#E8DDD6]">
-        <span className="text-[9.5px] sm:text-[11px] font-mono font-bold tracking-[0.25em] text-[#6E856C] uppercase bg-[#F2E9E4] px-3 py-1 rounded-full border border-[#E8DDD6]">
+      <div className="w-full bg-[#FDFBF7] px-5 py-8 sm:py-10 md:py-12 text-center flex flex-col items-center justify-center space-y-3 sm:space-y-3.5 border-t border-[#E8DDD6]">
+        <span className="text-[9.5px] sm:text-[11px] font-mono font-bold tracking-[0.22em] text-[#6E856C] uppercase bg-[#F2E9E4] px-3.5 py-1 rounded-full border border-[#E8DDD6]">
           ALVIERO STUDIO FOTO
         </span>
 
-        <h2 className="font-serif font-black text-lg sm:text-2xl md:text-3xl lg:text-4xl text-[#3A3A3A] leading-snug sm:leading-tight tracking-wide uppercase max-w-2xl px-2">
+        <h2 className="font-serif font-black text-[20px] sm:text-2xl md:text-3xl lg:text-4xl text-[#3A3A3A] leading-[1.32] sm:leading-tight tracking-wide uppercase max-w-2xl px-1">
           Studio Foto Modern dengan Fasilitas Lengkap
         </h2>
 
-        <p className="font-serif font-semibold text-[11px] sm:text-sm md:text-base text-[#6E856C] tracking-[0.16em] uppercase">
+        <p className="font-serif font-semibold text-[10.5px] sm:text-sm md:text-base text-[#6E856C] tracking-[0.1em] sm:tracking-[0.16em] uppercase leading-snug">
           Kenyamanan Maksimal • Kualitas Visual Premium
         </p>
 
-        <p className="font-sans text-[11.5px] sm:text-sm md:text-base text-[#666666] max-w-xl mx-auto leading-relaxed px-2">
+        <p className="font-sans text-xs sm:text-sm md:text-base text-[#666666] max-w-xl mx-auto leading-relaxed px-1">
           Studio foto &amp; self-studio modern di Malang dengan tema background estetik, pencahayaan profesional, dan fasilitas lengkap.
         </p>
 
-        {/* Tombol Tentang Alviero & Sejarah Berdirinya Studio */}
-        {onOpenAbout && (
-          <div className="pt-2 sm:pt-3">
+        {/* Balanced Action Buttons (Primary Pricelist CTA + Secondary Tentang Alviero) */}
+        <div className="pt-2.5 sm:pt-3 flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+          {onViewPlans && (
+            <button
+              type="button"
+              onClick={onViewPlans}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white text-xs sm:text-sm font-serif font-bold tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md active:scale-95 cursor-pointer border border-[#3A3A3A]"
+            >
+              <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A9BCA7]" />
+              <span>Lihat Pricelist</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#A9BCA7]" />
+            </button>
+          )}
+          {onOpenAbout && (
             <button
               type="button"
               onClick={onOpenAbout}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white text-xs sm:text-sm font-serif font-bold tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer border border-[#3A3A3A] group"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-white hover:bg-[#F2E9E4] text-[#3A3A3A] text-xs sm:text-sm font-serif font-bold tracking-wider uppercase transition-all duration-300 shadow-2xs hover:shadow-sm active:scale-95 cursor-pointer border border-[#D8CCC4] group"
               aria-label="Buka Sejarah Berdirinya Alviero Studio Foto"
             >
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A9BCA7] group-hover:rotate-12 transition-transform" />
+              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#6E856C]" />
               <span>Tentang Alviero</span>
-              <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A9BCA7]" />
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
     </div>
@@ -499,28 +524,32 @@ export const ClientReviewCarousel: React.FC = () => {
         </p>
 
         {/* Akses Langsung Ulasan Google Maps Resmi Kedua Cabang (Studio 1 & Studio 2) */}
-        <div className="pt-1.5 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+        <div className="pt-2 grid grid-cols-2 sm:flex sm:items-center sm:justify-center gap-2 sm:gap-3">
           {/* Studio 1 (Junrejo) Google Review Link */}
           <a
             href={reviewSummary.branch1ReviewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white hover:bg-[#FAF7F2] text-[#3A3A3A] border border-[#E8DDD6] hover:border-[#3A3A3A] shadow-xs hover:shadow-sm text-[11px] sm:text-xs font-sans transition-all group cursor-pointer"
+            className="flex flex-col sm:flex-row sm:inline-flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-1.5 rounded-2xl sm:rounded-full bg-white hover:bg-[#FAF7F2] text-[#3A3A3A] border border-[#E8DDD6] hover:border-[#3A3A3A] shadow-2xs hover:shadow-sm text-[11px] sm:text-xs font-sans transition-all group cursor-pointer"
             title={`Buka ulasan resmi Alviero Studio 1 (Junrejo) di Google Maps (${reviewSummary.branch1Rating} Rating & ${reviewSummary.branch1ReviewCount})`}
           >
-            {/* Google G SVG */}
-            <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-            </svg>
-            <span className="font-bold text-[#3A3A3A]">Studio 1 (Junrejo):</span>
-            <span className="font-bold text-[#3A3A3A]">{reviewSummary.branch1Rating}</span>
-            <span className="text-amber-500 font-bold tracking-tight text-xs">★★★★★</span>
-            <span className="text-stone-300">•</span>
-            <span className="font-bold text-[#2A2A2A]">{reviewSummary.branch1ReviewCount}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#6E856C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+            <div className="flex items-center gap-1.5">
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+              </svg>
+              <span className="font-bold text-[#3A3A3A] whitespace-nowrap">Studio 1</span>
+              <ArrowUpRight className="w-3 h-3 text-[#6E856C] shrink-0 sm:hidden" />
+            </div>
+            <div className="flex items-center gap-1 text-[10.5px] sm:text-xs">
+              <span className="font-bold text-[#3A3A3A]">{reviewSummary.branch1Rating}</span>
+              <span className="text-amber-500 font-bold leading-none">★</span>
+              <span className="text-stone-300">•</span>
+              <span className="font-semibold text-stone-600 truncate">{reviewSummary.branch1ReviewCount}</span>
+              <ArrowUpRight className="hidden sm:inline w-3.5 h-3.5 text-[#6E856C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+            </div>
           </a>
 
           {/* Studio 2 (Dinoyo) Google Review Link */}
@@ -528,88 +557,92 @@ export const ClientReviewCarousel: React.FC = () => {
             href={reviewSummary.branch2ReviewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white hover:bg-[#FAF7F2] text-[#3A3A3A] border border-[#E8DDD6] hover:border-[#3A3A3A] shadow-xs hover:shadow-sm text-[11px] sm:text-xs font-sans transition-all group cursor-pointer"
+            className="flex flex-col sm:flex-row sm:inline-flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-1.5 rounded-2xl sm:rounded-full bg-white hover:bg-[#FAF7F2] text-[#3A3A3A] border border-[#E8DDD6] hover:border-[#3A3A3A] shadow-2xs hover:shadow-sm text-[11px] sm:text-xs font-sans transition-all group cursor-pointer"
             title={`Buka ulasan resmi Alviero Studio 2 (Dinoyo) di Google Maps (${reviewSummary.branch2Rating} Rating & ${reviewSummary.branch2ReviewCount})`}
           >
-            {/* Google G SVG */}
-            <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-            </svg>
-            <span className="font-bold text-[#3A3A3A]">Studio 2 (Dinoyo):</span>
-            <span className="font-bold text-[#3A3A3A]">{reviewSummary.branch2Rating}</span>
-            <span className="text-amber-500 font-bold tracking-tight text-xs">★★★★★</span>
-            <span className="text-stone-300">•</span>
-            <span className="font-bold text-[#2A2A2A]">{reviewSummary.branch2ReviewCount}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#6E856C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+            <div className="flex items-center gap-1.5">
+              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+              </svg>
+              <span className="font-bold text-[#3A3A3A] whitespace-nowrap">Studio 2</span>
+              <ArrowUpRight className="w-3 h-3 text-[#6E856C] shrink-0 sm:hidden" />
+            </div>
+            <div className="flex items-center gap-1 text-[10.5px] sm:text-xs">
+              <span className="font-bold text-[#3A3A3A]">{reviewSummary.branch2Rating}</span>
+              <span className="text-amber-500 font-bold leading-none">★</span>
+              <span className="text-stone-300">•</span>
+              <span className="font-semibold text-stone-600 truncate">{reviewSummary.branch2ReviewCount}</span>
+              <ArrowUpRight className="hidden sm:inline w-3.5 h-3.5 text-[#6E856C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+            </div>
           </a>
         </div>
 
         {/* Filter Tab Studio (Semua / Studio 1 / Studio 2) */}
-        <div className="pt-1 flex items-center justify-center gap-1.5 flex-wrap">
+        <div className="pt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
           <button
             type="button"
             onClick={() => handleFilterChange('all')}
-            className={`px-3 py-1 rounded-full text-[11px] font-sans transition-all cursor-pointer border ${activeBranchFilter === 'all'
+            className={`px-3 py-1.5 rounded-full text-[11px] font-sans transition-all cursor-pointer border ${activeBranchFilter === 'all'
                 ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] font-semibold shadow-xs'
                 : 'bg-white hover:bg-[#FAF7F2] text-[#666666] border-[#E8DDD6]'
               }`}
           >
-            Semua Ulasan ({allReviews.length})
+            Semua ({allReviews.length})
           </button>
           <button
             type="button"
             onClick={() => handleFilterChange('cabang-1')}
-            className={`px-3 py-1 rounded-full text-[11px] font-sans transition-all cursor-pointer border ${activeBranchFilter === 'cabang-1'
+            className={`px-3 py-1.5 rounded-full text-[11px] font-sans transition-all cursor-pointer border ${activeBranchFilter === 'cabang-1'
                 ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] font-semibold shadow-xs'
                 : 'bg-white hover:bg-[#FAF7F2] text-[#666666] border-[#E8DDD6]'
               }`}
           >
-            Studio 1 (Junrejo)
+            Studio 1
           </button>
           <button
             type="button"
             onClick={() => handleFilterChange('cabang-2')}
-            className={`px-3 py-1 rounded-full text-[11px] font-sans transition-all cursor-pointer border ${activeBranchFilter === 'cabang-2'
+            className={`px-3 py-1.5 rounded-full text-[11px] font-sans transition-all cursor-pointer border ${activeBranchFilter === 'cabang-2'
                 ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] font-semibold shadow-xs'
                 : 'bg-white hover:bg-[#FAF7F2] text-[#666666] border-[#E8DDD6]'
               }`}
           >
-            Studio 2 (Dinoyo)
+            Studio 2
           </button>
         </div>
       </div>
 
       {/* Container Slider dengan Tombol Panah Kiri & Kanan */}
-      <div className="relative px-1 sm:px-2 md:px-6">
-        {/* Tombol Panah Kiri (<) */}
+      <div className="relative px-0 md:px-6">
+        {/* Tombol Panah Kiri (<) — Khusus Desktop agar tidak menimpa kartu di mobile */}
         {totalPages > 1 && (
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Previous Reviews"
-            className="absolute -left-1 sm:left-0 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#3A3A3A] hover:bg-[#3A3A3A] hover:text-white shadow-md border border-[#E8DDD6] flex items-center justify-center cursor-pointer z-10 transition-colors"
+            className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white text-[#3A3A3A] hover:bg-[#3A3A3A] hover:text-white shadow-md border border-[#E8DDD6] items-center justify-center cursor-pointer z-10 transition-colors"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2]" />
           </button>
         )}
 
-        {/* Tombol Panah Kanan (>) */}
+        {/* Tombol Panah Kanan (>) — Khusus Desktop */}
         {totalPages > 1 && (
           <button
             type="button"
             onClick={handleNext}
             aria-label="Next Reviews"
-            className="absolute -right-1 sm:right-0 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#3A3A3A] hover:bg-[#3A3A3A] hover:text-white shadow-md border border-[#E8DDD6] flex items-center justify-center cursor-pointer z-10 transition-colors"
+            className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white text-[#3A3A3A] hover:bg-[#3A3A3A] hover:text-white shadow-md border border-[#E8DDD6] items-center justify-center cursor-pointer z-10 transition-colors"
           >
             <ChevronRight className="w-4 h-4 stroke-[2]" />
           </button>
         )}
 
-        {/* Review Cards (Grid 2 Kolom di Desktop) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 px-2 sm:px-4">
+        {/* Review Cards (Full-width rapi di Mobile, Grid 2 Kolom di Desktop) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 px-0 md:px-4">
           {visibleReviews.map((review) => {
             const cardReviewUrl = review.reviewUrl ||
               (review.branch === 'cabang-2'
@@ -675,20 +708,38 @@ export const ClientReviewCarousel: React.FC = () => {
           })}
         </div>
 
-        {/* Bar Indikator Pagination */}
+        {/* Bar Indikator Pagination + Navigasi Mobile Rapi */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-1.5 pt-2.5">
-            {Array.from({ length: totalPages }).map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentReviewIdx(idx)}
-                aria-label={`Review page ${idx + 1}`}
-                className={`transition-all rounded-full cursor-pointer ${currentReviewIdx === idx
-                    ? 'w-6 h-1 bg-[#3A3A3A]'
-                    : 'w-2 h-1 bg-stone-300 hover:bg-stone-500'
-                  }`}
-              />
-            ))}
+          <div className="flex items-center justify-center gap-3 pt-3">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Ulasan Sebelumnya"
+              className="md:hidden w-8 h-8 rounded-full bg-white text-[#3A3A3A] active:bg-[#3A3A3A] active:text-white border border-[#E8DDD6] flex items-center justify-center shadow-2xs cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              {Array.from({ length: totalPages }).map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setCurrentReviewIdx(idx)}
+                  aria-label={`Review page ${idx + 1}`}
+                  className={`transition-all rounded-full cursor-pointer ${currentReviewIdx === idx
+                      ? 'w-6 h-1.5 bg-[#3A3A3A]'
+                      : 'w-2 h-1.5 bg-stone-300 hover:bg-stone-500'
+                    }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Ulasan Berikutnya"
+              className="md:hidden w-8 h-8 rounded-full bg-white text-[#3A3A3A] active:bg-[#3A3A3A] active:text-white border border-[#E8DDD6] flex items-center justify-center shadow-2xs cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         )}
       </div>
@@ -1044,9 +1095,9 @@ export const StudioTourAndEducationShowcase: React.FC<{
       </div>
 
       {/* Main Cinematic Visual Stage */}
-      <div className="max-w-6xl mx-auto px-2 sm:px-0">
+      <div className="max-w-6xl mx-auto px-0 sm:px-0">
         <div
-          className="relative w-full h-80 xs:h-84 sm:h-96 md:h-[480px] lg:h-[560px] bg-[#222222] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8DDD6] group flex flex-col justify-between shadow-xl select-none cursor-pointer"
+          className="relative w-full aspect-[4/3] sm:aspect-auto sm:h-96 md:h-[480px] lg:h-[560px] bg-[#222222] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E8DDD6] group flex flex-col justify-between shadow-lg sm:shadow-xl select-none cursor-pointer"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
@@ -1099,7 +1150,7 @@ export const StudioTourAndEducationShowcase: React.FC<{
             className="absolute bottom-2.5 sm:bottom-4 inset-x-0 z-20 flex items-center justify-center gap-1.5 sm:gap-2 pointer-events-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            {showcaseSlides.length <= 15 ? (
+            {showcaseSlides.length <= 7 ? (
               showcaseSlides.map((_: any, idx: number) => (
                 <button
                   key={idx}
@@ -1116,10 +1167,10 @@ export const StudioTourAndEducationShowcase: React.FC<{
                 />
               ))
             ) : (
-              <div className="flex items-center gap-1.5 sm:gap-2 bg-black/65 backdrop-blur-md px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full border border-white/20 text-white font-mono text-[9.5px] sm:text-[11px] shadow-md select-none">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-black/65 backdrop-blur-md px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full border border-white/20 text-white font-mono text-[10px] sm:text-[11px] shadow-md select-none">
                 <span className="text-[#A9BCA7] font-bold">{safeSlideIdx + 1}</span>
                 <span className="text-white/40">/</span>
-                <span className="text-white/80">{showcaseSlides.length} Foto</span>
+                <span className="text-white/85">{showcaseSlides.length} Foto</span>
               </div>
             )}
           </div>
@@ -1652,28 +1703,33 @@ export const PromoSpecialSection: React.FC<{
                   </div>
                 )}
 
-                {/* Floating Periode Pill */}
-                <div className="absolute top-3 right-3">
+                {/* Floating Periode Pill (Desktop only agar foto mobile bersih) */}
+                <div className="hidden sm:block absolute top-3 right-3">
                   <span className="bg-white/90 backdrop-blur-xs text-stone-700 px-2 py-0.5 rounded-full text-[9px] font-sans font-bold shadow-xs">
                     {promo.period}
                   </span>
                 </div>
 
                 {/* Highlight Potongan Bawah Gambar */}
-                <div className="absolute bottom-2.5 left-3 right-3">
-                  <span className="text-white text-xs font-serif font-bold drop-shadow-sm flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-[#A9BCA7]" />
-                    {promo.discountHighlight}
+                <div className="absolute bottom-2.5 left-3 right-16 sm:right-3">
+                  <span className="text-white text-[11px] sm:text-xs font-serif font-bold drop-shadow-sm flex items-center gap-1 truncate">
+                    <Sparkles className="w-3.5 h-3.5 text-[#A9BCA7] shrink-0" />
+                    <span className="truncate">{promo.discountHighlight}</span>
                   </span>
                 </div>
               </div>
 
               {/* Konten Rincian Kartu */}
-              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between space-y-2.5 sm:space-y-3">
                 <div className="space-y-1.5">
-                  <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#6E856C]">
-                    {promo.category}
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#6E856C] truncate">
+                      {promo.category}
+                    </span>
+                    <span className="sm:hidden text-[9px] font-sans font-semibold text-stone-500 shrink-0">
+                      {promo.period}
+                    </span>
+                  </div>
                   <h4 className="font-serif font-bold text-sm sm:text-base text-[#3A3A3A] group-hover:text-[#6E856C] transition-colors leading-snug">
                     {promo.title}
                   </h4>
@@ -2537,12 +2593,19 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
 
         {/* Top Hero Banner Slider */}
         <BackgroundHeroSlider
-          onViewPlans={() => onSelectBranch(selectedBranch)}
+          onViewPlans={() => {
+            const target = document.getElementById('section-services');
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+              onSelectBranch(selectedBranch);
+            }
+          }}
           onOpenAbout={() => setIsAboutModalOpen(true)}
         />
 
         {/* Content Area */}
-        <div className="px-4 py-7 sm:p-6 md:p-8 lg:p-10 space-y-8 sm:space-y-10 bg-[#FDFBF7] flex-1">
+        <div className="px-4 py-8 sm:p-6 md:p-8 lg:p-10 space-y-10 sm:space-y-12 bg-[#FDFBF7] flex-1">
 
           {/* 1. Why Choose Alviero Studio? */}
           <div className="space-y-4">
@@ -2550,96 +2613,91 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
               <span className="text-[9px] sm:text-[10px] font-mono font-bold tracking-[0.22em] text-[#6E856C] uppercase">
                 STANDAR LAYANAN TERBAIK
               </span>
-              <h3 className="font-serif text-sm sm:text-base font-bold tracking-[0.18em] text-[#3A3A3A] uppercase">
+              <h3 className="font-serif text-sm sm:text-base font-bold tracking-[0.16em] sm:tracking-[0.18em] text-[#3A3A3A] uppercase">
                 WHY CHOOSE ALVIERO STUDIO?
               </h3>
             </div>
 
-            {/* Horizontal Scroll Carousel di Mobile (Lega, Lapang & Modern), Grid di Tablet/Desktop */}
-            <div className="flex md:grid overflow-x-auto md:overflow-x-visible no-scrollbar snap-x snap-mandatory md:snap-none md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4 pb-2 px-1 -mx-1 text-center">
+            {/* Symmetrical 2-Column Grid di Mobile (Rapi, Tanpa Kartu Terpotong), 3-col Tablet, 6-col Desktop */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4 text-center">
 
               {/* Item 1: 10K+ Trusted Clients (#f3f2ed) */}
-              <div className="min-w-[210px] w-[210px] md:min-w-0 md:w-auto shrink-0 snap-center rounded-2xl p-4 sm:p-5 bg-[#f3f2ed] hover:bg-[#e8e7e1] border border-[#e2ddd5] shadow-xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#e2ddd5] text-[#3A3A3A] flex items-center justify-center mb-3 shadow-2xs">
-                  <HeartHandshake className="w-5 h-5 stroke-[1.6] text-[#6E856C]" />
+              <div className="rounded-2xl p-3.5 sm:p-5 bg-[#f3f2ed] hover:bg-[#e8e7e1] border border-[#e2ddd5] shadow-2xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#e2ddd5] text-[#3A3A3A] flex items-center justify-center mb-2.5 sm:mb-3 shadow-2xs">
+                  <HeartHandshake className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.6] text-[#6E856C]" />
                 </div>
-                <h4 className="font-serif font-bold text-xs text-[#3A3A3A] uppercase tracking-wider leading-snug min-h-[1.75rem] flex items-center justify-center">
-                  10.000++ Trusted Clients
+                <h4 className="font-serif font-bold text-[11px] sm:text-xs text-[#3A3A3A] uppercase tracking-wide leading-snug">
+                  10.000++ Clients
                 </h4>
-                <p className="text-[11px] font-sans text-[#666666] leading-relaxed mt-1">
-                  Telah dipercaya 10.000++ klien untuk mengabadikan momen berharga dengan kepuasan maksimal.
+                <p className="text-[10.5px] sm:text-[11px] font-sans text-[#666666] leading-relaxed mt-1.5">
+                  Dipercaya ribuan klien untuk mengabadikan momen berharga.
                 </p>
               </div>
 
               {/* Item 2: Fully Equipped (#ab8a77) */}
-              <div className="min-w-[210px] w-[210px] md:min-w-0 md:w-auto shrink-0 snap-center rounded-2xl p-4 sm:p-5 bg-[#ab8a77] hover:bg-[#9c7b69] border border-[#9c7b69] shadow-xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200 text-white">
-                <div className="w-10 h-10 rounded-xl bg-white/95 border border-white/40 text-[#ab8a77] flex items-center justify-center mb-3 shadow-2xs">
-                  <Sparkles className="w-5 h-5 stroke-[1.6] text-[#ab8a77]" />
+              <div className="rounded-2xl p-3.5 sm:p-5 bg-[#ab8a77] hover:bg-[#9c7b69] border border-[#9c7b69] shadow-2xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200 text-white">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/95 border border-white/40 text-[#ab8a77] flex items-center justify-center mb-2.5 sm:mb-3 shadow-2xs">
+                  <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.6] text-[#ab8a77]" />
                 </div>
-                <h4 className="font-serif font-bold text-xs text-white uppercase tracking-wider leading-snug min-h-[1.75rem] flex items-center justify-center">
+                <h4 className="font-serif font-bold text-[11px] sm:text-xs text-white uppercase tracking-wide leading-snug">
                   Fully Equipped
                 </h4>
-                <p className="text-[11px] font-sans text-[#f3f2ed] leading-relaxed mt-1">
-                  Kenyamanan pendingin ruangan, fitting room privat, wardrobe, serta properti estetis siap pakai.
+                <p className="text-[10.5px] sm:text-[11px] font-sans text-[#f3f2ed] leading-relaxed mt-1.5">
+                  Ruang AC, fitting room privat, wardrobe &amp; properti estetis.
                 </p>
               </div>
 
               {/* Item 3: All-in-One Packages (#f3f2ed) */}
-              <div className="min-w-[210px] w-[210px] md:min-w-0 md:w-auto shrink-0 snap-center rounded-2xl p-4 sm:p-5 bg-[#f3f2ed] hover:bg-[#e8e7e1] border border-[#e2ddd5] shadow-xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#e2ddd5] text-[#3A3A3A] flex items-center justify-center mb-3 shadow-2xs">
-                  <Layers className="w-5 h-5 stroke-[1.6] text-[#6E856C]" />
+              <div className="rounded-2xl p-3.5 sm:p-5 bg-[#f3f2ed] hover:bg-[#e8e7e1] border border-[#e2ddd5] shadow-2xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#e2ddd5] text-[#3A3A3A] flex items-center justify-center mb-2.5 sm:mb-3 shadow-2xs">
+                  <Layers className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.6] text-[#6E856C]" />
                 </div>
-                <h4 className="font-serif font-bold text-xs text-[#3A3A3A] uppercase tracking-wider leading-snug min-h-[1.75rem] flex items-center justify-center">
-                  All-in-One Packages
+                <h4 className="font-serif font-bold text-[11px] sm:text-xs text-[#3A3A3A] uppercase tracking-wide leading-snug">
+                  All-in-One
                 </h4>
-                <p className="text-[11px] font-sans text-[#666666] leading-relaxed mt-1">
-                  Solusi visual untuk self-studio, wisuda, wedding, keluarga, hingga pilihan cetak frame eksklusif.
+                <p className="text-[10.5px] sm:text-[11px] font-sans text-[#666666] leading-relaxed mt-1.5">
+                  Self-studio, wisuda, keluarga, wedding hingga cetak frame.
                 </p>
               </div>
 
               {/* Item 4: Fast & Friendly (#ab8a77) */}
-              <div className="min-w-[210px] w-[210px] md:min-w-0 md:w-auto shrink-0 snap-center rounded-2xl p-4 sm:p-5 bg-[#ab8a77] hover:bg-[#9c7b69] border border-[#9c7b69] shadow-xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200 text-white">
-                <div className="w-10 h-10 rounded-xl bg-white/95 border border-white/40 text-[#ab8a77] flex items-center justify-center mb-3 shadow-2xs">
-                  <Clock className="w-5 h-5 stroke-[1.6] text-[#ab8a77]" />
+              <div className="rounded-2xl p-3.5 sm:p-5 bg-[#ab8a77] hover:bg-[#9c7b69] border border-[#9c7b69] shadow-2xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200 text-white">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/95 border border-white/40 text-[#ab8a77] flex items-center justify-center mb-2.5 sm:mb-3 shadow-2xs">
+                  <Clock className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.6] text-[#ab8a77]" />
                 </div>
-                <h4 className="font-serif font-bold text-xs text-white uppercase tracking-wider leading-snug min-h-[1.75rem] flex items-center justify-center">
+                <h4 className="font-serif font-bold text-[11px] sm:text-xs text-white uppercase tracking-wide leading-snug">
                   Fast &amp; Friendly
                 </h4>
-                <p className="text-[11px] font-sans text-[#f3f2ed] leading-relaxed mt-1">
-                  Sistem booking instan tanpa antre, respons layanan cepat, dan pendampingan staf yang selalu ramah.
+                <p className="text-[10.5px] sm:text-[11px] font-sans text-[#f3f2ed] leading-relaxed mt-1.5">
+                  Booking instan tanpa antre dengan pendampingan staf ramah.
                 </p>
               </div>
 
               {/* Item 5: Premium Quality (#f3f2ed) */}
-              <div className="min-w-[210px] w-[210px] md:min-w-0 md:w-auto shrink-0 snap-center rounded-2xl p-4 sm:p-5 bg-[#f3f2ed] hover:bg-[#e8e7e1] border border-[#e2ddd5] shadow-xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#e2ddd5] text-[#3A3A3A] flex items-center justify-center mb-3 shadow-2xs">
-                  <Sliders className="w-5 h-5 stroke-[1.6] text-[#6E856C]" />
+              <div className="rounded-2xl p-3.5 sm:p-5 bg-[#f3f2ed] hover:bg-[#e8e7e1] border border-[#e2ddd5] shadow-2xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#e2ddd5] text-[#3A3A3A] flex items-center justify-center mb-2.5 sm:mb-3 shadow-2xs">
+                  <Sliders className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.6] text-[#6E856C]" />
                 </div>
-                <h4 className="font-serif font-bold text-xs text-[#3A3A3A] uppercase tracking-wider leading-snug min-h-[1.75rem] flex items-center justify-center">
+                <h4 className="font-serif font-bold text-[11px] sm:text-xs text-[#3A3A3A] uppercase tracking-wide leading-snug">
                   Premium Quality
                 </h4>
-                <p className="text-[11px] font-sans text-[#666666] leading-relaxed mt-1">
-                  Kualitas visual tajam dengan peralatan standar industri, pencahayaan presisi, dan resolusi HD.
+                <p className="text-[10.5px] sm:text-[11px] font-sans text-[#666666] leading-relaxed mt-1.5">
+                  Peralatan standar industri, lighting presisi &amp; hasil HD tajam.
                 </p>
               </div>
 
               {/* Item 6: Experienced Team (#ab8a77) */}
-              <div className="min-w-[210px] w-[210px] md:min-w-0 md:w-auto shrink-0 snap-center rounded-2xl p-4 sm:p-5 bg-[#ab8a77] hover:bg-[#9c7b69] border border-[#9c7b69] shadow-xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200 text-white">
-                <div className="w-10 h-10 rounded-xl bg-white/95 border border-white/40 text-[#ab8a77] flex items-center justify-center mb-3 shadow-2xs">
-                  <Camera className="w-5 h-5 stroke-[1.6] text-[#ab8a77]" />
+              <div className="rounded-2xl p-3.5 sm:p-5 bg-[#ab8a77] hover:bg-[#9c7b69] border border-[#9c7b69] shadow-2xs hover:shadow-md flex flex-col items-center justify-start text-center transition-all duration-200 text-white">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/95 border border-white/40 text-[#ab8a77] flex items-center justify-center mb-2.5 sm:mb-3 shadow-2xs">
+                  <Camera className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.6] text-[#ab8a77]" />
                 </div>
-                <h4 className="font-serif font-bold text-xs text-white uppercase tracking-wider leading-snug min-h-[1.75rem] flex items-center justify-center">
+                <h4 className="font-serif font-bold text-[11px] sm:text-xs text-white uppercase tracking-wide leading-snug">
                   Experienced Team
                 </h4>
-                <p className="text-[11px] font-sans text-[#f3f2ed] leading-relaxed mt-1">
-                  Diarahkan langsung oleh fotografer profesional yang siap memandu pose natural untuk hasil terbaik.
+                <p className="text-[10.5px] sm:text-[11px] font-sans text-[#f3f2ed] leading-relaxed mt-1.5">
+                  Diarahkan langsung fotografer pro untuk pose natural terbaik.
                 </p>
               </div>
-            </div>
-
-            {/* Mobile Swipe Hint */}
-            <div className="flex md:hidden items-center justify-center gap-1.5 pt-1 text-[10px] font-mono text-stone-400">
-              <span>← Geser keunggulan studio →</span>
             </div>
 
           </div>

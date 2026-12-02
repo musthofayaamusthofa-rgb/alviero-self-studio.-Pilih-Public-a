@@ -342,7 +342,7 @@ export default function App() {
   useMobileBackButton(activeTab !== 'katalog', () => setActiveTab('katalog'), 'main-tab');
 
   return (
-    <div className="min-h-screen bg-[#EFE8DD] text-[#2D2A26] font-libre flex flex-col selection:bg-[#8DA4B8] selection:text-white pb-16 md:pb-0">
+    <div className="min-h-screen bg-[#EFE8DD] text-[#2D2A26] font-libre flex flex-col selection:bg-[#8DA4B8] selection:text-white pb-20 md:pb-0">
       {/* Top Header */}
       <Header
         activeTab={activeTab}
