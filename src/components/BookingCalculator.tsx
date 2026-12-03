@@ -1066,6 +1066,384 @@ export const checkDualDynamicAvailability = (
   };
 };
 
+// =============================================================================
+// SISTEM PENJADWALAN BERGANTIAN (ROTASI) BACKGROUND PAKET 2 (60 MENIT = 2 x 30M)
+// =============================================================================
+// Paket 2 Background (60 menit) menggunakan 2 background berbeda secara bergantian
+// (30 menit pertama di Background A, 30 menit kedua di Background B).
+// Oleh karena itu, hingga 2 klien Paket 2 di jam yang sama dapat saling bertukar
+// background yang sama tanpa bentrok fisik (contoh: Klien 1 Putih -> Coklat,
+// Klien 2 Coklat -> Putih). Aturan panggung bersama (Coklat <-> Cream di Studio 2,
+// Limbo <-> Putih Tengah di Studio 1) tetap berlaku lintas klien.
+
+export type BackdropScheduleJob =
+  | { type: 'single'; slot: 's1' | 's2'; key: string }
+  | { type: 'half'; slot: 's1' | 's2'; keys: [string, string] }
+  | { type: 'pair'; keys: [string, string] };
+
+export const getCanonicalBackdropKeyForBranch = (
+  rawTextOrId: string,
+  branch: StudioBranch | string,
+  catalogList: Array<{ id: string; name: string }> = []
+): string => {
+  const lower = String(rawTextOrId || '').trim().toLowerCase();
+  if (!lower || lower === '-') return '';
+  const isStudio2 = String(branch).toLowerCase().includes('2') || String(branch).toLowerCase().includes('dinoyo');
+
+  if (isStudio2) {
+    if (lower === 'c2-coklat-jendela' || lower.includes('coklat') || lower.includes('cokelat')) return 'coklat';
+    if (lower === 'c2-tematik-cream' || lower.includes('cream') || lower.includes('krem')) return 'cream';
+    if (lower === 'c2-hitam' || lower.includes('hitam') || lower.includes('black')) return 'hitam';
+    if (lower === 'c2-abu' || lower === 'c2-abu-abu' || lower.includes('abu')) return 'abu';
+    if (lower === 'c2-putih' || lower.includes('putih') || lower.includes('white')) return 'putih';
+    if (lower.includes('biru') || lower.includes('blue')) return 'biru';
+    return lower;
+  }
+
+  // Studio 1: bedakan secara presisi setiap background studio & custom dashboard
+  if (lower.includes('limbo')) return 'limbo';
+  if (lower.includes('putih tengah') || lower.includes('putih-tengah')) return 'putih-tengah';
+  if (lower.includes('putih jendela') || lower.includes('putih-jendela') || lower.includes('classic white window') || lower === 'putih-tematik') return 'putih-jendela';
+  if (lower.includes('ivory mediterania') || lower.includes('ivory-mediterania')) return 'ivory-mediterania';
+  if (lower.includes('hijau pastel') || lower.includes('hijau-pastel')) return 'hijau-pastel';
+  if (lower.includes('black noir') || lower === 'hitam-list') return 'hitam-list';
+  if (lower.includes('amber wood') || lower === 'coklat-tematik') return 'coklat-tematik';
+  if (lower.includes('list white panel') || lower === 'putih-list') return 'putih-list';
+  if (lower.includes('cream') || lower.includes('krem')) return 'cream';
+
+  const matched = catalogList.find(
+    b => b.id.toLowerCase() === lower || b.name.toLowerCase() === lower
+  );
+  if (matched) {
+    const matchedNameLower = matched.name.toLowerCase();
+    if (matchedNameLower.includes('limbo')) return 'limbo';
+    if (matchedNameLower.includes('ivory mediterania')) return 'ivory-mediterania';
+    return matched.id.toLowerCase();
+  }
+  return lower;
+};
+
+export const extractBookingBackdropKeys = (
+  rawBookingStr: string,
+  branch: StudioBranch | string,
+  catalogList: Array<{ id: string; name: string }> = []
+): string[] => {
+  const str = String(rawBookingStr || '').trim();
+  const lower = str.toLowerCase();
+  if (!lower || lower === '-' || lower.includes('pass foto') || lower.includes('passfoto')) {
+    return [];
+  }
+
+  const isStudio2 = String(branch).toLowerCase().includes('2') || String(branch).toLowerCase().includes('dinoyo');
+  if (isStudio2) {
+    const found: string[] = [];
+    if (lower.includes('hitam') || lower.includes('black')) found.push('hitam');
+    if (lower.includes('putih') || lower.includes('white')) found.push('putih');
+    if (lower.includes('abu')) found.push('abu');
+    if (lower.includes('coklat') || lower.includes('cokelat')) found.push('coklat');
+    if (lower.includes('cream') || lower.includes('krem')) found.push('cream');
+    if (lower.includes('biru') || lower.includes('blue')) found.push('biru');
+    return found;
+  }
+
+  // Studio 1: pisahkan format "Background 1: X & Background 2: Y" atau "X & Y"
+  const segments = str
+    .split(/\s*(?:&|,|\+|\/|\bdan\b)\s*/i)
+    .map(part => part.replace(/^background\s*\d+\s*:\s*/i, '').trim())
+    .filter(Boolean);
+
+  const keys: string[] = [];
+  for (const seg of segments) {
+    const k = getCanonicalBackdropKeyForBranch(seg, branch, catalogList);
+    if (k && !keys.includes(k)) {
+      keys.push(k);
+    }
+  }
+  return keys;
+};
+
+export const canScheduleAlternatingJobs = (jobs: BackdropScheduleJob[]): boolean => {
+  const usedS1 = new Set<string>();
+  const usedS2 = new Set<string>();
+
+  // Urutkan job paling ketat terlebih dahulu (single -> half -> pair) agar backtracking optimal
+  const ordered = [...jobs].sort((a, b) => {
+    const rank = (j: BackdropScheduleJob) => (j.type === 'single' ? 0 : j.type === 'half' ? 1 : 2);
+    return rank(a) - rank(b);
+  });
+
+  const backtrack = (idx: number): boolean => {
+    if (idx >= ordered.length) return true;
+    const job = ordered[idx];
+
+    if (job.type === 'single') {
+      const targetSet = job.slot === 's1' ? usedS1 : usedS2;
+      if (targetSet.has(job.key)) return false;
+      targetSet.add(job.key);
+      const ok = backtrack(idx + 1);
+      targetSet.delete(job.key);
+      return ok;
+    }
+
+    if (job.type === 'half') {
+      const targetSet = job.slot === 's1' ? usedS1 : usedS2;
+      for (const k of job.keys) {
+        if (!targetSet.has(k)) {
+          targetSet.add(k);
+          if (backtrack(idx + 1)) {
+            targetSet.delete(k);
+            return true;
+          }
+          targetSet.delete(k);
+        }
+      }
+      return false;
+    }
+
+    // job.type === 'pair': rotasi 2 background di 2 sub-slot (A di s1 & B di s2, ATAU B di s1 & A di s2)
+    const [a, b] = job.keys;
+    if (!usedS1.has(a) && !usedS2.has(b)) {
+      usedS1.add(a);
+      usedS2.add(b);
+      if (backtrack(idx + 1)) {
+        usedS1.delete(a);
+        usedS2.delete(b);
+        return true;
+      }
+      usedS1.delete(a);
+      usedS2.delete(b);
+    }
+    if (!usedS1.has(b) && !usedS2.has(a)) {
+      usedS1.add(b);
+      usedS2.add(a);
+      if (backtrack(idx + 1)) {
+        usedS1.delete(b);
+        usedS2.delete(a);
+        return true;
+      }
+      usedS1.delete(b);
+      usedS2.delete(a);
+    }
+    return false;
+  };
+
+  return backtrack(0);
+};
+
+export interface AlternatingBackdropCheckResult {
+  isAvailable: boolean;
+  reason?: string;
+  isSharedRotation?: boolean;
+  sharedNote?: string;
+}
+
+export const evaluateAlternatingBackdropAvailability = (params: {
+  branch: StudioBranch | string;
+  startSlot: string;
+  slotBackdrops: { [slot: string]: string[] };
+  availableBackdrops: Array<{ id: string; name: string }>;
+  maxBackdrops: number;
+  selectedBackdropIds: string[];
+  candidateBackdropId: string;
+}): AlternatingBackdropCheckResult => {
+  const {
+    branch,
+    startSlot,
+    slotBackdrops,
+    availableBackdrops,
+    maxBackdrops,
+    selectedBackdropIds,
+    candidateBackdropId
+  } = params;
+
+  const s1 = normalizeSlotTime(startSlot);
+  const s2 = s1 ? calculateEndTime(s1, 30) : '';
+  const isStudio2 = String(branch).toLowerCase().includes('2') || String(branch).toLowerCase().includes('dinoyo');
+  const candidateObj = availableBackdrops.find(b => b.id === candidateBackdropId);
+  const candidateKey = getCanonicalBackdropKeyForBranch(
+    candidateObj ? candidateObj.id : candidateBackdropId,
+    branch,
+    availableBackdrops
+  );
+
+  if (!candidateKey) return { isAvailable: true };
+
+  // 1. Rekonstruksi daftar job booking aktif pada jendela 60 menit [s1, s2]
+  const rawS1 = slotBackdrops[s1] || [];
+  const rawS2 = s2 ? (slotBackdrops[s2] || []) : [];
+
+  const pairCountsS1 = new Map<string, { keys: [string, string]; count: number }>();
+  const pairCountsS2 = new Map<string, { keys: [string, string]; count: number }>();
+  const existingJobs: BackdropScheduleJob[] = [];
+
+  rawS1.forEach(raw => {
+    const keys = extractBookingBackdropKeys(raw, branch, availableBackdrops);
+    if (keys.length >= 2) {
+      const pairKeys: [string, string] = [keys[0], keys[1]];
+      const sig = [...pairKeys].sort().join('|');
+      const cur = pairCountsS1.get(sig);
+      if (cur) cur.count += 1;
+      else pairCountsS1.set(sig, { keys: pairKeys, count: 1 });
+    } else if (keys.length === 1) {
+      existingJobs.push({ type: 'single', slot: 's1', key: keys[0] });
+    }
+  });
+
+  rawS2.forEach(raw => {
+    const keys = extractBookingBackdropKeys(raw, branch, availableBackdrops);
+    if (keys.length >= 2) {
+      const pairKeys: [string, string] = [keys[0], keys[1]];
+      const sig = [...pairKeys].sort().join('|');
+      const cur = pairCountsS2.get(sig);
+      if (cur) cur.count += 1;
+      else pairCountsS2.set(sig, { keys: pairKeys, count: 1 });
+    } else if (keys.length === 1) {
+      existingJobs.push({ type: 'single', slot: 's2', key: keys[0] });
+    }
+  });
+
+  const allPairSigs = new Set<string>([...pairCountsS1.keys(), ...pairCountsS2.keys()]);
+  allPairSigs.forEach(sig => {
+    const e1 = pairCountsS1.get(sig);
+    const e2 = pairCountsS2.get(sig);
+    const c1 = e1 ? e1.count : 0;
+    const c2 = e2 ? e2.count : 0;
+    const keys = (e1 || e2)!.keys;
+
+    // Khusus slot 20:30 (overtime 20:30 - 21:30): Apps Script hanya mencatat di kunci '20:30'
+    if (s1 === '20:30') {
+      for (let i = 0; i < c1; i++) {
+        existingJobs.push({ type: 'pair', keys });
+      }
+      return;
+    }
+
+    const paired = Math.min(c1, c2);
+    for (let i = 0; i < paired; i++) {
+      existingJobs.push({ type: 'pair', keys });
+    }
+    for (let i = 0; i < c1 - paired; i++) {
+      existingJobs.push({ type: 'half', slot: 's1', keys });
+    }
+    for (let i = 0; i < c2 - paired; i++) {
+      existingJobs.push({ type: 'half', slot: 's2', keys });
+    }
+  });
+
+  // 2. Cek bentrok fisik panggung bersama lintas klien (Coklat <-> Cream di Studio 2, Limbo <-> Putih Tengah di Studio 1)
+  const relevantJobsForStage = maxBackdrops > 1
+    ? existingJobs
+    : existingJobs.filter(j => j.type === 'pair' || j.slot === 's1');
+
+  const activeStageKeys = new Set<string>();
+  let candidateExistingUsage = 0;
+  relevantJobsForStage.forEach(j => {
+    if (j.type === 'single') {
+      activeStageKeys.add(j.key);
+      if (j.key === candidateKey) candidateExistingUsage += 1;
+    } else {
+      activeStageKeys.add(j.keys[0]);
+      activeStageKeys.add(j.keys[1]);
+      if (j.keys[0] === candidateKey || j.keys[1] === candidateKey) candidateExistingUsage += 1;
+    }
+  });
+
+  const getCrossStageConflictReason = (targetKey: string): string | null => {
+    if (isStudio2) {
+      if (targetKey === 'cream' && activeStageKeys.has('coklat')) {
+        return 'Area panggung sama dengan Coklat Jendela (terpakai di jam ini)';
+      }
+      if (targetKey === 'coklat' && activeStageKeys.has('cream')) {
+        return 'Area panggung sama dengan Tematik Cream (terpakai di jam ini)';
+      }
+    } else {
+      if (targetKey === 'limbo' && activeStageKeys.has('putih-tengah')) {
+        return 'Area panggung sama dengan Putih Tengah (terpakai di jam ini)';
+      }
+      if (targetKey === 'putih-tengah' && activeStageKeys.has('limbo')) {
+        return 'Area panggung sama dengan Limbo (terpakai di jam ini)';
+      }
+    }
+    return null;
+  };
+
+  const crossStageErr = getCrossStageConflictReason(candidateKey);
+  if (crossStageErr) {
+    return { isAvailable: false, reason: crossStageErr };
+  }
+
+  // 3. Cek kelayakan jadwal (backtracking eksak pada sub-slot 30 menit [s1, s2])
+  if (maxBackdrops <= 1) {
+    const canFitSingle = canScheduleAlternatingJobs([
+      ...existingJobs,
+      { type: 'single', slot: 's1', key: candidateKey }
+    ]);
+    if (!canFitSingle) {
+      return {
+        isAvailable: false,
+        reason: `Sudah dipilih oleh klien lain di jam ${s1} WIB`
+      };
+    }
+    if (candidateExistingUsage > 0) {
+      return {
+        isAvailable: true,
+        isSharedRotation: true,
+        sharedNote: 'Tersedia bergantian dengan sesi 1 jam di jam ini'
+      };
+    }
+    return { isAvailable: true };
+  }
+
+  // Paket 2 Background (60 Menit: 30m Background A + 30m Background B)
+  const checkPairFeasible = (idA: string, idB: string): boolean => {
+    if (!idA || !idB || idA === idB) return false;
+    if (isConflictingBackdrop(idA, idB)) return false;
+    const keyA = getCanonicalBackdropKeyForBranch(idA, branch, availableBackdrops);
+    const keyB = getCanonicalBackdropKeyForBranch(idB, branch, availableBackdrops);
+    if (!keyA || !keyB || keyA === keyB) return false;
+    if (getCrossStageConflictReason(keyA) || getCrossStageConflictReason(keyB)) return false;
+    return canScheduleAlternatingJobs([
+      ...existingJobs,
+      { type: 'pair', keys: [keyA, keyB] }
+    ]);
+  };
+
+  let feasible = false;
+  if (selectedBackdropIds.includes(candidateBackdropId)) {
+    if (selectedBackdropIds.length >= 2) {
+      feasible = checkPairFeasible(selectedBackdropIds[0], selectedBackdropIds[1]);
+    } else {
+      feasible = availableBackdrops.some(partner => checkPairFeasible(candidateBackdropId, partner.id));
+    }
+  } else if (selectedBackdropIds.length === 1) {
+    feasible = checkPairFeasible(selectedBackdropIds[0], candidateBackdropId);
+  } else if (selectedBackdropIds.length >= 2) {
+    // Jika 2 sudah dipilih, klik kartu ke-3 akan menggantikan pilihan ke-2
+    feasible = checkPairFeasible(selectedBackdropIds[0], candidateBackdropId);
+  } else {
+    feasible = availableBackdrops.some(partner => checkPairFeasible(candidateBackdropId, partner.id));
+  }
+
+  if (!feasible) {
+    return {
+      isAvailable: false,
+      reason: candidateExistingUsage >= 2
+        ? `Kuota bergantian penuh (2/2 klien) di jam ${s1} WIB`
+        : `Sudah penuh / tidak dapat dijadwalkan bergantian di jam ${s1} WIB`
+    };
+  }
+
+  if (candidateExistingUsage > 0) {
+    return {
+      isAvailable: true,
+      isSharedRotation: true,
+      sharedNote: `Bisa dipakai bergantian (1/2 terisi di jam ${s1} WIB)`
+    };
+  }
+
+  return { isAvailable: true };
+};
+
 /**
  * Format normalisasi string waktu slot menjadi HH:MM standar
  */
@@ -2439,18 +2817,29 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   }, [isSelfStudio, selectedBranch, isPassFoto]);
 
   // Cek ketersediaan backdrop spesifik berdasarkan slot jam yang dipilih & aturan validasi studio
-  const getBackdropAvailability = (backdropId: string): { isAvailable: boolean; reason?: string } => {
-    const bdObj = BACKDROPS.find(b => b.id === backdropId);
+  const getBackdropAvailability = (backdropId: string): { isAvailable: boolean; reason?: string; isSharedRotation?: boolean; sharedNote?: string } => {
+    const bdObj = availableBackdrops.find(b => b.id === backdropId) || activeDynamicBackdrops.find((b: any) => b.id === backdropId) || BACKDROPS.find(b => b.id === backdropId);
     if (!bdObj) return { isAvailable: true };
 
     const normTime = normalizeSlotTime(timeSlot);
     const bookedForSlot = (slotBackdrops[normTime] || []).map(b => String(b).toLowerCase());
     const bdIdLower = bdObj.id.toLowerCase();
 
-    // 1. Validasi Studio 2 (Cabang 2):
-    if (selectedBranch === 'cabang-2') {
-      if (isSelfStudio) {
-        // SelfStudio Studio 2 (Abu-abu, Biru, Putih, Tematik Cream)
+    // 1. Pembatasan Khusus 1 Klien yang Mengambil Paket 2 Background (cek terlebih dahulu agar alasan bentrok 1 sesi jelas)
+    if (maxBackdrops > 1 && selectedBackdropIds.length > 0) {
+      const conflictingSelected = selectedBackdropIds.find(selId => selId !== backdropId && isConflictingBackdrop(selId, backdropId));
+      if (conflictingSelected) {
+        const otherBd = availableBackdrops.find(b => b.id === conflictingSelected) || BACKDROPS.find(b => b.id === conflictingSelected);
+        return {
+          isAvailable: false,
+          reason: `Dilarang digabung dengan ${otherBd?.name || 'Latar Terpilih'} dalam 1 sesi reservasi`
+        };
+      }
+    }
+
+    // 2. Validasi Self Studio (tetap single-use 1 klien per bilik/latar)
+    if (isSelfStudio) {
+      if (selectedBranch === 'cabang-2') {
         const isAlreadyBooked = bookedForSlot.some(b => {
           const lower = b.toLowerCase();
           return lower.includes(bdObj.name.toLowerCase()) || lower.includes(bdIdLower) ||
@@ -2466,49 +2855,35 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           };
         }
       } else {
-        // Studio Foto Studio 2: Kuota Dinamis Ganda (Hitam+Coklat <= 3, Putih+Abu <= 2, Cream <= 1)
-        const dynamicResult = checkDualDynamicAvailability(bookedForSlot);
-        if (!dynamicResult?.availableIds || !dynamicResult.availableIds.includes(backdropId)) {
+        const isAlreadyBooked = bookedForSlot.some(b => b.includes(bdObj.name.toLowerCase()) || b.includes(bdIdLower));
+        if (isAlreadyBooked) {
           return {
             isAvailable: false,
-            reason: dynamicResult.lockedReasons[backdropId] || `Kuota background sudah habis di jam ${normTime} WIB`
+            reason: `Sudah dipilih oleh klien lain di jam ${normTime} WIB`
           };
         }
       }
+      return { isAvailable: true };
     }
 
-    // 2. Validasi Studio 1 (Cabang 1): Kuota 1x per Background
-    if (selectedBranch === 'cabang-1') {
-      if (!isSelfStudio && bdIdLower === 'ivory-mediterania' && (selfStudioConflictSlots[normTime] || 0) > 0) {
-        return {
-          isAvailable: false,
-          reason: `Area Ivory Mediterania sedang dipakai Self Studio pada jam ${normTime} WIB`
-        };
-      }
-
-      const isAlreadyBooked = bookedForSlot.some(b => b.includes(bdObj.name.toLowerCase()) || b.includes(bdIdLower));
-      if (isAlreadyBooked) {
-        return {
-          isAvailable: false,
-          reason: `Sudah dipilih oleh klien lain di jam ${normTime} WIB`
-        };
-      }
-
+    // 3. Validasi Cross-Stage Khusus Studio 1: Ivory Mediterania <-> Self Studio
+    if (selectedBranch === 'cabang-1' && bdIdLower === 'ivory-mediterania' && (selfStudioConflictSlots[normTime] || 0) > 0) {
+      return {
+        isAvailable: false,
+        reason: `Area Ivory Mediterania sedang dipakai Self Studio pada jam ${normTime} WIB`
+      };
     }
 
-    // 3. Pembatasan Khusus 1 Klien yang Mengambil Paket 2 Background
-    if (maxBackdrops > 1 && selectedBackdropIds.length > 0) {
-      const conflictingSelected = selectedBackdropIds.find(selId => selId !== backdropId && isConflictingBackdrop(selId, backdropId));
-      if (conflictingSelected) {
-        const otherBd = BACKDROPS.find(b => b.id === conflictingSelected);
-        return {
-          isAvailable: false,
-          reason: `Dilarang digabung dengan ${otherBd?.name || 'Latar Terpilih'} dalam 1 sesi reservasi`
-        };
-      }
-    }
-
-    return { isAvailable: true };
+    // 4. Validasi Studio Foto (Studio 1 & Studio 2) dengan Sistem Penjadwalan Bergantian (Rotasi 30 Menit + 30 Menit)
+    return evaluateAlternatingBackdropAvailability({
+      branch: selectedBranch,
+      startSlot: normTime,
+      slotBackdrops,
+      availableBackdrops,
+      maxBackdrops,
+      selectedBackdropIds,
+      candidateBackdropId: backdropId
+    });
   };
 
   useEffect(() => {
@@ -4216,6 +4591,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                                     Background {selectionIndex + 1}
                                   </span>
                                 )}
+                                {isAvailable && availability.isSharedRotation && (
+                                  <span className="text-[8.5px] font-bold bg-[#EBF2EA] text-[#3A5A38] px-2 py-0.2 rounded-full border border-[#CDE0CB]">
+                                    🔄 Bisa Bergantian
+                                  </span>
+                                )}
                                 {!isAvailable && !isSelected && (
                                   <span className="text-[8.5px] font-bold bg-rose-100 text-rose-700 px-2 py-0.2 rounded-full border border-rose-200">
                                     Tidak Tersedia
@@ -4225,6 +4605,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                               <div className="text-[10.5px] text-stone-500 truncate mt-0.5">
                                 {!isAvailable && !isSelected ? (
                                   <span className="text-rose-600 font-medium">{availability.reason}</span>
+                                ) : availability.isSharedRotation && availability.sharedNote ? (
+                                  <span className="text-[#4F6D4D] font-medium">{availability.sharedNote}</span>
                                 ) : (
                                   backdrop.description
                                 )}

@@ -1,4 +1,12 @@
-import { checkOutdoorSlotAvailability, checkTimeSlotAvailability, generateOutdoorTimeSlots, getPackageMaxBackdrops } from '../src/components/BookingCalculator';
+import fs from 'fs';
+import vm from 'vm';
+import {
+  checkOutdoorSlotAvailability,
+  checkTimeSlotAvailability,
+  evaluateAlternatingBackdropAvailability,
+  generateOutdoorTimeSlots,
+  getPackageMaxBackdrops
+} from '../src/components/BookingCalculator';
 
 const slots = ['10:00', '10:30', '11:00', '11:30'];
 const outdoorSlots = generateOutdoorTimeSlots();
@@ -120,6 +128,203 @@ assert(
 assert(
   checkOutdoorSlotAvailability('12:00', { '12:00': 1 }, false, undefined, 1).isAvailable === false,
   'Slot outdoor 12:00 menolak booking ketika batas kapasitas eksplisit 1 sudah terisi'
+);
+
+// =========================================================================
+// UJI PENJADWALAN BERGANTIAN (ROTASI 30m + 30m) PAKET 2 BACKGROUND STUDIO 2
+// =========================================================================
+const studio2ProBackdrops = [
+  { id: 'c2-hitam', name: 'Hitam' },
+  { id: 'c2-putih', name: 'Putih' },
+  { id: 'c2-abu', name: 'Abu-abu' },
+  { id: 'c2-coklat-jendela', name: 'Coklat Jendela' },
+  { id: 'c2-tematik-cream', name: 'Tematik Cream' }
+];
+
+// Kasus 1 (Persis skenario lapangan): Klien 1 Paket 2 (16:00 - 17:00) pilih Putih & Coklat Jendela
+const slotBackdropsK1 = {
+  '16:00': ['Background 1: Putih & Background 2: Coklat Jendela'],
+  '16:30': ['Background 1: Putih & Background 2: Coklat Jendela']
+};
+
+const k2PutihStep1 = evaluateAlternatingBackdropAvailability({
+  branch: 'cabang-2',
+  startSlot: '16:00',
+  slotBackdrops: slotBackdropsK1,
+  availableBackdrops: studio2ProBackdrops,
+  maxBackdrops: 2,
+  selectedBackdropIds: [],
+  candidateBackdropId: 'c2-putih'
+});
+assert(
+  k2PutihStep1.isAvailable === true && k2PutihStep1.isSharedRotation === true,
+  'Klien 2 Paket 2 dapat memilih Putih secara bergantian dengan Klien 1 (Putih & Coklat Jendela)'
+);
+
+const k2CoklatStep2 = evaluateAlternatingBackdropAvailability({
+  branch: 'cabang-2',
+  startSlot: '16:00',
+  slotBackdrops: slotBackdropsK1,
+  availableBackdrops: studio2ProBackdrops,
+  maxBackdrops: 2,
+  selectedBackdropIds: ['c2-putih'],
+  candidateBackdropId: 'c2-coklat-jendela'
+});
+assert(
+  k2CoklatStep2.isAvailable === true && k2CoklatStep2.isSharedRotation === true,
+  'Klien 2 Paket 2 dapat melengkapi pasangan Putih + Coklat Jendela secara bergantian di jam 16:00-17:00'
+);
+
+const k2CreamLocked = evaluateAlternatingBackdropAvailability({
+  branch: 'cabang-2',
+  startSlot: '16:00',
+  slotBackdrops: slotBackdropsK1,
+  availableBackdrops: studio2ProBackdrops,
+  maxBackdrops: 2,
+  selectedBackdropIds: [],
+  candidateBackdropId: 'c2-tematik-cream'
+});
+assert(
+  k2CreamLocked.isAvailable === false,
+  'Tematik Cream tetap terkunci ketika Coklat Jendela aktif di jam 16:00-17:00 (panggung sama)'
+);
+
+// Kasus 2: Klien 1 & Klien 2 sudah memakai Putih & Coklat Jendela (2/2 penuh), Klien 3 masuk
+const slotBackdropsK1K2 = {
+  '16:00': [
+    'Background 1: Putih & Background 2: Coklat Jendela',
+    'Background 1: Coklat Jendela & Background 2: Putih'
+  ],
+  '16:30': [
+    'Background 1: Putih & Background 2: Coklat Jendela',
+    'Background 1: Coklat Jendela & Background 2: Putih'
+  ]
+};
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: slotBackdropsK1K2,
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-putih'
+  }).isAvailable === false,
+  'Klien 3 ditolak memilih Putih ketika 2 klien sudah memakai Putih bergantian (2/2 penuh)'
+);
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: slotBackdropsK1K2,
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-coklat-jendela'
+  }).isAvailable === false,
+  'Klien 3 ditolak memilih Coklat Jendela ketika 2 klien sudah memakai Coklat bergantian (2/2 penuh)'
+);
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: slotBackdropsK1K2,
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: ['c2-hitam'],
+    candidateBackdropId: 'c2-abu'
+  }).isAvailable === true,
+  'Klien 3 tetap dapat memilih Hitam & Abu-abu ketika Klien 1 & 2 memakai Putih & Coklat Jendela'
+);
+
+// Kasus 3: Rotasi siklis 3 klien (K1: Putih+Coklat, K2: Putih+Hitam, K3: Coklat+Hitam)
+const slotBackdropsCyclic = {
+  '16:00': [
+    'Background 1: Putih & Background 2: Coklat Jendela',
+    'Background 1: Putih & Background 2: Hitam'
+  ],
+  '16:30': [
+    'Background 1: Putih & Background 2: Coklat Jendela',
+    'Background 1: Putih & Background 2: Hitam'
+  ]
+};
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: slotBackdropsCyclic,
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: ['c2-coklat-jendela'],
+    candidateBackdropId: 'c2-hitam'
+  }).isAvailable === true,
+  'Rotasi siklis 3 klien (Putih+Coklat, Putih+Hitam, Coklat+Hitam) valid tanpa bentrok'
+);
+
+// Kasus 4: Paket 1 (30 menit) vs Paket 1 (30 menit) di background sama -> tetap ditolak
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: { '16:00': ['Putih'], '16:30': [] },
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 1,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-putih'
+  }).isAvailable === false,
+  'Paket 1 (30 menit) ditolak jika klien Paket 1 lain sudah memakai Putih pada 16:00-16:30'
+);
+
+// Kasus 5: Validasi langsung Google Apps Script v5.1 backend (validateRequestedBackdrops)
+const gasSource = fs.readFileSync('scripts/google_apps_script.js', 'utf8');
+const gasSandbox: any = {};
+vm.runInNewContext(gasSource, gasSandbox);
+const gasK2Res = gasSandbox.validateRequestedBackdrops(
+  { '16:00': ['Putih', 'Coklat Jendela'], '16:30': ['Putih', 'Coklat Jendela'] },
+  ['16:00', '16:30'],
+  'Background 1: Coklat Jendela & Background 2: Putih',
+  'studio_foto',
+  'Cabang 2',
+  [{ slots: ['16:00', '16:30'], keys: ['putih', 'coklat'] }]
+);
+assert(
+  gasK2Res && gasK2Res.available === true,
+  'Apps Script v5.1 mengizinkan Klien 2 Paket 2 (Coklat Jendela & Putih) bergantian dengan Klien 1'
+);
+
+const gasK3Res = gasSandbox.validateRequestedBackdrops(
+  {
+    '16:00': ['Putih', 'Coklat Jendela', 'Coklat Jendela', 'Putih'],
+    '16:30': ['Putih', 'Coklat Jendela', 'Coklat Jendela', 'Putih']
+  },
+  ['16:00', '16:30'],
+  'Background 1: Putih & Background 2: Coklat Jendela',
+  'studio_foto',
+  'Cabang 2',
+  [
+    { slots: ['16:00', '16:30'], keys: ['putih', 'coklat'] },
+    { slots: ['16:00', '16:30'], keys: ['coklat', 'putih'] }
+  ]
+);
+assert(
+  gasK3Res && gasK3Res.available === false,
+  'Apps Script v5.1 menolak Klien 3 Paket 2 jika Putih & Coklat Jendela sudah dipakai 2 klien (2/2 penuh)'
+);
+
+const gasCreamRes = gasSandbox.validateRequestedBackdrops(
+  { '16:00': ['Putih', 'Coklat Jendela'], '16:30': ['Putih', 'Coklat Jendela'] },
+  ['16:00', '16:30'],
+  'Background 1: Putih & Background 2: Tematik Cream',
+  'studio_foto',
+  'Cabang 2',
+  [{ slots: ['16:00', '16:30'], keys: ['putih', 'coklat'] }]
+);
+assert(
+  gasCreamRes && gasCreamRes.available === false,
+  'Apps Script v5.1 tetap menolak Tematik Cream jika Coklat Jendela sedang aktif di slot yang sama'
 );
 
 console.log('Production booking logic tests passed.');

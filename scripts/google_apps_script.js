@@ -1,11 +1,18 @@
 /**
  * =========================================================================
  * ALVIERO STUDIO — GOOGLE APPS SCRIPT FOR GOOGLE SHEETS
- * Versi: 5.0 (Audited, Non-Destructive, Batch O(1) Notes, Lock-Free Reads,
- *             WIB Timezone Safe, Studio 1 & 2 Rules + Wedding Support)
+ * Versi: 5.1 (Audited, Non-Destructive, Batch O(1) Notes, Lock-Free Reads,
+ *             WIB Timezone Safe, Alternating 2-Background Rotation + Wedding/Event)
  * =========================================================================
  *
- * FITUR & PERBAIKAN UTAMA v5.0:
+ * FITUR & PERBAIKAN UTAMA v5.1:
+ * 0. Penjadwalan Bergantian (Rotasi 30m + 30m) Paket 2 Background:
+ *    - Hingga 2 klien Paket 2 Background (60 menit) di jam yang sama dapat
+ *      memilih pasangan background yang sama (contoh: Putih & Coklat Jendela)
+ *      karena digunakan secara bergantian (30 menit pertama & 30 menit kedua).
+ *    - Klien ke-3 yang mencoba mengambil background yang sudah terisi 2/2 tetap
+ *      ditolak otomatis; bentrok panggung (Coklat <-> Cream & Limbo <-> Putih Tengah)
+ *      tetap dijaga ketat lintas klien.
  * 1. Non-Destructive Header Guard: Tidak pernah mengacak/menghapus baris
  *    skema modern meskipun admin mengubah teks/huruf pada judul kolom.
  * 2. Batch getNotes() (1 RPC call, bukan N+1 loop): 100x lebih cepat &
@@ -682,6 +689,7 @@ function getBookingAvailability(
 ) {
   var slotCounts = {};
   var slotBackdrops = {};
+  var studioBookingRecords = [];
   var allBranchBackdropsBySlot = {};
   var selfStudioCountsBySlot = {};
   var ivoryConflictBySlot = {};
@@ -746,6 +754,33 @@ function getBookingAvailability(
     var isRowPassFoto = isPassFotoBooking(rowPackage, rowBackdrop);
     var isRowSelfStudio = rowStudioType === 'selfstudio';
     var isRowIvory = rowBackdropLower.indexOf('ivory mediterania') !== -1 || rowBackdropLower.indexOf('ivory-mediterania') !== -1;
+
+    if (
+      occupiedSlots.length > 0 &&
+      rowBackdrop &&
+      rowBackdrop !== '-' &&
+      !isRowPassFoto &&
+      (rowStudioType === 'studio_foto' || (isStudio2 && isRowSelfStudio))
+    ) {
+      var rowNames = splitBackdropNames(rowBackdrop);
+      var rowKeys = [];
+      for (var rk = 0; rk < rowNames.length; rk++) {
+        var cKey = getCanonicalBackdropKey(rowNames[rk], sheetName);
+        if (cKey && !arrayContains(rowKeys, cKey)) {
+          rowKeys.push(cKey);
+        }
+      }
+      if (rowKeys.length > 0) {
+        var effSlots = occupiedSlots.slice();
+        if (effSlots.length === 1 && effSlots[0] === '20:30' && rowKeys.length >= 2) {
+          effSlots.push('21:00');
+        }
+        studioBookingRecords.push({
+          slots: effSlots,
+          keys: rowKeys
+        });
+      }
+    }
 
     for (var sIdx = 0; sIdx < occupiedSlots.length; sIdx++) {
       var slot = occupiedSlots[sIdx];
@@ -852,7 +887,8 @@ function getBookingAvailability(
       requestedSlots,
       normalizedBackdrop,
       studioType,
-      sheetName
+      sheetName,
+      studioBookingRecords
     );
     if (!backdropValidation.available) {
       return backdropValidation;
@@ -1012,12 +1048,96 @@ function isBackdropUsedInSlot(slotBackdrops, slot, requestedName, sheetName) {
   return false;
 }
 
-function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, studioType, sheetName) {
+function add30MinutesToSlotBackend(slotStr) {
+  var mins = timeToMinutes(slotStr);
+  if (isNaN(mins)) return '';
+  var total = mins + 30;
+  var hh = Math.floor(total / 60) % 24;
+  var mm = total % 60;
+  return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+}
+
+function canScheduleAlternatingJobsBackend(jobs) {
+  var usedS1 = {};
+  var usedS2 = {};
+  var ordered = jobs.slice().sort(function(a, b) {
+    var ra = a.type === 'single' ? 0 : (a.type === 'half' ? 1 : 2);
+    var rb = b.type === 'single' ? 0 : (b.type === 'half' ? 1 : 2);
+    return ra - rb;
+  });
+
+  function backtrack(idx) {
+    if (idx >= ordered.length) return true;
+    var job = ordered[idx];
+
+    if (job.type === 'single') {
+      var target = job.slot === 's1' ? usedS1 : usedS2;
+      if (target[job.key]) return false;
+      target[job.key] = true;
+      var okSingle = backtrack(idx + 1);
+      delete target[job.key];
+      return okSingle;
+    }
+
+    if (job.type === 'half') {
+      var targetHalf = job.slot === 's1' ? usedS1 : usedS2;
+      for (var kIdx = 0; kIdx < job.keys.length; kIdx++) {
+        var hk = job.keys[kIdx];
+        if (!targetHalf[hk]) {
+          targetHalf[hk] = true;
+          if (backtrack(idx + 1)) {
+            delete targetHalf[hk];
+            return true;
+          }
+          delete targetHalf[hk];
+        }
+      }
+      return false;
+    }
+
+    // job.type === 'pair': rotasi bergantian (A di s1 & B di s2 ATAU B di s1 & A di s2)
+    var a = job.keys[0];
+    var b = job.keys[1];
+    if (!usedS1[a] && !usedS2[b]) {
+      usedS1[a] = true;
+      usedS2[b] = true;
+      if (backtrack(idx + 1)) {
+        delete usedS1[a];
+        delete usedS2[b];
+        return true;
+      }
+      delete usedS1[a];
+      delete usedS2[b];
+    }
+    if (!usedS1[b] && !usedS2[a]) {
+      usedS1[b] = true;
+      usedS2[a] = true;
+      if (backtrack(idx + 1)) {
+        delete usedS1[b];
+        delete usedS2[a];
+        return true;
+      }
+      delete usedS1[b];
+      delete usedS2[a];
+    }
+    return false;
+  }
+
+  return backtrack(0);
+}
+
+function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, studioType, sheetName, studioBookingRecords) {
   if (!backdrop || backdrop === '-' || requestedSlots.length === 0) {
     return { available: true };
   }
 
   var requested = splitBackdropNames(backdrop);
+  var requestedKeys = [];
+  for (var rkIdx = 0; rkIdx < requested.length; rkIdx++) {
+    var rkVal = getCanonicalBackdropKey(requested[rkIdx], sheetName);
+    if (rkVal) requestedKeys.push(rkVal);
+  }
+
   for (var requestedIndex = 0; requestedIndex < requested.length; requestedIndex++) {
     for (var otherIndex = requestedIndex + 1; otherIndex < requested.length; otherIndex++) {
       var firstKey = getCanonicalBackdropKey(requested[requestedIndex], sheetName);
@@ -1041,36 +1161,23 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
     }
   }
 
+  // Cek bentrok fisik panggung bersama lintas klien (Limbo <-> Putih Tengah, Coklat <-> Cream) pada setiap slot yang dipakai
   for (var i = 0; i < requestedSlots.length; i++) {
     var slot = requestedSlots[i];
     var existing = slotBackdrops[slot] || [];
 
     if (studioType === 'studio_foto') {
       for (var r = 0; r < requested.length; r++) {
-        var requestedName = requested[r];
-        if (isBackdropUsedInSlot(slotBackdrops, slot, requestedName, sheetName)) {
-          return {
-            available: false,
-            message: 'Background ' + requestedName + ' sudah terpakai pada slot ' + slot + '.',
-            occupiedSlots: [slot]
-          };
-        }
-
-        var reqKey = getCanonicalBackdropKey(requestedName, sheetName);
-        var limboStageConflict = false;
+        var reqKey = getCanonicalBackdropKey(requested[r], sheetName);
         for (var exIdx = 0; exIdx < existing.length; exIdx++) {
           var exKey = getCanonicalBackdropKey(existing[exIdx], sheetName);
           if ((reqKey === 'limbo' && exKey === 'putih-tengah') || (reqKey === 'putih-tengah' && exKey === 'limbo')) {
-            limboStageConflict = true;
-            break;
+            return {
+              available: false,
+              message: 'Background Limbo dan Putih Tengah memakai panggung yang sama pada slot ' + slot + '.',
+              occupiedSlots: [slot]
+            };
           }
-        }
-        if (limboStageConflict) {
-          return {
-            available: false,
-            message: 'Background Limbo dan Putih Tengah memakai panggung yang sama pada slot ' + slot + '.',
-            occupiedSlots: [slot]
-          };
         }
       }
 
@@ -1084,6 +1191,49 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
           occupiedSlots: [slot]
         };
       }
+    }
+  }
+
+  // Validasi penjadwalan bergantian (Rotasi 30 Menit + 30 Menit) untuk Studio Foto
+  if (studioType === 'studio_foto' && requestedKeys.length > 0) {
+    var s1 = requestedSlots[0];
+    var s2 = requestedSlots.length > 1 ? requestedSlots[1] : add30MinutesToSlotBackend(s1);
+    var jobs = [];
+    var records = Array.isArray(studioBookingRecords) ? studioBookingRecords : [];
+
+    for (var recIdx = 0; recIdx < records.length; recIdx++) {
+      var rec = records[recIdx];
+      var hasS1 = arrayContains(rec.slots, s1);
+      var hasS2 = Boolean(s2 && arrayContains(rec.slots, s2));
+      if (!hasS1 && !hasS2) continue;
+
+      if (rec.keys.length >= 2) {
+        if (hasS1 && hasS2) {
+          jobs.push({ type: 'pair', keys: [rec.keys[0], rec.keys[1]] });
+        } else if (hasS1) {
+          jobs.push({ type: 'half', slot: 's1', keys: [rec.keys[0], rec.keys[1]] });
+        } else if (hasS2) {
+          jobs.push({ type: 'half', slot: 's2', keys: [rec.keys[0], rec.keys[1]] });
+        }
+      } else if (rec.keys.length === 1) {
+        if (hasS1) jobs.push({ type: 'single', slot: 's1', key: rec.keys[0] });
+        if (hasS2) jobs.push({ type: 'single', slot: 's2', key: rec.keys[0] });
+      }
+    }
+
+    // Tambahkan booking yang sedang diminta
+    if (requestedKeys.length >= 2) {
+      jobs.push({ type: 'pair', keys: [requestedKeys[0], requestedKeys[1]] });
+    } else {
+      jobs.push({ type: 'single', slot: 's1', key: requestedKeys[0] });
+    }
+
+    if (!canScheduleAlternatingJobsBackend(jobs)) {
+      return {
+        available: false,
+        message: 'Background yang dipilih sudah penuh (maks. 2 klien bergantian) pada slot ' + requestedSlots.join(' - ') + '.',
+        occupiedSlots: requestedSlots
+      };
     }
   }
 
