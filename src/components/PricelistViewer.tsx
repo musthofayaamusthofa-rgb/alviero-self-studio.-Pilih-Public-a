@@ -1238,8 +1238,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   const isStandaloneNoSidebarMode = isWeddingOnlyMode || isEventDocOnlyMode;
   const isDedicatedFullView = isSelfStudioOnlyMode;
 
-  const weddingCategoryGridItems: Array<{
+  const defaultWeddingCategoryGridItems: Array<{
     id: 'akad-engagement' | 'resepsi' | 'akad-resepsi' | 'prewed-outdoor';
+    configId: string;
     name: string;
     fullTitle: string;
     desc: string;
@@ -1251,6 +1252,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   }> = [
     {
       id: 'akad-engagement',
+      configId: 'wedding-sub-akad-engagement',
       name: 'Lamaran / Akad',
       fullTitle: 'Lamaran / Akad (Engagement)',
       desc: 'Dokumentasi khusus acara lamaran / akad nikah (2–4 jam, tersedia opsi Foto + Video Cinematic).',
@@ -1262,6 +1264,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     },
     {
       id: 'resepsi',
+      configId: 'wedding-sub-resepsi',
       name: 'Resepsi',
       fullTitle: 'Resepsi Pernikahan',
       desc: 'Liputan resepsi penuh hingga 9 jam dengan tim fotografer & videografer profesional.',
@@ -1273,6 +1276,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     },
     {
       id: 'akad-resepsi',
+      configId: 'wedding-sub-akad-resepsi',
       name: 'Akad & Resepsi',
       fullTitle: 'Bundling Akad & Resepsi',
       desc: 'Paket seharian penuh (12 jam) untuk Akad & Resepsi dalam satu hari.',
@@ -1283,6 +1287,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     },
     {
       id: 'prewed-outdoor',
+      configId: 'wedding-sub-prewed-outdoor',
       name: 'Prewedding Outdoor',
       fullTitle: 'Prewedding Outdoor',
       desc: 'Sesi prewedding outdoor fleksibel (tersedia bonus Free Foto Studio).',
@@ -1294,8 +1299,37 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     }
   ];
 
-  const eventDocCategoryGridItems: Array<{
+  const weddingCategoryGridItems = useMemo(() => {
+    const configuredCats: any[] = Array.isArray((studioConfig as any)?.categories) ? (studioConfig as any).categories : [];
+    const byId = new Map<string, any>();
+    configuredCats.forEach(c => {
+      if (c && c.id) byId.set(c.id, c);
+      if (c && c.menuGroup === 'wedding' && c.subCategory) byId.set(c.subCategory, c);
+    });
+    const merged = defaultWeddingCategoryGridItems
+      .filter(item => {
+        const matched = byId.get(item.configId) || byId.get(item.id);
+        return matched ? matched.active !== false : true;
+      })
+      .map(item => {
+        const matched = byId.get(item.configId) || byId.get(item.id);
+        if (!matched) return item;
+        const customImg = matched.thumbnailImage || matched.image || '';
+        return {
+          ...item,
+          name: matched.name || matched.label || item.name,
+          fullTitle: matched.title || item.fullTitle,
+          desc: matched.subtitle || matched.tagline || item.desc,
+          icon: matched.icon || item.icon,
+          img: customImg !== '' ? customImg : (matched.thumbnailImage === '' && matched.image === '' ? undefined : item.img)
+        };
+      });
+    return merged.length > 0 ? merged : defaultWeddingCategoryGridItems;
+  }, [studioConfig]);
+
+  const defaultEventDocCategoryGridItems: Array<{
     id: 'event-personal' | 'group-outdoor' | 'travel-foto' | 'travel-foto-video' | 'company-profile';
+    configId: string;
     name: string;
     fullTitle: string;
     desc: string;
@@ -1308,6 +1342,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   }> = [
     {
       id: 'event-personal',
+      configId: 'event-sub-personal',
       name: 'Event & Seminar',
       fullTitle: 'Event Outdoor Personal, Seminar & Workshop, Catalog, Home Birthday, Hari Raya & Sunatan',
       desc: 'Liputan acara fleksibel 1–4 jam unlimited foto, all file via Google Drive + foto edit pilihan.',
@@ -1319,6 +1354,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     },
     {
       id: 'group-outdoor',
+      configId: 'event-sub-group-outdoor',
       name: 'Group Outdoor',
       fullTitle: 'Group Outdoor',
       desc: 'Sesi foto outdoor bersama sahabat, komunitas, tim kantor, maupun organisasi (1–2 jam).',
@@ -1330,6 +1366,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     },
     {
       id: 'travel-foto',
+      configId: 'event-sub-travel-foto',
       name: 'Travel (Foto)',
       fullTitle: 'Dokumentasi Travel & Trip — Paket Foto',
       desc: 'Dokumentasi foto perjalanan wisata & gathering (4 jam, 12 jam, hingga 24 jam penuh).',
@@ -1341,6 +1378,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     },
     {
       id: 'travel-foto-video',
+      configId: 'event-sub-travel-fv',
       name: 'Travel (Foto+Video)',
       fullTitle: 'Dokumentasi Travel & Trip — Paket Foto + Video',
       desc: 'Liputan foto unlimited + Video Cinematic 3–5 menit dengan tim fotografer, videografer & asisten.',
@@ -1351,6 +1389,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     },
     {
       id: 'company-profile',
+      configId: 'event-sub-company-profile',
       name: 'Company Profile',
       fullTitle: 'Company Profile (Konsultasi WhatsApp)',
       desc: 'Produksi foto & video profil perusahaan, instansi, UMKM, atau kampanye brand langsung via WhatsApp.',
@@ -1361,6 +1400,35 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
       badgeText: 'WA'
     }
   ];
+
+  const eventDocCategoryGridItems = useMemo(() => {
+    const configuredCats: any[] = Array.isArray((studioConfig as any)?.categories) ? (studioConfig as any).categories : [];
+    const byId = new Map<string, any>();
+    configuredCats.forEach(c => {
+      if (c && c.id) byId.set(c.id, c);
+      if (c && c.menuGroup === 'event-dokumentasi' && c.subCategory) byId.set(c.subCategory, c);
+    });
+    const merged = defaultEventDocCategoryGridItems
+      .filter(item => {
+        const matched = byId.get(item.configId) || byId.get(item.id);
+        return matched ? matched.active !== false : true;
+      })
+      .map(item => {
+        const matched = byId.get(item.configId) || byId.get(item.id);
+        if (!matched) return item;
+        const customImg = matched.thumbnailImage || matched.image || '';
+        return {
+          ...item,
+          name: matched.name || matched.label || item.name,
+          fullTitle: matched.title || item.fullTitle,
+          desc: matched.subtitle || matched.tagline || item.desc,
+          icon: matched.icon || item.icon,
+          img: customImg !== '' ? customImg : (matched.thumbnailImage === '' && matched.image === '' ? undefined : item.img),
+          badgeText: item.id === 'company-profile' ? (matched.badgeText || matched.badge || 'WA') : item.badgeText
+        };
+      });
+    return merged.length > 0 ? merged : defaultEventDocCategoryGridItems;
+  }, [studioConfig]);
 
   const activeWeddingSubItem = weddingCategoryGridItems.find(i => i.id === selectedWeddingSubTab) || weddingCategoryGridItems[0];
   const activeEventDocSubItem = eventDocCategoryGridItems.find(i => i.id === selectedEventDocSubTab) || eventDocCategoryGridItems[0];

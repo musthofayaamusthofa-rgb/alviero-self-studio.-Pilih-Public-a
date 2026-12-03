@@ -895,10 +895,16 @@ export function getActiveCategories(cfg?: any, fallback: any[] = []): any[] {
         };
       });
 
-    // Sertakan kartu kategori baru yang ditambahkan mandiri via dashboard (yang belum ada di fallback bawaan)
+    // Sertakan kartu kategori baru yang ditambahkan mandiri via dashboard (yang belum ada di fallback bawaan),
+    // KECUALI sub-kategori khusus Wedding & Event Dokumentasi agar tidak ikut masuk ke grid Photo Studio.
     const fallbackIds = new Set(fallback.map((fb: any) => fb.id));
     const extraCategories = configuredList
-      .filter((c: any) => c && c.id && !fallbackIds.has(c.id) && c.active !== false)
+      .filter((c: any) => {
+        if (!c || !c.id || fallbackIds.has(c.id) || c.active === false) return false;
+        if (c.menuGroup === 'wedding' || c.menuGroup === 'event-dokumentasi') return false;
+        if (String(c.id).startsWith('wedding-sub-') || String(c.id).startsWith('event-sub-')) return false;
+        return true;
+      })
       .map((c: any) => {
         const customImg = c.image || c.thumbnailImage || '';
         return {
