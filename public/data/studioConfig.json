@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T14:33:12.326Z",
+  "lastUpdated": "2026-12-03T14:57:29.217Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -11447,8 +11447,12 @@
       "subtitle": "2 Background, Maks 60 Menit, 2 Lighting & Trigger",
       "badgeText": "Rental 175K",
       "icon": "🏛️",
-      "thumbnailImage": "/images/categories/sewa-studio.jpg",
-      "active": true
+      "thumbnailImage": "/images/categories/cat_1796309841726_1796309841983.jpg",
+      "active": true,
+      "label": "Sewa Studio",
+      "badge": "Rental 175K",
+      "tagline": "2 Background, Maks 60 Menit, 2 Lighting & Trigger",
+      "image": "/images/categories/cat_1796309841726_1796309841983.jpg"
     },
     {
       "id": "selfstudio",
