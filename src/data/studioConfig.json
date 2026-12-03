@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T11:13:16.468Z",
+  "lastUpdated": "2026-12-03T12:30:44.653Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -594,7 +594,7 @@
     },
     {
       "time": "08:00",
-      "maxCapacity": 2,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -613,7 +613,7 @@
     },
     {
       "time": "08:30",
-      "maxCapacity": 2,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -632,7 +632,7 @@
     },
     {
       "time": "09:00",
-      "maxCapacity": 2,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -651,7 +651,7 @@
     },
     {
       "time": "09:30",
-      "maxCapacity": 2,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -670,7 +670,7 @@
     },
     {
       "time": "10:00",
-      "maxCapacity": 2,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -689,7 +689,7 @@
     },
     {
       "time": "10:30",
-      "maxCapacity": 2,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -708,7 +708,7 @@
     },
     {
       "time": "11:00",
-      "maxCapacity": 2,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -727,7 +727,7 @@
     },
     {
       "time": "11:30",
-      "maxCapacity": 3,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -746,7 +746,7 @@
     },
     {
       "time": "12:00",
-      "maxCapacity": 3,
+      "maxCapacity": 1,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -898,7 +898,7 @@
     },
     {
       "time": "16:00",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -917,7 +917,7 @@
     },
     {
       "time": "16:30",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -936,7 +936,7 @@
     },
     {
       "time": "17:00",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -955,7 +955,7 @@
     },
     {
       "time": "17:30",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -974,7 +974,7 @@
     },
     {
       "time": "18:00",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -993,7 +993,7 @@
     },
     {
       "time": "18:30",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -1012,7 +1012,7 @@
     },
     {
       "time": "19:00",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -1031,7 +1031,7 @@
     },
     {
       "time": "19:30",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -1050,7 +1050,7 @@
     },
     {
       "time": "20:00",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -1069,7 +1069,7 @@
     },
     {
       "time": "20:30",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -1088,7 +1088,7 @@
     },
     {
       "time": "21:00",
-      "maxCapacity": 3,
+      "maxCapacity": 2,
       "allowedServices": [
         "indoor",
         "outdoor"
@@ -7609,7 +7609,7 @@
       "packageId": "wedding-akad-1",
       "photoIndex": 0,
       "source": "package",
-      "packageName": "Paket 1 — Akad & Engagement",
+      "packageName": "Paket 1 — Lamaran / Akad",
       "branchId": "all",
       "src": "/images/categories/wedding.jpg",
       "imageUrl": "/images/categories/wedding.jpg",
@@ -7627,7 +7627,7 @@
       "packageId": "wedding-akad-2",
       "photoIndex": 0,
       "source": "package",
-      "packageName": "Paket 2 — Akad & Engagement",
+      "packageName": "Paket 2 — Lamaran / Akad",
       "branchId": "all",
       "src": "/images/categories/wedding.jpg",
       "imageUrl": "/images/categories/wedding.jpg",
@@ -7645,7 +7645,7 @@
       "packageId": "wedding-akad-3",
       "photoIndex": 0,
       "source": "package",
-      "packageName": "Paket 3 — Akad & Engagement (Foto + Video)",
+      "packageName": "Paket 3 — Lamaran / Akad",
       "branchId": "all",
       "src": "/images/categories/wedding.jpg",
       "imageUrl": "/images/categories/wedding.jpg",
@@ -7653,6 +7653,24 @@
       "title": "Paket 3 — Akad & Engagement (Foto + Video) (Akad & Engagement • Foto + Video)",
       "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
       "caption": "Paket 3 — Akad & Engagement (Foto + Video) (Akad & Engagement • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-resepsi-2-1",
+      "packageId": "wedding-akad-resepsi-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Akad & Resepsi (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 2 — Akad & Resepsi (Foto + Video) (Akad & Resepsi • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Akad & Resepsi (Foto + Video) (Akad & Resepsi • Foto + Video)",
       "tag": "HASIL FOTO STUDIO",
       "badge": "HASIL FOTO STUDIO",
       "active": true,
@@ -7779,6 +7797,204 @@
       "title": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video)",
       "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
       "caption": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-personal-1-1",
+      "packageId": "event-personal-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Event & Personal Outdoor",
+      "branchId": "all",
+      "src": "/images/categories/birthday.jpg",
+      "imageUrl": "/images/categories/birthday.jpg",
+      "image": "/images/categories/birthday.jpg",
+      "title": "Paket 1 — Event & Personal Outdoor (Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Event & Personal Outdoor (Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-personal-2-1",
+      "packageId": "event-personal-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Event & Personal Outdoor",
+      "branchId": "all",
+      "src": "/images/categories/birthday.jpg",
+      "imageUrl": "/images/categories/birthday.jpg",
+      "image": "/images/categories/birthday.jpg",
+      "title": "Paket 2 — Event & Personal Outdoor (Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Event & Personal Outdoor (Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-personal-3-1",
+      "packageId": "event-personal-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 3 — Event & Personal Outdoor",
+      "branchId": "all",
+      "src": "/images/categories/birthday.jpg",
+      "imageUrl": "/images/categories/birthday.jpg",
+      "image": "/images/categories/birthday.jpg",
+      "title": "Paket 3 — Event & Personal Outdoor (Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Event & Personal Outdoor (Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-group-outdoor-1-1",
+      "packageId": "event-group-outdoor-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Group Outdoor",
+      "branchId": "all",
+      "src": "/images/categories/group.jpg",
+      "imageUrl": "/images/categories/group.jpg",
+      "image": "/images/categories/group.jpg",
+      "title": "Paket 1 — Group Outdoor (Group Outdoor)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Group Outdoor (Group Outdoor)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-group-outdoor-2-1",
+      "packageId": "event-group-outdoor-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Group Outdoor",
+      "branchId": "all",
+      "src": "/images/categories/group.jpg",
+      "imageUrl": "/images/categories/group.jpg",
+      "image": "/images/categories/group.jpg",
+      "title": "Paket 2 — Group Outdoor (Group Outdoor)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Group Outdoor (Group Outdoor)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-travel-foto-1-1",
+      "packageId": "event-travel-foto-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Travel & Trip (Foto)",
+      "branchId": "all",
+      "src": "/images/categories/grad-outdoor.jpg",
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "image": "/images/categories/grad-outdoor.jpg",
+      "title": "Paket 1 — Travel & Trip (Foto) (Dokumentasi Travel & Trip • Paket Foto)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Travel & Trip (Foto) (Dokumentasi Travel & Trip • Paket Foto)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-travel-foto-2-1",
+      "packageId": "event-travel-foto-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Travel & Trip (Foto)",
+      "branchId": "all",
+      "src": "/images/categories/grad-outdoor.jpg",
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "image": "/images/categories/grad-outdoor.jpg",
+      "title": "Paket 2 — Travel & Trip (Foto) (Dokumentasi Travel & Trip • Paket Foto)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Travel & Trip (Foto) (Dokumentasi Travel & Trip • Paket Foto)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-travel-foto-3-1",
+      "packageId": "event-travel-foto-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 3 — Travel & Trip (Foto)",
+      "branchId": "all",
+      "src": "/images/categories/grad-outdoor.jpg",
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "image": "/images/categories/grad-outdoor.jpg",
+      "title": "Paket 3 — Travel & Trip (Foto) (Dokumentasi Travel & Trip • Paket Foto)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Travel & Trip (Foto) (Dokumentasi Travel & Trip • Paket Foto)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-travel-fv-1-1",
+      "packageId": "event-travel-fv-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Travel & Trip (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/grad-outdoor.jpg",
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "image": "/images/categories/grad-outdoor.jpg",
+      "title": "Paket 1 — Travel & Trip (Foto + Video) (Dokumentasi Travel & Trip • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Travel & Trip (Foto + Video) (Dokumentasi Travel & Trip • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-travel-fv-2-1",
+      "packageId": "event-travel-fv-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Travel & Trip (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/grad-outdoor.jpg",
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "image": "/images/categories/grad-outdoor.jpg",
+      "title": "Paket 2 — Travel & Trip (Foto + Video) (Dokumentasi Travel & Trip • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Travel & Trip (Foto + Video) (Dokumentasi Travel & Trip • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-event-travel-fv-3-1",
+      "packageId": "event-travel-fv-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 3 — Travel & Trip (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/grad-outdoor.jpg",
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "image": "/images/categories/grad-outdoor.jpg",
+      "title": "Paket 3 — Travel & Trip (Foto + Video) (Dokumentasi Travel & Trip • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Travel & Trip (Foto + Video) (Dokumentasi Travel & Trip • Foto + Video)",
       "tag": "HASIL FOTO STUDIO",
       "badge": "HASIL FOTO STUDIO",
       "active": true,
