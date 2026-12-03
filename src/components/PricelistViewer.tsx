@@ -5034,7 +5034,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         Pricelist Prewedding &amp; Wedding Alviero
                       </h3>
                       <p className="text-xs text-slate-600 font-century leading-relaxed">
-                        Abadikan momen sakral Akad, Engagement, Resepsi, hingga Prewedding Outdoor bersama tim fotografer &amp; videographer profesional Alviero Studio.
+                        Abadikan momen spesial Lamaran / Akad, Resepsi, hingga Prewedding Outdoor bersama tim fotografer &amp; videographer profesional Alviero Studio.
                       </p>
                     </div>
 
@@ -5052,14 +5052,14 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
                       const weddingSubTabs = [
                         { id: 'all', label: `✨ Semua Paket (${allWeddingPkgs.length})` },
-                        { id: 'akad-engagement', label: '💍 Akad & Engagement' },
+                        { id: 'akad-engagement', label: '💍 Lamaran / Akad' },
                         { id: 'resepsi', label: '🥂 Resepsi' },
                         { id: 'akad-resepsi', label: '👑 Akad & Resepsi' },
                         { id: 'prewed-outdoor', label: '🌿 Prewedding Outdoor' }
                       ] as const;
 
                       const weddingSections = [
-                        { id: 'akad-engagement', title: 'Akad & Engagement', desc: 'Dokumentasi momen sakral akad nikah & lamaran.' },
+                        { id: 'akad-engagement', title: 'Lamaran / Akad (Engagement)', desc: 'Dokumentasi khusus acara lamaran / akad nikah (2–4 jam, tersedia opsi Foto + Video Cinematic).' },
                         { id: 'resepsi', title: 'Resepsi Pernikahan', desc: 'Liputan resepsi penuh hingga 9 jam dengan tim profesional.' },
                         { id: 'akad-resepsi', title: 'Bundling Akad & Resepsi', desc: 'Paket seharian penuh (12 jam) untuk Akad & Resepsi.' },
                         { id: 'prewed-outdoor', title: 'Prewedding Outdoor', desc: 'Sesi prewedding outdoor fleksibel (tersedia bonus Free Foto Studio).' }

@@ -3513,7 +3513,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         SESI KHUSUS: WEDDING &amp; PREWEDDING
                         <span className="text-[9px] bg-[#F5E5DD] text-[#7C4A3A] border border-[#EBD6CE] px-2.5 py-0.5 rounded-full font-bold">WEDDING SUITE</span>
                       </p>
-                      <p className="text-[11px] text-[#7C4A3A]/90 mt-0.5">Dokumentasi Akad, Resepsi, atau Prewedding Outdoor bersama tim fotografer &amp; videografer profesional Alviero Studio. Tambahan Drone &amp; Photo Booth tersedia di tahap Add-Ons.</p>
+                      <p className="text-[11px] text-[#7C4A3A]/90 mt-0.5">Dokumentasi Lamaran / Akad, Resepsi, atau Prewedding Outdoor bersama tim fotografer &amp; videografer profesional Alviero Studio. Tambahan Drone &amp; Photo Booth tersedia di tahap Add-Ons.</p>
                     </div>
                   </div>
                 ) : isOutdoorOnly ? (

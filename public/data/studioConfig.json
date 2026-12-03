@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T10:01:32.148Z",
+  "lastUpdated": "2026-12-03T10:07:47.175Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4808,24 +4808,21 @@
     {
       "id": "wedding-akad-1",
       "category": "wedding",
+      "categoryLabel": "Wedding & Prewed",
       "subCategory": "akad-engagement",
-      "subtitle": "Akad & Engagement",
-      "badge": "Best Value",
-      "name": "Paket 1 — Akad & Engagement",
-      "price": "650K",
-      "priceUnit": "per acara • 120 menit",
-      "duration": "Unlimited Foto 120 Menit",
-      "people": "1 Fotografer + Asisten",
-      "background": "Lokasi Acara / Venue",
-      "print": "1 Foto Cetak Uk. 10Rs + Frame",
-      "fileDelivery": "All File via Google Drive",
-      "note": "*Dokumentasi Akad Nikah / Engagement lengkap, tersedia additional Drone & Photo Booth.",
-      "imageUrl": "/images/categories/wedding.jpg",
       "hasOutdoorSession": true,
-      "specificAddOnIds": [
-        "wedding-drone",
-        "wedding-photobooth"
-      ],
+      "subtitle": "Lamaran / Akad",
+      "badge": "Best Value",
+      "name": "Paket 1 — Lamaran / Akad",
+      "originalPrice": "",
+      "price": "650K",
+      "priceUnit": "per acara • 2 jam",
+      "duration": "Unlimited Foto 2 Jam",
+      "background": "Lokasi Acara / Venue",
+      "people": "1 Fotografer + Asisten",
+      "edit": "",
+      "print": "Cetak Uk. 10Rs + Bingkai",
+      "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
           "icon": "📸",
@@ -4835,7 +4832,7 @@
         {
           "icon": "⏱️",
           "label": "Durasi Liputan",
-          "text": "Unlimited Foto 120 Menit"
+          "text": "Unlimited Foto 2 Jam"
         },
         {
           "icon": "📁",
@@ -4844,9 +4841,20 @@
         },
         {
           "icon": "🖼️",
-          "label": "Cetak & Frame",
-          "text": "1 Foto Cetak Uk. 10Rs + Frame"
+          "label": "Cetak & Bingkai",
+          "text": "Cetak Uk. 10Rs + Bingkai"
         }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Khusus paket Lamaran / Akad (2 jam), tersedia additional Drone (500K) & Photo Booth (150K/jam).",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/wedding.jpg",
+      "imageUrls": [
+        "/images/categories/wedding.jpg"
       ],
       "active": true,
       "_origIndex": 46
@@ -4857,17 +4865,17 @@
       "categoryLabel": "Wedding & Prewed",
       "subCategory": "akad-engagement",
       "hasOutdoorSession": true,
-      "subtitle": "Akad & Engagement",
-      "badge": "Favorit",
-      "name": "Paket 2 — Akad & Engagement",
+      "subtitle": "Lamaran / Akad",
+      "badge": "Pilihan Populer",
+      "name": "Paket 2 — Lamaran / Akad",
       "originalPrice": "",
-      "price": "1.000K",
-      "priceUnit": "per acara • 4 jam",
-      "duration": "Unlimited Foto 4 Jam",
-      "background": "Unlimited Foto 4 Jam",
-      "people": "All File via Google Drive",
+      "price": "850K",
+      "priceUnit": "per acara • 3 jam",
+      "duration": "Unlimited Foto 3 Jam",
+      "background": "Lokasi Acara / Venue",
+      "people": "1 Fotografer + Asisten",
       "edit": "",
-      "print": "40 Foto Cetak 4R + Album Magnetik",
+      "print": "Cetak Uk. 10Rs + Bingkai",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
@@ -4878,7 +4886,7 @@
         {
           "icon": "⏱️",
           "label": "Durasi Liputan",
-          "text": "Unlimited Foto 4 Jam"
+          "text": "Unlimited Foto 3 Jam"
         },
         {
           "icon": "📁",
@@ -4886,22 +4894,23 @@
           "text": "All File via Google Drive"
         },
         {
-          "icon": "📖",
-          "label": "Cetak & Album",
-          "text": "40 Foto Cetak 4R + Album Magnetik"
+          "icon": "🖼️",
+          "label": "Cetak & Bingkai",
+          "text": "Cetak Uk. 10Rs + Bingkai"
         }
       ],
       "specificAddOnIds": [
         "wedding-drone",
         "wedding-photobooth"
       ],
-      "note": "*Termasuk 40 cetak 4R + Album Magnetik eksklusif, tersedia additional Drone & Photo Booth.",
+      "note": "*Durasi lebih lega 3 jam untuk Lamaran / Akad + Cetak 10Rs & Bingkai.",
       "terms": "",
       "hasTerms": false,
       "imageUrl": "/images/categories/wedding.jpg",
       "imageUrls": [
         "/images/categories/wedding.jpg"
       ],
+      "active": true,
       "_origIndex": 47
     },
     {
@@ -4910,28 +4919,23 @@
       "categoryLabel": "Wedding & Prewed",
       "subCategory": "akad-engagement",
       "hasOutdoorSession": true,
-      "subtitle": "Akad & Engagement • Foto + Video",
-      "badge": "Foto + Video",
-      "name": "Paket 3 — Akad & Engagement (Foto + Video)",
+      "subtitle": "Lamaran / Akad",
+      "badge": "Favorit",
+      "name": "Paket 3 — Lamaran / Akad",
       "originalPrice": "",
-      "price": "2.000K",
+      "price": "1.000K",
       "priceUnit": "per acara • 4 jam",
       "duration": "Unlimited Foto 4 Jam",
-      "background": "1 Videographer (Cinematic 3–4 Menit)",
-      "people": "Unlimited Foto 4 Jam",
+      "background": "Lokasi Acara / Venue",
+      "people": "1 Fotografer + Asisten",
       "edit": "",
-      "print": "Cetak Uk. 12Rs + Bingkai",
+      "print": "Cetak 4R 40 Foto + Album & 12Rs + Bingkai",
       "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
           "icon": "📸",
           "label": "Tim Fotografi",
           "text": "1 Fotografer + Asisten"
-        },
-        {
-          "icon": "🎬",
-          "label": "Videographer",
-          "text": "1 Videographer (Cinematic 3–4 Menit)"
         },
         {
           "icon": "⏱️",
@@ -4946,7 +4950,7 @@
         {
           "icon": "📖",
           "label": "Cetak & Album",
-          "text": "40 Foto Cetak 4R + Album Magnetik"
+          "text": "Cetak 4R 40 Foto + Album Magnetik"
         },
         {
           "icon": "🖼️",
@@ -4958,14 +4962,79 @@
         "wedding-drone",
         "wedding-photobooth"
       ],
-      "note": "*Lengkap dengan Video Cinematic 3–4 Menit, Album Magnetik, dan Cetak 12Rs + Bingkai.",
+      "note": "*Termasuk 40 foto cetak 4R + Album Magnetik & Cetak 12Rs + Bingkai.",
       "terms": "",
       "hasTerms": false,
       "imageUrl": "/images/categories/wedding.jpg",
       "imageUrls": [
         "/images/categories/wedding.jpg"
       ],
+      "active": true,
       "_origIndex": 48
+    },
+    {
+      "id": "wedding-akad-4",
+      "category": "wedding",
+      "categoryLabel": "Wedding & Prewed",
+      "subCategory": "akad-engagement",
+      "hasOutdoorSession": true,
+      "subtitle": "Lamaran / Akad • Foto + Video",
+      "badge": "Foto + Video",
+      "name": "Paket 4 — Lamaran / Akad (Foto + Video)",
+      "originalPrice": "",
+      "price": "2.000K",
+      "priceUnit": "per acara • 4 jam",
+      "duration": "Unlimited Foto 4 Jam",
+      "background": "Lokasi Acara / Venue",
+      "people": "1 Fotografer + Asisten + Videographer",
+      "edit": "",
+      "print": "Cetak 12Rs + Bingkai & 40 Foto 4R + Album Magnetik",
+      "fileDelivery": "All File via Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Fotografer + Asisten"
+        },
+        {
+          "icon": "🎬",
+          "label": "Video Cinematic",
+          "text": "1 Videographer (Video Cinematic 3–4 Menit)"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Unlimited Foto 4 Jam"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File via Google Drive"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Cetak Besar",
+          "text": "Cetak Foto Uk. 12Rs + Bingkai"
+        },
+        {
+          "icon": "📖",
+          "label": "Cetak & Album",
+          "text": "40 Foto Cetak 4R + Album Magnetik"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Lengkap Foto + Video Cinematic, Cetak 12Rs + Bingkai & 40 Foto 4R + Album Magnetik.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/wedding.jpg",
+      "imageUrls": [
+        "/images/categories/wedding.jpg"
+      ],
+      "active": true,
+      "_origIndex": 49
     },
     {
       "id": "wedding-resepsi-1",
@@ -5016,7 +5085,7 @@
         }
       ],
       "active": true,
-      "_origIndex": 49
+      "_origIndex": 50
     },
     {
       "id": "wedding-resepsi-2",
@@ -5077,7 +5146,7 @@
         }
       ],
       "active": true,
-      "_origIndex": 50
+      "_origIndex": 51
     },
     {
       "id": "wedding-akad-resepsi-1",
@@ -5128,7 +5197,7 @@
         }
       ],
       "active": true,
-      "_origIndex": 51
+      "_origIndex": 52
     },
     {
       "id": "wedding-akad-resepsi-2",
@@ -5189,7 +5258,7 @@
         }
       ],
       "active": true,
-      "_origIndex": 52
+      "_origIndex": 53
     },
     {
       "id": "wedding-prewed-outdoor-1",
@@ -5235,7 +5304,7 @@
         }
       ],
       "active": true,
-      "_origIndex": 53
+      "_origIndex": 54
     },
     {
       "id": "wedding-prewed-outdoor-2",
@@ -5292,7 +5361,7 @@
         }
       ],
       "active": true,
-      "_origIndex": 54
+      "_origIndex": 55
     },
     {
       "id": "wedding-prewed-outdoor-3",
@@ -5354,7 +5423,7 @@
         }
       ],
       "active": true,
-      "_origIndex": 55
+      "_origIndex": 56
     }
   ],
   "bundlingPackages": [
