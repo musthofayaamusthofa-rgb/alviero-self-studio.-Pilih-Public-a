@@ -398,4 +398,77 @@ assert(
   'Apps Script menghormati Dashboard excludedKeys=[coklat] (menolak Klien 2 pada background eksklusif)'
 );
 
+// Kasus 7 (Regresi Foto 2 jam 15:00): Nama Inggris Studio 2 (Black Noir, List White Panel, Misty Grey, Classic Brown Window, Cozy Cream Corner)
+const studio2EnglishBackdrops = [
+  { id: 'c2-hitam', name: 'Black Noir' },
+  { id: 'c2-putih', name: 'List White Panel' },
+  { id: 'c2-abu', name: 'Misty Grey' },
+  { id: 'c2-coklat-jendela', name: 'Classic Brown Window' },
+  { id: 'c2-tematik-cream', name: 'Cozy Cream Corner' }
+];
+
+const slot15English = {
+  '15:00': [
+    'Background 1: List White Panel & Background 2: Classic Brown Window',
+    'Background 1: List White Panel & Background 2: Misty Grey'
+  ],
+  '15:30': [
+    'Background 1: List White Panel & Background 2: Classic Brown Window',
+    'Background 1: List White Panel & Background 2: Misty Grey'
+  ]
+};
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '15:00',
+    slotBackdrops: slot15English,
+    availableBackdrops: studio2EnglishBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-hitam'
+  }).isAvailable === true,
+  'Nama Inggris (15:00): Black Noir tetap TERSEDIA saat List White Panel + Classic Brown Window & Misty Grey terpakai'
+);
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '15:00',
+    slotBackdrops: slot15English,
+    availableBackdrops: studio2EnglishBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-putih'
+  }).isAvailable === false,
+  'Nama Inggris (15:00): List White Panel terkunci 2/2 penuh untuk Klien 3'
+);
+
+// Kasus 8: Isolasi komponen terhubung (jika ada 2 booking manual/legacy Putih di 15:00, Black Noir & Misty Grey TIDAK ikut terkunci!)
+const legacyDuplicatePutih = {
+  '15:00': ['List White Panel', 'List White Panel'],
+  '15:30': ['List White Panel', 'List White Panel']
+};
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '15:00',
+    slotBackdrops: legacyDuplicatePutih,
+    availableBackdrops: studio2EnglishBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: ['c2-hitam'],
+    candidateBackdropId: 'c2-abu'
+  }).isAvailable === true,
+  'Isolasi konflik legacy: duplikat manual List White Panel TIDAK mengunci Black Noir & Misty Grey'
+);
+
+assert(
+  gasSandbox.getCanonicalBackdropKey('Classic Brown Window', 'Cabang 2') === 'coklat' &&
+  gasSandbox.getCanonicalBackdropKey('Misty Grey', 'Cabang 2') === 'abu' &&
+  gasSandbox.getCanonicalBackdropKey('Black Noir', 'Cabang 2') === 'hitam' &&
+  gasSandbox.getCanonicalBackdropKey('List White Panel', 'Cabang 2') === 'putih' &&
+  gasSandbox.getCanonicalBackdropKey('Cozy Cream Corner', 'Cabang 2') === 'cream',
+  'Apps Script mengenali seluruh 5 nama Inggris Studio 2 (Black Noir, List White Panel, Misty Grey, Classic Brown Window, Cozy Cream Corner)'
+);
+
 console.log('Production booking logic tests passed.');

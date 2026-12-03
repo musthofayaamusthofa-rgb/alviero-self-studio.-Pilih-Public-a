@@ -845,10 +845,10 @@ function getBookingAvailability(
         var usedAtSlot = allBranchBackdropsBySlot[requestedSlot] || [];
         var blockingBackdrop = usedAtSlot.some(function(name) {
           return (
-            hasBackdropKeyword(name, ['putih']) ||
-            hasBackdropKeyword(name, ['abu']) ||
-            hasBackdropKeyword(name, ['cream', 'krem']) ||
-            hasBackdropKeyword(name, ['coklat', 'cokelat'])
+            hasBackdropKeyword(name, ['putih', 'white']) ||
+            hasBackdropKeyword(name, ['abu', 'grey', 'gray', 'misty']) ||
+            hasBackdropKeyword(name, ['cream', 'krem', 'cozy']) ||
+            hasBackdropKeyword(name, ['coklat', 'cokelat', 'brown', 'jendela', 'window'])
           );
         });
         if (blockingBackdrop) {
@@ -1036,11 +1036,11 @@ function getCanonicalBackdropKey(name, sheetName) {
     if (hasBackdropKeyword(lower, ['white panel', 'list white'])) return 'white-panel';
   }
 
-  // Studio 2 & umum
-  if (hasBackdropKeyword(lower, ['coklat', 'cokelat'])) return 'coklat';
-  if (hasBackdropKeyword(lower, ['cream', 'krem'])) return 'cream';
-  if (hasBackdropKeyword(lower, ['hitam', 'black'])) return 'hitam';
-  if (hasBackdropKeyword(lower, ['abu'])) return 'abu';
+  // Studio 2 & umum (mendukung penamaan Indonesia & Inggris: Black Noir, List White Panel, Misty Grey, Classic Brown Window, Cozy Cream Corner)
+  if (hasBackdropKeyword(lower, ['coklat', 'cokelat', 'brown', 'jendela', 'window'])) return 'coklat';
+  if (hasBackdropKeyword(lower, ['cream', 'krem', 'cozy'])) return 'cream';
+  if (hasBackdropKeyword(lower, ['hitam', 'black', 'noir'])) return 'hitam';
+  if (hasBackdropKeyword(lower, ['abu', 'grey', 'gray', 'misty'])) return 'abu';
   if (hasBackdropKeyword(lower, ['putih', 'white'])) return 'putih';
   if (hasBackdropKeyword(lower, ['biru', 'blue'])) return 'biru';
   if (hasBackdropKeyword(lower, ['limbo'])) return 'limbo';
@@ -1259,14 +1259,51 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
       }
     }
 
-    // Tambahkan booking yang sedang diminta
-    if (requestedKeys.length >= 2) {
-      jobs.push({ type: 'pair', keys: [requestedKeys[0], requestedKeys[1]] });
-    } else {
-      jobs.push({ type: 'single', slot: 's1', key: requestedKeys[0] });
-    }
+    // Tambahkan booking yang sedang diminta & isolasi komponen terhubung agar konflik legacy/manual di background lain tidak memblokir background kosong
+    var candidateJob = requestedKeys.length >= 2
+      ? { type: 'pair', keys: [requestedKeys[0], requestedKeys[1]] }
+      : { type: 'single', slot: 's1', key: requestedKeys[0] };
 
-    if (!canScheduleAlternatingJobsBackend(jobs)) {
+    var relatedKeysMap = {};
+    if (candidateJob.type === 'single') {
+      relatedKeysMap[candidateJob.key] = true;
+    } else {
+      relatedKeysMap[candidateJob.keys[0]] = true;
+      relatedKeysMap[candidateJob.keys[1]] = true;
+    }
+    var expanded = true;
+    while (expanded) {
+      expanded = false;
+      for (var expIdx = 0; expIdx < jobs.length; expIdx++) {
+        var ej = jobs[expIdx];
+        var eKeys = ej.type === 'single' ? [ej.key] : [ej.keys[0], ej.keys[1]];
+        var touches = false;
+        for (var tk = 0; tk < eKeys.length; tk++) {
+          if (relatedKeysMap[eKeys[tk]]) { touches = true; break; }
+        }
+        if (touches) {
+          for (var ak = 0; ak < eKeys.length; ak++) {
+            if (!relatedKeysMap[eKeys[ak]]) {
+              relatedKeysMap[eKeys[ak]] = true;
+              expanded = true;
+            }
+          }
+        }
+      }
+    }
+    var relevantJobs = [];
+    for (var fIdx = 0; fIdx < jobs.length; fIdx++) {
+      var fj = jobs[fIdx];
+      var fKeys = fj.type === 'single' ? [fj.key] : [fj.keys[0], fj.keys[1]];
+      var keep = false;
+      for (var fk = 0; fk < fKeys.length; fk++) {
+        if (relatedKeysMap[fKeys[fk]]) { keep = true; break; }
+      }
+      if (keep) relevantJobs.push(fj);
+    }
+    relevantJobs.push(candidateJob);
+
+    if (!canScheduleAlternatingJobsBackend(relevantJobs)) {
       return {
         available: false,
         message: 'Background yang dipilih sudah penuh (maks. 2 klien bergantian) pada slot ' + requestedSlots.join(' - ') + '.',

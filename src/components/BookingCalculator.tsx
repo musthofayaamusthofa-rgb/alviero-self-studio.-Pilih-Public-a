@@ -629,10 +629,10 @@ export const isConflictingBackdrop = (idA: string, idB: string): boolean => {
   }
 
   // 3. Fallback default: Studio 2: Coklat vs Cream bentrok panggung yang sama (mutually exclusive)
-  const isC2CoklatA = a.includes('coklat') || a.includes('cokelat');
-  const isC2CreamA = a.includes('cream') || a.includes('krem');
-  const isC2CoklatB = b.includes('coklat') || b.includes('cokelat');
-  const isC2CreamB = b.includes('cream') || b.includes('krem');
+  const isC2CoklatA = a.includes('coklat') || a.includes('cokelat') || a.includes('brown') || a.includes('window') || a.includes('jendela');
+  const isC2CreamA = a.includes('cream') || a.includes('krem') || a.includes('cozy');
+  const isC2CoklatB = b.includes('coklat') || b.includes('cokelat') || b.includes('brown') || b.includes('window') || b.includes('jendela');
+  const isC2CreamB = b.includes('cream') || b.includes('krem') || b.includes('cozy');
   if ((isC2CoklatA && isC2CreamB) || (isC2CreamA && isC2CoklatB)) {
     return true;
   }
@@ -1093,10 +1093,10 @@ export const getCanonicalBackdropKeyForBranch = (
   const isStudio2 = String(branch).toLowerCase().includes('2') || String(branch).toLowerCase().includes('dinoyo');
 
   if (isStudio2) {
-    if (lower === 'c2-coklat-jendela' || lower.includes('coklat') || lower.includes('cokelat')) return 'coklat';
-    if (lower === 'c2-tematik-cream' || lower.includes('cream') || lower.includes('krem')) return 'cream';
-    if (lower === 'c2-hitam' || lower.includes('hitam') || lower.includes('black')) return 'hitam';
-    if (lower === 'c2-abu' || lower === 'c2-abu-abu' || lower.includes('abu')) return 'abu';
+    if (lower === 'c2-coklat-jendela' || lower.includes('coklat') || lower.includes('cokelat') || lower.includes('brown') || lower.includes('jendela') || lower.includes('window')) return 'coklat';
+    if (lower === 'c2-tematik-cream' || lower.includes('cream') || lower.includes('krem') || lower.includes('cozy')) return 'cream';
+    if (lower === 'c2-hitam' || lower.includes('hitam') || lower.includes('black') || lower.includes('noir')) return 'hitam';
+    if (lower === 'c2-abu' || lower === 'c2-abu-abu' || lower.includes('abu') || lower.includes('grey') || lower.includes('gray') || lower.includes('misty')) return 'abu';
     if (lower === 'c2-putih' || lower.includes('putih') || lower.includes('white')) return 'putih';
     if (lower.includes('biru') || lower.includes('blue')) return 'biru';
     return lower;
@@ -1139,11 +1139,11 @@ export const extractBookingBackdropKeys = (
   const isStudio2 = String(branch).toLowerCase().includes('2') || String(branch).toLowerCase().includes('dinoyo');
   if (isStudio2) {
     const found: string[] = [];
-    if (lower.includes('hitam') || lower.includes('black')) found.push('hitam');
+    if (lower.includes('hitam') || lower.includes('black') || lower.includes('noir')) found.push('hitam');
     if (lower.includes('putih') || lower.includes('white')) found.push('putih');
-    if (lower.includes('abu')) found.push('abu');
-    if (lower.includes('coklat') || lower.includes('cokelat')) found.push('coklat');
-    if (lower.includes('cream') || lower.includes('krem')) found.push('cream');
+    if (lower.includes('abu') || lower.includes('grey') || lower.includes('gray') || lower.includes('misty')) found.push('abu');
+    if (lower.includes('coklat') || lower.includes('cokelat') || lower.includes('brown') || lower.includes('jendela') || lower.includes('window')) found.push('coklat');
+    if (lower.includes('cream') || lower.includes('krem') || lower.includes('cozy')) found.push('cream');
     if (lower.includes('biru') || lower.includes('blue')) found.push('biru');
     return found;
   }
@@ -1399,6 +1399,30 @@ export const evaluateAlternatingBackdropAvailability = (params: {
     };
   }
 
+  // Helper: Isolasi komponen terhubung (connected component) agar konflik legacy/manual pada background lain
+  // tidak merusak atau mengunci background independen yang masih kosong.
+  const canScheduleCandidateWithIsolation = (candidateJob: BackdropScheduleJob): boolean => {
+    const getKeys = (j: BackdropScheduleJob): string[] => (j.type === 'single' ? [j.key] : [j.keys[0], j.keys[1]]);
+    const relatedKeys = new Set<string>(getKeys(candidateJob));
+    let expanded = true;
+    while (expanded) {
+      expanded = false;
+      for (const j of existingJobs) {
+        const jKeys = getKeys(j);
+        if (jKeys.some(k => relatedKeys.has(k))) {
+          for (const k of jKeys) {
+            if (!relatedKeys.has(k)) {
+              relatedKeys.add(k);
+              expanded = true;
+            }
+          }
+        }
+      }
+    }
+    const relevantExisting = existingJobs.filter(j => getKeys(j).some(k => relatedKeys.has(k)));
+    return canScheduleAlternatingJobs([...relevantExisting, candidateJob]);
+  };
+
   // 3. Cek kelayakan jadwal (backtracking eksak pada sub-slot 30 menit [s1, s2])
   if (maxBackdrops <= 1) {
     if (!allowPaket1WithPaket2 && candidateExistingUsage > 0) {
@@ -1407,10 +1431,7 @@ export const evaluateAlternatingBackdropAvailability = (params: {
         reason: `Sudah dipilih oleh klien lain di jam ${s1} WIB`
       };
     }
-    const canFitSingle = canScheduleAlternatingJobs([
-      ...existingJobs,
-      { type: 'single', slot: 's1', key: candidateKey }
-    ]);
+    const canFitSingle = canScheduleCandidateWithIsolation({ type: 'single', slot: 's1', key: candidateKey });
     if (!canFitSingle) {
       return {
         isAvailable: false,
@@ -1441,10 +1462,7 @@ export const evaluateAlternatingBackdropAvailability = (params: {
       if (excludedKeys.has(keyA) && activeStageKeys.has(keyA)) return false;
       if (excludedKeys.has(keyB) && activeStageKeys.has(keyB)) return false;
     }
-    return canScheduleAlternatingJobs([
-      ...existingJobs,
-      { type: 'pair', keys: [keyA, keyB] }
-    ]);
+    return canScheduleCandidateWithIsolation({ type: 'pair', keys: [keyA, keyB] });
   };
 
   let feasible = false;
@@ -1464,13 +1482,19 @@ export const evaluateAlternatingBackdropAvailability = (params: {
   }
 
   if (!feasible) {
+    const canStillFitSingle =
+      selectedBackdropIds.length === 0 &&
+      candidateExistingUsage < 2 &&
+      canScheduleCandidateWithIsolation({ type: 'single', slot: 's1', key: candidateKey });
     return {
       isAvailable: false,
       reason: !rotationEnabled
         ? `Sudah dipilih oleh klien lain di jam ${s1} WIB`
         : candidateExistingUsage >= 2
           ? `Kuota bergantian penuh (2/2 klien) di jam ${s1} WIB`
-          : `Sudah penuh / tidak dapat dijadwalkan bergantian di jam ${s1} WIB`
+          : canStillFitSingle
+            ? `Hanya tersisa untuk Paket 1 (1 Background) di jam ${s1} WIB — ubah ke Paket 1 atau pilih jam lain`
+            : `Sudah penuh / tidak dapat dijadwalkan bergantian di jam ${s1} WIB`
     };
   }
 
@@ -1841,11 +1865,12 @@ export const checkTimeSlotAvailability = (
       if (Array.isArray(rawBackdrops)) {
         rawBackdrops.forEach(item => {
           const text = String(item || '').toLowerCase();
-          if (text.includes('putih')) countPutih++;
-          if (text.includes('abu')) countAbu++;
-          if (text.includes('cream') || text.includes('krem')) countCream++;
-          if (text.includes('coklat') || text.includes('cokelat')) countCoklat++;
-          if (text.includes('self') || text.includes('biru')) countSelfStudio++;
+          if (text.includes('pass foto') || text.includes('passfoto')) return;
+          if (text.includes('putih') || text.includes('white')) countPutih++;
+          if (text.includes('abu') || text.includes('grey') || text.includes('gray') || text.includes('misty')) countAbu++;
+          if (text.includes('cream') || text.includes('krem') || text.includes('cozy')) countCream++;
+          if (text.includes('coklat') || text.includes('cokelat') || text.includes('brown') || text.includes('window') || text.includes('jendela')) countCoklat++;
+          if (text.includes('self') || text.includes('biru') || text.includes('blue')) countSelfStudio++;
         });
       } else if (typeof rawBackdrops === 'object' && rawBackdrops !== null) {
         countPutih = Number(rawBackdrops.putih || rawBackdrops.countPutih || 0);
@@ -1937,11 +1962,12 @@ export const checkTimeSlotAvailability = (
       if (Array.isArray(rawNextBds)) {
         rawNextBds.forEach(item => {
           const text = String(item || '').toLowerCase();
-          if (text.includes('putih')) nextPutih++;
-          if (text.includes('abu')) nextAbu++;
-          if (text.includes('cream') || text.includes('krem')) nextCream++;
-          if (text.includes('coklat') || text.includes('cokelat')) nextCoklat++;
-          if (text.includes('self') || text.includes('biru')) nextSelfStudio++;
+          if (text.includes('pass foto') || text.includes('passfoto')) return;
+          if (text.includes('putih') || text.includes('white')) nextPutih++;
+          if (text.includes('abu') || text.includes('grey') || text.includes('gray') || text.includes('misty')) nextAbu++;
+          if (text.includes('cream') || text.includes('krem') || text.includes('cozy')) nextCream++;
+          if (text.includes('coklat') || text.includes('cokelat') || text.includes('brown') || text.includes('window') || text.includes('jendela')) nextCoklat++;
+          if (text.includes('self') || text.includes('biru') || text.includes('blue')) nextSelfStudio++;
         });
       } else if (typeof rawNextBds === 'object' && rawNextBds !== null) {
         nextPutih = Number(rawNextBds.putih || rawNextBds.countPutih || 0);
@@ -2698,11 +2724,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
         bdsInSlot.forEach(b => {
           if (b.includes('pass foto') || b.includes('passfoto')) return;
-          if (b.includes('putih')) countPutih++;
-          if (b.includes('abu')) countAbu++;
-          if (b.includes('cream') || b.includes('krem')) countCream++;
-          if (b.includes('coklat') || b.includes('cokelat')) countCoklat++;
-          if (b.includes('self') || b.includes('biru')) countSelfStudio++;
+          if (b.includes('putih') || b.includes('white')) countPutih++;
+          if (b.includes('abu') || b.includes('grey') || b.includes('gray') || b.includes('misty')) countAbu++;
+          if (b.includes('cream') || b.includes('krem') || b.includes('cozy')) countCream++;
+          if (b.includes('coklat') || b.includes('cokelat') || b.includes('brown') || b.includes('window') || b.includes('jendela')) countCoklat++;
+          if (b.includes('self') || b.includes('biru') || b.includes('blue')) countSelfStudio++;
         });
 
         const selfStudioAlreadyBooked = selfStudioBookingsCount >= 1 || countSelfStudio >= 1;
