@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T13:25:42.521Z",
+  "lastUpdated": "2026-12-03T14:33:12.326Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -11225,7 +11225,7 @@
       "applicableBranches": [
         "all"
       ],
-      "active": true
+      "active": false
     }
   ],
   "backgroundConflictRules": [
