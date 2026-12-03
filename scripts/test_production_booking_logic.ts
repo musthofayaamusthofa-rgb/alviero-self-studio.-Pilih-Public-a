@@ -327,4 +327,75 @@ assert(
   'Apps Script v5.1 tetap menolak Tematik Cream jika Coklat Jendela sedang aktif di slot yang sama'
 );
 
+// Kasus 6: Pengaturan Dashboard (Matikan Rotasi / Eksklusif per Background / Matikan Paket 1 <-> Paket 2)
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: slotBackdropsK1,
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-putih',
+    rotationSettings: { enabled: false }
+  }).isAvailable === false,
+  'Dashboard Toggle OFF: Mode Strict 1 Klien/Jam mengunci Putih bagi Klien 2'
+);
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: slotBackdropsK1,
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 2,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-coklat-jendela',
+    rotationSettings: { enabled: true, excludedBackdropIds: ['c2-coklat-jendela'] }
+  }).isAvailable === false,
+  'Dashboard Pengecualian Background: Coklat Jendela diatur Eksklusif 1 Klien -> terkunci bagi Klien 2'
+);
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-2',
+    startSlot: '16:00',
+    slotBackdrops: slotBackdropsK1,
+    availableBackdrops: studio2ProBackdrops,
+    maxBackdrops: 1,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c2-putih',
+    rotationSettings: { enabled: true, allowPaket1WithPaket2: false }
+  }).isAvailable === false,
+  'Dashboard Toggle Paket 1 <-> Paket 2 OFF: Paket 1 tidak boleh bergantian dengan Paket 2'
+);
+
+const gasStrictRes = gasSandbox.validateRequestedBackdrops(
+  { '16:00': ['Putih', 'Coklat Jendela'], '16:30': ['Putih', 'Coklat Jendela'] },
+  ['16:00', '16:30'],
+  'Background 1: Coklat Jendela & Background 2: Putih',
+  'studio_foto',
+  'Cabang 2',
+  [{ slots: ['16:00', '16:30'], keys: ['putih', 'coklat'] }],
+  { allowRotation: false, allowPaket1Rotation: false, excludedKeys: [] }
+);
+assert(
+  gasStrictRes && gasStrictRes.available === false,
+  'Apps Script menghormati Dashboard allow_rotation=false (menolak Klien 2 saat mode strict)'
+);
+
+const gasExcludedRes = gasSandbox.validateRequestedBackdrops(
+  { '16:00': ['Putih', 'Coklat Jendela'], '16:30': ['Putih', 'Coklat Jendela'] },
+  ['16:00', '16:30'],
+  'Background 1: Coklat Jendela & Background 2: Putih',
+  'studio_foto',
+  'Cabang 2',
+  [{ slots: ['16:00', '16:30'], keys: ['putih', 'coklat'] }],
+  { allowRotation: true, allowPaket1Rotation: true, excludedKeys: ['coklat'] }
+);
+assert(
+  gasExcludedRes && gasExcludedRes.available === false,
+  'Apps Script menghormati Dashboard excludedKeys=[coklat] (menolak Klien 2 pada background eksklusif)'
+);
+
 console.log('Production booking logic tests passed.');

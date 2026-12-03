@@ -1298,3 +1298,45 @@ export function formatBackgroundDimension(bg: any): string {
   }
   return '';
 }
+
+export interface BackdropRotationBranchSettings {
+  enabled: boolean;
+  allowPaket1WithPaket2: boolean;
+  showBadge: boolean;
+  excludedBackdropIds: string[];
+}
+
+export interface BackdropRotationConfig {
+  enabled: boolean;
+  'cabang-1'?: Partial<BackdropRotationBranchSettings>;
+  'cabang-2'?: Partial<BackdropRotationBranchSettings>;
+}
+
+/**
+ * Membaca pengaturan Rotasi / Bergantian Background (Paket 2 Background 60 menit = 2x30m)
+ * yang diatur dari Admin Dashboard untuk studio tertentu.
+ */
+export function getBackdropRotationSettings(
+  cfg?: any,
+  branch: string = 'cabang-2'
+): BackdropRotationBranchSettings {
+  const activeCfg = cfg || currentConfig;
+  const raw: BackdropRotationConfig | undefined = activeCfg?.backdropRotationConfig;
+  const branchKey: 'cabang-1' | 'cabang-2' =
+    String(branch).toLowerCase().includes('2') || String(branch).toLowerCase().includes('dinoyo')
+      ? 'cabang-2'
+      : 'cabang-1';
+
+  const globalEnabled = raw ? raw.enabled !== false : true;
+  const branchCfg = raw?.[branchKey];
+  const branchEnabled = branchCfg ? branchCfg.enabled !== false : true;
+
+  return {
+    enabled: globalEnabled && branchEnabled,
+    allowPaket1WithPaket2: branchCfg ? branchCfg.allowPaket1WithPaket2 !== false : true,
+    showBadge: branchCfg ? branchCfg.showBadge !== false : true,
+    excludedBackdropIds: Array.isArray(branchCfg?.excludedBackdropIds)
+      ? branchCfg.excludedBackdropIds.map((id: any) => String(id).trim()).filter(Boolean)
+      : []
+  };
+}

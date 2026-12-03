@@ -2857,6 +2857,11 @@
           </div>
         </div>
 
+        <!-- Pengaturan Rotasi / Bergantian Background (Paket 2 Background - 60 Menit) -->
+        <div id="backdropRotationControlPanel" style="background: linear-gradient(135deg, #FDFBF7, #F3F7F2); border: 1.5px solid #CFE0CD; border-radius: 16px; padding: 1.25rem 1.35rem; margin-bottom: 1.35rem; box-shadow: 0 4px 16px rgba(58,90,56,0.05);">
+          <!-- Rendered dynamically by renderBackdropRotationControlPanel() -->
+        </div>
+
         <!-- Quick Metrics Bar -->
         <div class="conflict-metrics-bar">
           <div class="conflict-metric-card">
@@ -16652,9 +16657,201 @@
       }
     }
 
+    function ensureBackdropRotationConfig() {
+      if (!appConfig) return null;
+      if (!appConfig.backdropRotationConfig || typeof appConfig.backdropRotationConfig !== 'object') {
+        appConfig.backdropRotationConfig = {
+          enabled: true,
+          'cabang-1': { enabled: true, allowPaket1WithPaket2: true, showBadge: true, excludedBackdropIds: [] },
+          'cabang-2': { enabled: true, allowPaket1WithPaket2: true, showBadge: true, excludedBackdropIds: [] }
+        };
+      }
+      ['cabang-1', 'cabang-2'].forEach(bk => {
+        if (!appConfig.backdropRotationConfig[bk] || typeof appConfig.backdropRotationConfig[bk] !== 'object') {
+          appConfig.backdropRotationConfig[bk] = { enabled: true, allowPaket1WithPaket2: true, showBadge: true, excludedBackdropIds: [] };
+        }
+        if (!Array.isArray(appConfig.backdropRotationConfig[bk].excludedBackdropIds)) {
+          appConfig.backdropRotationConfig[bk].excludedBackdropIds = [];
+        }
+      });
+      return appConfig.backdropRotationConfig;
+    }
+
+    function renderBackdropRotationControlPanel() {
+      const container = document.getElementById('backdropRotationControlPanel');
+      if (!container || !appConfig) return;
+      const rotCfg = ensureBackdropRotationConfig();
+      const globalEnabled = rotCfg.enabled !== false;
+      const allBgs = (appConfig.backgrounds || []).filter(b => b && b.active !== false);
+
+      const renderBranchCard = (branchKey, title, subtitle) => {
+        const bCfg = rotCfg[branchKey];
+        const isBranchOn = globalEnabled && bCfg.enabled !== false;
+        const allowP1 = bCfg.allowPaket1WithPaket2 !== false;
+        const showBadge = bCfg.showBadge !== false;
+        const excluded = bCfg.excludedBackdropIds || [];
+        const proBgs = allBgs.filter(b =>
+          (b.applicableBranches || ['cabang-1']).includes(branchKey) &&
+          (b.applicableTo || ['pro-studio']).includes('pro-studio')
+        );
+
+        const chipsHtml = proBgs.length === 0
+          ? '<span style="font-size: 0.74rem; color: #78716C;">Belum ada background Studio Foto di cabang ini.</span>'
+          : proBgs.map(bg => {
+              const isExcl = excluded.includes(bg.id);
+              const chipStyle = isExcl
+                ? 'background: #FEF2F2; color: #991B1B; border: 1.5px solid #FECACA; font-weight: 700;'
+                : 'background: #F0FDF4; color: #166534; border: 1.5px solid #BBF7D0; font-weight: 700;';
+              const icon = isExcl ? '🔒' : '🔄';
+              const stateText = isExcl ? 'Eksklusif 1 Klien' : 'Bergantian';
+              return `
+                <button type="button"
+                  onclick="toggleExcludedRotationBackdrop('${branchKey}', '${String(bg.id).replace(/'/g, "\\'")}')"
+                  title="Klik untuk ubah status background ${bg.name} (Bergantian vs Eksklusif 1 Klien)"
+                  style="${chipStyle} padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.72rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.32rem; transition: all 0.15s;">
+                  <span>${icon}</span>
+                  <span>${bg.name}</span>
+                  <span style="opacity: 0.78; font-size: 0.66rem;">(${stateText})</span>
+                </button>
+              `;
+            }).join('');
+
+        return `
+          <div style="background: #FFFFFF; border: 1.5px solid ${isBranchOn ? '#CFE0CD' : '#E5E7EB'}; border-radius: 13px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; opacity: ${globalEnabled ? '1' : '0.65'};">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+              <div>
+                <div style="font-weight: 800; font-size: 0.88rem; color: #2A2A2A;">${title}</div>
+                <div style="font-size: 0.72rem; color: #71717A;">${subtitle}</div>
+              </div>
+              <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: ${globalEnabled ? 'pointer' : 'not-allowed'}; font-size: 0.75rem; font-weight: 800; color: ${isBranchOn ? '#166534' : '#71717A'};">
+                <input type="checkbox" ${bCfg.enabled !== false ? 'checked' : ''} ${globalEnabled ? '' : 'disabled'}
+                  onchange="toggleBranchBackdropRotation('${branchKey}', this.checked)"
+                  style="width: 17px; height: 17px; accent-color: #3A5A38; cursor: pointer;">
+                <span>${isBranchOn ? 'Bergantian AKTIF' : 'Strict 1 Klien'}</span>
+              </label>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.42rem; padding: 0.6rem 0.75rem; background: #FAF8F5; border: 1px solid #EDE7DF; border-radius: 10px;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.76rem; color: #3A3A3A; cursor: ${isBranchOn ? 'pointer' : 'not-allowed'};">
+                <input type="checkbox" ${allowP1 ? 'checked' : ''} ${isBranchOn ? '' : 'disabled'}
+                  onchange="toggleBranchPaket1Rotation('${branchKey}', this.checked)"
+                  style="width: 15px; height: 15px; accent-color: #3A5A38;">
+                <span>Izinkan <strong>Paket 1 (30 Menit)</strong> bergantian dengan Paket 2 (60 Menit)</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.76rem; color: #3A3A3A; cursor: ${isBranchOn ? 'pointer' : 'not-allowed'};">
+                <input type="checkbox" ${showBadge ? 'checked' : ''} ${isBranchOn ? '' : 'disabled'}
+                  onchange="toggleBranchRotationBadge('${branchKey}', this.checked)"
+                  style="width: 15px; height: 15px; accent-color: #3A5A38;">
+                <span>Tampilkan label badge <strong>🔄 Bisa Bergantian</strong> di form booking pelanggan</span>
+              </label>
+            </div>
+
+            <div>
+              <div style="font-size: 0.71rem; font-weight: 800; color: #52525B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.45rem;">
+                Status Per Background (Klik untuk ubah Bergantian ⇄ Eksklusif 1 Klien):
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                ${chipsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.9rem; margin-bottom: 0.95rem;">
+          <div style="flex: 1; min-width: 260px;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <span style="font-size: 1.2rem;">🔄</span>
+              <span style="font-size: 0.96rem; font-weight: 800; color: #2D452B;">Pengaturan Rotasi / Bergantian Background (Paket 2 Background — 60 Menit)</span>
+              <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; ${globalEnabled ? 'background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;' : 'background: #F4F4F5; color: #52525B; border: 1px solid #D4D4D8;'}">
+                ${globalEnabled ? '🟢 MODE BERGANTIAN AKTIF' : '⚪ STRICT 1 KLIEN/JAM'}
+              </span>
+            </div>
+            <p style="font-size: 0.78rem; color: #3A5A38; margin: 0.35rem 0 0 0; line-height: 1.48;">
+              Atur apakah hingga <strong>2 klien Paket 2 Background (60 menit)</strong> di jam yang sama boleh memilih background yang sama untuk dipakai bergantian (30 menit pertama &amp; 30 menit kedua, contoh: <em>Putih &amp; Coklat Jendela</em>). Aturan bentrok panggung (<em>Coklat ⇄ Cream</em> &amp; <em>Limbo ⇄ Putih Tengah</em>) tetap dikunci otomatis.
+            </p>
+          </div>
+          <label style="display: inline-flex; align-items: center; gap: 0.55rem; background: #FFFFFF; border: 1.5px solid #CFE0CD; padding: 0.5rem 0.9rem; border-radius: 11px; cursor: pointer; font-weight: 800; font-size: 0.8rem; color: #2D452B; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+            <input type="checkbox" ${globalEnabled ? 'checked' : ''} onchange="toggleGlobalBackdropRotation(this.checked)" style="width: 18px; height: 18px; accent-color: #3A5A38; cursor: pointer;">
+            <span>Aktifkan Mode Bergantian (Global)</span>
+          </label>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 0.9rem;">
+          ${renderBranchCard('cabang-1', '🏛️ Studio 1 (Junrejo)', 'Aturan rotasi background Studio Foto Junrejo')}
+          ${renderBranchCard('cabang-2', '🏛️ Studio 2 (Dinoyo)', 'Aturan rotasi background Studio Foto Dinoyo')}
+        </div>
+      `;
+    }
+
+    function toggleGlobalBackdropRotation(checked) {
+      const rotCfg = ensureBackdropRotationConfig();
+      if (!rotCfg) return;
+      rotCfg.enabled = Boolean(checked);
+      renderBackdropRotationControlPanel();
+      saveConfigLocally(true);
+      showToast(checked ? 'Mode rotasi bergantian background DIAKTIFKAN!' : 'Mode rotasi bergantian DINONAKTIFKAN (Strict 1 Klien/Jam).', checked ? '🔄' : '🔒');
+    }
+
+    function toggleBranchBackdropRotation(branchKey, checked) {
+      const rotCfg = ensureBackdropRotationConfig();
+      if (!rotCfg || !rotCfg[branchKey]) return;
+      rotCfg[branchKey].enabled = Boolean(checked);
+      renderBackdropRotationControlPanel();
+      saveConfigLocally(true);
+      const label = branchKey === 'cabang-2' ? 'Studio 2 (Dinoyo)' : 'Studio 1 (Junrejo)';
+      showToast(`${label}: Mode bergantian ${checked ? 'AKTIF' : 'NONAKTIF (Strict 1 Klien)'}`, checked ? '🔄' : '🔒');
+    }
+
+    function toggleBranchPaket1Rotation(branchKey, checked) {
+      const rotCfg = ensureBackdropRotationConfig();
+      if (!rotCfg || !rotCfg[branchKey]) return;
+      rotCfg[branchKey].allowPaket1WithPaket2 = Boolean(checked);
+      renderBackdropRotationControlPanel();
+      saveConfigLocally(true);
+      showToast(`Pengaturan rotasi Paket 1 ↔ Paket 2 diperbarui.`, '✅');
+    }
+
+    function toggleBranchRotationBadge(branchKey, checked) {
+      const rotCfg = ensureBackdropRotationConfig();
+      if (!rotCfg || !rotCfg[branchKey]) return;
+      rotCfg[branchKey].showBadge = Boolean(checked);
+      renderBackdropRotationControlPanel();
+      saveConfigLocally(true);
+      showToast(`Tampilan badge "Bisa Bergantian" ${checked ? 'diaktifkan' : 'disembunyikan'}.`, '🏷️');
+    }
+
+    function toggleExcludedRotationBackdrop(branchKey, bgId) {
+      const rotCfg = ensureBackdropRotationConfig();
+      if (!rotCfg || !rotCfg[branchKey]) return;
+      const list = rotCfg[branchKey].excludedBackdropIds || [];
+      const idx = list.indexOf(bgId);
+      const bgObj = (appConfig.backgrounds || []).find(b => b.id === bgId);
+      const bgName = bgObj ? bgObj.name : bgId;
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast(`${bgName}: Diizinkan dipakai bergantian (maks. 2 klien).`, '🔄');
+      } else {
+        list.push(bgId);
+        showToast(`${bgName}: Diatur EKSKLUSIF 1 klien per jam (tidak bergantian).`, '🔒');
+      }
+      rotCfg[branchKey].excludedBackdropIds = list;
+      renderBackdropRotationControlPanel();
+      saveConfigLocally(true);
+    }
+
+    window.renderBackdropRotationControlPanel = renderBackdropRotationControlPanel;
+    window.toggleGlobalBackdropRotation = toggleGlobalBackdropRotation;
+    window.toggleBranchBackdropRotation = toggleBranchBackdropRotation;
+    window.toggleBranchPaket1Rotation = toggleBranchPaket1Rotation;
+    window.toggleBranchRotationBadge = toggleBranchRotationBadge;
+    window.toggleExcludedRotationBackdrop = toggleExcludedRotationBackdrop;
+
     function renderBackgroundConflictRules() {
       if (!appConfig) return;
       if (!appConfig.backgroundConflictRules) appConfig.backgroundConflictRules = [];
+      renderBackdropRotationControlPanel();
 
       const rules = appConfig.backgroundConflictRules;
       const bgs = appConfig.backgrounds || [];

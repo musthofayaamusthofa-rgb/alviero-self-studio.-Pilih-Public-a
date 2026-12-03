@@ -469,6 +469,15 @@ function handleBookSlot(params) {
       ? []
       : getOccupiedSlotsForRow(indoorTimeRaw || timeSlot, packageName, backdrop);
 
+    var rotationOptions = {
+      allowRotation: String(params.allow_rotation || 'true').toLowerCase() !== 'false',
+      allowPaket1Rotation: String(params.allow_paket1_rotation || 'true').toLowerCase() !== 'false',
+      excludedKeys: String(params.rotation_excluded_keys || '')
+        .split(',')
+        .map(function(k) { return String(k || '').trim().toLowerCase(); })
+        .filter(Boolean)
+    };
+
     var availability = getBookingAvailability(
       existingData,
       existingAllNotes,
@@ -480,7 +489,8 @@ function handleBookSlot(params) {
       outdoorTime,
       outdoorDuration,
       3,
-      packageName
+      packageName,
+      rotationOptions
     );
 
     if (!availability.available) {
@@ -685,7 +695,8 @@ function getBookingAvailability(
   outdoorTime,
   outdoorDuration,
   maxCapacity,
-  packageName
+  packageName,
+  rotationOptions
 ) {
   var slotCounts = {};
   var slotBackdrops = {};
@@ -888,7 +899,8 @@ function getBookingAvailability(
       normalizedBackdrop,
       studioType,
       sheetName,
-      studioBookingRecords
+      studioBookingRecords,
+      rotationOptions
     );
     if (!backdropValidation.available) {
       return backdropValidation;
@@ -1126,10 +1138,15 @@ function canScheduleAlternatingJobsBackend(jobs) {
   return backtrack(0);
 }
 
-function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, studioType, sheetName, studioBookingRecords) {
+function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, studioType, sheetName, studioBookingRecords, rotationOptions) {
   if (!backdrop || backdrop === '-' || requestedSlots.length === 0) {
     return { available: true };
   }
+
+  var rotOpts = rotationOptions || {};
+  var allowRotation = rotOpts.allowRotation !== false;
+  var allowPaket1Rotation = rotOpts.allowPaket1Rotation !== false;
+  var excludedKeys = Array.isArray(rotOpts.excludedKeys) ? rotOpts.excludedKeys : [];
 
   var requested = splitBackdropNames(backdrop);
   var requestedKeys = [];
@@ -1194,8 +1211,29 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
     }
   }
 
-  // Validasi penjadwalan bergantian (Rotasi 30 Menit + 30 Menit) untuk Studio Foto
+  // Validasi penjadwalan bergantian (Rotasi 30 Menit + 30 Menit) sesuai pengaturan Admin Dashboard
   if (studioType === 'studio_foto' && requestedKeys.length > 0) {
+    // Jika mode rotasi dimatikan di dashboard, atau Paket 1 tidak diizinkan bergantian, atau background dikecualikan (eksklusif 1 klien)
+    var isSingleReq = requestedKeys.length <= 1;
+    for (var sCheckIdx = 0; sCheckIdx < requestedSlots.length; sCheckIdx++) {
+      var checkSlot = requestedSlots[sCheckIdx];
+      for (var rCheckIdx = 0; rCheckIdx < requested.length; rCheckIdx++) {
+        var rName = requested[rCheckIdx];
+        var rKey = getCanonicalBackdropKey(rName, sheetName);
+        var isExcluded = Boolean(rKey && arrayContains(excludedKeys, rKey));
+        var enforceSingleUse = !allowRotation || isExcluded || (isSingleReq && !allowPaket1Rotation);
+        if (enforceSingleUse && isBackdropUsedInSlot(slotBackdrops, checkSlot, rName, sheetName)) {
+          return {
+            available: false,
+            message: isExcluded
+              ? 'Background ' + rName + ' diatur eksklusif 1 klien dan sudah terpakai pada slot ' + checkSlot + '.'
+              : 'Background ' + rName + ' sudah terpakai pada slot ' + checkSlot + '.',
+            occupiedSlots: [checkSlot]
+          };
+        }
+      }
+    }
+
     var s1 = requestedSlots[0];
     var s2 = requestedSlots.length > 1 ? requestedSlots[1] : add30MinutesToSlotBackend(s1);
     var jobs = [];

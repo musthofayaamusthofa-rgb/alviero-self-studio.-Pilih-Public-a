@@ -11,7 +11,9 @@ import {
   getSlotExtraChargeInfo,
   getDateScheduleOverride,
   getSlotEffectiveMaxCapacity,
-  formatBackgroundDimension
+  formatBackgroundDimension,
+  getBackdropRotationSettings,
+  BackdropRotationBranchSettings
 } from '../utils/studioConfigManager';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { StudioBranch } from '../types';
@@ -1245,6 +1247,7 @@ export const evaluateAlternatingBackdropAvailability = (params: {
   maxBackdrops: number;
   selectedBackdropIds: string[];
   candidateBackdropId: string;
+  rotationSettings?: Partial<BackdropRotationBranchSettings>;
 }): AlternatingBackdropCheckResult => {
   const {
     branch,
@@ -1253,8 +1256,22 @@ export const evaluateAlternatingBackdropAvailability = (params: {
     availableBackdrops,
     maxBackdrops,
     selectedBackdropIds,
-    candidateBackdropId
+    candidateBackdropId,
+    rotationSettings
   } = params;
+
+  const resolvedRotation = {
+    ...getBackdropRotationSettings(undefined, String(branch)),
+    ...(rotationSettings || {})
+  };
+  const rotationEnabled = resolvedRotation.enabled !== false;
+  const allowPaket1WithPaket2 = resolvedRotation.allowPaket1WithPaket2 !== false;
+  const showBadge = resolvedRotation.showBadge !== false;
+  const excludedKeys = new Set<string>(
+    (resolvedRotation.excludedBackdropIds || [])
+      .map(id => getCanonicalBackdropKeyForBranch(id, branch, availableBackdrops))
+      .filter(Boolean)
+  );
 
   const s1 = normalizeSlotTime(startSlot);
   const s2 = s1 ? calculateEndTime(s1, 30) : '';
@@ -1372,8 +1389,24 @@ export const evaluateAlternatingBackdropAvailability = (params: {
     return { isAvailable: false, reason: crossStageErr };
   }
 
+  // 2B. Cek pengaturan Admin Dashboard: apakah mode bergantian aktif atau background ini eksklusif 1 klien?
+  if ((!rotationEnabled || excludedKeys.has(candidateKey)) && candidateExistingUsage > 0) {
+    return {
+      isAvailable: false,
+      reason: excludedKeys.has(candidateKey)
+        ? `Background ini diatur eksklusif 1 klien di jam ${s1} WIB`
+        : `Sudah dipilih oleh klien lain di jam ${s1} WIB`
+    };
+  }
+
   // 3. Cek kelayakan jadwal (backtracking eksak pada sub-slot 30 menit [s1, s2])
   if (maxBackdrops <= 1) {
+    if (!allowPaket1WithPaket2 && candidateExistingUsage > 0) {
+      return {
+        isAvailable: false,
+        reason: `Sudah dipilih oleh klien lain di jam ${s1} WIB`
+      };
+    }
     const canFitSingle = canScheduleAlternatingJobs([
       ...existingJobs,
       { type: 'single', slot: 's1', key: candidateKey }
@@ -1384,7 +1417,7 @@ export const evaluateAlternatingBackdropAvailability = (params: {
         reason: `Sudah dipilih oleh klien lain di jam ${s1} WIB`
       };
     }
-    if (candidateExistingUsage > 0) {
+    if (candidateExistingUsage > 0 && showBadge) {
       return {
         isAvailable: true,
         isSharedRotation: true,
@@ -1402,6 +1435,12 @@ export const evaluateAlternatingBackdropAvailability = (params: {
     const keyB = getCanonicalBackdropKeyForBranch(idB, branch, availableBackdrops);
     if (!keyA || !keyB || keyA === keyB) return false;
     if (getCrossStageConflictReason(keyA) || getCrossStageConflictReason(keyB)) return false;
+    if (!rotationEnabled) {
+      if (activeStageKeys.has(keyA) || activeStageKeys.has(keyB)) return false;
+    } else {
+      if (excludedKeys.has(keyA) && activeStageKeys.has(keyA)) return false;
+      if (excludedKeys.has(keyB) && activeStageKeys.has(keyB)) return false;
+    }
     return canScheduleAlternatingJobs([
       ...existingJobs,
       { type: 'pair', keys: [keyA, keyB] }
@@ -1427,13 +1466,15 @@ export const evaluateAlternatingBackdropAvailability = (params: {
   if (!feasible) {
     return {
       isAvailable: false,
-      reason: candidateExistingUsage >= 2
-        ? `Kuota bergantian penuh (2/2 klien) di jam ${s1} WIB`
-        : `Sudah penuh / tidak dapat dijadwalkan bergantian di jam ${s1} WIB`
+      reason: !rotationEnabled
+        ? `Sudah dipilih oleh klien lain di jam ${s1} WIB`
+        : candidateExistingUsage >= 2
+          ? `Kuota bergantian penuh (2/2 klien) di jam ${s1} WIB`
+          : `Sudah penuh / tidak dapat dijadwalkan bergantian di jam ${s1} WIB`
     };
   }
 
-  if (candidateExistingUsage > 0) {
+  if (candidateExistingUsage > 0 && showBadge) {
     return {
       isAvailable: true,
       isSharedRotation: true,
@@ -2874,7 +2915,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       };
     }
 
-    // 4. Validasi Studio Foto (Studio 1 & Studio 2) dengan Sistem Penjadwalan Bergantian (Rotasi 30 Menit + 30 Menit)
+    // 4. Validasi Studio Foto (Studio 1 & Studio 2) dengan Sistem Penjadwalan Bergantian (Rotasi 30 Menit + 30 Menit) sesuai pengaturan Admin Dashboard
+    const rotationSettings = getBackdropRotationSettings(studioConfig, selectedBranch);
     return evaluateAlternatingBackdropAvailability({
       branch: selectedBranch,
       startSlot: normTime,
@@ -2882,7 +2924,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       availableBackdrops,
       maxBackdrops,
       selectedBackdropIds,
-      candidateBackdropId: backdropId
+      candidateBackdropId: backdropId,
+      rotationSettings
     });
   };
 
@@ -3314,9 +3357,17 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
             ? 'Event Dokumentasi'
             : 'Studio Foto Profesional';
 
+      const activeRotationCfg = getBackdropRotationSettings(studioConfig, selectedBranch);
+      const rotationExcludedKeys = (activeRotationCfg.excludedBackdropIds || [])
+        .map(id => getCanonicalBackdropKeyForBranch(id, selectedBranch, availableBackdrops))
+        .filter(Boolean);
+
       const payload = {
         action: 'book_slot',
         booking_id: bookingId,
+        allow_rotation: activeRotationCfg.enabled ? 'true' : 'false',
+        allow_paket1_rotation: activeRotationCfg.allowPaket1WithPaket2 ? 'true' : 'false',
+        rotation_excluded_keys: rotationExcludedKeys.join(','),
         date: bookingDate,
         time: isOutdoorOnly ? outdoorTimeSlot : timeSlot,
         indoor_time: isOutdoorOnly ? '' : formattedIndoorTime,
