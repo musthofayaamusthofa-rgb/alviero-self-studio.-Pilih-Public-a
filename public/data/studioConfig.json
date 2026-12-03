@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-02T12:57:05.671Z",
+  "lastUpdated": "2026-12-03T10:01:32.148Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4848,29 +4848,27 @@
           "text": "1 Foto Cetak Uk. 10Rs + Frame"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 46
     },
     {
       "id": "wedding-akad-2",
       "category": "wedding",
+      "categoryLabel": "Wedding & Prewed",
       "subCategory": "akad-engagement",
+      "hasOutdoorSession": true,
       "subtitle": "Akad & Engagement",
       "badge": "Favorit",
       "name": "Paket 2 — Akad & Engagement",
-      "price": "1JT",
+      "originalPrice": "",
+      "price": "1.000K",
       "priceUnit": "per acara • 4 jam",
       "duration": "Unlimited Foto 4 Jam",
-      "people": "1 Fotografer + Asisten",
-      "background": "Lokasi Acara / Venue",
+      "background": "Unlimited Foto 4 Jam",
+      "people": "All File via Google Drive",
+      "edit": "",
       "print": "40 Foto Cetak 4R + Album Magnetik",
       "fileDelivery": "All File via Google Drive",
-      "note": "*Termasuk 40 cetak 4R + Album Magnetik eksklusif, tersedia additional Drone & Photo Booth.",
-      "imageUrl": "/images/categories/wedding.jpg",
-      "hasOutdoorSession": true,
-      "specificAddOnIds": [
-        "wedding-drone",
-        "wedding-photobooth"
-      ],
       "facilities": [
         {
           "icon": "📸",
@@ -4893,29 +4891,37 @@
           "text": "40 Foto Cetak 4R + Album Magnetik"
         }
       ],
-      "active": true
-    },
-    {
-      "id": "wedding-akad-3",
-      "category": "wedding",
-      "subCategory": "akad-engagement",
-      "subtitle": "Akad & Engagement • Foto + Video",
-      "badge": "Foto + Video",
-      "name": "Paket 3 — Akad & Engagement (Foto + Video)",
-      "price": "2JT",
-      "priceUnit": "per acara • 4 jam",
-      "duration": "Unlimited Foto 4 Jam",
-      "people": "1 Fotografer + Asisten + 1 Videographer",
-      "background": "Lokasi Acara / Venue",
-      "print": "40 Foto 4R + Album Magnetik & 12Rs + Bingkai",
-      "fileDelivery": "All File via Google Drive",
-      "note": "*Lengkap dengan Video Cinematic 3–4 Menit, Album Magnetik, dan Cetak 12Rs + Bingkai.",
-      "imageUrl": "/images/categories/wedding.jpg",
-      "hasOutdoorSession": true,
       "specificAddOnIds": [
         "wedding-drone",
         "wedding-photobooth"
       ],
+      "note": "*Termasuk 40 cetak 4R + Album Magnetik eksklusif, tersedia additional Drone & Photo Booth.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/wedding.jpg",
+      "imageUrls": [
+        "/images/categories/wedding.jpg"
+      ],
+      "_origIndex": 47
+    },
+    {
+      "id": "wedding-akad-3",
+      "category": "wedding",
+      "categoryLabel": "Wedding & Prewed",
+      "subCategory": "akad-engagement",
+      "hasOutdoorSession": true,
+      "subtitle": "Akad & Engagement • Foto + Video",
+      "badge": "Foto + Video",
+      "name": "Paket 3 — Akad & Engagement (Foto + Video)",
+      "originalPrice": "",
+      "price": "2.000K",
+      "priceUnit": "per acara • 4 jam",
+      "duration": "Unlimited Foto 4 Jam",
+      "background": "1 Videographer (Cinematic 3–4 Menit)",
+      "people": "Unlimited Foto 4 Jam",
+      "edit": "",
+      "print": "Cetak Uk. 12Rs + Bingkai",
+      "fileDelivery": "All File via Google Drive",
       "facilities": [
         {
           "icon": "📸",
@@ -4948,7 +4954,18 @@
           "text": "Cetak Uk. 12Rs + Bingkai"
         }
       ],
-      "active": true
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Lengkap dengan Video Cinematic 3–4 Menit, Album Magnetik, dan Cetak 12Rs + Bingkai.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/wedding.jpg",
+      "imageUrls": [
+        "/images/categories/wedding.jpg"
+      ],
+      "_origIndex": 48
     },
     {
       "id": "wedding-resepsi-1",
@@ -4998,7 +5015,8 @@
           "text": "Cetak 12Rs + Frame"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 49
     },
     {
       "id": "wedding-resepsi-2",
@@ -5058,7 +5076,8 @@
           "text": "Cetak Uk. 12Rs + Frame"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 50
     },
     {
       "id": "wedding-akad-resepsi-1",
@@ -5108,7 +5127,8 @@
           "text": "Cetak Uk. 16Rs + Frame"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 51
     },
     {
       "id": "wedding-akad-resepsi-2",
@@ -5168,7 +5188,8 @@
           "text": "Cetak Uk. 16Rs + Frame"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 52
     },
     {
       "id": "wedding-prewed-outdoor-1",
@@ -5213,7 +5234,8 @@
           "text": "Cetak Uk. 12Rs + Frame"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 53
     },
     {
       "id": "wedding-prewed-outdoor-2",
@@ -5269,7 +5291,8 @@
           "text": "40 Foto Edit"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 54
     },
     {
       "id": "wedding-prewed-outdoor-3",
@@ -5330,7 +5353,8 @@
           "text": "40 Foto Edit"
         }
       ],
-      "active": true
+      "active": true,
+      "_origIndex": 55
     }
   ],
   "bundlingPackages": [
@@ -6899,6 +6923,186 @@
       "caption": "Family Group 1 (FamilyGroup1) — Foto 2",
       "tag": "HASIL FOTO FAMILY",
       "badge": "HASIL FOTO FAMILY",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-1-1",
+      "packageId": "wedding-akad-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Akad & Engagement",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 1 — Akad & Engagement (Akad & Engagement)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Akad & Engagement (Akad & Engagement)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-2-1",
+      "packageId": "wedding-akad-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Akad & Engagement",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 2 — Akad & Engagement (Akad & Engagement)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Akad & Engagement (Akad & Engagement)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-3-1",
+      "packageId": "wedding-akad-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 3 — Akad & Engagement (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 3 — Akad & Engagement (Foto + Video) (Akad & Engagement • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Akad & Engagement (Foto + Video) (Akad & Engagement • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-resepsi-1-1",
+      "packageId": "wedding-resepsi-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Resepsi",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 1 — Resepsi (Resepsi)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Resepsi (Resepsi)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-resepsi-2-1",
+      "packageId": "wedding-resepsi-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Resepsi (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 2 — Resepsi (Foto + Video) (Resepsi • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Resepsi (Foto + Video) (Resepsi • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-resepsi-1-1",
+      "packageId": "wedding-akad-resepsi-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Akad & Resepsi",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 1 — Akad & Resepsi (Akad & Resepsi)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Akad & Resepsi (Akad & Resepsi)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-resepsi-2-1",
+      "packageId": "wedding-akad-resepsi-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Akad & Resepsi (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/wedding.jpg",
+      "imageUrl": "/images/categories/wedding.jpg",
+      "image": "/images/categories/wedding.jpg",
+      "title": "Paket 2 — Akad & Resepsi (Foto + Video) (Akad & Resepsi • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Akad & Resepsi (Foto + Video) (Akad & Resepsi • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-1-1",
+      "packageId": "wedding-prewed-outdoor-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Prewedding Outdoor",
+      "branchId": "all",
+      "src": "/images/categories/prewedding.jpg",
+      "imageUrl": "/images/categories/prewedding.jpg",
+      "image": "/images/categories/prewedding.jpg",
+      "title": "Paket 1 — Prewedding Outdoor (Prewedding Outdoor)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Prewedding Outdoor (Prewedding Outdoor)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-2-1",
+      "packageId": "wedding-prewed-outdoor-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Prewedding Outdoor",
+      "branchId": "all",
+      "src": "/images/categories/prewedding.jpg",
+      "imageUrl": "/images/categories/prewedding.jpg",
+      "image": "/images/categories/prewedding.jpg",
+      "title": "Paket 2 — Prewedding Outdoor (Prewedding Outdoor)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Prewedding Outdoor (Prewedding Outdoor)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-3-1",
+      "packageId": "wedding-prewed-outdoor-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 3 — Prewedding Outdoor (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/categories/prewedding.jpg",
+      "imageUrl": "/images/categories/prewedding.jpg",
+      "image": "/images/categories/prewedding.jpg",
+      "title": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
       "active": true,
       "_userCustomized": false
     },
