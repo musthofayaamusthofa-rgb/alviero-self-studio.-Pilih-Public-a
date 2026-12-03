@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T12:56:14.111Z",
+  "lastUpdated": "2026-12-03T13:25:42.521Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -271,7 +271,7 @@
     },
     {
       "id": "c2-hitam",
-      "name": "Hitam",
+      "name": "Black Noir",
       "category": "solid-color",
       "hex": "#111827",
       "description": "Latar hitam pekat elegan untuk kesan foto profesional, formal & tegas.",
@@ -286,11 +286,16 @@
       "_origIndex": 9,
       "previewImages": [
         "/images/gallery/dscf0842_jpg_1794064261854.jpg"
-      ]
+      ],
+      "dimensionP": "",
+      "dimensionT": "",
+      "dimensionL": "",
+      "dimensionUnit": "m",
+      "dimensionLabel": ""
     },
     {
       "id": "c2-putih",
-      "name": "Putih",
+      "name": "List White Panel",
       "category": "solid-color",
       "hex": "#F8FAFC",
       "description": "Latar putih bersih minimalis untuk foto wisuda, keluarga & grup.",
@@ -305,11 +310,16 @@
       "_origIndex": 10,
       "previewImages": [
         "/images/gallery/dscf0829_jpg_1794064920919.jpg"
-      ]
+      ],
+      "dimensionP": "",
+      "dimensionT": "",
+      "dimensionL": "",
+      "dimensionUnit": "m",
+      "dimensionLabel": ""
     },
     {
       "id": "c2-abu",
-      "name": "Abu-abu",
+      "name": "Misty Grey",
       "category": "solid-color",
       "hex": "#64748B",
       "description": "Latar abu-abu netral elegan untuk kesan modern & aesthetic.",
@@ -324,11 +334,16 @@
       "_origIndex": 11,
       "previewImages": [
         "/images/backgrounds/bg_abu_abu_foto1_1792378066983_1792378070070.jpg"
-      ]
+      ],
+      "dimensionP": "",
+      "dimensionT": "",
+      "dimensionL": "",
+      "dimensionUnit": "m",
+      "dimensionLabel": ""
     },
     {
       "id": "c2-coklat-jendela",
-      "name": "Coklat Jendela",
+      "name": "Classic Brown Window",
       "category": "solid-color",
       "hex": "#92400E",
       "description": "Latar coklat klasik dengan ornamen jendela mewah berkarakter.",
@@ -343,11 +358,16 @@
       "_origIndex": 12,
       "previewImages": [
         "/images/backgrounds/bg_coklat_jendela_foto1_1792378113604_1792378115069.jpg"
-      ]
+      ],
+      "dimensionP": "",
+      "dimensionT": "",
+      "dimensionL": "",
+      "dimensionUnit": "m",
+      "dimensionLabel": ""
     },
     {
       "id": "c2-tematik-cream",
-      "name": "Tematik Cream",
+      "name": "Cozy Cream Corner",
       "category": "solid-color",
       "hex": "#FEF3C7",
       "description": "Latar tematik cream hangat untuk tone pastel lembut (Maksimal 5 Orang).",
@@ -362,7 +382,12 @@
       "_origIndex": 13,
       "previewImages": [
         "/images/backgrounds/bg_tematik_cream_foto1_1792378159993_1792378162037.jpg"
-      ]
+      ],
+      "dimensionP": "",
+      "dimensionT": "",
+      "dimensionL": "",
+      "dimensionUnit": "m",
+      "dimensionLabel": ""
     },
     {
       "id": "c2-self-abu",
@@ -423,7 +448,7 @@
     },
     {
       "id": "c2-self-tematik-cream",
-      "name": "Tematik Cream Self",
+      "name": "Cozy Cream Corner Self",
       "category": "solid-color",
       "hex": "#FEF3C7",
       "description": "Latar tematik cream hangat untuk nuansa pastel aesthetic (Maksimal 5 Orang).",
@@ -438,7 +463,12 @@
       "_origIndex": 17,
       "previewImages": [
         "/images/backgrounds/bg_tematik_cream_foto1_1793236980282_1793236982003.jpg"
-      ]
+      ],
+      "dimensionP": "",
+      "dimensionT": "",
+      "dimensionL": "",
+      "dimensionUnit": "m",
+      "dimensionLabel": ""
     },
     {
       "id": "bg-1795944003437",

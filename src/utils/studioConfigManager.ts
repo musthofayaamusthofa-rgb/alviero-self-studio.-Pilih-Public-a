@@ -136,7 +136,7 @@ if (typeof window !== 'undefined') {
           if (typeof window !== 'undefined') {
             try {
               localStorage.setItem('alviero_studio_config_active', JSON.stringify(currentConfig));
-            } catch {}
+            } catch { }
           }
           notifyListeners();
         }
@@ -816,10 +816,10 @@ export function getActivePhotoStripConfig(cfg?: any): typeof DEFAULT_PHOTO_STRIP
     const found = Array.isArray(raw.themes) ? raw.themes.find((t: any) => t && t.id === defTheme.id) : null;
     return found
       ? {
-          ...defTheme,
-          ...found,
-          customOverlays: { ...(defTheme.customOverlays || {}), ...(found.customOverlays || {}) }
-        }
+        ...defTheme,
+        ...found,
+        customOverlays: { ...(defTheme.customOverlays || {}), ...(found.customOverlays || {}) }
+      }
       : defTheme;
   });
 
@@ -1233,12 +1233,12 @@ export function getSlotExtraChargeInfo(
 
   const slot = Array.isArray(rawSlots)
     ? rawSlots.find((s: any) => {
-        if (!s || !s.time) return false;
-        const sTime = normalizeSlotHHMM(s.time);
-        if (sTime !== norm) return false;
-        const branches = s.applicableBranches || ['cabang-1', 'cabang-2'];
-        return branches.includes(branch);
-      })
+      if (!s || !s.time) return false;
+      const sTime = normalizeSlotHHMM(s.time);
+      if (sTime !== norm) return false;
+      const branches = s.applicableBranches || ['cabang-1', 'cabang-2'];
+      return branches.includes(branch);
+    })
     : null;
 
   let fee = slot && typeof slot.earlyCharge === 'number' ? slot.earlyCharge : 0;
