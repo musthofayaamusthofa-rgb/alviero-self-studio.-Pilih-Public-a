@@ -938,13 +938,97 @@ export interface TimeSlotItemConfig {
   applicableCategories?: string[];
 }
 
+export interface DateScheduleSlotOverride {
+  active?: boolean;
+  maxCapacity?: number;
+  earlyCharge?: number;
+  shiftName?: string;
+  allowedServices?: string[];
+}
+
+export interface DateScheduleOverride {
+  id: string;
+  date: string; // YYYY-MM-DD
+  branches: string[]; // ['cabang-1', 'cabang-2'] | ['cabang-1'] | ['cabang-2']
+  mode: 'closed_all_day' | 'custom_slots';
+  note?: string;
+  closedSlots?: string[];
+  openedSlots?: string[];
+  slotOverrides?: Record<string, DateScheduleSlotOverride>;
+  active?: boolean;
+}
+
 export interface SlotFilterOptions {
   packageId?: string;
   category?: string;
+  date?: string; // YYYY-MM-DD untuk menerapkan jadwal khusus tanggal tertentu
+}
+
+function normalizeSlotHHMM(t: string): string {
+  const s = String(t || '').trim();
+  if (!s) return '';
+  const m = s.match(/(\d{1,2})[:.](\d{2})/);
+  if (!m) return s;
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+}
+
+/**
+ * Mengambil aturan jadwal khusus pada tanggal & cabang tertentu dari studioConfig.dateScheduleOverrides.
+ * Aturan spesifik per cabang lebih diprioritaskan daripada aturan "semua cabang".
+ */
+export function getDateScheduleOverride(
+  cfg?: any,
+  dateStr?: string,
+  branch: string = 'cabang-1'
+): DateScheduleOverride | null {
+  if (!dateStr) return null;
+  const normDate = String(dateStr).trim().slice(0, 10);
+  if (!normDate) return null;
+
+  const activeCfg = cfg || currentConfig;
+  const list: any[] = activeCfg?.dateScheduleOverrides;
+  if (!Array.isArray(list) || list.length === 0) return null;
+
+  const matching = list.filter((item: any) => {
+    if (!item || item.active === false) return false;
+    const itemDate = String(item.date || '').trim().slice(0, 10);
+    if (itemDate !== normDate) return false;
+    const branches = Array.isArray(item.branches) && item.branches.length > 0
+      ? item.branches
+      : ['cabang-1', 'cabang-2'];
+    return branches.includes('all') || branches.includes(branch);
+  });
+
+  if (matching.length === 0) return null;
+
+  // Prioritaskan override spesifik untuk 1 cabang dibanding override global semua cabang
+  const branchSpecific = matching.find(
+    (item: any) => Array.isArray(item.branches) && item.branches.length === 1 && item.branches[0] === branch
+  );
+  return (branchSpecific || matching[0]) as DateScheduleOverride;
+}
+
+/**
+ * Mengecek apakah studio tutup seharian / libur penuh pada tanggal tertentu
+ */
+export function isDateClosedAllDay(
+  cfg?: any,
+  dateStr?: string,
+  branch: string = 'cabang-1'
+): { closed: boolean; note: string } {
+  const ov = getDateScheduleOverride(cfg, dateStr, branch);
+  if (ov && ov.mode === 'closed_all_day') {
+    return {
+      closed: true,
+      note: String(ov.note || '').trim() || 'Studio tutup / libur pada tanggal ini.'
+    };
+  }
+  return { closed: false, note: '' };
 }
 
 /**
  * Mengambil daftar konfigurasi slot waktu aktif secara dinamis dari dashboard / studioConfig
+ * (termasuk penerapan override tanggal tertentu bila filterOptions.date diberikan)
  */
 export function getActiveTimeSlotObjects(
   cfg?: any,
@@ -956,57 +1040,121 @@ export function getActiveTimeSlotObjects(
   const rawSlots: any[] = activeCfg?.timeSlots;
   if (!Array.isArray(rawSlots)) return [];
 
-  return rawSlots
-    .filter((slot: any) => {
-      if (!slot || !slot.time) return false;
+  const dateOverride = filterOptions?.date
+    ? getDateScheduleOverride(activeCfg, filterOptions.date, branch)
+    : null;
 
-      // 1. Filter Cabang Studio
-      const branches = slot.applicableBranches || ['cabang-1', 'cabang-2'];
-      if (!branches.includes(branch)) return false;
+  if (dateOverride && dateOverride.mode === 'closed_all_day') {
+    return [];
+  }
 
-      // 2. Status Aktif (Mendukung toggle aktif per cabang maupun global)
+  const closedSet = new Set(
+    (dateOverride?.closedSlots || []).map(normalizeSlotHHMM).filter(Boolean)
+  );
+  const openedSet = new Set(
+    (dateOverride?.openedSlots || []).map(normalizeSlotHHMM).filter(Boolean)
+  );
+  const perSlotOverrides = dateOverride?.slotOverrides || {};
+
+  const matchedSlots: TimeSlotItemConfig[] = [];
+  const seenTimes = new Set<string>();
+
+  rawSlots.forEach((slot: any) => {
+    if (!slot || !slot.time) return;
+    const normTime = normalizeSlotHHMM(slot.time);
+    if (!normTime) return;
+
+    const slotOv = perSlotOverrides[normTime] || perSlotOverrides[slot.time];
+
+    // 0. Override tutup khusus tanggal ini
+    if (closedSet.has(normTime) || slotOv?.active === false) {
+      return;
+    }
+
+    const isForceOpened = openedSet.has(normTime) || slotOv?.active === true;
+
+    // 1. Filter Cabang Studio (kecuali dibuka paksa khusus tanggal ini)
+    const branches = slot.applicableBranches || ['cabang-1', 'cabang-2'];
+    if (!isForceOpened && !branches.includes(branch)) return;
+
+    // 2. Status Aktif (Mendukung toggle aktif per cabang maupun global, di-override oleh tanggal khusus)
+    if (!isForceOpened) {
       if (slot.activeByBranch && slot.activeByBranch[branch] !== undefined) {
-        if (!slot.activeByBranch[branch]) return false;
+        if (!slot.activeByBranch[branch]) return;
       } else if (slot.active === false) {
-        return false;
+        return;
+      }
+    }
+
+    // 3. Layanan Diizinkan (indoor vs outdoor)
+    const allowed = Array.isArray(slotOv?.allowedServices) && slotOv.allowedServices.length > 0
+      ? slotOv.allowedServices
+      : (Array.isArray(slot.allowedServices) ? slot.allowedServices : ['indoor']);
+    if (serviceType === 'indoor') {
+      if (!allowed.includes('indoor')) return;
+    } else if (serviceType === 'outdoor') {
+      if (!allowed.includes('outdoor')) return;
+    } else {
+      if (!allowed.includes('indoor') && !allowed.includes('outdoor')) return;
+    }
+
+    // 4. Filter Paket & Kategori Tertentu (jika dikonfigurasi di dashboard admin)
+    if (filterOptions) {
+      if (
+        filterOptions.packageId &&
+        Array.isArray(slot.applicablePackages) &&
+        slot.applicablePackages.length > 0 &&
+        !slot.applicablePackages.includes('all') &&
+        !slot.applicablePackages.includes(filterOptions.packageId)
+      ) {
+        return;
       }
 
-      // 3. Layanan Diizinkan (indoor vs outdoor)
-      const allowed = Array.isArray(slot.allowedServices) ? slot.allowedServices : ['indoor'];
-      if (serviceType === 'indoor') {
-        if (!allowed.includes('indoor')) return false;
-      } else if (serviceType === 'outdoor') {
-        if (!allowed.includes('outdoor')) return false;
-      } else {
-        if (!allowed.includes('indoor') && !allowed.includes('outdoor')) return false;
+      if (
+        filterOptions.category &&
+        Array.isArray(slot.applicableCategories) &&
+        slot.applicableCategories.length > 0 &&
+        !slot.applicableCategories.includes('all') &&
+        !slot.applicableCategories.includes(filterOptions.category)
+      ) {
+        return;
       }
+    }
 
-      // 4. Filter Paket & Kategori Tertentu (jika dikonfigurasi di dashboard admin)
-      if (filterOptions) {
-        if (
-          filterOptions.packageId &&
-          Array.isArray(slot.applicablePackages) &&
-          slot.applicablePackages.length > 0 &&
-          !slot.applicablePackages.includes('all') &&
-          !slot.applicablePackages.includes(filterOptions.packageId)
-        ) {
-          return false;
-        }
+    seenTimes.add(normTime);
+    matchedSlots.push({
+      ...slot,
+      time: normTime,
+      maxCapacity: typeof slotOv?.maxCapacity === 'number' ? slotOv.maxCapacity : slot.maxCapacity,
+      earlyCharge: typeof slotOv?.earlyCharge === 'number' ? slotOv.earlyCharge : slot.earlyCharge,
+      shiftName: slotOv?.shiftName !== undefined && slotOv.shiftName !== '' ? slotOv.shiftName : slot.shiftName,
+      allowedServices: allowed
+    });
+  });
 
-        if (
-          filterOptions.category &&
-          Array.isArray(slot.applicableCategories) &&
-          slot.applicableCategories.length > 0 &&
-          !slot.applicableCategories.includes('all') &&
-          !slot.applicableCategories.includes(filterOptions.category)
-        ) {
-          return false;
-        }
-      }
+  // Jika ada jam dibuka khusus (openedSlots) yang belum terdaftar di rawSlots, tambahkan secara dinamis
+  openedSet.forEach((openTime) => {
+    if (seenTimes.has(openTime) || closedSet.has(openTime)) return;
+    const slotOv = perSlotOverrides[openTime];
+    const allowed = Array.isArray(slotOv?.allowedServices) && slotOv.allowedServices.length > 0
+      ? slotOv.allowedServices
+      : ['indoor', 'outdoor'];
+    if (serviceType === 'indoor' && !allowed.includes('indoor')) return;
+    if (serviceType === 'outdoor' && !allowed.includes('outdoor')) return;
 
-      return true;
-    })
-    .sort((a, b) => a.time.localeCompare(b.time));
+    seenTimes.add(openTime);
+    matchedSlots.push({
+      time: openTime,
+      maxCapacity: typeof slotOv?.maxCapacity === 'number' ? slotOv.maxCapacity : 3,
+      earlyCharge: typeof slotOv?.earlyCharge === 'number' ? slotOv.earlyCharge : 0,
+      shiftName: slotOv?.shiftName || dateOverride?.note || 'Slot Khusus Tanggal Ini',
+      allowedServices: allowed,
+      active: true,
+      applicableBranches: [branch]
+    });
+  });
+
+  return matchedSlots.sort((a, b) => a.time.localeCompare(b.time));
 }
 
 /**
@@ -1031,24 +1179,62 @@ export function getActiveTimeSlots(
 }
 
 /**
+ * Mengambil kapasitas maksimal efektif untuk suatu slot pada tanggal & cabang tertentu
+ */
+export function getSlotEffectiveMaxCapacity(
+  slotTime: string,
+  cfg?: any,
+  branch: string = 'cabang-1',
+  dateStr?: string
+): number | null {
+  if (!slotTime) return null;
+  const norm = normalizeSlotHHMM(slotTime);
+  const activeCfg = cfg || currentConfig;
+
+  if (dateStr) {
+    const ov = getDateScheduleOverride(activeCfg, dateStr, branch);
+    const slotOv = ov?.slotOverrides?.[norm];
+    if (slotOv && typeof slotOv.maxCapacity === 'number' && slotOv.maxCapacity > 0) {
+      return slotOv.maxCapacity;
+    }
+  }
+
+  const rawSlots: any[] = activeCfg?.timeSlots;
+  if (Array.isArray(rawSlots)) {
+    const configured = rawSlots.find((s: any) => {
+      if (!s || normalizeSlotHHMM(s.time) !== norm) return false;
+      const branches = s.applicableBranches || ['cabang-1', 'cabang-2'];
+      return branches.includes(branch);
+    });
+    if (configured && typeof configured.maxCapacity === 'number') {
+      return configured.maxCapacity;
+    }
+  }
+
+  return null;
+}
+
+/**
  * Mengambil informasi biaya tambahan jam (ekstra pagi / overtime) dari konfigurasi slot dinamis
+ * (mendukung override biaya khusus tanggal tertentu bila dateStr diberikan)
  */
 export function getSlotExtraChargeInfo(
   slotTime: string,
   cfg?: any,
   branch: string = 'cabang-1',
-  is60MinSession: boolean = false
+  is60MinSession: boolean = false,
+  dateStr?: string
 ): { fee: number; shiftName: string; isExtra: boolean } {
   if (!slotTime) return { fee: 0, shiftName: '', isExtra: false };
 
-  const norm = slotTime.length === 4 ? '0' + slotTime : slotTime;
+  const norm = normalizeSlotHHMM(slotTime);
   const activeCfg = cfg || currentConfig;
   const rawSlots: any[] = activeCfg?.timeSlots;
 
   const slot = Array.isArray(rawSlots)
     ? rawSlots.find((s: any) => {
         if (!s || !s.time) return false;
-        const sTime = s.time.length === 4 ? '0' + s.time : s.time;
+        const sTime = normalizeSlotHHMM(s.time);
         if (sTime !== norm) return false;
         const branches = s.applicableBranches || ['cabang-1', 'cabang-2'];
         return branches.includes(branch);
@@ -1057,6 +1243,19 @@ export function getSlotExtraChargeInfo(
 
   let fee = slot && typeof slot.earlyCharge === 'number' ? slot.earlyCharge : 0;
   let shiftName = slot?.shiftName || '';
+
+  if (dateStr) {
+    const ov = getDateScheduleOverride(activeCfg, dateStr, branch);
+    const slotOv = ov?.slotOverrides?.[norm];
+    if (slotOv) {
+      if (typeof slotOv.earlyCharge === 'number') {
+        fee = slotOv.earlyCharge;
+      }
+      if (slotOv.shiftName) {
+        shiftName = slotOv.shiftName;
+      }
+    }
+  }
 
   // Kasus khusus sesi 60 menit di slot 20:30 (melebihi jam tutup 21:00)
   if (is60MinSession && norm === '20:30') {

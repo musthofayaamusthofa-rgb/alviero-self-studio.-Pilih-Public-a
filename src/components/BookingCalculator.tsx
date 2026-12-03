@@ -9,6 +9,8 @@ import {
   getActiveTimeSlots,
   getActiveTimeSlotObjects,
   getSlotExtraChargeInfo,
+  getDateScheduleOverride,
+  getSlotEffectiveMaxCapacity,
   formatBackgroundDimension
 } from '../utils/studioConfigManager';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -1570,6 +1572,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   };
 
   const goToStepSafely = (newStep: number) => {
+    if (newStep >= 2 && isBookingDateClosed) {
+      alert(`Mohon maaf, studio tutup pada tanggal ${formatIndonesianDate(bookingDate)}. ${activeDateOverride?.note || 'Silakan pilih tanggal lain yang tersedia.'}`);
+      return;
+    }
+
     if (newStep >= 2 && hasOutdoorSession && !outdoorLocation.trim()) {
       alert(isWeddingPackage ? 'Lokasi acara / venue wajib diisi!' : 'Lokasi foto outdoor wajib diisi!');
       return;
@@ -1832,31 +1839,46 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     currentPackage?.category === 'grad-outdoor' ||
     ((currentPackage?.name || '').toLowerCase().includes('outdoor') && !isGradBundling)
   );
+  const activeDateOverride = useMemo(
+    () => getDateScheduleOverride(studioConfig, bookingDate, selectedBranch),
+    [studioConfig, bookingDate, selectedBranch]
+  );
+  const isBookingDateClosed = activeDateOverride?.mode === 'closed_all_day';
+
   const outdoorTimeSlots = useMemo(() => {
+    if (isBookingDateClosed) return [];
     const configuredOutdoor = getActiveTimeSlots(
       studioConfig,
       selectedBranch,
       'outdoor',
       false,
-      { packageId: currentPackage?.id, category: currentPackage?.category }
+      { packageId: currentPackage?.id, category: currentPackage?.category, date: bookingDate }
     );
+    if (activeDateOverride?.mode === 'custom_slots') {
+      return configuredOutdoor;
+    }
     return configuredOutdoor.length > 0 ? configuredOutdoor : generateOutdoorTimeSlots(studioConfig, selectedBranch);
-  }, [studioConfig, selectedBranch, currentPackage?.id, currentPackage?.category]);
+  }, [studioConfig, selectedBranch, currentPackage?.id, currentPackage?.category, bookingDate, isBookingDateClosed, activeDateOverride]);
   const maxBackdrops = getPackageMaxBackdrops(currentPackage);
   const baseTimeSlots = useMemo(() => {
+    if (isBookingDateClosed) return [];
     const configured = getActiveTimeSlots(
       studioConfig,
       selectedBranch,
       isOutdoorOnly ? 'outdoor' : 'indoor',
-      isSelfStudio
+      isSelfStudio,
+      { packageId: currentPackage?.id, category: currentPackage?.category, date: bookingDate }
     );
+    if (activeDateOverride?.mode === 'custom_slots') {
+      return configured;
+    }
     if (configured && configured.length > 0) {
       return configured;
     }
     return isSelfStudio
       ? getSelfStudioTimeSlots(selectedBranch, studioConfig)
       : getProStudioTimeSlots(selectedBranch, studioConfig);
-  }, [studioConfig, selectedBranch, isOutdoorOnly, isSelfStudio]);
+  }, [studioConfig, selectedBranch, isOutdoorOnly, isSelfStudio, currentPackage?.id, currentPackage?.category, bookingDate, isBookingDateClosed, activeDateOverride]);
 
   // Durasi Self Studio mengikuti sub-paket, tetapi tetap memakai satu slot reguler.
   const sessionDurationMinutes = isSelfStudio || isOutdoorOnly
@@ -1875,21 +1897,15 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     ? baseTimeSlots.filter(s => s.endsWith(':00') || s === '20:30')
     : baseTimeSlots;
 
-  // Daftar slot yang memiliki biaya tambahan dari konfigurasi aktif timeSlots dashboard
+  // Daftar slot yang memiliki biaya tambahan dari konfigurasi aktif timeSlots dashboard (termasuk override tanggal)
   const extraChargeSlotsInfo = useMemo(() => {
-    if (isSelfStudio || isOutdoorOnly) return [];
-    const activeSlots = (studioConfig?.timeSlots || [])
-      .filter((s: any) => {
-        if (!s || !s.time) return false;
-        const branches = s.applicableBranches || ['cabang-1', 'cabang-2'];
-        if (!branches.includes(selectedBranch)) return false;
-        if (s.activeByBranch && s.activeByBranch[selectedBranch] !== undefined) {
-          if (!s.activeByBranch[selectedBranch]) return false;
-        } else if (s.active === false) {
-          return false;
-        }
-        return (s.allowedServices || []).includes('indoor');
-      });
+    if (isSelfStudio || isOutdoorOnly || isBookingDateClosed) return [];
+    const activeSlots = getActiveTimeSlotObjects(
+      studioConfig,
+      selectedBranch,
+      'indoor',
+      { packageId: currentPackage?.id, category: currentPackage?.category, date: bookingDate }
+    );
 
     const list: Array<{ time: string; fee: number; shiftName: string; label: string }> = [];
 
@@ -1906,7 +1922,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     });
 
     // Tambahkan info 20:30 untuk paket 2 background (durasi 60m) jika sesi melebihi jam tutup
-    if (maxBackdrops > 1) {
+    if (maxBackdrops > 1 && activeSlots.some((s: any) => s.time === '20:30')) {
       const has2030 = list.find(item => item.time === '20:30');
       if (!has2030) {
         const slot2030 = activeSlots.find((s: any) => s.time === '20:30');
@@ -2133,19 +2149,12 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     return 0;
   };
 
-  // Aturan Kapasitas per Slot: Dinamis membaca konfigurasi timeSlots dashboard (fallback: Jam < 11:30 maks 2 klien, >= 11:30 maks 3 klien)
+  // Aturan Kapasitas per Slot: Dinamis membaca override tanggal tertentu lalu timeSlots dashboard
   const getSlotMaxCapacity = (slotTimeStr: string): number => {
     const sNorm = normalizeSlotTime(slotTimeStr);
-    const configuredSlot = ((studioConfig as any).timeSlots || []).find((s: any) => {
-      const matchTime = normalizeSlotTime(s.time) === sNorm;
-      if (!matchTime) return false;
-      if (s.applicableBranches && Array.isArray(s.applicableBranches)) {
-        return s.applicableBranches.includes(selectedBranch);
-      }
-      return true;
-    });
-    if (configuredSlot && typeof configuredSlot.maxCapacity === 'number') {
-      return configuredSlot.maxCapacity;
+    const effective = getSlotEffectiveMaxCapacity(sNorm, studioConfig, selectedBranch, bookingDate);
+    if (effective !== null) {
+      return effective;
     }
     const [h, m] = sNorm.split(':').map(Number);
     const totalMinutes = (h || 0) * 60 + (m || 0);
@@ -2157,27 +2166,51 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
   // Mengecek apakah suatu slot valid untuk dijadikan jam mulai reservasi (Durasi Dinamis: 1 Slot vs 2 Slot)
   const isSlotAvailableForBooking = (startSlot: string): { isAvailable: boolean; reason?: string } => {
+    if (isBookingDateClosed) {
+      return {
+        isAvailable: false,
+        reason: activeDateOverride?.note || 'Studio tutup / libur pada tanggal ini'
+      };
+    }
+
     const neededSlots = getOccupiedSlotsForStart(startSlot);
     if (neededSlots.length === 0) return { isAvailable: false, reason: 'Slot tidak valid' };
 
+    const closedDateSet = new Set((activeDateOverride?.closedSlots || []).map(normalizeSlotTime));
+    const openedDateSet = new Set((activeDateOverride?.openedSlots || []).map(normalizeSlotTime));
+
     for (let i = 0; i < neededSlots.length; i++) {
       const s = neededSlots[i];
+      const sNorm = normalizeSlotTime(s);
 
-      // Validasi status aktif slot langsung dari konfigurasi dashboard studioConfig
-      const configuredSlot = ((studioConfig as any).timeSlots || []).find((slot: any) => {
-        return normalizeSlotTime(slot.time) === normalizeSlotTime(s);
-      });
-      if (configuredSlot) {
-        const branches = configuredSlot.applicableBranches || ['cabang-1', 'cabang-2'];
-        if (!branches.includes(selectedBranch)) {
-          return { isAvailable: false, reason: `Slot jam ${s} tidak tersedia untuk studio terpilih` };
-        }
-        if (configuredSlot.activeByBranch && configuredSlot.activeByBranch[selectedBranch] !== undefined) {
-          if (!configuredSlot.activeByBranch[selectedBranch]) {
+      if (closedDateSet.has(sNorm) || activeDateOverride?.slotOverrides?.[sNorm]?.active === false) {
+        return {
+          isAvailable: false,
+          reason: activeDateOverride?.note
+            ? `Slot jam ${s} ditutup (${activeDateOverride.note})`
+            : `Slot jam ${s} ditutup khusus pada tanggal ini`
+        };
+      }
+
+      const isForceOpenedForDate = openedDateSet.has(sNorm) || activeDateOverride?.slotOverrides?.[sNorm]?.active === true;
+
+      // Validasi status aktif slot langsung dari konfigurasi dashboard studioConfig (kecuali dibuka paksa khusus tanggal ini)
+      if (!isForceOpenedForDate) {
+        const configuredSlot = ((studioConfig as any).timeSlots || []).find((slot: any) => {
+          return normalizeSlotTime(slot.time) === sNorm;
+        });
+        if (configuredSlot) {
+          const branches = configuredSlot.applicableBranches || ['cabang-1', 'cabang-2'];
+          if (!branches.includes(selectedBranch)) {
+            return { isAvailable: false, reason: `Slot jam ${s} tidak tersedia untuk studio terpilih` };
+          }
+          if (configuredSlot.activeByBranch && configuredSlot.activeByBranch[selectedBranch] !== undefined) {
+            if (!configuredSlot.activeByBranch[selectedBranch]) {
+              return { isAvailable: false, reason: `Slot jam ${s} sedang dinonaktifkan oleh studio` };
+            }
+          } else if (configuredSlot.active === false) {
             return { isAvailable: false, reason: `Slot jam ${s} sedang dinonaktifkan oleh studio` };
           }
-        } else if (configuredSlot.active === false) {
-          return { isAvailable: false, reason: `Slot jam ${s} sedang dinonaktifkan oleh studio` };
         }
       }
 
@@ -2264,6 +2297,22 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   };
 
   const isOutdoorTimeSlotAvailable = (startSlot: string): { isAvailable: boolean; reason?: string } => {
+    if (isBookingDateClosed) {
+      return {
+        isAvailable: false,
+        reason: activeDateOverride?.note || 'Studio tutup / libur pada tanggal ini'
+      };
+    }
+    const normStart = normalizeSlotTime(startSlot);
+    if ((activeDateOverride?.closedSlots || []).map(normalizeSlotTime).includes(normStart)) {
+      return {
+        isAvailable: false,
+        reason: activeDateOverride?.note
+          ? `Slot ${normStart} ditutup (${activeDateOverride.note})`
+          : `Slot ${normStart} ditutup khusus pada tanggal ini`
+      };
+    }
+
     const outdoorAvailability = checkOutdoorSlotAvailability(
       startSlot,
       outdoorSlotClientCounts,
@@ -2541,7 +2590,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     timeSlot,
     studioConfig,
     selectedBranch,
-    sessionSlotsCount === 2
+    sessionSlotsCount === 2,
+    bookingDate
   );
   const overtimeFee = (!isSelfStudio && !isOutdoorOnly) ? currentSlotChargeInfo.fee : 0;
   const isEarlyMorningStudio = !isSelfStudio && !isOutdoorOnly && normalizeSlotTime(timeSlot) === '07:00';
@@ -2939,12 +2989,15 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   };
 
   const isSocialValid = allowSocialUpload !== null && (allowSocialUpload === false || socialUsername.trim().length > 0);
-  const canSubmitBooking = customerName.trim().length > 0 && customerPhone.trim().length > 0 && isSocialValid && !!paymentProofImage && (!hasOutdoorSession || outdoorLocation.trim().length > 0);
+  const canSubmitBooking = !isBookingDateClosed && customerName.trim().length > 0 && customerPhone.trim().length > 0 && isSocialValid && !!paymentProofImage && (!hasOutdoorSession || outdoorLocation.trim().length > 0);
 
   // Validasi Step 1:
+  // - Tanggal tidak sedang ditutup seharian oleh studio
   // - Untuk Pass Foto: wajib memilih warna background cetak (Biru, Merah, Putih, atau teks warna jika isi sendiri)
   // - Untuk Paket Studio Foto umum: jika memilih paket 2 background ke atas, wajib memilih semua background (misal 2/2)
-  const isStep1Valid = (isPassFoto ? isPassFotoValid : (isOutdoorOnly || selectedBackdropIds.length >= maxBackdrops)) &&
+  const isStep1Valid = !isBookingDateClosed &&
+    (isOutdoorOnly ? outdoorTimeSlots.length > 0 : (activeTimeSlots.length > 0 && isSlotAvailableForBooking(timeSlot).isAvailable)) &&
+    (isPassFoto ? isPassFotoValid : (isOutdoorOnly || selectedBackdropIds.length >= maxBackdrops)) &&
     (!hasOutdoorSession || outdoorLocation.trim().length > 0) &&
     (!hasOutdoorSession || (
       isOutdoorTimeSlotAvailable(outdoorTimeSlot).isAvailable &&
@@ -3442,38 +3495,53 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     <div className="flex items-center gap-2 min-w-max">
                       {upcomingDays.map((item) => {
                         const isSelected = bookingDate === item.dateStr;
+                        const dayOv = getDateScheduleOverride(studioConfig, item.dateStr, selectedBranch);
+                        const isDayClosed = dayOv?.mode === 'closed_all_day';
+                        const isDayCustom = dayOv?.mode === 'custom_slots';
                         return (
                           <button
                             key={item.dateStr}
                             type="button"
                             onClick={() => setBookingDate(item.dateStr)}
                             className={`w-[68px] sm:w-[76px] py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center transition-all border cursor-pointer active:scale-95 relative ${isSelected
-                              ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] ring-2 ring-[#A9BCA7] shadow-md scale-[1.02] z-10'
-                              : item.isWeekend
-                                ? 'bg-[#F2E9E4] hover:bg-[#EBDDD6] text-stone-800 border-[#DFCFC5]'
-                                : 'bg-[#FDFBF7] hover:bg-white text-stone-800 border-[#E8DDD6]'
+                              ? (isDayClosed
+                                ? 'bg-rose-800 text-white border-rose-900 ring-2 ring-rose-300 shadow-md scale-[1.02] z-10'
+                                : 'bg-[#3A3A3A] text-white border-[#3A3A3A] ring-2 ring-[#A9BCA7] shadow-md scale-[1.02] z-10')
+                              : isDayClosed
+                                ? 'bg-rose-50/90 hover:bg-rose-100/80 text-rose-800 border-rose-200 opacity-85'
+                                : item.isWeekend
+                                  ? 'bg-[#F2E9E4] hover:bg-[#EBDDD6] text-stone-800 border-[#DFCFC5]'
+                                  : 'bg-[#FDFBF7] hover:bg-white text-stone-800 border-[#E8DDD6]'
                               }`}
                           >
                             {/* Day Header */}
-                            <span className={`text-[9.5px] font-mono font-bold uppercase tracking-wider ${isSelected ? 'text-[#A9BCA7]' : item.isWeekend ? 'text-[#6E856C]' : 'text-stone-500'}`}>
+                            <span className={`text-[9.5px] font-mono font-bold uppercase tracking-wider ${isSelected ? (isDayClosed ? 'text-rose-200' : 'text-[#A9BCA7]') : isDayClosed ? 'text-rose-600' : item.isWeekend ? 'text-[#6E856C]' : 'text-stone-500'}`}>
                               {item.dayShort}
                             </span>
 
                             {/* Date Number */}
-                            <span className={`text-base sm:text-lg font-serif font-bold leading-tight my-0.5 ${isSelected ? 'text-white' : 'text-[#3A3A3A]'}`}>
+                            <span className={`text-base sm:text-lg font-serif font-bold leading-tight my-0.5 ${isSelected ? 'text-white' : isDayClosed ? 'text-rose-800 line-through' : 'text-[#3A3A3A]'}`}>
                               {item.dateNum}
                             </span>
 
                             {/* Month & Label */}
-                            <span className={`text-[9.5px] font-sans font-medium ${isSelected ? 'text-stone-300' : 'text-stone-500'}`}>
-                              {item.isToday ? 'Hari Ini' : item.isTomorrow ? 'Besok' : item.monthShort}
+                            <span className={`text-[9.5px] font-sans font-medium ${isSelected ? 'text-stone-200' : isDayClosed ? 'text-rose-700 font-bold' : 'text-stone-500'}`}>
+                              {isDayClosed ? 'Tutup' : item.isToday ? 'Hari Ini' : item.isTomorrow ? 'Besok' : item.monthShort}
                             </span>
 
-                            {item.isWeekend && (
+                            {isDayClosed ? (
+                              <span className="absolute -top-1.5 -right-1 text-[8px] bg-rose-600 text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
+                                Libur
+                              </span>
+                            ) : isDayCustom ? (
+                              <span className="absolute -top-1.5 -right-1 text-[8px] bg-amber-600 text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
+                                Khusus
+                              </span>
+                            ) : item.isWeekend ? (
                               <span className="absolute -top-1.5 -right-1 text-[8px] bg-[#6E856C] text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
                                 W-End
                               </span>
-                            )}
+                            ) : null}
                           </button>
                         );
                       })}
@@ -3501,6 +3569,33 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* Banner Pengumuman Jadwal Khusus Tanggal Tertentu / Studio Tutup */}
+                {isBookingDateClosed ? (
+                  <div className="p-4 bg-rose-50 border-2 border-rose-300 rounded-2xl flex items-start gap-3 text-xs font-sans shadow-xs animate-in fade-in duration-200">
+                    <span className="text-xl shrink-0 leading-none mt-0.5">🚫</span>
+                    <div className="space-y-1 flex-1">
+                      <p className="font-serif font-bold text-rose-900 uppercase tracking-wider text-xs sm:text-sm">
+                        Studio Tutup / Libur pada {formatIndonesianDate(bookingDate)}
+                      </p>
+                      <p className="text-rose-800 text-[11.5px] leading-relaxed">
+                        {activeDateOverride?.note || 'Mohon maaf, seluruh jadwal sesi foto pada tanggal ini sedang ditutup.'} Silakan pilih tanggal lain yang tersedia di atas.
+                      </p>
+                    </div>
+                  </div>
+                ) : activeDateOverride?.mode === 'custom_slots' ? (
+                  <div className="p-3.5 bg-amber-50/90 border border-amber-300 rounded-2xl flex items-start gap-2.5 text-xs font-sans shadow-2xs animate-in fade-in duration-200">
+                    <span className="text-base shrink-0 leading-none mt-0.5">📅</span>
+                    <div className="space-y-0.5 flex-1">
+                      <p className="font-serif font-bold text-amber-950 uppercase tracking-wider text-[11px]">
+                        Jadwal Khusus — {formatIndonesianDate(bookingDate)}
+                      </p>
+                      <p className="text-amber-900 text-[11px] leading-snug">
+                        {activeDateOverride.note || 'Pada tanggal ini berlaku penyesuaian jam operasional khusus dari studio. Slot yang tampil di bawah sudah sesuai ketersediaan terbaru.'}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* Room & Studio Type Identifier Banner */}
                 {isWeddingPackage ? (

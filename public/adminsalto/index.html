@@ -2932,20 +2932,38 @@
       </div>
     </section>
 
-    <!-- TAB 2: TIME SLOTS MANAGER (PER CABANG) -->
+    <!-- TAB 2: TIME SLOTS MANAGER (PER CABANG & PER TANGGAL TERTENTU) -->
     <section id="tab-slots" class="tab-pane">
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Jam Operasional & Slot Booking</h2>
-            <p class="card-desc">Atur jam buka/tutup, batas kapasitas per slot, jenis layanan, dan biaya tambahan
-              overtime/early morning per cabang studio.</p>
+            <h2 class="card-title">Jam Operasional &amp; Slot Booking</h2>
+            <p class="card-desc">Atur jam buka/tutup reguler harian maupun penyesuaian jadwal khusus pada tanggal tertentu (libur, event wisuda, tutup jam siang/malam, kapasitas &amp; biaya tambahan khusus).</p>
           </div>
-          <button class="btn btn-add" onclick="openAddSlotModal()">
-            + Tambah Slot Jam Baru
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn" style="background: #FDF6F3; color: #7C4A3A; border: 1.5px solid #EBD6CE; font-weight: 700; cursor: pointer;" onclick="openAddDateOverrideModal()">
+              📅 + Atur Tanggal Tertentu
+            </button>
+            <button class="btn btn-add" onclick="openAddSlotModal()">
+              + Tambah Slot Jam Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-Menu Switcher: Jadwal Reguler Harian vs Jadwal Khusus Tanggal Tertentu -->
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border);">
+          <button type="button" class="pill-btn active" id="slotSubBtnRegular"
+            onclick="switchSlotSubView('regular', this)" style="font-weight: 800; padding: 0.5rem 1rem;">
+            ⏰ Jadwal Reguler Harian
+          </button>
+          <button type="button" class="pill-btn" id="slotSubBtnDates"
+            onclick="switchSlotSubView('dates', this)" style="font-weight: 800; padding: 0.5rem 1rem;">
+            📅 Jadwal Khusus Tanggal Tertentu (<span id="dateOverrideCountBadge">0</span>)
           </button>
         </div>
 
+        <!-- SUB-PANEL A: JADWAL REGULER HARIAN -->
+        <div id="slotSubPanelRegular">
         <!-- Filter Panel Cabang & Pencarian Slot -->
         <div class="filter-panel" style="margin-bottom: 1.25rem;">
           <div class="filter-group">
@@ -3014,6 +3032,51 @@
             </tbody>
           </table>
         </div>
+        </div>
+        <!-- END SUB-PANEL A -->
+
+        <!-- SUB-PANEL B: JADWAL KHUSUS TANGGAL TERTENTU -->
+        <div id="slotSubPanelDates" style="display: none;">
+          <div style="background: linear-gradient(135deg, #FDFBF7, #F2F7F1); border: 1.5px solid #CDE0CB; border-radius: 14px; padding: 1.1rem 1.35rem; margin-bottom: 1.15rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="flex: 1; min-width: 260px;">
+              <div style="font-size: 0.96rem; font-weight: 800; color: #2D452B; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span>📅</span>
+                <span>Pengaturan Jam &amp; Jadwal Booking Tanggal Tertentu</span>
+                <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;">✅ OTOMATIS AKTIF DI KALKULATOR BOOKING</span>
+              </div>
+              <p style="font-size: 0.79rem; color: #4A5D48; margin: 0.35rem 0 0 0; line-height: 1.45;">
+                Gunakan fitur ini untuk mengatur jadwal khusus pada tanggal tertentu tanpa mengubah jadwal harian reguler: <strong>Tutup Seharian (Libur / Maintenance)</strong>, <strong>Tutup Jam Tertentu</strong> (mis. istirahat/event internal), <strong>Buka Jam Ekstra Pagi</strong> (mis. hari wisuda), hingga <strong>ubah kapasitas &amp; biaya tambahan khusus tanggal tersebut</strong>.
+              </p>
+            </div>
+            <button type="button" class="btn btn-add" onclick="openAddDateOverrideModal()" style="white-space: nowrap;">
+              📅 + Atur Tanggal Baru
+            </button>
+          </div>
+
+          <div class="filter-panel" style="margin-bottom: 1.15rem;">
+            <div class="filter-group">
+              <span class="filter-label">Studio / Cabang:</span>
+              <button class="pill-btn active" onclick="filterDateOverrideBranch('all', this)">🌐 Semua</button>
+              <button class="pill-btn" onclick="filterDateOverrideBranch('cabang-1', this)">🏛️ Studio 1</button>
+              <button class="pill-btn" onclick="filterDateOverrideBranch('cabang-2', this)">🏢 Studio 2</button>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Rentang:</span>
+              <button class="pill-btn active" onclick="filterDateOverrideRange('upcoming', this)">📆 Mendatang</button>
+              <button class="pill-btn" onclick="filterDateOverrideRange('all', this)">🗂️ Semua Riwayat</button>
+            </div>
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="dateOverrideSearchInput" class="search-input" placeholder="Cari tanggal (2026-12-...) atau keterangan..."
+                oninput="renderDateOverrides()">
+            </div>
+          </div>
+
+          <div id="dateOverridesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem;">
+            <!-- Rendered dynamically by renderDateOverrides() -->
+          </div>
+        </div>
+        <!-- END SUB-PANEL B -->
       </div>
     </section>
 
@@ -5022,6 +5085,129 @@
       <div class="modal-footer">
         <button class="btn btn-preview" onclick="closeModal('slotModal')">Batal</button>
         <button class="btn btn-save-local" onclick="saveSlotItem()">Simpan Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT JADWAL KHUSUS TANGGAL TERTENTU -->
+  <div class="modal-overlay" id="dateOverrideModal">
+    <div class="modal-card" style="max-width: 780px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="dateOverrideModalTitle">📅 Atur Jadwal Khusus Tanggal Tertentu</h3>
+        <button class="btn-close" onclick="closeModal('dateOverrideModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 76vh; overflow-y: auto;">
+        <input type="hidden" id="dateOvEditIndex" value="-1">
+
+        <!-- 1. Pilih Tanggal & Cabang -->
+        <div class="form-row">
+          <div class="form-group" style="flex: 1.2;">
+            <label class="form-label">Pilih Tanggal Khusus *</label>
+            <input type="date" id="dateOvDateInput" class="form-control" style="font-weight: 700;">
+            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.4rem;">
+              <button type="button" class="badge-tag-btn" onclick="setDateOverrideQuickDate(0)">Hari Ini</button>
+              <button type="button" class="badge-tag-btn" onclick="setDateOverrideQuickDate(1)">Besok</button>
+              <button type="button" class="badge-tag-btn" onclick="setDateOverrideQuickDate(2)">+2 Hari</button>
+              <button type="button" class="badge-tag-btn" onclick="setDateOverrideQuickDate(7)">+7 Hari</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Berlaku Untuk Cabang Studio *</label>
+            <div style="display: flex; flex-direction: column; gap: 0.45rem; background: #FAF8F5; border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.85rem;">
+              <label class="checkbox-item"><input type="checkbox" id="dateOvBranch1" checked onchange="renderDateOverrideSlotGrid()"> 🏛️ Studio 1 (Junrejo, Batu)</label>
+              <label class="checkbox-item"><input type="checkbox" id="dateOvBranch2" checked onchange="renderDateOverrideSlotGrid()"> 🏢 Studio 2 (Dinoyo, Malang)</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Pilih Mode Jadwal -->
+        <div class="form-group">
+          <label class="form-label">Mode Pengaturan Tanggal Ini *</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+            <button type="button" id="dateOvModeClosedBtn" onclick="setDateOverrideMode('closed_all_day')"
+              style="padding: 0.85rem; border-radius: 12px; border: 1.5px solid var(--border); background: #FFFFFF; text-align: left; cursor: pointer; transition: all 0.15s;">
+              <div style="font-size: 0.88rem; font-weight: 800; color: #991B1B;">🔴 Tutup Seharian (Libur)</div>
+              <div style="font-size: 0.72rem; color: #71717A; margin-top: 2px;">Menutup seluruh jam booking pada tanggal ini (Hari Raya / Maintenance / Event).</div>
+            </button>
+            <button type="button" id="dateOvModeCustomBtn" onclick="setDateOverrideMode('custom_slots')"
+              style="padding: 0.85rem; border-radius: 12px; border: 1.5px solid var(--border); background: #FFFFFF; text-align: left; cursor: pointer; transition: all 0.15s;">
+              <div style="font-size: 0.88rem; font-weight: 800; color: #2D452B;">⚙️ Atur Jam Buka / Tutup Khusus</div>
+              <div style="font-size: 0.72rem; color: #71717A; margin-top: 2px;">Pilih jam mana yang buka/tutup, serta atur kapasitas atau biaya tambahan per jam.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Keterangan untuk Pelanggan -->
+        <div class="form-group">
+          <label class="form-label">Keterangan / Alasan (Tampil di Web Pelanggan)</label>
+          <input type="text" id="dateOvNoteInput" class="form-control"
+            placeholder="Contoh: Libur Hari Raya / Jadwal Khusus Wisuda UB (Buka 06:00) / Tutup Sesi Siang">
+        </div>
+
+        <!-- 4. Grid Interaktif Jam Slot (Muncul jika mode = custom_slots) -->
+        <div id="dateOvSlotsSection" style="display: none; background: #FAF8F5; border: 1.5px solid var(--border); border-radius: 14px; padding: 1rem; margin-bottom: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+            <div>
+              <div style="font-size: 0.86rem; font-weight: 800; color: var(--charcoal);">⏰ Klik Jam untuk Toggle Buka / Tutup Khusus Tanggal Ini</div>
+              <div style="font-size: 0.72rem; color: #71717A;">Hijau = Buka • Merah = Tutup • Klik ikon <strong>⚙️</strong> di pojok slot untuk atur kapasitas / biaya tambahan khusus.</div>
+            </div>
+            <span id="dateOvSlotSummaryBadge" style="font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--border); color: var(--charcoal);">0 Buka • 0 Tutup</span>
+          </div>
+
+          <!-- Preset Cepat 1-Klik -->
+          <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.85rem;">
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('regular')">🔄 Ikuti Reguler</button>
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('all-open')">🟢 Buka Semua</button>
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('all-close')">🔴 Tutup Semua</button>
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('morning-only')">☀️ Pagi Saja (06:00–11:30)</button>
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('afternoon-only')">🌤️ Siang–Sore (12:00–17:30)</button>
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('close-night')">🌙 Tutup Malam (18:00–21:00)</button>
+          </div>
+
+          <!-- Grid Tombol Jam -->
+          <div id="dateOvSlotsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.5rem;">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Mini-Editor Kapasitas & Biaya Tambahan Khusus per Jam -->
+          <div id="dateOvSlotDetailBox" style="display: none; margin-top: 0.9rem; background: #FFFFFF; border: 1.5px solid #A9BCA7; border-radius: 12px; padding: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+              <div style="font-size: 0.82rem; font-weight: 800; color: #2D452B;">⚙️ Aturan Khusus Slot <span id="dateOvDetailTimeLabel">08:00</span> WIB</div>
+              <button type="button" class="badge-tag-btn" onclick="closeDateOvSlotDetail()">✕ Tutup</button>
+            </div>
+            <input type="hidden" id="dateOvDetailTimeVal" value="">
+            <div class="form-row" style="margin-bottom: 0.5rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 0.74rem;">Kapasitas Maks. (Kosongkan = Reguler)</label>
+                <input type="number" id="dateOvDetailCapInput" class="form-control" min="1" max="10" placeholder="Contoh: 3">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 0.74rem;">Biaya Tambahan Rp (Kosongkan = Reguler)</label>
+                <input type="number" id="dateOvDetailChargeInput" class="form-control" min="0" step="5000" placeholder="Contoh: 35000">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 0.74rem;">Label Shift Khusus (Opsional)</label>
+                <input type="text" id="dateOvDetailShiftInput" class="form-control" placeholder="Contoh: Khusus Wisuda">
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+              <button type="button" class="btn btn-preview" style="font-size: 0.75rem; padding: 0.35rem 0.75rem;" onclick="clearDateOvSlotDetail()">Reset ke Reguler</button>
+              <button type="button" class="btn btn-save-local" style="font-size: 0.75rem; padding: 0.35rem 0.85rem;" onclick="saveDateOvSlotDetail()">Terapkan ke Jam Ini</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.5rem; padding-top: 0.65rem; border-top: 1px solid #F1F5F9;">
+          <label class="checkbox-item" style="font-weight: 700; color: var(--charcoal); font-size: 0.86rem;">
+            <input type="checkbox" id="dateOvActiveCheckbox" checked>
+            <span>Aktifkan aturan jadwal tanggal ini di website pelanggan</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-preview" onclick="closeModal('dateOverrideModal')">Batal</button>
+        <button class="btn btn-save-local" onclick="saveDateOverrideModal()">💾 Simpan Jadwal Tanggal Ini</button>
       </div>
     </div>
   </div>
@@ -9985,6 +10171,7 @@
 
       renderBackgrounds();
       renderSlots();
+      if (typeof renderDateOverrides === 'function') renderDateOverrides();
 
       renderPromos();
       renderAnnouncementConfig();
@@ -10601,6 +10788,7 @@
       }
 
       renderSlots();
+      if (typeof renderDateOverrides === 'function') renderDateOverrides();
     }
 
     function renderSlots() {
@@ -10738,6 +10926,7 @@
         showToast(`Slot jam ${slot.time} ${activeState ? 'diaktifkan' : 'dinonaktifkan'} untuk ${bName}.`);
       }
       renderSlots();
+      if (typeof renderDateOverrides === 'function') renderDateOverrides();
       saveConfigLocally();
     }
 
@@ -10785,6 +10974,7 @@
       else if (presetType === 'early-on') showToast(`Slot pagi 07:00 telah diaktifkan (${branchName}).`);
 
       renderSlots();
+      if (typeof renderDateOverrides === 'function') renderDateOverrides();
       saveConfigLocally();
     }
 
@@ -10911,6 +11101,7 @@
 
       closeModal('slotModal');
       renderSlots();
+      if (typeof renderDateOverrides === 'function') renderDateOverrides();
       saveConfigLocally();
     }
 
@@ -10920,10 +11111,561 @@
       if (confirm(`Yakin ingin menghapus slot jam ${slot.time}?`)) {
         appConfig.timeSlots.splice(idx, 1);
         renderSlots();
+        if (typeof renderDateOverrides === 'function') renderDateOverrides();
         saveConfigLocally();
         showToast(`Slot jam ${slot.time} telah dihapus.`);
       }
     }
+
+    /* ==========================================================================
+       JADWAL KHUSUS TANGGAL TERTENTU (DATE SCHEDULE OVERRIDES MANAGER)
+       ========================================================================== */
+    let currentDateOverrideBranchFilter = 'all';
+    let currentDateOverrideRangeFilter = 'upcoming';
+    let dateOvDraftMode = 'custom_slots';
+    let dateOvDraftOpenMap = {};       // { '08:00': true/false }
+    let dateOvDraftSlotOverrides = {}; // { '08:00': { maxCapacity?, earlyCharge?, shiftName? } }
+
+    function switchSlotSubView(view, btn) {
+      const regPanel = document.getElementById('slotSubPanelRegular');
+      const datePanel = document.getElementById('slotSubPanelDates');
+      const regBtn = document.getElementById('slotSubBtnRegular');
+      const dateBtn = document.getElementById('slotSubBtnDates');
+      if (regPanel) regPanel.style.display = view === 'regular' ? 'block' : 'none';
+      if (datePanel) datePanel.style.display = view === 'dates' ? 'block' : 'none';
+      if (regBtn) regBtn.classList.toggle('active', view === 'regular');
+      if (dateBtn) dateBtn.classList.toggle('active', view === 'dates');
+      if (view === 'dates') {
+        renderDateOverrides();
+      } else {
+        renderSlots();
+      }
+    }
+
+    function filterDateOverrideBranch(branch, btn) {
+      currentDateOverrideBranchFilter = branch;
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderDateOverrides();
+    }
+
+    function filterDateOverrideRange(range, btn) {
+      currentDateOverrideRangeFilter = range;
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderDateOverrides();
+    }
+
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatIndonesianDateLong(dateStr) {
+      if (!dateStr) return '-';
+      const parts = String(dateStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return dateStr;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      return `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+    }
+
+    function getRegularSlotBaselineForBranches(branches) {
+      const baseSlots = (appConfig && Array.isArray(appConfig.timeSlots)) ? appConfig.timeSlots : [];
+      const map = {};
+      const timesSet = new Set();
+      baseSlots.forEach(s => {
+        if (!s || !s.time) return;
+        const t = s.time.length === 4 ? '0' + s.time : s.time;
+        timesSet.add(t);
+        const slotBranches = s.applicableBranches || ['cabang-1', 'cabang-2'];
+        const isActiveOnTarget = branches.some(br => {
+          if (!slotBranches.includes(br)) return false;
+          if (s.activeByBranch && s.activeByBranch[br] !== undefined) return Boolean(s.activeByBranch[br]);
+          return s.active !== false;
+        });
+        map[t] = {
+          active: isActiveOnTarget,
+          maxCapacity: s.maxCapacity,
+          earlyCharge: s.earlyCharge || 0,
+          shiftName: s.shiftName || '',
+          allowedServices: s.allowedServices || ['indoor']
+        };
+      });
+      const fallbackTimes = [
+        '05:00', '05:30', '06:00', '06:30', '07:00', '07:30',
+        '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
+        '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
+        '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
+        '17:00', '17:30', '18:00', '18:30', '19:00', '19:30',
+        '20:00', '20:30', '21:00'
+      ];
+      fallbackTimes.forEach(t => {
+        if (!map[t]) {
+          map[t] = { active: false, maxCapacity: 3, earlyCharge: 0, shiftName: '', allowedServices: ['indoor', 'outdoor'] };
+        }
+        timesSet.add(t);
+      });
+      return { times: Array.from(timesSet).sort(), map };
+    }
+
+    function renderDateOverrides() {
+      if (!appConfig) return;
+      if (!Array.isArray(appConfig.dateScheduleOverrides)) {
+        appConfig.dateScheduleOverrides = [];
+      }
+
+      const list = appConfig.dateScheduleOverrides;
+      const todayIso = getLocalTodayIso();
+      const activeUpcomingCount = list.filter(item => item && item.active !== false && String(item.date || '') >= todayIso).length;
+
+      const badge = document.getElementById('dateOverrideCountBadge');
+      if (badge) badge.textContent = activeUpcomingCount;
+
+      const container = document.getElementById('dateOverridesGrid');
+      if (!container) return;
+
+      const q = (document.getElementById('dateOverrideSearchInput')?.value || '').toLowerCase().trim();
+
+      const indexed = list
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (!item || !item.date) return false;
+          if (currentDateOverrideRangeFilter === 'upcoming' && String(item.date) < todayIso) return false;
+          const branches = Array.isArray(item.branches) && item.branches.length > 0 ? item.branches : ['cabang-1', 'cabang-2'];
+          if (currentDateOverrideBranchFilter !== 'all' && !branches.includes(currentDateOverrideBranchFilter)) return false;
+          if (q) {
+            const hay = `${item.date} ${formatIndonesianDateLong(item.date)} ${item.note || ''} ${item.mode || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => String(a.item.date || '').localeCompare(String(b.item.date || '')));
+
+      if (indexed.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: #FAF8F5; border: 2px dashed var(--border); border-radius: 16px;">
+            <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">📅</div>
+            <h3 style="font-size: 1rem; font-weight: 800; color: var(--charcoal); margin: 0 0 0.35rem 0;">Belum Ada Jadwal Khusus Tanggal Tertentu</h3>
+            <p style="font-size: 0.82rem; color: #71717A; max-width: 480px; margin: 0 auto 1rem auto; line-height: 1.5;">
+              Semua tanggal saat ini mengikuti Jadwal Reguler Harian. Klik tombol di bawah untuk meliburkan studio di tanggal tertentu, menutup jam siang/malam, atau membuka jam ekstra pagi khusus hari wisuda.
+            </p>
+            <button type="button" class="btn btn-add" onclick="openAddDateOverrideModal()">📅 + Atur Tanggal Tertentu Pertama</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = indexed.map(({ item, idx }) => {
+        const branches = Array.isArray(item.branches) && item.branches.length > 0 ? item.branches : ['cabang-1', 'cabang-2'];
+        const hasB1 = branches.includes('cabang-1');
+        const hasB2 = branches.includes('cabang-2');
+        const branchBadge = hasB1 && hasB2
+          ? '<span class="badge-branch-tag badge-branch-both">🏛️ Studio 1 &amp; 🏢 Studio 2</span>'
+          : (hasB1 ? '<span class="badge-branch-tag badge-branch-1">🏛️ Studio 1 (Junrejo)</span>' : '<span class="badge-branch-tag badge-branch-2">🏢 Studio 2 (Dinoyo)</span>');
+
+        const isClosed = item.mode === 'closed_all_day';
+        const isPast = String(item.date) < todayIso;
+        const isToday = String(item.date) === todayIso;
+        const dateStatusBadge = isToday
+          ? '<span style="font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">HARI INI</span>'
+          : isPast
+            ? '<span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #F4F4F5; color: #71717A; border: 1px solid #E4E4E7;">LEWAT</span>'
+            : '<span style="font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #EFF6EE; color: #2E6038; border: 1px solid #CDE0CB;">MENDATANG</span>';
+
+        const modeBadge = isClosed
+          ? '<span style="font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA;">🔴 TUTUP SEHARIAN</span>'
+          : '<span style="font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #FEF9C3; color: #854D0E; border: 1px solid #FEF08A;">⚙️ JAM KHUSUS</span>';
+
+        const closedSlots = Array.isArray(item.closedSlots) ? item.closedSlots : [];
+        const openedSlots = Array.isArray(item.openedSlots) ? item.openedSlots : [];
+        const customSlotCount = item.slotOverrides ? Object.keys(item.slotOverrides).length : 0;
+
+        let detailsHtml = '';
+        if (isClosed) {
+          detailsHtml = '<div style="font-size: 0.78rem; color: #991B1B; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 0.6rem 0.75rem;">Seluruh slot Indoor, Self Studio &amp; Outdoor ditutup penuh pada tanggal ini.</div>';
+        } else {
+          const parts = [];
+          if (openedSlots.length > 0) {
+            parts.push(`<div style="font-size: 0.75rem; color: #166534;"><strong>🟢 Dibuka Khusus (${openedSlots.length}):</strong> ${openedSlots.slice(0, 8).join(', ')}${openedSlots.length > 8 ? ` (+${openedSlots.length - 8} lagi)` : ''}</div>`);
+          }
+          if (closedSlots.length > 0) {
+            parts.push(`<div style="font-size: 0.75rem; color: #991B1B;"><strong>🔴 Ditutup Khusus (${closedSlots.length}):</strong> ${closedSlots.slice(0, 8).join(', ')}${closedSlots.length > 8 ? ` (+${closedSlots.length - 8} lagi)` : ''}</div>`);
+          }
+          if (customSlotCount > 0) {
+            parts.push(`<div style="font-size: 0.75rem; color: #92400E;"><strong>⚙️ Kapasitas / Biaya Khusus:</strong> ${customSlotCount} slot jam disesuaikan</div>`);
+          }
+          detailsHtml = parts.length > 0
+            ? `<div style="display: flex; flex-direction: column; gap: 0.3rem; background: #FAF8F5; border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.8rem;">${parts.join('')}</div>`
+            : '<div style="font-size: 0.75rem; color: #71717A; font-style: italic;">Belum ada perubahan jam dibanding reguler.</div>';
+        }
+
+        const isActive = item.active !== false;
+        return `
+          <div style="background: #FFFFFF; border: 1.5px solid ${isActive ? (isClosed ? '#FECACA' : 'var(--border)') : '#E4E4E7'}; border-radius: 16px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; opacity: ${isActive ? '1' : '0.62'}; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.3rem;">
+                  ${dateStatusBadge}
+                  ${modeBadge}
+                </div>
+                <div style="font-size: 1.02rem; font-weight: 800; color: var(--charcoal);">${escapeHtml(formatIndonesianDateLong(item.date))}</div>
+                <div style="font-size: 0.72rem; color: #71717A; font-family: monospace;">${escapeHtml(item.date)}</div>
+              </div>
+              <label class="switch" title="${isActive ? 'Nonaktifkan aturan ini' : 'Aktifkan aturan ini'}">
+                <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleDateOverrideActive(${idx})">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div>${branchBadge}</div>
+
+            ${item.note ? `<div style="font-size: 0.78rem; color: #3A3A3A; background: #FDFBF7; border-left: 3px solid #A9BCA7; padding: 0.45rem 0.65rem; border-radius: 4px;">📝 ${escapeHtml(item.note)}</div>` : ''}
+
+            ${detailsHtml}
+
+            <div style="display: flex; gap: 0.45rem; margin-top: auto; padding-top: 0.65rem; border-top: 1px solid var(--border);">
+              <button type="button" class="btn btn-preview" style="flex: 1; font-size: 0.76rem; padding: 0.42rem 0.65rem;" onclick="openEditDateOverrideModal(${idx})">✏️ Edit Jadwal</button>
+              <button type="button" class="btn btn-preview" style="font-size: 0.76rem; padding: 0.42rem 0.65rem;" title="Duplikat ke Tanggal Lain" onclick="duplicateDateOverride(${idx})">📋 Duplikat</button>
+              <button type="button" class="btn btn-action delete" style="font-size: 0.76rem; padding: 0.42rem 0.65rem;" title="Hapus" onclick="deleteDateOverride(${idx})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setDateOverrideQuickDate(offsetDays) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + offsetDays);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      const el = document.getElementById('dateOvDateInput');
+      if (el) el.value = `${y}-${m}-${d}`;
+    }
+
+    function setDateOverrideMode(mode) {
+      dateOvDraftMode = mode === 'closed_all_day' ? 'closed_all_day' : 'custom_slots';
+      const closedBtn = document.getElementById('dateOvModeClosedBtn');
+      const customBtn = document.getElementById('dateOvModeCustomBtn');
+      const slotsSec = document.getElementById('dateOvSlotsSection');
+
+      if (closedBtn) {
+        closedBtn.style.borderColor = dateOvDraftMode === 'closed_all_day' ? '#DC2626' : 'var(--border)';
+        closedBtn.style.background = dateOvDraftMode === 'closed_all_day' ? '#FEF2F2' : '#FFFFFF';
+      }
+      if (customBtn) {
+        customBtn.style.borderColor = dateOvDraftMode === 'custom_slots' ? '#5C725A' : 'var(--border)';
+        customBtn.style.background = dateOvDraftMode === 'custom_slots' ? '#EFF6EE' : '#FFFFFF';
+      }
+      if (slotsSec) {
+        slotsSec.style.display = dateOvDraftMode === 'custom_slots' ? 'block' : 'none';
+      }
+      if (dateOvDraftMode === 'custom_slots') {
+        renderDateOverrideSlotGrid();
+      }
+    }
+
+    function getSelectedDraftBranches() {
+      const res = [];
+      if (document.getElementById('dateOvBranch1')?.checked) res.push('cabang-1');
+      if (document.getElementById('dateOvBranch2')?.checked) res.push('cabang-2');
+      return res.length > 0 ? res : ['cabang-1', 'cabang-2'];
+    }
+
+    function renderDateOverrideSlotGrid() {
+      const grid = document.getElementById('dateOvSlotsGrid');
+      if (!grid) return;
+      const branches = getSelectedDraftBranches();
+      const { times, map: baselineMap } = getRegularSlotBaselineForBranches(branches);
+
+      let openCount = 0;
+      let closeCount = 0;
+
+      grid.innerHTML = times.map(t => {
+        const baseActive = baselineMap[t]?.active !== false;
+        const isOpen = dateOvDraftOpenMap[t] !== undefined ? Boolean(dateOvDraftOpenMap[t]) : baseActive;
+        if (isOpen) openCount++; else closeCount++;
+
+        const isChanged = isOpen !== baseActive;
+        const ovDetail = dateOvDraftSlotOverrides[t];
+        const hasDetail = Boolean(ovDetail && (ovDetail.maxCapacity !== undefined || ovDetail.earlyCharge !== undefined || ovDetail.shiftName));
+
+        const bg = isOpen ? '#EFF6EE' : '#FEF2F2';
+        const border = isOpen ? (isChanged || hasDetail ? '#3D6345' : '#CDE0CB') : '#FECACA';
+        const textColor = isOpen ? '#166534' : '#991B1B';
+
+        return `
+          <div style="position: relative; border-radius: 10px; border: 1.5px solid ${border}; background: ${bg}; padding: 0.45rem 0.5rem; display: flex; flex-direction: column; gap: 0.2rem; transition: all 0.15s;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;">
+              <button type="button" onclick="toggleDateOverrideSlot('${t}')" style="background: none; border: none; padding: 0; cursor: pointer; font-family: monospace; font-weight: 800; font-size: 0.88rem; color: ${textColor}; text-decoration: ${isOpen ? 'none' : 'line-through'}; flex: 1; text-align: left;">
+                ${t}
+              </button>
+              <button type="button" onclick="openDateOvSlotDetail('${t}')" title="Atur kapasitas / biaya khusus jam ${t}" style="background: ${hasDetail ? '#FEF3C7' : 'rgba(255,255,255,0.8)'}; border: 1px solid ${hasDetail ? '#F59E0B' : '#E5E7EB'}; border-radius: 6px; padding: 1px 5px; font-size: 0.68rem; cursor: pointer;">⚙️</button>
+            </div>
+            <button type="button" onclick="toggleDateOverrideSlot('${t}')" style="background: none; border: none; padding: 0; cursor: pointer; text-align: left; font-size: 0.66rem; font-weight: 700; color: ${textColor}; display: flex; align-items: center; justify-content: space-between;">
+              <span>${isOpen ? '🟢 BUKA' : '🔴 TUTUP'}</span>
+              ${isChanged ? '<span style="font-size: 0.6rem; background: #FFFFFF; padding: 0 4px; border-radius: 4px; border: 1px solid currentColor;">Khusus</span>' : ''}
+            </button>
+            ${hasDetail ? `<div style="font-size: 0.6rem; color: #92400E; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ovDetail.maxCapacity ? 'Maks ' + ovDetail.maxCapacity + ' ' : ''}${ovDetail.earlyCharge !== undefined ? '+Rp' + Number(ovDetail.earlyCharge).toLocaleString('id-ID') : ''}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const badge = document.getElementById('dateOvSlotSummaryBadge');
+      if (badge) badge.textContent = `🟢 ${openCount} Buka • 🔴 ${closeCount} Tutup`;
+    }
+
+    function toggleDateOverrideSlot(timeStr) {
+      const branches = getSelectedDraftBranches();
+      const { map: baselineMap } = getRegularSlotBaselineForBranches(branches);
+      const baseActive = baselineMap[timeStr]?.active !== false;
+      const cur = dateOvDraftOpenMap[timeStr] !== undefined ? Boolean(dateOvDraftOpenMap[timeStr]) : baseActive;
+      dateOvDraftOpenMap[timeStr] = !cur;
+      renderDateOverrideSlotGrid();
+    }
+
+    function applyDateOverrideQuickPreset(preset) {
+      const branches = getSelectedDraftBranches();
+      const { times, map: baselineMap } = getRegularSlotBaselineForBranches(branches);
+
+      times.forEach(t => {
+        if (preset === 'regular') {
+          dateOvDraftOpenMap[t] = baselineMap[t]?.active !== false;
+        } else if (preset === 'all-open') {
+          dateOvDraftOpenMap[t] = true;
+        } else if (preset === 'all-close') {
+          dateOvDraftOpenMap[t] = false;
+        } else if (preset === 'morning-only') {
+          dateOvDraftOpenMap[t] = (t >= '06:00' && t <= '11:30');
+        } else if (preset === 'afternoon-only') {
+          dateOvDraftOpenMap[t] = (t >= '12:00' && t <= '17:30');
+        } else if (preset === 'close-night') {
+          dateOvDraftOpenMap[t] = t >= '18:00' ? false : (baselineMap[t]?.active !== false);
+        }
+      });
+      renderDateOverrideSlotGrid();
+    }
+
+    function openDateOvSlotDetail(timeStr) {
+      const box = document.getElementById('dateOvSlotDetailBox');
+      if (!box) return;
+      document.getElementById('dateOvDetailTimeVal').value = timeStr;
+      document.getElementById('dateOvDetailTimeLabel').textContent = timeStr;
+      const existing = dateOvDraftSlotOverrides[timeStr] || {};
+      document.getElementById('dateOvDetailCapInput').value = existing.maxCapacity !== undefined ? existing.maxCapacity : '';
+      document.getElementById('dateOvDetailChargeInput').value = existing.earlyCharge !== undefined ? existing.earlyCharge : '';
+      document.getElementById('dateOvDetailShiftInput').value = existing.shiftName || '';
+      box.style.display = 'block';
+    }
+
+    function closeDateOvSlotDetail() {
+      const box = document.getElementById('dateOvSlotDetailBox');
+      if (box) box.style.display = 'none';
+    }
+
+    function saveDateOvSlotDetail() {
+      const timeStr = document.getElementById('dateOvDetailTimeVal').value;
+      if (!timeStr) return;
+      const capRaw = document.getElementById('dateOvDetailCapInput').value.trim();
+      const chargeRaw = document.getElementById('dateOvDetailChargeInput').value.trim();
+      const shiftVal = document.getElementById('dateOvDetailShiftInput').value.trim();
+
+      const next = {};
+      if (capRaw !== '' && !isNaN(parseInt(capRaw, 10))) next.maxCapacity = parseInt(capRaw, 10);
+      if (chargeRaw !== '' && !isNaN(parseInt(chargeRaw, 10))) next.earlyCharge = parseInt(chargeRaw, 10);
+      if (shiftVal) next.shiftName = shiftVal;
+
+      if (Object.keys(next).length > 0) {
+        dateOvDraftSlotOverrides[timeStr] = next;
+      } else {
+        delete dateOvDraftSlotOverrides[timeStr];
+      }
+      closeDateOvSlotDetail();
+      renderDateOverrideSlotGrid();
+      showToast(`Pengaturan khusus jam ${timeStr} diterapkan.`);
+    }
+
+    function clearDateOvSlotDetail() {
+      const timeStr = document.getElementById('dateOvDetailTimeVal').value;
+      if (timeStr) delete dateOvDraftSlotOverrides[timeStr];
+      closeDateOvSlotDetail();
+      renderDateOverrideSlotGrid();
+    }
+
+    function openAddDateOverrideModal(presetDate) {
+      switchSlotSubView('dates', document.getElementById('slotSubBtnDates'));
+      document.getElementById('dateOvEditIndex').value = '-1';
+      document.getElementById('dateOverrideModalTitle').textContent = '📅 Atur Jadwal Khusus Tanggal Tertentu';
+      document.getElementById('dateOvDateInput').value = presetDate || getLocalTodayIso();
+      document.getElementById('dateOvBranch1').checked = true;
+      document.getElementById('dateOvBranch2').checked = true;
+      document.getElementById('dateOvNoteInput').value = '';
+      document.getElementById('dateOvActiveCheckbox').checked = true;
+
+      dateOvDraftOpenMap = {};
+      dateOvDraftSlotOverrides = {};
+      closeDateOvSlotDetail();
+      setDateOverrideMode('custom_slots');
+      openModal('dateOverrideModal');
+    }
+
+    function openEditDateOverrideModal(idx) {
+      if (!appConfig || !Array.isArray(appConfig.dateScheduleOverrides) || !appConfig.dateScheduleOverrides[idx]) return;
+      const ov = appConfig.dateScheduleOverrides[idx];
+      document.getElementById('dateOvEditIndex').value = idx;
+      document.getElementById('dateOverrideModalTitle').textContent = `✏️ Edit Jadwal Tanggal: ${ov.date}`;
+      document.getElementById('dateOvDateInput').value = ov.date || getLocalTodayIso();
+      const branches = Array.isArray(ov.branches) && ov.branches.length > 0 ? ov.branches : ['cabang-1', 'cabang-2'];
+      document.getElementById('dateOvBranch1').checked = branches.includes('cabang-1');
+      document.getElementById('dateOvBranch2').checked = branches.includes('cabang-2');
+      document.getElementById('dateOvNoteInput').value = ov.note || '';
+      document.getElementById('dateOvActiveCheckbox').checked = ov.active !== false;
+
+      const { times, map: baselineMap } = getRegularSlotBaselineForBranches(branches);
+      dateOvDraftOpenMap = {};
+      const closedSet = new Set(ov.closedSlots || []);
+      const openedSet = new Set(ov.openedSlots || []);
+      times.forEach(t => {
+        if (closedSet.has(t)) dateOvDraftOpenMap[t] = false;
+        else if (openedSet.has(t)) dateOvDraftOpenMap[t] = true;
+        else dateOvDraftOpenMap[t] = baselineMap[t]?.active !== false;
+      });
+      dateOvDraftSlotOverrides = ov.slotOverrides ? JSON.parse(JSON.stringify(ov.slotOverrides)) : {};
+      closeDateOvSlotDetail();
+      setDateOverrideMode(ov.mode || 'custom_slots');
+      openModal('dateOverrideModal');
+    }
+
+    function duplicateDateOverride(idx) {
+      if (!appConfig || !Array.isArray(appConfig.dateScheduleOverrides) || !appConfig.dateScheduleOverrides[idx]) return;
+      openEditDateOverrideModal(idx);
+      document.getElementById('dateOvEditIndex').value = '-1';
+      document.getElementById('dateOverrideModalTitle').textContent = '📋 Duplikat Jadwal ke Tanggal Lain';
+      const srcDate = appConfig.dateScheduleOverrides[idx].date;
+      if (srcDate) {
+        const parts = srcDate.split('-').map(Number);
+        if (parts.length === 3) {
+          const next = new Date(parts[0], parts[1] - 1, parts[2] + 1);
+          document.getElementById('dateOvDateInput').value = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+        }
+      }
+    }
+
+    function saveDateOverrideModal() {
+      const idx = parseInt(document.getElementById('dateOvEditIndex').value, 10);
+      const dateVal = (document.getElementById('dateOvDateInput').value || '').trim();
+      if (!dateVal) {
+        alert('Mohon pilih tanggal terlebih dahulu.');
+        return;
+      }
+
+      const branches = [];
+      if (document.getElementById('dateOvBranch1').checked) branches.push('cabang-1');
+      if (document.getElementById('dateOvBranch2').checked) branches.push('cabang-2');
+      if (branches.length === 0) {
+        alert('Pilih minimal 1 cabang studio (Studio 1 atau Studio 2).');
+        return;
+      }
+
+      const noteVal = (document.getElementById('dateOvNoteInput').value || '').trim();
+      const activeVal = document.getElementById('dateOvActiveCheckbox').checked;
+
+      let closedSlots = [];
+      let openedSlots = [];
+      let slotOverrides = {};
+
+      if (dateOvDraftMode === 'custom_slots') {
+        const { times, map: baselineMap } = getRegularSlotBaselineForBranches(branches);
+        times.forEach(t => {
+          const baseActive = baselineMap[t]?.active !== false;
+          const isOpen = dateOvDraftOpenMap[t] !== undefined ? Boolean(dateOvDraftOpenMap[t]) : baseActive;
+          if (!isOpen && baseActive) {
+            closedSlots.push(t);
+          } else if (isOpen && !baseActive) {
+            openedSlots.push(t);
+          }
+        });
+        slotOverrides = JSON.parse(JSON.stringify(dateOvDraftSlotOverrides || {}));
+      }
+
+      if (!Array.isArray(appConfig.dateScheduleOverrides)) {
+        appConfig.dateScheduleOverrides = [];
+      }
+
+      const newObj = {
+        id: (idx >= 0 && appConfig.dateScheduleOverrides[idx]?.id)
+          ? appConfig.dateScheduleOverrides[idx].id
+          : `date-ov-${dateVal}-${branches.join('-')}-${Date.now()}`,
+        date: dateVal,
+        branches,
+        mode: dateOvDraftMode,
+        note: noteVal,
+        closedSlots,
+        openedSlots,
+        slotOverrides,
+        active: activeVal
+      };
+
+      if (idx >= 0 && idx < appConfig.dateScheduleOverrides.length) {
+        appConfig.dateScheduleOverrides[idx] = newObj;
+        showToast(`Jadwal tanggal ${dateVal} berhasil diperbarui!`, '📅');
+      } else {
+        appConfig.dateScheduleOverrides.push(newObj);
+        showToast(`Jadwal khusus tanggal ${dateVal} berhasil ditambahkan!`, '📅');
+      }
+
+      closeModal('dateOverrideModal');
+      renderDateOverrides();
+      saveConfigLocally(true);
+    }
+
+    function toggleDateOverrideActive(idx) {
+      if (!appConfig || !Array.isArray(appConfig.dateScheduleOverrides) || !appConfig.dateScheduleOverrides[idx]) return;
+      const item = appConfig.dateScheduleOverrides[idx];
+      item.active = item.active === false ? true : false;
+      renderDateOverrides();
+      saveConfigLocally(true);
+      showToast(`Jadwal tanggal ${item.date} ${item.active ? 'diaktifkan' : 'dinonaktifkan'}.`, '📅');
+    }
+
+    function deleteDateOverride(idx) {
+      if (!appConfig || !Array.isArray(appConfig.dateScheduleOverrides) || !appConfig.dateScheduleOverrides[idx]) return;
+      const item = appConfig.dateScheduleOverrides[idx];
+      if (confirm(`Hapus jadwal khusus untuk tanggal ${formatIndonesianDateLong(item.date)} (${item.date})? Tanggal tersebut akan kembali mengikuti jadwal reguler harian.`)) {
+        appConfig.dateScheduleOverrides.splice(idx, 1);
+        renderDateOverrides();
+        saveConfigLocally(true);
+        showToast(`Jadwal khusus tanggal ${item.date} telah dihapus.`, '🗑️');
+      }
+    }
+
+    window.switchSlotSubView = switchSlotSubView;
+    window.filterDateOverrideBranch = filterDateOverrideBranch;
+    window.filterDateOverrideRange = filterDateOverrideRange;
+    window.openAddDateOverrideModal = openAddDateOverrideModal;
+    window.openEditDateOverrideModal = openEditDateOverrideModal;
+    window.duplicateDateOverride = duplicateDateOverride;
+    window.setDateOverrideQuickDate = setDateOverrideQuickDate;
+    window.setDateOverrideMode = setDateOverrideMode;
+    window.renderDateOverrideSlotGrid = renderDateOverrideSlotGrid;
+    window.toggleDateOverrideSlot = toggleDateOverrideSlot;
+    window.applyDateOverrideQuickPreset = applyDateOverrideQuickPreset;
+    window.openDateOvSlotDetail = openDateOvSlotDetail;
+    window.closeDateOvSlotDetail = closeDateOvSlotDetail;
+    window.saveDateOvSlotDetail = saveDateOvSlotDetail;
+    window.clearDateOvSlotDetail = clearDateOvSlotDetail;
+    window.saveDateOverrideModal = saveDateOverrideModal;
+    window.toggleDateOverrideActive = toggleDateOverrideActive;
+    window.deleteDateOverride = deleteDateOverride;
 
     function updateOperationalHours() {
       const val = document.getElementById('operationalHoursInput').value.trim();
