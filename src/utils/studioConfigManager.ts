@@ -405,7 +405,7 @@ export function getActivePackages(cfg?: any, basePackages: any[] = []): any[] {
         highlights: [cp.duration, cp.background, cp.people, cp.edit, cp.print].filter(Boolean),
         image: (Array.isArray(cp.imageUrls) && cp.imageUrls[0]) || cp.imageUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80',
         backdropCount: cp.background && (cp.background.includes('2') || cp.background.includes('dua')) ? 2 : 1,
-        hasOutdoorSession: Boolean(cp.hasOutdoorSession || cp.category === 'wedding' || cp.category === 'grad-outdoor' || cp.category === 'graduation-outdoor'),
+        hasOutdoorSession: Boolean(cp.hasOutdoorSession || cp.category === 'wedding' || cp.category === 'event-dokumentasi' || cp.category === 'grad-outdoor' || cp.category === 'graduation-outdoor'),
         subCategory: cp.subCategory,
         facilities: cp.facilities || [],
         specificAddOnIds: cp.specificAddOnIds,

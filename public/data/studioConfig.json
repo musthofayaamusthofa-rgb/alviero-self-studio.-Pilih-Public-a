@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T10:07:47.175Z",
+  "lastUpdated": "2026-12-03T11:13:16.468Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -5424,6 +5424,615 @@
       ],
       "active": true,
       "_origIndex": 56
+    },
+    {
+      "id": "event-personal-1",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "event-personal",
+      "hasOutdoorSession": true,
+      "subtitle": "Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan",
+      "badge": "Best Value",
+      "name": "Paket 1 — Event & Personal Outdoor",
+      "originalPrice": "",
+      "price": "400K",
+      "priceUnit": "per acara • 1 jam",
+      "duration": "Durasi 1 Jam Unlimited Foto",
+      "background": "Lokasi Acara / Outdoor",
+      "people": "1 Photographer & 1 Asisten",
+      "edit": "10 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Durasi 1 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "10 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Cocok untuk Event Outdoor Personal, Seminar & Workshop, Catalog Produk, Home Birthday, Perayaan Hari Raya, & Sunatan.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/birthday.jpg",
+      "imageUrls": [
+        "/images/categories/birthday.jpg"
+      ],
+      "active": true,
+      "_origIndex": 57
+    },
+    {
+      "id": "event-personal-2",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "event-personal",
+      "hasOutdoorSession": true,
+      "subtitle": "Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan",
+      "badge": "Pilihan Favorit",
+      "name": "Paket 2 — Event & Personal Outdoor",
+      "originalPrice": "",
+      "price": "550K",
+      "priceUnit": "per acara • 2 jam",
+      "duration": "Durasi 2 Jam Unlimited Foto",
+      "background": "Lokasi Acara / Outdoor",
+      "people": "1 Photographer & 1 Asisten",
+      "edit": "15 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Durasi 2 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "15 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Durasi lega 2 jam untuk Seminar & Workshop, Catalog Produk, Home Birthday, Hari Raya, maupun Sunatan.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/birthday.jpg",
+      "imageUrls": [
+        "/images/categories/birthday.jpg"
+      ],
+      "active": true,
+      "_origIndex": 58
+    },
+    {
+      "id": "event-personal-3",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "event-personal",
+      "hasOutdoorSession": true,
+      "subtitle": "Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan",
+      "badge": "2 Photographer",
+      "name": "Paket 3 — Event & Personal Outdoor",
+      "originalPrice": "",
+      "price": "1.000K",
+      "priceUnit": "per acara • 4 jam",
+      "duration": "Durasi 4 Jam Unlimited Foto",
+      "background": "Lokasi Acara / Outdoor",
+      "people": "2 Photographer & 1 Asisten",
+      "edit": "25 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "2 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Durasi 4 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "25 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Liputan intensif 4 jam dengan 2 Photographer & 1 Asisten untuk acara besar, Seminar, Gathering, & Perayaan.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/birthday.jpg",
+      "imageUrls": [
+        "/images/categories/birthday.jpg"
+      ],
+      "active": true,
+      "_origIndex": 59
+    },
+    {
+      "id": "event-group-outdoor-1",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "group-outdoor",
+      "hasOutdoorSession": true,
+      "subtitle": "Group Outdoor",
+      "badge": "Best Value",
+      "name": "Paket 1 — Group Outdoor",
+      "originalPrice": "",
+      "price": "400K",
+      "priceUnit": "per sesi • 1 jam",
+      "duration": "Durasi 1 Jam Unlimited Foto",
+      "background": "Lokasi Outdoor",
+      "people": "1 Photographer & 1 Asisten",
+      "edit": "10 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Durasi 1 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "10 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Sesi foto Group Outdoor bersama sahabat, komunitas, tim kantor, atau organisasi selama 1 jam.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/group.jpg",
+      "imageUrls": [
+        "/images/categories/group.jpg"
+      ],
+      "active": true,
+      "_origIndex": 60
+    },
+    {
+      "id": "event-group-outdoor-2",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "group-outdoor",
+      "hasOutdoorSession": true,
+      "subtitle": "Group Outdoor",
+      "badge": "Pilihan Favorit",
+      "name": "Paket 2 — Group Outdoor",
+      "originalPrice": "",
+      "price": "600K",
+      "priceUnit": "per sesi • 2 jam",
+      "duration": "Durasi 2 Jam Unlimited Foto",
+      "background": "Lokasi Outdoor",
+      "people": "1 Photographer & 1 Asisten",
+      "edit": "15 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Liputan",
+          "text": "Durasi 2 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "15 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Durasi lebih santai 2 jam untuk Group Outdoor dengan lebih banyak spot foto & 15 foto edit pilihan.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/group.jpg",
+      "imageUrls": [
+        "/images/categories/group.jpg"
+      ],
+      "active": true,
+      "_origIndex": 61
+    },
+    {
+      "id": "event-travel-foto-1",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "travel-foto",
+      "hasOutdoorSession": true,
+      "subtitle": "Dokumentasi Travel & Trip • Paket Foto",
+      "badge": "4 Jam Trip",
+      "name": "Paket 1 — Travel & Trip (Foto)",
+      "originalPrice": "",
+      "price": "1.000K",
+      "priceUnit": "per trip • 4 jam",
+      "duration": "Durasi 4 Jam Unlimited Foto",
+      "background": "Destinasi Travel & Trip",
+      "people": "1 Photographer & 1 Asisten",
+      "edit": "25 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Trip",
+          "text": "Durasi 4 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "25 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Dokumentasi foto perjalanan wisata / half-day trip 4 jam unlimited foto + 25 foto edit.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "imageUrls": [
+        "/images/categories/grad-outdoor.jpg"
+      ],
+      "active": true,
+      "_origIndex": 62
+    },
+    {
+      "id": "event-travel-foto-2",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "travel-foto",
+      "hasOutdoorSession": true,
+      "subtitle": "Dokumentasi Travel & Trip • Paket Foto",
+      "badge": "Pilihan Favorit",
+      "name": "Paket 2 — Travel & Trip (Foto)",
+      "originalPrice": "",
+      "price": "1.500K",
+      "priceUnit": "per trip • 12 jam",
+      "duration": "Durasi 12 Jam Unlimited Foto",
+      "background": "Destinasi Travel & Trip",
+      "people": "1 Photographer & 1 Asisten",
+      "edit": "40 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "1 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Trip",
+          "text": "Durasi 12 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "40 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Dokumentasi full-day trip 12 jam unlimited foto + 40 foto edit pilihan via Google Drive.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "imageUrls": [
+        "/images/categories/grad-outdoor.jpg"
+      ],
+      "active": true,
+      "_origIndex": 63
+    },
+    {
+      "id": "event-travel-foto-3",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "travel-foto",
+      "hasOutdoorSession": true,
+      "subtitle": "Dokumentasi Travel & Trip • Paket Foto",
+      "badge": "24 Jam • 2 FG",
+      "name": "Paket 3 — Travel & Trip (Foto)",
+      "originalPrice": "",
+      "price": "2.000K",
+      "priceUnit": "per trip • 24 jam",
+      "duration": "Durasi 24 Jam Unlimited Foto",
+      "background": "Destinasi Travel & Trip",
+      "people": "2 Photographer & 1 Asisten",
+      "edit": "60 Foto Edit",
+      "print": "All File via Google Drive",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "📸",
+          "label": "Tim Fotografi",
+          "text": "2 Photographer & 1 Asisten"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Trip",
+          "text": "Durasi 24 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "60 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Dokumentasi trip penuh 24 jam bersama 2 Photographer & 1 Asisten + 60 foto edit.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "imageUrls": [
+        "/images/categories/grad-outdoor.jpg"
+      ],
+      "active": true,
+      "_origIndex": 64
+    },
+    {
+      "id": "event-travel-fv-1",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "travel-foto-video",
+      "hasOutdoorSession": true,
+      "subtitle": "Dokumentasi Travel & Trip • Foto + Video",
+      "badge": "Foto + Cinematic",
+      "name": "Paket 1 — Travel & Trip (Foto + Video)",
+      "originalPrice": "",
+      "price": "2.000K",
+      "priceUnit": "per trip • 4 jam",
+      "duration": "Durasi 4 Jam Unlimited Foto",
+      "background": "Destinasi Travel & Trip",
+      "people": "1 Photographer, 1 Videografer & 1 Asisten",
+      "edit": "25 Foto Edit + Video Cinematic 3-5 Menit",
+      "print": "Video Cinematic 3-5 Menit",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "🎥",
+          "label": "Tim Produksi",
+          "text": "1 Photographer, 1 Videografer & 1 Asisten"
+        },
+        {
+          "icon": "🎬",
+          "label": "Video Cinematic",
+          "text": "Video Cinematic 3-5 Menit"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Trip",
+          "text": "Durasi 4 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "25 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Paket lengkap foto + video cinematic 3-5 menit untuk dokumentasi Travel & Trip 4 jam.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "imageUrls": [
+        "/images/categories/grad-outdoor.jpg"
+      ],
+      "active": true,
+      "_origIndex": 65
+    },
+    {
+      "id": "event-travel-fv-2",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "travel-foto-video",
+      "hasOutdoorSession": true,
+      "subtitle": "Dokumentasi Travel & Trip • Foto + Video",
+      "badge": "Pilihan Favorit",
+      "name": "Paket 2 — Travel & Trip (Foto + Video)",
+      "originalPrice": "",
+      "price": "2.750K",
+      "priceUnit": "per trip • 12 jam",
+      "duration": "Durasi 12 Jam Unlimited Foto",
+      "background": "Destinasi Travel & Trip",
+      "people": "1 Photographer, 1 Videografer & 1 Asisten",
+      "edit": "40 Foto Edit + Video Cinematic 3-5 Menit",
+      "print": "Video Cinematic 3-5 Menit",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "🎥",
+          "label": "Tim Produksi",
+          "text": "1 Photographer, 1 Videografer & 1 Asisten"
+        },
+        {
+          "icon": "🎬",
+          "label": "Video Cinematic",
+          "text": "Video Cinematic 3-5 Menit"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Trip",
+          "text": "Durasi 12 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "40 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Paket full-day trip 12 jam dengan liputan foto & video cinematic 3-5 menit + 40 foto edit.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "imageUrls": [
+        "/images/categories/grad-outdoor.jpg"
+      ],
+      "active": true,
+      "_origIndex": 66
+    },
+    {
+      "id": "event-travel-fv-3",
+      "category": "event-dokumentasi",
+      "categoryLabel": "Event Dokumentasi",
+      "subCategory": "travel-foto-video",
+      "hasOutdoorSession": true,
+      "subtitle": "Dokumentasi Travel & Trip • Foto + Video",
+      "badge": "All-In 24 Jam",
+      "name": "Paket 3 — Travel & Trip (Foto + Video)",
+      "originalPrice": "",
+      "price": "3.750K",
+      "priceUnit": "per trip • 24 jam",
+      "duration": "Durasi 24 Jam Unlimited Foto",
+      "background": "Destinasi Travel & Trip",
+      "people": "2 Photographer, 1 Videografer & 1 Asisten",
+      "edit": "60 Foto Edit + Video Cinematic 3-5 Menit",
+      "print": "Video Cinematic 3-5 Menit",
+      "fileDelivery": "All File in Google Drive",
+      "facilities": [
+        {
+          "icon": "🎥",
+          "label": "Tim Produksi",
+          "text": "2 Photographer, 1 Videografer & 1 Asisten"
+        },
+        {
+          "icon": "🎬",
+          "label": "Video Cinematic",
+          "text": "Video Cinematic 3-5 Menit"
+        },
+        {
+          "icon": "⏱️",
+          "label": "Durasi Trip",
+          "text": "Durasi 24 Jam Unlimited Foto"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman File",
+          "text": "All File in Google Drive"
+        },
+        {
+          "icon": "✨",
+          "label": "Retouch / Edit",
+          "text": "60 Foto Edit"
+        }
+      ],
+      "specificAddOnIds": [
+        "wedding-drone",
+        "wedding-photobooth"
+      ],
+      "note": "*Paket paling lengkap 24 jam dengan 2 Photographer, 1 Videografer & 1 Asisten + Video Cinematic 3-5 menit & 60 foto edit.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/categories/grad-outdoor.jpg",
+      "imageUrls": [
+        "/images/categories/grad-outdoor.jpg"
+      ],
+      "active": true,
+      "_origIndex": 67
     }
   ],
   "bundlingPackages": [
@@ -10347,7 +10956,8 @@
       "category": "prop",
       "applicableCategories": [
         "wedding",
-        "prewedding"
+        "prewedding",
+        "event-dokumentasi"
       ],
       "applicableBranches": [
         "all"
@@ -10363,7 +10973,8 @@
       "category": "prop",
       "applicableCategories": [
         "wedding",
-        "prewedding"
+        "prewedding",
+        "event-dokumentasi"
       ],
       "applicableBranches": [
         "all"

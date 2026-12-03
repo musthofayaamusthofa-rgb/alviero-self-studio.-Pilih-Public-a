@@ -2750,6 +2750,9 @@
       <button class="tab-btn" id="topTabWeddingBtn" onclick="openWeddingPackagesTab(this)" style="background: rgba(168, 100, 82, 0.10); color: #7C4A3A; border: 1px solid rgba(168, 100, 82, 0.30);">
         💐 Wedding &amp; Prewed <span class="tab-badge" id="weddingCountTopBadge" style="background: #7C4A3A; color: #FFFFFF;">11</span>
       </button>
+      <button class="tab-btn" id="topTabEventDocBtn" onclick="openEventDocPackagesTab(this)" style="background: rgba(92, 114, 90, 0.10); color: #2D452B; border: 1px solid rgba(92, 114, 90, 0.30);">
+        📅 Event Dokumentasi <span class="tab-badge" id="eventDocCountTopBadge" style="background: #3A5A38; color: #FFFFFF;">11</span>
+      </button>
       <button class="tab-btn" id="topTabPhotoStripBtn" onclick="openPhotoStripManagerTab(this)">
         🎞️ Photo Strip & Grid Cetak <span class="tab-badge" id="stripStatusTopBadge"
           style="background:#DCFCE7; color:#166534;">AKTIF</span>
@@ -3466,6 +3469,8 @@
                   id="catCountPrewed">0</span>)</button>
               <button class="pill-btn" onclick="filterPackagesCategory('wedding', this)">💐 Wedding &amp; Prewed (<span
                   id="catCountWedding">0</span>)</button>
+              <button class="pill-btn" onclick="filterPackagesCategory('event-dokumentasi', this)">📅 Event Dokumentasi (<span
+                  id="catCountEventDoc">0</span>)</button>
               <button class="pill-btn" onclick="filterPackagesCategory('personal', this)">👤 Personal (<span
                   id="catCountPersonal">0</span>)</button>
               <button class="pill-btn" onclick="filterPackagesCategory('maternity', this)">🤰 Maternity (<span
@@ -4348,6 +4353,7 @@
               <button class="pill-btn" onclick="filterAddonPkg('group_family', this)">Group & Family</button>
               <button class="pill-btn" onclick="filterAddonPkg('couple_prewed', this)">Couple & Prewed</button>
               <button class="pill-btn" onclick="filterAddonPkg('wedding', this)">💐 Wedding &amp; Prewed</button>
+              <button class="pill-btn" onclick="filterAddonPkg('event-dokumentasi', this)">📅 Event Dokumentasi</button>
               <button class="pill-btn" onclick="filterAddonPkg('personal_maternity', this)">Personal &
                 Maternity</button>
               <button class="pill-btn" onclick="filterAddonPkg('birthday', this)">Birthday</button>
@@ -5595,6 +5601,7 @@
               <option value="couple">👩‍❤️‍👨 Couple Romance</option>
               <option value="prewed">💍 Prewedding Studio & Bundling</option>
               <option value="wedding">💐 Wedding &amp; Prewedding (Akad, Resepsi, Prewed Outdoor)</option>
+              <option value="event-dokumentasi">📅 Event Dokumentasi (Event Outdoor, Group Outdoor, Travel &amp; Trip)</option>
               <option value="personal">👤 Personal Portrait</option>
               <option value="maternity">🤰 Maternity Motherhood</option>
               <option value="birthday">🎂 Birthday Celebration</option>
@@ -5630,6 +5637,21 @@
           </select>
           <div style="font-size: 0.7rem; color: #7C4A3A; margin-top: 4px;">
             Menentukan di tab &amp; bagian mana paket ini muncul pada halaman <strong>Wedding &amp; Prewedding</strong> (Akad &amp; Engagement, Resepsi, Akad &amp; Resepsi, atau Prewedding Outdoor).
+          </div>
+        </div>
+
+        <div class="form-group" id="eventDocSubCategoryGroup" style="display: none; background: #F3F7F2; border: 1.5px solid #CFE0CD; border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem;">
+          <label class="form-label" style="color: #2D452B; font-weight: 800; display: flex; align-items: center; gap: 0.4rem;">
+            <span>📅</span> <span>Sub-Kategori Event Dokumentasi (Grup Tampilan di Web)</span>
+          </label>
+          <select id="indoorEventDocSubCategoryInput" class="form-control" style="background: #FFFFFF; border-color: #CFE0CD;">
+            <option value="event-personal">🎉 Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya &amp; Sunatan</option>
+            <option value="group-outdoor">👥 Group Outdoor</option>
+            <option value="travel-foto">✈️ Dokumentasi Travel &amp; Trip (Paket Foto)</option>
+            <option value="travel-foto-video">🎬 Dokumentasi Travel &amp; Trip (Paket Foto + Video)</option>
+          </select>
+          <div style="font-size: 0.7rem; color: #3A5A38; margin-top: 4px;">
+            Menentukan di tab &amp; bagian mana paket ini muncul pada halaman <strong>Event Dokumentasi</strong> (Event Outdoor &amp; Seminar, Group Outdoor, Travel Foto, atau Travel Foto + Video).
           </div>
         </div>
 
@@ -6939,6 +6961,8 @@
               Prewedding</label>
             <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="wedding"> 💐 Wedding &amp;
               Prewedding</label>
+            <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="event-dokumentasi"> 📅 Event
+              Dokumentasi</label>
             <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="personal"> 👤 Personal</label>
             <label class="checkbox-item"><input type="checkbox" name="addonPkgCat" value="maternity"> 🤰
               Maternity</label>
@@ -7807,10 +7831,12 @@
        ========================================================================== */
     let currentPkgCategoryFilter = 'all';
     let currentWeddingSubFilter = 'all';
+    let currentEventDocSubFilter = 'all';
 
     function filterPackagesCategory(cat, btn) {
       currentPkgCategoryFilter = cat;
       if (cat !== 'wedding') currentWeddingSubFilter = 'all';
+      if (cat !== 'event-dokumentasi') currentEventDocSubFilter = 'all';
       const parent = btn.parentElement;
       if (parent) {
         parent.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
@@ -7821,6 +7847,11 @@
 
     function filterWeddingSubCategory(subCat) {
       currentWeddingSubFilter = subCat || 'all';
+      renderIndoorPackages();
+    }
+
+    function filterEventDocSubCategory(subCat) {
+      currentEventDocSubFilter = subCat || 'all';
       renderIndoorPackages();
     }
 
@@ -7845,6 +7876,8 @@
           return { label: 'Prewedding', bg: '#FDF0F3', color: '#A13253', border: '#F8CBD5', icon: '💍' };
         case 'wedding':
           return { label: 'Wedding & Prewed', bg: '#FDF6F3', color: '#7C4A3A', border: '#EBD6CE', icon: '💐' };
+        case 'event-dokumentasi':
+          return { label: 'Event Dokumentasi', bg: '#F3F7F2', color: '#2D452B', border: '#CFE0CD', icon: '📅' };
         case 'personal':
           return { label: 'Personal', bg: '#FEF3C7', color: '#B45309', border: '#FDE68A', icon: '👤' };
         case 'maternity':
@@ -7915,6 +7948,10 @@
       updateCount('catCountWedding', weddingPkgsList.length);
       const weddingCountTop = document.getElementById('weddingCountTopBadge');
       if (weddingCountTop) weddingCountTop.textContent = weddingPkgsList.length;
+      const eventDocPkgsList = pkgs.filter(p => p.category === 'event-dokumentasi');
+      updateCount('catCountEventDoc', eventDocPkgsList.length);
+      const eventDocCountTop = document.getElementById('eventDocCountTopBadge');
+      if (eventDocCountTop) eventDocCountTop.textContent = eventDocPkgsList.length;
       updateCount('catCountPersonal', pkgs.filter(p => p.category === 'personal').length);
       updateCount('catCountMaternity', pkgs.filter(p => p.category === 'maternity').length);
       updateCount('catCountBirthday', pkgs.filter(p => p.category === 'birthday').length);
@@ -8003,10 +8040,58 @@
         container.appendChild(weddingBanner);
       }
 
+      if (currentPkgCategoryFilter === 'event-dokumentasi') {
+        const ePkgs = pkgs.filter(p => p.category === 'event-dokumentasi');
+        const cPersonal = ePkgs.filter(p => p.subCategory === 'event-personal').length;
+        const cGroupOut = ePkgs.filter(p => p.subCategory === 'group-outdoor').length;
+        const cTravelFoto = ePkgs.filter(p => p.subCategory === 'travel-foto').length;
+        const cTravelFV = ePkgs.filter(p => p.subCategory === 'travel-foto-video').length;
+        const subPillStyle = (key) => currentEventDocSubFilter === key
+          ? 'background: #3A5A38; color: #FFFFFF; border: 1.5px solid #2D452B; font-weight: 800; padding: 0.32rem 0.78rem; border-radius: 999px; font-size: 0.74rem; cursor: pointer;'
+          : 'background: #FFFFFF; color: #2D452B; border: 1.5px solid #CFE0CD; font-weight: 700; padding: 0.32rem 0.78rem; border-radius: 999px; font-size: 0.74rem; cursor: pointer;';
+        const eventBanner = document.createElement('div');
+        eventBanner.style = "grid-column: 1 / -1; background: linear-gradient(135deg, #FDFBF7, #F3F7F2); border: 1.5px solid #CFE0CD; border-radius: 14px; padding: 1.15rem 1.4rem; display: flex; flex-direction: column; gap: 0.85rem; box-shadow: 0 4px 15px rgba(58,90,56,0.06); margin-bottom: 0.5rem;";
+        eventBanner.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div style="flex: 1; min-width: 260px;">
+              <div style="font-size: 0.98rem; font-weight: 800; color: #2D452B; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span style="font-size: 1.3rem;">📅</span>
+                <span>Panel Pengaturan Paket Event Dokumentasi &amp; Travel Trip</span>
+                <span style="font-size: 0.72rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;">✅ TERHUBUNG LANGSUNG KE WEB &amp; BOOKING</span>
+              </div>
+              <p style="font-size: 0.8rem; color: #3A5A38; margin: 0.35rem 0 0 0; line-height: 1.45;">
+                Kelola paket <strong>Event Outdoor &amp; Seminar (${cPersonal})</strong>, <strong>Group Outdoor (${cGroupOut})</strong>, <strong>Travel &amp; Trip Foto (${cTravelFoto})</strong>, dan <strong>Travel &amp; Trip Foto+Video (${cTravelFV})</strong>. Layanan <strong>Company Profile</strong> terhubung langsung ke tombol WhatsApp Studio 1 &amp; Studio 2.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-add" style="font-size: 0.8rem; padding: 0.5rem 0.95rem; background: #3A5A38; border-color: #2D452B; color: #FFF; font-weight: 700; cursor: pointer;" onclick="openAddEventDocPackageModal('event-personal')">
+                ➕ Tambah Paket Event
+              </button>
+              <button type="button" class="btn" style="font-size: 0.8rem; padding: 0.5rem 0.95rem; background: #FFFFFF; border: 1.5px solid #CFE0CD; color: #2D452B; font-weight: 700; cursor: pointer; border-radius: 8px;" onclick="openAddEventDocPackageModal('travel-foto-video')">
+                🎬 + Paket Travel &amp; Trip
+              </button>
+              <button type="button" class="btn" style="font-size: 0.8rem; padding: 0.5rem 0.95rem; background: #FFFFFF; border: 1.5px solid #CFE0CD; color: #2D452B; font-weight: 700; cursor: pointer; border-radius: 8px;" onclick="openEventDocAddonsManager()">
+                🚁 Add-On Event ➔
+              </button>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; padding-top: 0.65rem; border-top: 1px dashed #CFE0CD;">
+            <span style="font-size: 0.72rem; font-weight: 800; color: #3A5A38; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.25rem;">Filter Sub-Kategori:</span>
+            <button type="button" style="${subPillStyle('all')}" onclick="filterEventDocSubCategory('all')">✨ Semua (${ePkgs.length})</button>
+            <button type="button" style="${subPillStyle('event-personal')}" onclick="filterEventDocSubCategory('event-personal')">🎉 Event Outdoor &amp; Seminar (${cPersonal})</button>
+            <button type="button" style="${subPillStyle('group-outdoor')}" onclick="filterEventDocSubCategory('group-outdoor')">👥 Group Outdoor (${cGroupOut})</button>
+            <button type="button" style="${subPillStyle('travel-foto')}" onclick="filterEventDocSubCategory('travel-foto')">✈️ Travel Foto (${cTravelFoto})</button>
+            <button type="button" style="${subPillStyle('travel-foto-video')}" onclick="filterEventDocSubCategory('travel-foto-video')">🎬 Travel Foto+Video (${cTravelFV})</button>
+          </div>
+        `;
+        container.appendChild(eventBanner);
+      }
+
       const filtered = pkgs.filter((pkg, idx) => {
         pkg._origIndex = idx;
         if (currentPkgCategoryFilter !== 'all' && pkg.category !== currentPkgCategoryFilter) return false;
         if (currentPkgCategoryFilter === 'wedding' && currentWeddingSubFilter !== 'all' && pkg.subCategory !== currentWeddingSubFilter) return false;
+        if (currentPkgCategoryFilter === 'event-dokumentasi' && currentEventDocSubFilter !== 'all' && pkg.subCategory !== currentEventDocSubFilter) return false;
         if (query) {
           const match = (pkg.name || '').toLowerCase().includes(query) ||
             (pkg.subtitle || '').toLowerCase().includes(query) ||
@@ -8213,6 +8298,10 @@
       if (weddingSubGrp) {
         weddingSubGrp.style.display = (val === 'wedding') ? 'block' : 'none';
       }
+      const eventDocSubGrp = document.getElementById('eventDocSubCategoryGroup');
+      if (eventDocSubGrp) {
+        eventDocSubGrp.style.display = (val === 'event-dokumentasi') ? 'block' : 'none';
+      }
       const sub = document.getElementById('indoorSubtitleInput');
       const dur = document.getElementById('indoorDurationInput');
       const bg = document.getElementById('indoorBackgroundInput');
@@ -8310,6 +8399,16 @@
         if (del && !del.value) del.value = 'All File via Google Drive';
         if (unit && !unit.value) unit.value = 'per acara • all-in';
         if (note && !note.value) note.value = '*Tersedia Additional Drone (500K) & Photo Booth (150K/jam) di tahap Add-Ons';
+      } else if (val === 'event-dokumentasi') {
+        if (sub && !sub.value) sub.value = 'Event Outdoor, Seminar & Workshop';
+        if (dur && !dur.value) dur.value = 'Durasi 2 Jam Unlimited Foto';
+        if (bg && !bg.value) bg.value = 'Lokasi Acara / Outdoor';
+        if (peop && !peop.value) peop.value = '1 Photographer & 1 Asisten';
+        if (edit && !edit.value) edit.value = '15 Foto Edit';
+        if (print && !print.value) print.value = 'All File via Google Drive';
+        if (del && !del.value) del.value = 'All File in Google Drive';
+        if (unit && !unit.value) unit.value = 'per acara • 2 jam';
+        if (note && !note.value) note.value = '*Dokumentasi profesional Event Outdoor, Seminar, Group Outdoor, hingga Travel & Trip.';
       } else if (val === 'personal') {
         if (!sub.value) sub.value = 'Personal Portrait';
         if (!dur.value) dur.value = '20 Menit Sesi Foto';
@@ -8604,6 +8703,7 @@
         case 'prewedding':
           return ['studio-extra-bg', 'prewed-hairdo', 'prewed-mua', 'studio-edit', 'studio-spotlight', 'studio-color-spotlight'];
         case 'wedding':
+        case 'event-dokumentasi':
           return ['wedding-drone', 'wedding-photobooth'];
         case 'personal':
           return ['studio-extra-bg', 'studio-kostum', 'couple-mua', 'studio-spotlight', 'studio-color-spotlight', 'studio-extra-time-10m', 'studio-edit'];
@@ -8821,6 +8921,10 @@
       const weddingSubInput = document.getElementById('indoorWeddingSubCategoryInput');
       if (weddingSubGrp) weddingSubGrp.style.display = (pkg.category === 'wedding') ? 'block' : 'none';
       if (weddingSubInput) weddingSubInput.value = pkg.subCategory || 'akad-engagement';
+      const eventDocSubGrp = document.getElementById('eventDocSubCategoryGroup');
+      const eventDocSubInput = document.getElementById('indoorEventDocSubCategoryInput');
+      if (eventDocSubGrp) eventDocSubGrp.style.display = (pkg.category === 'event-dokumentasi') ? 'block' : 'none';
+      if (eventDocSubInput) eventDocSubInput.value = pkg.subCategory || 'event-personal';
       document.getElementById('indoorIdInput').value = pkg.id || ('pkg-' + Date.now());
       document.getElementById('indoorSubtitleInput').value = pkg.subtitle || '';
       document.getElementById('indoorNameInput').value = pkg.name || '';
@@ -8898,12 +9002,16 @@
       const weddingSubVal = (cat === 'wedding' && document.getElementById('indoorWeddingSubCategoryInput'))
         ? document.getElementById('indoorWeddingSubCategoryInput').value
         : undefined;
+      const eventDocSubVal = (cat === 'event-dokumentasi' && document.getElementById('indoorEventDocSubCategoryInput'))
+        ? document.getElementById('indoorEventDocSubCategoryInput').value
+        : undefined;
+      const resolvedSubCategory = weddingSubVal || eventDocSubVal;
       const itemData = {
         id: (document.getElementById('indoorIdInput').value.trim() ? document.getElementById('indoorIdInput').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') : (cat + '-' + Date.now())),
         category: cat,
         categoryLabel: meta.label,
-        ...(weddingSubVal ? { subCategory: weddingSubVal } : {}),
-        ...(cat === 'wedding' || cat === 'grad-outdoor' || cat === 'grad-bundling' ? { hasOutdoorSession: true } : {}),
+        ...(resolvedSubCategory ? { subCategory: resolvedSubCategory } : {}),
+        ...(cat === 'wedding' || cat === 'event-dokumentasi' || cat === 'grad-outdoor' || cat === 'grad-bundling' ? { hasOutdoorSession: true } : {}),
         subtitle: document.getElementById('indoorSubtitleInput').value.trim(),
         badge: document.getElementById('indoorBadgeInput').value.trim(),
         name: name,
@@ -12265,6 +12373,78 @@
       }, 100);
     }
 
+    function openEventDocPackagesTab(btn) {
+      switchTab('tab-indoor', btn || document.getElementById('topTabEventDocBtn'));
+      switchIndoorSubView('packages', document.getElementById('indoorSubBtnPackages'));
+      currentPkgCategoryFilter = 'event-dokumentasi';
+      currentEventDocSubFilter = 'all';
+      const filterGroup = document.querySelector('#tab-indoor .filter-group');
+      if (filterGroup) {
+        filterGroup.querySelectorAll('.pill-btn').forEach(b => {
+          b.classList.remove('active');
+          if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'event-dokumentasi'")) {
+            b.classList.add('active');
+          }
+        });
+      }
+      renderIndoorPackages();
+      setTimeout(() => {
+        const grid = document.getElementById('indoorPackagesGrid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    function openAddEventDocPackageModal(defaultSubCat) {
+      const subCat = defaultSubCat || 'event-personal';
+      openAddIndoorPackageModal();
+      setTimeout(() => {
+        const catSelect = document.getElementById('indoorCategoryInput');
+        if (catSelect) {
+          catSelect.value = 'event-dokumentasi';
+          handlePkgCategoryChange('event-dokumentasi');
+        }
+        const eventSubInput = document.getElementById('indoorEventDocSubCategoryInput');
+        if (eventSubInput) eventSubInput.value = subCat;
+        const subtitleInput = document.getElementById('indoorSubtitleInput');
+        const unitInput = document.getElementById('indoorPriceUnitInput');
+        if (subCat === 'travel-foto-video') {
+          if (subtitleInput) subtitleInput.value = 'Dokumentasi Travel & Trip • Foto + Video';
+          if (unitInput) unitInput.value = 'per trip • 4 jam';
+          currentPackageFacilities = [
+            { icon: '🎥', label: 'Tim Produksi', text: '1 Photographer, 1 Videografer & 1 Asisten' },
+            { icon: '🎬', label: 'Video Cinematic', text: 'Video Cinematic 3-5 Menit' },
+            { icon: '⏱️', label: 'Durasi Trip', text: 'Durasi 4 Jam Unlimited Foto' },
+            { icon: '📁', label: 'Pengiriman File', text: 'All File in Google Drive' },
+            { icon: '✨', label: 'Retouch / Edit', text: '25 Foto Edit' }
+          ];
+        } else {
+          if (subtitleInput) subtitleInput.value = 'Event Outdoor, Seminar, Catalog, Home Birthday, Hari Raya & Sunatan';
+          if (unitInput) unitInput.value = 'per acara • 2 jam';
+          currentPackageFacilities = [
+            { icon: '📸', label: 'Tim Fotografi', text: '1 Photographer & 1 Asisten' },
+            { icon: '⏱️', label: 'Durasi Liputan', text: 'Durasi 2 Jam Unlimited Foto' },
+            { icon: '📁', label: 'Pengiriman File', text: 'All File in Google Drive' },
+            { icon: '✨', label: 'Retouch / Edit', text: '15 Foto Edit' }
+          ];
+        }
+        renderPackageFacilitiesEditor();
+        currentPackageSpecificAddOnIds = getRecommendedAddonIdsForCategory('event-dokumentasi');
+        renderPackageSpecificAddonsEditor();
+      }, 60);
+    }
+
+    function openEventDocAddonsManager() {
+      switchTab('tab-addons', document.querySelector('.tab-btn[onclick*="tab-addons"]'));
+      setTimeout(() => {
+        const evtBtn = Array.from(document.querySelectorAll('#tab-addons .pill-btn')).find(
+          b => b.getAttribute('onclick') && b.getAttribute('onclick').includes("'event-dokumentasi'")
+        );
+        if (evtBtn) {
+          filterAddonPkg('event-dokumentasi', evtBtn);
+        }
+      }, 100);
+    }
+
     window.openSelfStudioPackagesTab = openSelfStudioPackagesTab;
     window.openAddSelfStudioPackageModal = openAddSelfStudioPackageModal;
     window.openSelfStudioAddonsManager = openSelfStudioAddonsManager;
@@ -12273,6 +12453,10 @@
     window.openAddLamaranAkadPackageModal = openAddLamaranAkadPackageModal;
     window.filterWeddingSubCategory = filterWeddingSubCategory;
     window.openWeddingAddonsManager = openWeddingAddonsManager;
+    window.openEventDocPackagesTab = openEventDocPackagesTab;
+    window.openAddEventDocPackageModal = openAddEventDocPackageModal;
+    window.filterEventDocSubCategory = filterEventDocSubCategory;
+    window.openEventDocAddonsManager = openEventDocAddonsManager;
     window.switchTab = switchTab;
     window.openModal = openModal;
     window.closeModal = closeModal;
@@ -15601,6 +15785,8 @@
       family: 'Family',
       couple: 'Couple',
       prewedding: 'Prewedding',
+      wedding: 'Wedding & Prewed',
+      'event-dokumentasi': 'Event Dokumentasi',
       personal: 'Personal',
       maternity: 'Maternity',
       birthday: 'Birthday',

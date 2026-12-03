@@ -3257,7 +3257,7 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                           </span>
                         </div>
                         <p className="text-[10px] sm:text-[11px] font-sans text-[#666666] font-medium truncate mt-0.5">
-                          Dokumentasi Birthday, Gathering &amp; Seminar
+                          Event Outdoor, Group, Travel &amp; Trip, Company Profile
                         </p>
                       </div>
                     </div>
@@ -3293,15 +3293,12 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setDevNoticeModal({
-                                  isOpen: true,
-                                  serviceName: 'Event Dokumentasi',
-                                  branchName: 'Studio 1 (Junrejo)',
-                                  phoneDisplay: '0877-7753-8164',
-                                  phoneRaw: '6287777538164',
-                                  address: studio1Branch.address || 'Ruko Hijau, Jl. Ir. Soekarno No.2, Dadaprejo, Kec. Junrejo, Kota Batu',
-                                  waUrl: 'https://wa.me/6287777538164?text=' + encodeURIComponent('Halo Admin Alviero Studio 1 (Junrejo), saya ingin konsultasi mengenai pricelist & reservasi layanan Event Dokumentasi.')
-                                });
+                                localStorage.setItem('alviero_expanded_service', 'event');
+                                if (onSelectCategory) {
+                                  onSelectCategory('event-dokumentasi', 'cabang-1');
+                                } else {
+                                  onSelectBranch('cabang-1');
+                                }
                               }}
                               className="p-2 sm:p-2.5 rounded-xl bg-[#FDFBF7] hover:bg-[#1E1E1E] text-[#3A3A3A] hover:text-white border border-[#E8DDD6] hover:border-[#1E1E1E] transition-all flex items-center justify-between gap-2 shadow-xs group/e1 cursor-pointer active:scale-98 text-left"
                             >
@@ -3317,7 +3314,7 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                                 </p>
                               </div>
                               <div className="flex items-center gap-1 text-[10.5px] font-serif font-bold text-[#6E856C] group-hover/e1:text-[#A9BCA7] shrink-0">
-                                <span>Hubungi WA</span>
+                                <span>Buka</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[2] group-hover/e1:translate-x-0.5 group-hover/e1:-translate-y-0.5 transition-transform" />
                               </div>
                             </button>
@@ -3327,15 +3324,12 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setDevNoticeModal({
-                                  isOpen: true,
-                                  serviceName: 'Event Dokumentasi',
-                                  branchName: 'Studio 2 (Dinoyo)',
-                                  phoneDisplay: '0851-6887-9214',
-                                  phoneRaw: '6285168879214',
-                                  address: studio2Branch.address || 'Ruko Gajayana, Jl. Simpang Gajayana No.Kav.P, Dinoyo, Kec. Lowokwaru, Kota Malang',
-                                  waUrl: 'https://wa.me/6285168879214?text=' + encodeURIComponent('Halo Admin Alviero Studio 2 (Dinoyo), saya ingin konsultasi mengenai pricelist & reservasi layanan Event Dokumentasi.')
-                                });
+                                localStorage.setItem('alviero_expanded_service', 'event');
+                                if (onSelectCategory) {
+                                  onSelectCategory('event-dokumentasi', 'cabang-2');
+                                } else {
+                                  onSelectBranch('cabang-2');
+                                }
                               }}
                               className="p-2 sm:p-2.5 rounded-xl bg-[#FDFBF7] hover:bg-[#1E1E1E] text-[#3A3A3A] hover:text-white border border-[#E8DDD6] hover:border-[#1E1E1E] transition-all flex items-center justify-between gap-2 shadow-xs group/e2 cursor-pointer active:scale-98 text-left"
                             >
@@ -3351,7 +3345,7 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
                                 </p>
                               </div>
                               <div className="flex items-center gap-1 text-[10.5px] font-serif font-bold text-[#6E856C] group-hover/e2:text-[#A9BCA7] shrink-0">
-                                <span>Hubungi WA</span>
+                                <span>Buka</span>
                                 <ArrowUpRight className="w-3.5 h-3.5 stroke-[2] group-hover/e2:translate-x-0.5 group-hover/e2:-translate-y-0.5 transition-transform" />
                               </div>
                             </button>

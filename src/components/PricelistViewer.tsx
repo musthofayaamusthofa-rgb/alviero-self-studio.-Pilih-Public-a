@@ -341,6 +341,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     if (c === 'wedding-package' || c === 'wedding') {
       return 'wedding-package';
     }
+    if (c === 'event-dokumentasi' || c === 'event-doc' || c === 'dokumentasi-event') {
+      return 'event-dokumentasi';
+    }
     if (c === 'prewed' || c === 'prewedding' || c === 'prewed-paket' || c === 'prewedding-paket') {
       return 'prewed-paket';
     }
@@ -760,6 +763,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
   const [selectedGradSubTab, setSelectedGradSubTab] = useState<'all' | 'indoor' | 'bundling' | 'outdoor'>('all');
   const [selectedPrewedSubTab, setSelectedPrewedSubTab] = useState<'all' | 'studio' | 'bundling'>('all');
   const [selectedWeddingSubTab, setSelectedWeddingSubTab] = useState<'all' | 'akad-engagement' | 'resepsi' | 'akad-resepsi' | 'prewed-outdoor'>('all');
+  const [selectedEventDocSubTab, setSelectedEventDocSubTab] = useState<'all' | 'event-personal' | 'group-outdoor' | 'travel-foto' | 'travel-foto-video' | 'company-profile'>('all');
   const [selectedGroupSubTab, setSelectedGroupSubTab] = useState<'all' | 'small' | 'large'>('all');
   const [selectedBirthdaySubTab, setSelectedBirthdaySubTab] = useState<'all' | 'sweet' | 'spotlight'>('all');
   const [isMobilePopupOpen, setIsMobilePopupOpen] = useState<boolean>(!!initialCategory);
@@ -1139,6 +1143,25 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
       targetPackageIds: ['prewed-bundling-1', 'prewed-bundling-2']
     },
     {
+      id: 'event-dokumentasi',
+      title: 'EVENT DOKUMENTASI',
+      subtitle: 'Event Outdoor, Seminar, Group Outdoor, Travel & Trip, Company Profile',
+      icon: '📅',
+      sheetCategory: 'Event Dokumentasi',
+      badge: 'Event',
+      specialView: 'event-dokumentasi',
+      cardBg: 'bg-[#A9BCA7]',
+      cardBorder: 'border-[#96AC94]',
+      hoverBorder: 'hover:border-[#6E856C]',
+      iconBg: 'bg-white',
+      iconText: 'text-[#2D452B]',
+      badgeBg: 'bg-white/40',
+      badgeText: 'text-[#2D452B]',
+      badgeBorder: 'border-white/50',
+      btnText: 'text-[#2D452B]',
+      targetPackageIds: ['event-personal-1', 'event-personal-2', 'event-personal-3']
+    },
+    {
       id: 'bingkai-album',
       title: 'PRICELIST CETAK',
       subtitle: 'Cetak Lab, Bingkai Minimalis & Album Eksklusif',
@@ -1200,7 +1223,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
   const isSelfStudioOnlyMode = activeMenuCategory === 'selfstudio' || activeMenuCategory === 'self-studio';
   const isWeddingOnlyMode = activeMenuCategory === 'wedding-package' || activeMenuCategory === 'wedding';
-  const isDedicatedFullView = isSelfStudioOnlyMode || isWeddingOnlyMode;
+  const isEventDocOnlyMode = activeMenuCategory === 'event-dokumentasi';
+  const isStandaloneNoSidebarMode = isWeddingOnlyMode || isEventDocOnlyMode;
+  const isDedicatedFullView = isSelfStudioOnlyMode || isStandaloneNoSidebarMode;
 
   // Paket SelfStudio Dinamis Terhubung Langsung ke Dashboard (studioConfig.studioPackages)
   const selfStudioPackagesFromConfig = useMemo(() => {
@@ -1625,7 +1650,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     'sewa-studio': 'sewa-studio',
     'kebayak-gaun': 'prewed',
     'wedding-package': 'wedding',
-    'wedding': 'wedding'
+    'wedding': 'wedding',
+    'event-dokumentasi': 'event-dokumentasi'
   };
 
   const pricelistPreviewPhotos = useMemo(() => {
@@ -2061,9 +2087,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
     <div className="w-full py-3 sm:py-6 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
       {/* Top Segmented Navigation Tabs (Khusus Desktop) */}
-      <div className={`hidden lg:flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 sm:p-4 border border-[#E8DDD6] shadow-xs ${isWeddingOnlyMode ? 'max-w-4xl mx-auto rounded-2xl' : ''}`}>
+      <div className={`hidden lg:flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 sm:p-4 border border-[#E8DDD6] shadow-xs ${isStandaloneNoSidebarMode ? 'max-w-4xl mx-auto rounded-2xl' : ''}`}>
         <div className="flex items-center gap-3">
-          {isWeddingOnlyMode && onBackToLanding ? (
+          {isStandaloneNoSidebarMode && onBackToLanding ? (
             <button
               type="button"
               onClick={() => onBackToLanding()}
@@ -2079,12 +2105,18 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           )}
           <div>
             <h2 className="font-serif font-bold text-sm sm:text-base text-[#3A3A3A] uppercase tracking-wide leading-tight">
-              {isWeddingOnlyMode ? 'Pricelist Wedding & Prewedding Alviero Studio' : 'Katalog Resmi & Fasilitas Alviero Studio'}
+              {isWeddingOnlyMode
+                ? 'Pricelist Wedding & Prewedding Alviero Studio'
+                : isEventDocOnlyMode
+                  ? 'Pricelist Event Dokumentasi Alviero Studio'
+                  : 'Katalog Resmi & Fasilitas Alviero Studio'}
             </h2>
             <p className="text-[11px] sm:text-xs text-stone-500 font-sans">
               {isWeddingOnlyMode
                 ? 'Akad, Engagement, Resepsi & Prewedding Outdoor — Foto + Video Cinematic.'
-                : 'Lihat pricelist resmi atau kenali fasilitas yang tersedia di studio kami.'}
+                : isEventDocOnlyMode
+                  ? 'Event Outdoor, Seminar, Group Outdoor, Travel & Trip hingga Company Profile.'
+                  : 'Lihat pricelist resmi atau kenali fasilitas yang tersedia di studio kami.'}
             </p>
           </div>
         </div>
@@ -2098,10 +2130,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
               }`}
           >
-            <span>{isWeddingOnlyMode ? '💐 Paket Wedding' : '📱 Menu Pricelist'}</span>
+            <span>{isWeddingOnlyMode ? '💐 Paket Wedding' : isEventDocOnlyMode ? '📅 Paket Event' : '📱 Menu Pricelist'}</span>
           </button>
 
-          {!isWeddingOnlyMode && (
+          {!isStandaloneNoSidebarMode && (
             <button
               onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               className={`flex-1 sm:flex-initial px-4 py-2 text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 rounded-lg sm:rounded-xl border ${isTabActive('gallery')
@@ -2131,8 +2163,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
       {activeTab === 'menu' && (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-start w-full">
 
-          {/* Left Column: The Studio Menu Card (Disembunyikan total saat Mode Wedding & Prewedding) */}
-          {!isWeddingOnlyMode && (
+          {/* Left Column: The Studio Menu Card (Disembunyikan total saat Mode Wedding / Event Dokumentasi) */}
+          {!isStandaloneNoSidebarMode && (
           <div className={`${isDedicatedFullView ? 'hidden md:block' : ''} md:col-span-5 lg:col-span-4 xl:col-span-4 max-w-md w-full mx-auto md:sticky md:top-20 overflow-hidden shadow-md border border-[#E8DDD6] bg-white relative rounded-2xl`}>
             {/* Subtle Studio Ambient Header Glow */}
             <div className="absolute top-0 left-0 right-0 h-36 bg-gradient-to-b from-[#FDFBF7] to-transparent pointer-events-none" />
@@ -2381,10 +2413,10 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
           </div>
           )}
 
-          {/* Right Column: Dynamic Category Details (Responsive: Full-Width Centered for Wedding, Side-by-Side on Desktop, Inline / Popup Modal on Mobile/HP) */}
+          {/* Right Column: Dynamic Category Details (Responsive: Full-Width Centered for Wedding & Event Doc, Side-by-Side on Desktop, Inline / Popup Modal on Mobile/HP) */}
           <div
             className={
-              isWeddingOnlyMode
+              isStandaloneNoSidebarMode
                 ? 'w-full block md:col-span-12 max-w-4xl mx-auto animate-in fade-in duration-200'
                 : isDedicatedFullView
                   ? 'w-full block md:col-span-7 lg:col-span-8 xl:col-span-8 animate-in fade-in duration-200'
@@ -2401,7 +2433,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
               {/* Header Khusus Tampilan Desktop & Tablet (Selalu Tampil di PC) */}
               <div className="hidden md:flex bg-[#FAF8F5] px-6 py-4 border-b border-[#E0D9CE] items-center justify-between shadow-2xs gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  {isWeddingOnlyMode && onBackToLanding && (
+                  {isStandaloneNoSidebarMode && onBackToLanding && (
                     <button
                       type="button"
                       onClick={() => onBackToLanding()}
@@ -2422,7 +2454,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {isWeddingOnlyMode ? (
+                  {isStandaloneNoSidebarMode ? (
                     <button
                       type="button"
                       onClick={onOpenBranchModal}
@@ -2448,7 +2480,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 </div>
               </div>
 
-              {/* Header Khusus HP / Mobile untuk Mode SelfStudio & Wedding (Clean, Ringkas, Satu Halaman Utuh) */}
+              {/* Header Khusus HP / Mobile untuk Mode SelfStudio, Wedding & Event Dokumentasi (Clean, Ringkas, Satu Halaman Utuh) */}
               {isDedicatedFullView && (
                 <div className="md:hidden bg-[#FAF8F5] p-3 sm:p-4 border-b border-[#E0D9CE] space-y-2.5 shadow-2xs">
                   {/* Bar Atas: Tombol Kembali & Lokasi Studio */}
@@ -2470,8 +2502,8 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     </button>
                   </div>
 
-                  {/* Tab Switcher: Menu Paket vs (Fasilitas khusus Non-Wedding) vs Disclaimer */}
-                  <div className={`w-full bg-[#F2E9E4]/70 p-1 rounded-xl grid ${isWeddingOnlyMode ? 'grid-cols-2' : 'grid-cols-3'} gap-1 border border-[#E8DDD6]`}>
+                  {/* Tab Switcher: Menu Paket vs (Fasilitas khusus SelfStudio) vs Disclaimer */}
+                  <div className={`w-full bg-[#F2E9E4]/70 p-1 rounded-xl grid ${isStandaloneNoSidebarMode ? 'grid-cols-2' : 'grid-cols-3'} gap-1 border border-[#E8DDD6]`}>
                     <button
                       onClick={() => { setActiveTab('menu'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                       className={`py-2 px-2 rounded-lg text-[11px] font-serif font-bold transition-all text-center cursor-pointer ${isTabActive('menu')
@@ -2479,9 +2511,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         : 'text-[#5A5A5A] hover:text-[#3A3A3A]'
                         }`}
                     >
-                      {isWeddingOnlyMode ? 'Paket Wedding' : 'Menu Paket'}
+                      {isWeddingOnlyMode ? 'Paket Wedding' : isEventDocOnlyMode ? 'Paket Event' : 'Menu Paket'}
                     </button>
-                    {!isWeddingOnlyMode && (
+                    {!isStandaloneNoSidebarMode && (
                       <button
                         onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                         className={`py-2 px-2 rounded-lg text-[11px] font-serif font-bold transition-all text-center cursor-pointer ${isTabActive('gallery')
@@ -2503,24 +2535,34 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                     </button>
                   </div>
 
-                  {/* Header Editorial SelfStudio / Wedding */}
+                  {/* Header Editorial SelfStudio / Wedding / Event Dokumentasi */}
                   <div className="pt-1 text-center space-y-0.5">
                     <div className="inline-flex items-center gap-1.5 text-[9.5px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-2.5 py-0.5 rounded-full border border-[#D0E2CE]">
                       <Sparkles className="w-3 h-3 text-[#5C725A]" />
-                      {isWeddingOnlyMode ? 'WEDDING & PREWEDDING SUITE' : 'PRIVATE BOOTH • WIRELESS SHUTTER'}
+                      {isWeddingOnlyMode
+                        ? 'WEDDING & PREWEDDING SUITE'
+                        : isEventDocOnlyMode
+                          ? 'EVENT & TRAVEL DOCUMENTATION SUITE'
+                          : 'PRIVATE BOOTH • WIRELESS SHUTTER'}
                     </div>
                     <h3 className="font-editorial text-lg font-bold text-stone-900 tracking-wide">
-                      {isWeddingOnlyMode ? `Wedding & Prewedding — ${currentBranchInfo.shortName}` : `SelfStudio ${currentBranchInfo.name}`}
+                      {isWeddingOnlyMode
+                        ? `Wedding & Prewedding — ${currentBranchInfo.shortName}`
+                        : isEventDocOnlyMode
+                          ? `Event Dokumentasi — ${currentBranchInfo.shortName}`
+                          : `SelfStudio ${currentBranchInfo.name}`}
                     </h3>
                     <p className="text-[10.5px] font-sans text-stone-500 font-medium">
                       {isWeddingOnlyMode
                         ? 'Akad, Engagement, Resepsi & Prewedding Outdoor — Foto + Video Cinematic'
-                        : 'Foto Mandiri Wireless Shutter Bebas Berekspresi & Cetak Kolase Strip'}
+                        : isEventDocOnlyMode
+                          ? 'Event Outdoor, Seminar, Group Outdoor, Travel & Trip hingga Company Profile'
+                          : 'Foto Mandiri Wireless Shutter Bebas Berekspresi & Cetak Kolase Strip'}
                     </p>
                   </div>
 
-                  {/* Tombol Switcher ke Studio Foto (Hanya untuk SelfStudio, tidak ditampilkan di Wedding agar fokus & bersih) */}
-                  {!isWeddingOnlyMode && (
+                  {/* Tombol Switcher ke Studio Foto (Hanya untuk SelfStudio, tidak ditampilkan di Wedding / Event Dokumentasi agar fokus & bersih) */}
+                  {!isStandaloneNoSidebarMode && (
                     <button
                       type="button"
                       onClick={() => {
@@ -5190,8 +5232,245 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                   </div>
                 )}
 
+                {/* 14C. DEDICATED LUXURY EVENT DOKUMENTASI CATALOG (100% DINAMIS DARI DASHBOARD + COMPANY PROFILE WA) */}
+                {activeMenuCategory === 'event-dokumentasi' && (
+                  <div className="space-y-6 animate-in fade-in duration-300">
+                    {/* Header Editorial */}
+                    <div className="space-y-2 border-b border-[#E8DDD6] pb-3.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-2.5 py-0.5 rounded-full border border-[#D0E2CE]">
+                          <Sparkles className="w-3 h-3 text-[#5C725A]" />
+                          EVENT &amp; TRAVEL DOCUMENTATION 2026
+                        </span>
+                        <span className="text-[11px] font-medium text-slate-400 font-serif">
+                          {currentBranchInfo.shortName}
+                        </span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-serif font-black text-[#2A2A2A] tracking-tight">
+                        Pricelist Event Dokumentasi Alviero
+                      </h3>
+                      <p className="text-xs text-slate-600 font-century leading-relaxed">
+                        Dokumentasi profesional untuk Event Outdoor Personal, Seminar &amp; Workshop, Catalog Produk, Home Birthday, Hari Raya, Sunatan, Group Outdoor, Travel &amp; Trip hingga Company Profile.
+                      </p>
+                    </div>
+
+                    {/* Sub-Kategori Filter Pills + Daftar Paket Dinamis */}
+                    {(() => {
+                      const allEventDocPkgs = getPackagesForCategory(['event-dokumentasi']);
+                      const getEventSubCat = (p: any) => {
+                        if (p.subCategory) return p.subCategory;
+                        const text = `${p.id || ''} ${p.subtitle || ''} ${p.name || ''}`.toLowerCase();
+                        if (text.includes('travel-fv') || (text.includes('travel') && text.includes('video'))) return 'travel-foto-video';
+                        if (text.includes('travel') || text.includes('trip')) return 'travel-foto';
+                        if (text.includes('group')) return 'group-outdoor';
+                        return 'event-personal';
+                      };
+
+                      const eventSubTabs = [
+                        { id: 'all', label: `✨ Semua Paket (${allEventDocPkgs.length})` },
+                        { id: 'event-personal', label: '🎉 Event Outdoor & Seminar' },
+                        { id: 'group-outdoor', label: '👥 Group Outdoor' },
+                        { id: 'travel-foto', label: '✈️ Travel & Trip (Foto)' },
+                        { id: 'travel-foto-video', label: '🎬 Travel & Trip (Foto+Video)' },
+                        { id: 'company-profile', label: '🏢 Company Profile (WA)' }
+                      ] as const;
+
+                      const eventSections = [
+                        {
+                          id: 'event-personal',
+                          title: 'Event Outdoor Personal, Seminar & Workshop, Catalog, Home Birthday, Hari Raya & Sunatan',
+                          desc: 'Liputan acara fleksibel 1–4 jam unlimited foto, all file via Google Drive + foto edit pilihan.'
+                        },
+                        {
+                          id: 'group-outdoor',
+                          title: 'Group Outdoor',
+                          desc: 'Sesi foto outdoor bersama sahabat, komunitas, tim kantor, maupun organisasi (1–2 jam).'
+                        },
+                        {
+                          id: 'travel-foto',
+                          title: 'Dokumentasi Travel & Trip — Paket Foto',
+                          desc: 'Dokumentasi foto perjalanan wisata & gathering (4 jam, 12 jam, hingga 24 jam penuh).'
+                        },
+                        {
+                          id: 'travel-foto-video',
+                          title: 'Dokumentasi Travel & Trip — Paket Foto + Video',
+                          desc: 'Liputan foto unlimited + Video Cinematic 3–5 menit dengan tim fotografer, videografer & asisten.'
+                        }
+                      ].filter(sec => selectedEventDocSubTab === 'all' || sec.id === selectedEventDocSubTab);
+
+                      const eventAddOns = (((studioConfig as any)?.addOns || []) as any[]).filter(
+                        (a: any) => a && a.active !== false && Array.isArray(a.applicableCategories) && a.applicableCategories.includes('event-dokumentasi')
+                      );
+
+                      const branchWaRaw = String(
+                        currentBranchInfo?.whatsappNumber ||
+                        (selectedBranch === 'cabang-2' ? '6285168879214' : '6287777538164')
+                      ).replace(/[^\d]/g, '');
+                      const companyProfileWaUrl = `https://wa.me/${branchWaRaw}?text=${encodeURIComponent(
+                        `Halo Admin Alviero ${currentBranchInfo.shortName}, saya ingin konsultasi & meminta penawaran khusus untuk layanan *Company Profile* (Foto / Video Perusahaan / Instansi).`
+                      )}`;
+
+                      return (
+                        <>
+                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-mask-x no-scrollbar">
+                            {eventSubTabs.map((tab) => {
+                              const isSelected = selectedEventDocSubTab === tab.id;
+                              return (
+                                <button
+                                  key={tab.id}
+                                  type="button"
+                                  onClick={() => setSelectedEventDocSubTab(tab.id)}
+                                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
+                                    ? 'bg-[#2A2A2A] text-white shadow-sm'
+                                    : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
+                                    }`}
+                                >
+                                  <span>{tab.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Daftar Paket Per Sub-Kategori */}
+                          {eventSections.length > 0 && (
+                            <div className="space-y-6">
+                              {eventSections.map((sec) => {
+                                const secPackages = allEventDocPkgs.filter(p => getEventSubCat(p) === sec.id);
+                                if (secPackages.length === 0) return null;
+                                return (
+                                  <div key={sec.id} className="space-y-3.5">
+                                    <div className="flex items-center justify-between gap-2 pt-1">
+                                      <div>
+                                        <div className="flex items-center gap-2">
+                                          <span className="w-2 h-2 rounded-full bg-[#5C725A] shrink-0" />
+                                          <h4 className="font-serif font-bold text-sm sm:text-base text-[#2A2A2A] tracking-wide uppercase">
+                                            {sec.title}
+                                          </h4>
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 font-century pl-4">
+                                          {sec.desc}
+                                        </p>
+                                      </div>
+                                      <span className="text-[10.5px] font-bold text-stone-500 bg-[#FAF8F5] border border-[#E8DDD6] px-2.5 py-0.5 rounded-full shrink-0">
+                                        {secPackages.length} Paket
+                                      </span>
+                                    </div>
+
+                                    <div className="space-y-3.5">
+                                      {secPackages.map((pkg: any, idx: number) =>
+                                        renderLuxuryPackageCard(pkg, idx, '*Klik Pilih Paket untuk atur tanggal, jam mulai, lokasi acara & opsi tambahan')
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Company Profile — Langsung ke WhatsApp */}
+                          {(selectedEventDocSubTab === 'all' || selectedEventDocSubTab === 'company-profile') && (
+                            <div className="bg-gradient-to-br from-[#2A2A2A] via-[#343A34] to-[#232C23] text-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-md border border-[#5C725A]/40 space-y-4">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="space-y-1.5">
+                                  <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#A9BCA7] bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
+                                    <span>🏢</span>
+                                    <span>CORPORATE &amp; INSTANSI • CUSTOM BRIEF</span>
+                                  </div>
+                                  <h4 className="font-serif font-black text-lg sm:text-xl tracking-wide text-white">
+                                    Company Profile (Foto &amp; Video)
+                                  </h4>
+                                  <p className="text-xs text-stone-200 font-century leading-relaxed max-w-xl">
+                                    Butuh produksi visual profesional untuk profil perusahaan, UMKM, instansi, hotel, sekolah, atau kampanye brand? Konsultasikan konsep, storyboard, durasi, serta penawaran harga khusus langsung dengan tim admin kami via WhatsApp.
+                                  </p>
+                                </div>
+                                <a
+                                  href={companyProfileWaUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#A9BCA7] hover:bg-[#95AC93] text-[#1E1E1E] font-serif font-bold text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
+                                >
+                                  <span>💬 Konsultasi via WhatsApp</span>
+                                  <ArrowRight className="w-4 h-4" />
+                                </a>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10 text-[10.5px] font-century text-stone-300">
+                                <span className="px-2.5 py-1 rounded-full bg-white/10">✓ Foto &amp; Video Corporate</span>
+                                <span className="px-2.5 py-1 rounded-full bg-white/10">✓ Custom Brief &amp; RAB</span>
+                                <span className="px-2.5 py-1 rounded-full bg-white/10">✓ {currentBranchInfo.shortName}</span>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Additional Add-Ons Opsional untuk Event Dokumentasi */}
+                          {selectedEventDocSubTab !== 'company-profile' && (
+                            <div className="bg-[#FAF8F5] border border-[#E8DDD6] rounded-2xl sm:rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-2xs">
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <div>
+                                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E856C]">
+                                    LAYANAN TAMBAHAN ACARA
+                                  </span>
+                                  <h4 className="font-serif font-bold text-base sm:text-lg text-[#2A2A2A]">
+                                    Additional Event &amp; Trip
+                                  </h4>
+                                </div>
+                                <span className="text-[10px] font-bold bg-[#EBF2EA] text-[#3D6345] border border-[#CDE0CB] px-2.5 py-1 rounded-full">
+                                  Dapat dipilih saat Booking (Tahap 2)
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                {(eventAddOns.length > 0 ? eventAddOns : [
+                                  { id: 'wedding-drone', name: 'Drone Dokumentasi', price: 500000, unit: 'sesi', description: 'Pengambilan foto & video udara menggunakan Drone profesional.' },
+                                  { id: 'wedding-photobooth', name: 'Photo Booth (Per Jam)', price: 150000, unit: 'jam', description: 'Layanan Photo Booth instan di lokasi acara (Rp 150K per jam).' }
+                                ]).map((addon: any) => (
+                                  <div
+                                    key={addon.id}
+                                    className="bg-white rounded-2xl border border-[#E8DDD6] p-3.5 flex items-center justify-between gap-3 shadow-2xs"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="font-serif font-bold text-sm text-[#2A2A2A] flex items-center gap-1.5">
+                                        <span>{addon.name.toLowerCase().includes('drone') ? '🚁' : '📸'}</span>
+                                        <span className="truncate">{addon.name}</span>
+                                      </div>
+                                      {addon.description && (
+                                        <p className="text-[11px] text-stone-500 font-century mt-0.5 leading-snug">
+                                          {addon.description}
+                                        </p>
+                                      )}
+                                    </div>
+                                    <div className="text-right shrink-0">
+                                      <div className="font-serif font-black text-base text-[#2D452B] leading-none">
+                                        {formatPriceDisplay(addon.price, '150K')}
+                                      </div>
+                                      <span className="text-[10px] text-stone-500 font-century">
+                                        / {addon.unit || 'sesi'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Disclaimer Link */}
+                          <div className="text-center pt-1">
+                            <button
+                              type="button"
+                              onClick={handleGoToDisclaimer}
+                              className="inline-flex items-center gap-1.5 text-xs text-[#5C725A] hover:text-[#3D6345] font-bold underline cursor-pointer transition-all hover:scale-105 active:scale-95 bg-[#EBF2EA] hover:bg-[#DEE9DD] px-4 py-2 rounded-full border border-[#D0E2CE] shadow-2xs font-century"
+                            >
+                              <span>📖 Harap Membaca Ketentuan &amp; Disclaimer Studio</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+
                 {/* 15. STANDARD VIEW FOR OTHER CATEGORIES */}
-                {(!activeMenuInfo.specialView && activeMenuCategory !== 'wedding-package' && activeMenuCategory !== 'wedding') && (
+                {(!activeMenuInfo.specialView && activeMenuCategory !== 'wedding-package' && activeMenuCategory !== 'wedding' && activeMenuCategory !== 'event-dokumentasi') && (
                   <div className="space-y-5 animate-in fade-in duration-200">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>
@@ -5323,9 +5602,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
                 }`}
             >
-              <span>{isWeddingOnlyMode ? '💐 Paket Wedding' : '📱 Menu Pricelist'}</span>
+              <span>{isWeddingOnlyMode ? '💐 Paket Wedding' : isEventDocOnlyMode ? '📅 Paket Event' : '📱 Menu Pricelist'}</span>
             </button>
-            {!isWeddingOnlyMode && (
+            {!isStandaloneNoSidebarMode && (
               <button
                 onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                 className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('gallery')
@@ -5379,9 +5658,9 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 : 'bg-[#EFF6EE] text-[#345333] border-[#CCE0CB] hover:bg-[#E2EFE1] font-bold'
                 }`}
             >
-              <span>{isWeddingOnlyMode ? '💐 Paket Wedding' : '📱 Menu Pricelist'}</span>
+              <span>{isWeddingOnlyMode ? '💐 Paket Wedding' : isEventDocOnlyMode ? '📅 Paket Event' : '📱 Menu Pricelist'}</span>
             </button>
-            {!isWeddingOnlyMode && (
+            {!isStandaloneNoSidebarMode && (
               <button
                 onClick={() => { setGalleryTargetSection(null); setActiveTab('gallery'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                 className={`flex-1 min-h-[40px] px-3 py-1.5 font-serif text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center leading-tight gap-1.5 cursor-pointer rounded-lg sm:rounded-xl border ${isTabActive('gallery')
