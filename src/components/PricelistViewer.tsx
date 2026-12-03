@@ -5061,26 +5061,21 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 {/* 14B. DEDICATED LUXURY WEDDING & PREWEDDING CATALOG (100% DINAMIS DARI DASHBOARD) */}
                 {(activeMenuCategory === 'wedding-package' || activeMenuCategory === 'wedding') && (
                   <div className="space-y-6 animate-in fade-in duration-300">
-                    {/* Header Editorial */}
-                    <div className="space-y-2 border-b border-[#E8DDD6] pb-3.5">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-2.5 py-0.5 rounded-full border border-[#D0E2CE]">
-                          <Sparkles className="w-3 h-3 text-[#5C725A]" />
-                          WEDDING &amp; PREWEDDING SUITE 2026
-                        </span>
-                        <span className="text-[11px] font-medium text-slate-400 font-serif">
-                          {currentBranchInfo.shortName}
-                        </span>
+                    {/* Header Editorial (Matching Studio Foto Circular Menu Aesthetic) */}
+                    <div className="text-center space-y-1.5 border-b border-stone-200/70 pb-4">
+                      <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-3 py-0.5 rounded-full border border-[#D0E2CE]">
+                        <Sparkles className="w-3 h-3 text-[#5C725A]" />
+                        <span>WEDDING &amp; PREWEDDING SUITE 2026</span>
                       </div>
-                      <h3 className="text-xl sm:text-2xl font-serif font-black text-[#2A2A2A] tracking-tight">
+                      <h3 className="font-editorial text-xl sm:text-2xl font-bold text-stone-900 tracking-wide">
                         Pricelist Prewedding &amp; Wedding Alviero
                       </h3>
-                      <p className="text-xs text-slate-600 font-century leading-relaxed">
-                        Abadikan momen spesial Lamaran / Akad, Resepsi, hingga Prewedding Outdoor bersama tim fotografer &amp; videographer profesional Alviero Studio.
+                      <p className="text-[11.5px] sm:text-xs text-stone-500 font-sans font-medium max-w-lg mx-auto leading-relaxed">
+                        Pilih kategori wedding di bawah untuk melihat rincian paket &amp; harga ({currentBranchInfo.shortName})
                       </p>
                     </div>
 
-                    {/* Sub-Kategori Filter Pills */}
+                    {/* Circular Category Grid (Selaras dengan tampilan Photo Studio Package) */}
                     {(() => {
                       const allWeddingPkgs = getPackagesForCategory(['wedding']);
                       const getSubCat = (p: any) => {
@@ -5092,13 +5087,61 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         return 'akad-engagement';
                       };
 
-                      const weddingSubTabs = [
-                        { id: 'all', label: `✨ Semua Paket (${allWeddingPkgs.length})` },
-                        { id: 'akad-engagement', label: '💍 Lamaran / Akad' },
-                        { id: 'resepsi', label: '🥂 Resepsi' },
-                        { id: 'akad-resepsi', label: '👑 Akad & Resepsi' },
-                        { id: 'prewed-outdoor', label: '🌿 Prewedding Outdoor' }
-                      ] as const;
+                      const weddingSubTabs: Array<{
+                        id: 'all' | 'akad-engagement' | 'resepsi' | 'akad-resepsi' | 'prewed-outdoor';
+                        name: string;
+                        icon: string;
+                        img?: string;
+                        colorBg: string;
+                        colorBorder: string;
+                        colorText: string;
+                        count?: number;
+                      }> = [
+                        {
+                          id: 'all',
+                          name: 'Semua Paket',
+                          icon: '✨',
+                          colorBg: 'bg-[#EEF5ED]',
+                          colorBorder: 'border-[#CDE0CB]',
+                          colorText: 'text-[#2D452B]',
+                          count: allWeddingPkgs.length
+                        },
+                        {
+                          id: 'akad-engagement',
+                          name: 'Lamaran / Akad',
+                          icon: '💍',
+                          img: '/images/categories/couple.jpg',
+                          colorBg: 'bg-[#FDF6F0]',
+                          colorBorder: 'border-[#EAD5C3]',
+                          colorText: 'text-[#7C4A3A]'
+                        },
+                        {
+                          id: 'resepsi',
+                          name: 'Resepsi',
+                          icon: '🥂',
+                          img: '/images/categories/wedding.jpg',
+                          colorBg: 'bg-[#FDF3F3]',
+                          colorBorder: 'border-[#F3D4D4]',
+                          colorText: 'text-[#822F2F]'
+                        },
+                        {
+                          id: 'akad-resepsi',
+                          name: 'Akad & Resepsi',
+                          icon: '👑',
+                          colorBg: 'bg-[#FDF8EC]',
+                          colorBorder: 'border-[#EFE0B8]',
+                          colorText: 'text-[#7A5A1A]'
+                        },
+                        {
+                          id: 'prewed-outdoor',
+                          name: 'Prewedding Outdoor',
+                          icon: '🌿',
+                          img: '/images/categories/prewedding.jpg',
+                          colorBg: 'bg-[#F0F7F1]',
+                          colorBorder: 'border-[#CDE4D1]',
+                          colorText: 'text-[#2D5A32]'
+                        }
+                      ];
 
                       const weddingSections = [
                         { id: 'akad-engagement', title: 'Lamaran / Akad (Engagement)', desc: 'Dokumentasi khusus acara lamaran / akad nikah (2–4 jam, tersedia opsi Foto + Video Cinematic).' },
@@ -5113,23 +5156,63 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
                       return (
                         <>
-                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-mask-x no-scrollbar">
-                            {weddingSubTabs.map((tab) => {
-                              const isSelected = selectedWeddingSubTab === tab.id;
-                              return (
-                                <button
-                                  key={tab.id}
-                                  type="button"
-                                  onClick={() => setSelectedWeddingSubTab(tab.id)}
-                                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
-                                    ? 'bg-[#2A2A2A] text-white shadow-sm'
-                                    : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
-                                    }`}
-                                >
-                                  <span>{tab.label}</span>
-                                </button>
-                              );
-                            })}
+                          <div className="w-full text-left space-y-3 bg-[#FDFBF7] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 shadow-2xs">
+                            <div className="flex items-center justify-between">
+                              <h4 className="font-editorial text-xs sm:text-sm font-bold text-stone-900 uppercase tracking-wider">
+                                Wedding &amp; Prewedding Package
+                              </h4>
+                              <span className="text-[10px] font-sans bg-white text-stone-600 font-bold px-2.5 py-0.5 rounded-full border border-stone-200">
+                                4 Kategori • {allWeddingPkgs.length} Paket
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-3 sm:grid-cols-5 gap-y-4 gap-x-2.5 sm:gap-x-3 text-center pt-1">
+                              {weddingSubTabs.map((tab) => {
+                                const isSelected = selectedWeddingSubTab === tab.id;
+                                return (
+                                  <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setSelectedWeddingSubTab(tab.id)}
+                                    className="group flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all p-1"
+                                  >
+                                    <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden flex items-center justify-center text-xl sm:text-2xl mb-1.5 transition-all shadow-2xs border relative ${isSelected
+                                      ? 'bg-[#232d38] text-white border-[#55735b] ring-3 ring-[#55735b]/35 scale-105 shadow-md'
+                                      : `${tab.colorBg} ${tab.colorBorder} ${tab.colorText} group-hover:scale-105 group-hover:shadow-xs`
+                                      }`}>
+                                      {tab.img ? (
+                                        <img
+                                          src={tab.img}
+                                          alt={tab.name}
+                                          className="w-full h-full object-cover rounded-full transition-transform duration-300 group-hover:scale-110"
+                                          loading="lazy"
+                                          onError={(e) => {
+                                            (e.target as HTMLElement).style.display = 'none';
+                                          }}
+                                        />
+                                      ) : (
+                                        <span className="group-hover:scale-110 transition-transform">{tab.icon}</span>
+                                      )}
+                                      {tab.count !== undefined && (
+                                        <span className="absolute -bottom-0.5 right-0.5 text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#5C725A] text-white shadow-2xs">
+                                          {tab.count}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <span className={`text-[11px] sm:text-xs leading-tight line-clamp-2 transition-colors ${isSelected ? 'text-[#232d38] font-black' : 'font-semibold text-stone-700 group-hover:text-stone-900'
+                                      }`}>
+                                      {tab.name}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <div className="w-full pt-2.5 border-t border-stone-200/70 text-center">
+                              <p className="text-[11px] sm:text-xs font-sans text-stone-500">
+                                Ketuk salah satu kategori di atas untuk melihat rincian paket &amp; booking.
+                              </p>
+                            </div>
                           </div>
 
                           {/* Daftar Paket Per Sub-Kategori */}
@@ -5235,26 +5318,21 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                 {/* 14C. DEDICATED LUXURY EVENT DOKUMENTASI CATALOG (100% DINAMIS DARI DASHBOARD + COMPANY PROFILE WA) */}
                 {activeMenuCategory === 'event-dokumentasi' && (
                   <div className="space-y-6 animate-in fade-in duration-300">
-                    {/* Header Editorial */}
-                    <div className="space-y-2 border-b border-[#E8DDD6] pb-3.5">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-2.5 py-0.5 rounded-full border border-[#D0E2CE]">
-                          <Sparkles className="w-3 h-3 text-[#5C725A]" />
-                          EVENT &amp; TRAVEL DOCUMENTATION 2026
-                        </span>
-                        <span className="text-[11px] font-medium text-slate-400 font-serif">
-                          {currentBranchInfo.shortName}
-                        </span>
+                    {/* Header Editorial (Matching Studio Foto Circular Menu Aesthetic) */}
+                    <div className="text-center space-y-1.5 border-b border-stone-200/70 pb-4">
+                      <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#5C725A] bg-[#EBF2EA] px-3 py-0.5 rounded-full border border-[#D0E2CE]">
+                        <Sparkles className="w-3 h-3 text-[#5C725A]" />
+                        <span>EVENT &amp; TRAVEL DOCUMENTATION 2026</span>
                       </div>
-                      <h3 className="text-xl sm:text-2xl font-serif font-black text-[#2A2A2A] tracking-tight">
+                      <h3 className="font-editorial text-xl sm:text-2xl font-bold text-stone-900 tracking-wide">
                         Pricelist Event Dokumentasi Alviero
                       </h3>
-                      <p className="text-xs text-slate-600 font-century leading-relaxed">
-                        Dokumentasi profesional untuk Event Outdoor Personal, Seminar &amp; Workshop, Catalog Produk, Home Birthday, Hari Raya, Sunatan, Group Outdoor, Travel &amp; Trip hingga Company Profile.
+                      <p className="text-[11.5px] sm:text-xs text-stone-500 font-sans font-medium max-w-lg mx-auto leading-relaxed">
+                        Pilih kategori dokumentasi di bawah untuk melihat rincian paket &amp; harga ({currentBranchInfo.shortName})
                       </p>
                     </div>
 
-                    {/* Sub-Kategori Filter Pills + Daftar Paket Dinamis */}
+                    {/* Circular Category Grid + Daftar Paket Dinamis */}
                     {(() => {
                       const allEventDocPkgs = getPackagesForCategory(['event-dokumentasi']);
                       const getEventSubCat = (p: any) => {
@@ -5266,14 +5344,70 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
                         return 'event-personal';
                       };
 
-                      const eventSubTabs = [
-                        { id: 'all', label: `✨ Semua Paket (${allEventDocPkgs.length})` },
-                        { id: 'event-personal', label: '🎉 Event Outdoor & Seminar' },
-                        { id: 'group-outdoor', label: '👥 Group Outdoor' },
-                        { id: 'travel-foto', label: '✈️ Travel & Trip (Foto)' },
-                        { id: 'travel-foto-video', label: '🎬 Travel & Trip (Foto+Video)' },
-                        { id: 'company-profile', label: '🏢 Company Profile (WA)' }
-                      ] as const;
+                      const eventSubTabs: Array<{
+                        id: 'all' | 'event-personal' | 'group-outdoor' | 'travel-foto' | 'travel-foto-video' | 'company-profile';
+                        name: string;
+                        icon: string;
+                        img?: string;
+                        colorBg: string;
+                        colorBorder: string;
+                        colorText: string;
+                        badgeText?: string;
+                      }> = [
+                        {
+                          id: 'all',
+                          name: 'Semua Paket',
+                          icon: '✨',
+                          colorBg: 'bg-[#EEF5ED]',
+                          colorBorder: 'border-[#CDE0CB]',
+                          colorText: 'text-[#2D452B]',
+                          badgeText: String(allEventDocPkgs.length)
+                        },
+                        {
+                          id: 'event-personal',
+                          name: 'Event & Seminar',
+                          icon: '🎉',
+                          img: '/images/categories/birthday.jpg',
+                          colorBg: 'bg-[#FEFBE8]',
+                          colorBorder: 'border-[#F8F0AB]',
+                          colorText: 'text-[#73630F]'
+                        },
+                        {
+                          id: 'group-outdoor',
+                          name: 'Group Outdoor',
+                          icon: '👥',
+                          img: '/images/categories/group.jpg',
+                          colorBg: 'bg-[#F0F4FC]',
+                          colorBorder: 'border-[#D0DDF7]',
+                          colorText: 'text-[#244983]'
+                        },
+                        {
+                          id: 'travel-foto',
+                          name: 'Travel (Foto)',
+                          icon: '✈️',
+                          img: '/images/categories/grad-outdoor.jpg',
+                          colorBg: 'bg-[#F0F7F1]',
+                          colorBorder: 'border-[#CDE4D1]',
+                          colorText: 'text-[#2D5A32]'
+                        },
+                        {
+                          id: 'travel-foto-video',
+                          name: 'Travel (Foto+Video)',
+                          icon: '🎬',
+                          colorBg: 'bg-[#F3F3FD]',
+                          colorBorder: 'border-[#D6D6F9]',
+                          colorText: 'text-[#36369C]'
+                        },
+                        {
+                          id: 'company-profile',
+                          name: 'Company Profile',
+                          icon: '🏢',
+                          colorBg: 'bg-[#FAF5EE]',
+                          colorBorder: 'border-[#E8DDD6]',
+                          colorText: 'text-[#5A4332]',
+                          badgeText: 'WA'
+                        }
+                      ];
 
                       const eventSections = [
                         {
@@ -5312,23 +5446,63 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
                       return (
                         <>
-                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-mask-x no-scrollbar">
-                            {eventSubTabs.map((tab) => {
-                              const isSelected = selectedEventDocSubTab === tab.id;
-                              return (
-                                <button
-                                  key={tab.id}
-                                  type="button"
-                                  onClick={() => setSelectedEventDocSubTab(tab.id)}
-                                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold font-century transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-2xs ${isSelected
-                                    ? 'bg-[#2A2A2A] text-white shadow-sm'
-                                    : 'bg-[#F2E9E4] text-[#3A3A3A] hover:bg-[#E8DDD6]'
-                                    }`}
-                                >
-                                  <span>{tab.label}</span>
-                                </button>
-                              );
-                            })}
+                          <div className="w-full text-left space-y-3 bg-[#FDFBF7] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 shadow-2xs">
+                            <div className="flex items-center justify-between">
+                              <h4 className="font-editorial text-xs sm:text-sm font-bold text-stone-900 uppercase tracking-wider">
+                                Event Dokumentasi Package
+                              </h4>
+                              <span className="text-[10px] font-sans bg-white text-stone-600 font-bold px-2.5 py-0.5 rounded-full border border-stone-200">
+                                5 Kategori • {allEventDocPkgs.length} Paket
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-y-4 gap-x-2.5 sm:gap-x-2 text-center pt-1">
+                              {eventSubTabs.map((tab) => {
+                                const isSelected = selectedEventDocSubTab === tab.id;
+                                return (
+                                  <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setSelectedEventDocSubTab(tab.id)}
+                                    className="group flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all p-1"
+                                  >
+                                    <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden flex items-center justify-center text-xl sm:text-2xl mb-1.5 transition-all shadow-2xs border relative ${isSelected
+                                      ? 'bg-[#232d38] text-white border-[#55735b] ring-3 ring-[#55735b]/35 scale-105 shadow-md'
+                                      : `${tab.colorBg} ${tab.colorBorder} ${tab.colorText} group-hover:scale-105 group-hover:shadow-xs`
+                                      }`}>
+                                      {tab.img ? (
+                                        <img
+                                          src={tab.img}
+                                          alt={tab.name}
+                                          className="w-full h-full object-cover rounded-full transition-transform duration-300 group-hover:scale-110"
+                                          loading="lazy"
+                                          onError={(e) => {
+                                            (e.target as HTMLElement).style.display = 'none';
+                                          }}
+                                        />
+                                      ) : (
+                                        <span className="group-hover:scale-110 transition-transform">{tab.icon}</span>
+                                      )}
+                                      {tab.badgeText && (
+                                        <span className="absolute -bottom-0.5 right-0.5 text-[8.5px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#5C725A] text-white shadow-2xs">
+                                          {tab.badgeText}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <span className={`text-[11px] sm:text-xs leading-tight line-clamp-2 transition-colors ${isSelected ? 'text-[#232d38] font-black' : 'font-semibold text-stone-700 group-hover:text-stone-900'
+                                      }`}>
+                                      {tab.name}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <div className="w-full pt-2.5 border-t border-stone-200/70 text-center">
+                              <p className="text-[11px] sm:text-xs font-sans text-stone-500">
+                                Ketuk salah satu kategori di atas untuk melihat rincian paket &amp; booking.
+                              </p>
+                            </div>
                           </div>
 
                           {/* Daftar Paket Per Sub-Kategori */}
