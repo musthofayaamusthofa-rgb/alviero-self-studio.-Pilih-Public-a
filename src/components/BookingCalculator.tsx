@@ -13,7 +13,10 @@ import {
   getSlotEffectiveMaxCapacity,
   formatBackgroundDimension,
   getBackdropRotationSettings,
-  BackdropRotationBranchSettings
+  BackdropRotationBranchSettings,
+  validatePromoCodeForBooking,
+  calculatePromoDiscountAmount,
+  AppliedPromoState
 } from '../utils/studioConfigManager';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { StudioBranch } from '../types';
@@ -2211,25 +2214,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [socialUsername, setSocialUsername] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
 
-  // Promo Code & Payment Option
+  // Promo Code & Payment Option (100% Dinamis dari studioConfig & tervalidasi sesuai paket)
   const [promoCodeInput, setPromoCodeInput] = useState<string>('');
   const [promoError, setPromoError] = useState<string>('');
-  const [appliedPromo, setAppliedPromo] = useState<{ code: string; discountPercent?: number; discountAmount?: number } | null>(null);
-
-  // Sync initialPromoCode if provided
-  useEffect(() => {
-    if (initialPromoCode && isOpen) {
-      const code = initialPromoCode.trim().toUpperCase();
-      setPromoCodeInput(code);
-      if (code === 'STUDENT10') {
-        setAppliedPromo({ code: 'STUDENT10', discountPercent: 10 });
-      } else if (code === 'COUPLE15') {
-        setAppliedPromo({ code: 'COUPLE15', discountPercent: 15 });
-      } else if (code === 'ALVIERO') {
-        setAppliedPromo({ code: 'ALVIERO', discountAmount: 10000 });
-      }
-    }
-  }, [initialPromoCode, isOpen]);
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromoState | null>(null);
+  const lastInitialPromoAppliedRef = useRef<string>('');
 
   const [paymentOption, setPaymentOption] = useState<'dp' | 'full'>('dp');
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'bca'>('qris');
@@ -3174,42 +3163,87 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
   const subtotal = packagePrice + addOnsTotalPrice + muaCartTotal + overtimeFee;
 
-  let discountValue = 0;
-  if (appliedPromo) {
-    if (appliedPromo.discountPercent) {
-      discountValue = Math.round((subtotal * appliedPromo.discountPercent) / 100);
-    } else if (appliedPromo.discountAmount) {
-      discountValue = appliedPromo.discountAmount;
-    }
-  }
+  const discountValue = calculatePromoDiscountAmount(appliedPromo, subtotal);
 
   const baseTotal = Math.max(0, subtotal - discountValue);
   const qrisFee = paymentMethod === 'qris' ? Math.round(baseTotal * 0.01) : 0;
   const grandTotal = baseTotal + qrisFee;
   const dpAmount = Math.round(grandTotal * 0.5);
 
-  const handleApplyPromo = () => {
-    setPromoError('');
-    const cleaned = promoCodeInput.trim().toUpperCase();
-    if (!cleaned) {
-      setPromoError('Mohon masukkan kode promo terlebih dahulu.');
+  const promoLookupPackages = useMemo(() => {
+    const selfOpts = activeSelfStudioGroups.flatMap(group =>
+      group.options.map(opt => ({
+        id: opt.id,
+        name: `${group.name} — ${opt.name}`,
+        category: 'self-studio'
+      }))
+    );
+    return [...activePackages, ...PACKAGES, ...selfOpts];
+  }, [activePackages, activeSelfStudioGroups]);
+
+  const validateCurrentPromoCode = (rawCode: string) => {
+    return validatePromoCodeForBooking({
+      cfg: studioConfig,
+      code: rawCode,
+      packageId: currentPackage?.id,
+      packageCategory: currentPackage?.category,
+      packageSubCategory: (currentPackage as any)?.subCategory,
+      extraPackageIds: isSelfStudio
+        ? [selectedSelfStudioOption?.id, selfStudioSubPackage].filter((v): v is string => Boolean(v))
+        : [],
+      branch: selectedBranch,
+      subtotal,
+      allPackages: promoLookupPackages
+    });
+  };
+
+  // Sinkronisasi initialPromoCode saat modal dibuka dari kartu promo di beranda (tetap divalidasi ke dashboard & paket)
+  useEffect(() => {
+    if (!isOpen) {
+      lastInitialPromoAppliedRef.current = '';
       return;
     }
-    if (cleaned === 'STUDENT10') {
-      setAppliedPromo({ code: 'STUDENT10', discountPercent: 10 });
-    } else if (cleaned === 'COUPLE15') {
-      setAppliedPromo({ code: 'COUPLE15', discountPercent: 15 });
-    } else if (cleaned === 'ALVIERO' || cleaned === 'WELCOME10') {
-      setAppliedPromo({ code: cleaned, discountAmount: 10000 });
-    } else if (cleaned === 'ALVIERO50') {
-      if (subtotal < 500000) {
-        setPromoError('Kode ALVIERO50 hanya berlaku untuk total pemesanan minimal Rp 500.000.');
-        return;
-      }
-      setAppliedPromo({ code: 'ALVIERO50', discountAmount: 50000 });
+    if (!initialPromoCode) return;
+    const cleaned = initialPromoCode.trim().toUpperCase();
+    if (!cleaned || lastInitialPromoAppliedRef.current === cleaned) return;
+    lastInitialPromoAppliedRef.current = cleaned;
+    setPromoCodeInput(cleaned);
+    const res = validateCurrentPromoCode(cleaned);
+    if (res.valid && res.appliedPromo) {
+      setAppliedPromo(res.appliedPromo);
+      setPromoError('');
     } else {
-      setPromoError('Kode promo tidak valid atau telah kadaluarsa.');
+      setAppliedPromo(null);
+      setPromoError(res.error || 'Kode promo tidak berlaku untuk paket yang dipilih.');
     }
+  }, [initialPromoCode, isOpen, selectedPackageId, selfStudioSubPackage, selectedBranch, studioConfig]);
+
+  // Validasi ulang otomatis jika klien mengganti paket, studio, atau nominal transaksi turun di bawah minimal promo
+  useEffect(() => {
+    if (!appliedPromo) return;
+    const res = validateCurrentPromoCode(appliedPromo.code);
+    if (!res.valid || !res.appliedPromo) {
+      setAppliedPromo(null);
+      setPromoError(res.error || `Kode promo '${appliedPromo.code}' tidak berlaku untuk paket yang dipilih.`);
+    } else if (
+      res.appliedPromo.discountPercent !== appliedPromo.discountPercent ||
+      res.appliedPromo.discountAmount !== appliedPromo.discountAmount ||
+      res.appliedPromo.maxDiscountAmount !== appliedPromo.maxDiscountAmount
+    ) {
+      setAppliedPromo(res.appliedPromo);
+    }
+  }, [selectedPackageId, selfStudioSubPackage, selectedBranch, subtotal, studioConfig]);
+
+  const handleApplyPromo = () => {
+    setPromoError('');
+    const res = validateCurrentPromoCode(promoCodeInput);
+    if (!res.valid || !res.appliedPromo) {
+      setAppliedPromo(null);
+      setPromoError(res.error || 'Kode promo tidak valid atau tidak berlaku untuk paket ini.');
+      return;
+    }
+    setPromoCodeInput(res.appliedPromo.code);
+    setAppliedPromo(res.appliedPromo);
   };
 
   const handleAddOnQtyChange = (addOnId: string, delta: number) => {
@@ -5800,30 +5834,62 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
                 {/* Promo Voucher Section */}
                 <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
-                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-[#6E856C]" />
-                    GUNAKAN KODE PROMO DISKON:
+                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between gap-1.5">
+                    <span className="flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-[#6E856C]" />
+                      GUNAKAN KODE PROMO DISKON:
+                    </span>
+                    {appliedPromo && (
+                      <span className="text-[10px] font-serif font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full shadow-2xs">
+                        Hemat Rp {discountValue.toLocaleString('id-ID')}
+                      </span>
+                    )}
                   </label>
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      placeholder="Contoh: STUDENT10, COUPLE15, ALVIERO"
+                      placeholder="Masukkan kode promo"
                       value={promoCodeInput}
-                      onChange={(e) => setPromoCodeInput(e.target.value)}
-                      className="flex-1 min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-bold uppercase focus:outline-none focus:border-[#3A3A3A] bg-white"
+                      onChange={(e) => {
+                        setPromoCodeInput(e.target.value.toUpperCase());
+                        if (promoError) setPromoError('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleApplyPromo();
+                        }
+                      }}
+                      className="flex-1 min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-mono font-bold uppercase focus:outline-none focus:border-[#3A3A3A] bg-white placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-stone-400"
                     />
-                    <button
-                      onClick={handleApplyPromo}
-                      className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif font-bold text-xs uppercase tracking-wider border border-[#3A3A3A] cursor-pointer active:scale-95 shadow-xs"
-                    >
-                      Gunakan
-                    </button>
+                    {appliedPromo ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedPromo(null);
+                          setPromoCodeInput('');
+                          setPromoError('');
+                        }}
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-serif font-bold text-xs uppercase tracking-wider border border-rose-200 cursor-pointer active:scale-95 shadow-xs"
+                      >
+                        Hapus
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleApplyPromo}
+                        className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif font-bold text-xs uppercase tracking-wider border border-[#3A3A3A] cursor-pointer active:scale-95 shadow-xs"
+                      >
+                        Gunakan
+                      </button>
+                    )}
                   </div>
                   {promoError && <p className="text-xs text-rose-600 font-medium">{promoError}</p>}
                   {appliedPromo && (
                     <p className="text-xs text-emerald-700 font-bold flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" />
-                      Kode Promo '{appliedPromo.code}' berhasil terpasang!
+                      Kode Promo '{appliedPromo.code}' berhasil terpasang! (Potongan{' '}
+                      {appliedPromo.discountPercent ? `${appliedPromo.discountPercent}%` : `Rp ${appliedPromo.discountAmount?.toLocaleString('id-ID')}`})
                     </p>
                   )}
                 </div>
@@ -6036,13 +6102,19 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   <div className="relative flex-1">
                     <input
                       type="text"
-                      placeholder="Contoh: STUDENT10, COUPLE15, ALVIERO"
+                      placeholder="Masukkan kode promo"
                       value={promoCodeInput}
                       onChange={(e) => {
                         setPromoCodeInput(e.target.value.toUpperCase());
                         if (promoError) setPromoError('');
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E8DDD6] text-xs font-mono font-bold uppercase text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs placeholder:normal-case placeholder:font-sans placeholder:font-normal"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleApplyPromo();
+                        }
+                      }}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E8DDD6] text-xs font-mono font-bold uppercase text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-stone-400"
                     />
                     {appliedPromo && (
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-emerald-700 flex items-center gap-1 pointer-events-none">

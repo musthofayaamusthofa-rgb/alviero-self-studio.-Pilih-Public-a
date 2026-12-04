@@ -7,6 +7,7 @@ import {
   generateOutdoorTimeSlots,
   getPackageMaxBackdrops
 } from '../src/components/BookingCalculator';
+import { validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
 
 const slots = ['10:00', '10:30', '11:00', '11:30'];
 const outdoorSlots = generateOutdoorTimeSlots();
@@ -507,6 +508,168 @@ assert(
 assert(
   typeof gasSandbox.handleUploadProof === 'function',
   'Apps Script v5.2 menyediakan endpoint upload_proof untuk arsitektur 2-fase anti-gagal'
+);
+
+// Kasus 10: Sistem Kode Promo Dinamis Berbasis Dashboard & Paket Spesifik
+const mockPromoCfg = {
+  studioPackages: [
+    { id: 'grad-indoor-elegant-scholar', name: 'Elegant Scholar', category: 'grad-indoor' },
+    { id: 'couple-eternal-love', name: 'Eternal Love', category: 'couple' },
+    { id: 'self-special-narsis', name: 'Spesial Narsis', category: 'self-studio' }
+  ],
+  promos: [
+    {
+      id: 'promo-inactive-student',
+      kind: 'promo',
+      code: 'STUDENT10',
+      active: false,
+      discountType: 'percent',
+      discountValue: 10,
+      applicableScope: 'categories',
+      applicableCategories: ['grad-indoor']
+    },
+    {
+      id: 'team-alviero',
+      kind: 'tim',
+      code: 'TEAM',
+      active: true
+    },
+    {
+      id: 'promo-wisuda-exact',
+      kind: 'promo',
+      code: 'WISUDA20',
+      active: true,
+      discountType: 'percent',
+      discountValue: 20,
+      maxDiscountAmount: 50000,
+      applicableScope: 'packages',
+      applicablePackageIds: ['grad-indoor-elegant-scholar'],
+      applicableBranches: 'all',
+      validUntil: '2026-12-31'
+    },
+    {
+      id: 'promo-self-dinoyo',
+      kind: 'promo',
+      code: 'SELFDINOYO',
+      active: true,
+      discountType: 'amount',
+      discountValue: 15000,
+      minTransaction: 70000,
+      applicableScope: 'categories',
+      applicableCategories: ['self-studio'],
+      applicableBranches: 'cabang-2'
+    }
+  ]
+};
+
+assert(
+  validatePromoCodeForBooking({
+    cfg: mockPromoCfg,
+    code: 'STUDENT10',
+    packageId: 'grad-indoor-elegant-scholar',
+    packageCategory: 'grad-indoor',
+    branch: 'cabang-1',
+    subtotal: 300000
+  }).valid === false,
+  'Promo non-aktif (STUDENT10 active:false) wajib ditolak'
+);
+
+assert(
+  validatePromoCodeForBooking({
+    cfg: mockPromoCfg,
+    code: 'COUPLE15',
+    packageId: 'couple-eternal-love',
+    packageCategory: 'couple',
+    branch: 'cabang-1',
+    subtotal: 250000
+  }).valid === false &&
+  validatePromoCodeForBooking({
+    cfg: mockPromoCfg,
+    code: 'ALVIERO',
+    packageId: 'couple-eternal-love',
+    packageCategory: 'couple',
+    branch: 'cabang-1',
+    subtotal: 250000
+  }).valid === false &&
+  validatePromoCodeForBooking({
+    cfg: mockPromoCfg,
+    code: 'TEAM',
+    packageId: 'couple-eternal-love',
+    packageCategory: 'couple',
+    branch: 'cabang-1',
+    subtotal: 250000
+  }).valid === false,
+  'Kode promo hardcoded lama (COUPLE15, ALVIERO) & kartu Tim (TEAM) tidak bisa digunakan sebagai voucher'
+);
+
+const validExactPkgRes = validatePromoCodeForBooking({
+  cfg: mockPromoCfg,
+  code: 'wisuda20',
+  packageId: 'grad-indoor-elegant-scholar',
+  packageCategory: 'grad-indoor',
+  branch: 'cabang-1',
+  subtotal: 350000,
+  todayDateStr: '2026-12-04'
+});
+assert(
+  validExactPkgRes.valid === true && validExactPkgRes.discountAmountCalculated === 50000,
+  'Promo paket spesifik (WISUDA20) berhasil pada paket target & menghormati batas maks diskon Rp 50.000'
+);
+
+const wrongPkgRes = validatePromoCodeForBooking({
+  cfg: mockPromoCfg,
+  code: 'WISUDA20',
+  packageId: 'couple-eternal-love',
+  packageCategory: 'couple',
+  branch: 'cabang-1',
+  subtotal: 350000,
+  todayDateStr: '2026-12-04'
+});
+assert(
+  wrongPkgRes.valid === false && Boolean(wrongPkgRes.error?.includes('Elegant Scholar')),
+  'Promo paket spesifik (WISUDA20) ditolak saat dipakai pada paket lain (Couple) dengan pesan paket yang jelas'
+);
+
+const expiredRes = validatePromoCodeForBooking({
+  cfg: mockPromoCfg,
+  code: 'WISUDA20',
+  packageId: 'grad-indoor-elegant-scholar',
+  packageCategory: 'grad-indoor',
+  branch: 'cabang-1',
+  subtotal: 350000,
+  todayDateStr: '2027-01-01'
+});
+assert(
+  expiredRes.valid === false,
+  'Promo melewati tanggal validUntil otomatis ditolak'
+);
+
+assert(
+  validatePromoCodeForBooking({
+    cfg: mockPromoCfg,
+    code: 'SELFDINOYO',
+    packageId: 'self-special-narsis',
+    packageCategory: 'self-studio',
+    branch: 'cabang-1',
+    subtotal: 80000
+  }).valid === false &&
+  validatePromoCodeForBooking({
+    cfg: mockPromoCfg,
+    code: 'SELFDINOYO',
+    packageId: 'self-special-narsis',
+    packageCategory: 'self-studio',
+    branch: 'cabang-2',
+    subtotal: 55000
+  }).valid === false &&
+  validatePromoCodeForBooking({
+    cfg: mockPromoCfg,
+    code: 'SELFDINOYO',
+    packageId: 'self-special-narsis',
+    packageCategory: 'self-studio',
+    branch: 'cabang-2',
+    subtotal: 80000
+  }).discountAmountCalculated === 15000,
+  'Promo kategori Self Studio + khusus Studio 2 + minimal transaksi Rp 70.000 tervalidasi ketat'
 );
 
 console.log('Production booking logic tests passed.');

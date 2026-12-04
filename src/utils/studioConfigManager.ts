@@ -1346,3 +1346,390 @@ export function getBackdropRotationSettings(
       : []
   };
 }
+
+// =========================================================================
+// SISTEM VALIDASI KODE PROMO DINAMIS BERBASIS PAKET & DASHBOARD
+// =========================================================================
+
+export const PROMO_CATEGORY_LABELS: Record<string, string> = {
+  'grad-indoor': 'Graduation Indoor',
+  'grad-bundling': 'Graduation Bundling',
+  'grad-outdoor': 'Graduation Outdoor',
+  'group': 'Group / Bestie',
+  'self-studio': 'Self Studio',
+  'pass-foto': 'Pass Foto',
+  'family': 'Family',
+  'couple': 'Couple',
+  'prewed': 'Prewedding Studio',
+  'personal': 'Personal Portrait',
+  'maternity': 'Maternity',
+  'birthday': 'Birthday',
+  'sewa-studio': 'Sewa Studio',
+  'undangan': 'Undangan / Lite',
+  'wedding': 'Wedding & Prewedding',
+  'event-dokumentasi': 'Event Dokumentasi'
+};
+
+export interface AppliedPromoState {
+  promoId: string;
+  code: string;
+  title?: string;
+  discountPercent?: number;
+  discountAmount?: number;
+  maxDiscountAmount?: number;
+  minTransaction?: number;
+  applicableScope?: 'all' | 'categories' | 'packages';
+  applicableCategories?: string[];
+  applicablePackageIds?: string[];
+  applicableBranches?: string | string[];
+}
+
+export interface PromoValidationInput {
+  cfg?: any;
+  code: string;
+  packageId?: string;
+  packageCategory?: string;
+  packageSubCategory?: string;
+  extraPackageIds?: string[];
+  branch?: string;
+  subtotal?: number;
+  todayDateStr?: string;
+  allPackages?: Array<{ id: string; name?: string; title?: string; category?: string }>;
+}
+
+export interface PromoValidationResult {
+  valid: boolean;
+  error?: string;
+  appliedPromo?: AppliedPromoState;
+  discountAmountCalculated?: number;
+}
+
+export function normalizePromoCategory(raw?: string): string {
+  const s = String(raw || '').trim().toLowerCase();
+  if (!s) return '';
+  if (s === 'graduation-indoor' || s === 'wisuda-indoor') return 'grad-indoor';
+  if (s === 'graduation-outdoor' || s === 'wisuda-outdoor') return 'grad-outdoor';
+  if (s === 'graduation-bundling' || s === 'wisuda-bundling') return 'grad-bundling';
+  if (s === 'prewedding' || s === 'prewed-studio') return 'prewed';
+  if (s === 'selfstudio' || s === 'self-photo' || s === 'selfphoto') return 'self-studio';
+  if (s === 'passphoto' || s === 'pass-photo' || s === 'passfoto') return 'pass-foto';
+  if (s === 'sewastudio') return 'sewa-studio';
+  if (s === 'event' || s === 'dokumentasi-event') return 'event-dokumentasi';
+  return s;
+}
+
+function normalizeBranchKeyForPromo(raw?: string): 'cabang-1' | 'cabang-2' | 'all' {
+  const s = String(raw || '').trim().toLowerCase();
+  if (!s || s === 'all' || s === 'semua') return 'all';
+  if (s.includes('2') || s.includes('dinoyo')) return 'cabang-2';
+  if (s.includes('1') || s.includes('junrejo')) return 'cabang-1';
+  return 'all';
+}
+
+/**
+ * Mengekstrak spesifikasi potongan diskon dari objek promo di studioConfig.json.
+ * Mendukung field terstruktur baru (discountType/discountValue) serta field lama (discountPercent/discountAmount)
+ * dan fallback parsing teks badge/discountHighlight bila belum sempat diatur angka eksplisitnya.
+ */
+export function resolvePromoDiscountSpec(promo: any): {
+  discountPercent?: number;
+  discountAmount?: number;
+  maxDiscountAmount?: number;
+} {
+  if (!promo || typeof promo !== 'object') return {};
+
+  const maxDiscount = Number(promo.maxDiscountAmount) > 0 ? Math.round(Number(promo.maxDiscountAmount)) : undefined;
+  const rawType = String(promo.discountType || '').trim().toLowerCase();
+  const rawVal = Number(promo.discountValue);
+
+  if (rawType === 'percent' && rawVal > 0 && rawVal <= 100) {
+    return { discountPercent: rawVal, maxDiscountAmount: maxDiscount };
+  }
+  if (rawType === 'amount' && rawVal > 0) {
+    return { discountAmount: Math.round(rawVal) };
+  }
+  if (Number(promo.discountPercent) > 0 && Number(promo.discountPercent) <= 100) {
+    return { discountPercent: Number(promo.discountPercent), maxDiscountAmount: maxDiscount };
+  }
+  if (Number(promo.discountAmount) > 0) {
+    return { discountAmount: Math.round(Number(promo.discountAmount)) };
+  }
+
+  // Fallback untuk kartu promo lama yang baru memiliki teks badge / discountHighlight
+  const hintText = `${promo.badge || ''} ${promo.discountHighlight || ''} ${promo.title || ''}`;
+  const pctMatch = hintText.match(/(\d+(?:[.,]\d+)?)\s*%/i);
+  if (pctMatch) {
+    const pct = parseFloat(pctMatch[1].replace(',', '.'));
+    if (pct > 0 && pct <= 100) {
+      return { discountPercent: pct, maxDiscountAmount: maxDiscount };
+    }
+  }
+  const rpMatch = hintText.match(/Rp\.?\s*([\d.]+)/i);
+  if (rpMatch) {
+    const amt = parseInt(rpMatch[1].replace(/\./g, ''), 10);
+    if (amt > 0) {
+      return { discountAmount: amt };
+    }
+  }
+  const kMatch = hintText.match(/\b(\d+)\s*K\b/i);
+  if (kMatch) {
+    const amt = parseInt(kMatch[1], 10) * 1000;
+    if (amt > 0) {
+      return { discountAmount: amt };
+    }
+  }
+
+  return {};
+}
+
+export function calculatePromoDiscountAmount(
+  promo: Pick<AppliedPromoState, 'discountPercent' | 'discountAmount' | 'maxDiscountAmount'> | null | undefined,
+  subtotal: number
+): number {
+  if (!promo || subtotal <= 0) return 0;
+  let rawDiscount = 0;
+  if (promo.discountPercent && promo.discountPercent > 0) {
+    rawDiscount = Math.round((subtotal * promo.discountPercent) / 100);
+    if (promo.maxDiscountAmount && promo.maxDiscountAmount > 0) {
+      rawDiscount = Math.min(rawDiscount, promo.maxDiscountAmount);
+    }
+  } else if (promo.discountAmount && promo.discountAmount > 0) {
+    rawDiscount = Math.round(promo.discountAmount);
+  }
+  return Math.max(0, Math.min(subtotal, rawDiscount));
+}
+
+function getTodayYmdJakarta(): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const y = parts.find(p => p.type === 'year')?.value;
+    const m = parts.find(p => p.type === 'month')?.value;
+    const d = parts.find(p => p.type === 'day')?.value;
+    if (y && m && d) return `${y}-${m}-${d}`;
+  } catch {
+    // fallback ke waktu lokal
+  }
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Validasi kode promo secara ketat & dinamis berdasarkan konfigurasi Dashboard (`cfg.promos`):
+ * 1. Hanya menerima promo dengan `kind === 'promo'` (atau tanpa kind) dan `active !== false`.
+ * 2. Tidak memiliki kode promo hardcoded tersembunyi.
+ * 3. Memvalidasi masa berlaku, studio (cabang), cakupan paket/kategori yang sesuai, dan minimal transaksi.
+ */
+export function validatePromoCodeForBooking(input: PromoValidationInput): PromoValidationResult {
+  const cleanedCode = String(input.code || '').trim().toUpperCase();
+  if (!cleanedCode) {
+    return { valid: false, error: 'Mohon masukkan kode promo terlebih dahulu.' };
+  }
+
+  const activeCfg = input.cfg || currentConfig;
+  const promosList: any[] = Array.isArray(activeCfg?.promos) ? activeCfg.promos : [];
+
+  const matchedPromo = promosList.find((p: any) => {
+    if (!p || typeof p !== 'object') return false;
+    const kind = String(p.kind || 'promo').toLowerCase();
+    if (kind !== 'promo') return false;
+    if (p.active === false) return false;
+    return String(p.code || '').trim().toUpperCase() === cleanedCode;
+  });
+
+  if (!matchedPromo) {
+    return {
+      valid: false,
+      error: 'Kode promo tidak valid, sedang tidak aktif, atau telah berakhir.'
+    };
+  }
+
+  // 1. Validasi spesifikasi diskon
+  const discountSpec = resolvePromoDiscountSpec(matchedPromo);
+  if (!discountSpec.discountPercent && !discountSpec.discountAmount) {
+    return {
+      valid: false,
+      error: 'Konfigurasi potongan kode promo ini belum aktif. Silakan hubungi admin studio.'
+    };
+  }
+
+  // 2. Validasi periode tanggal (jika diatur di dashboard)
+  const todayStr = input.todayDateStr || getTodayYmdJakarta();
+  const validFrom = String(matchedPromo.validFrom || '').trim();
+  const validUntil = String(matchedPromo.validUntil || '').trim();
+  if (validFrom && /^\d{4}-\d{2}-\d{2}$/.test(validFrom) && todayStr < validFrom) {
+    return {
+      valid: false,
+      error: `Kode promo '${cleanedCode}' baru berlaku mulai tanggal ${validFrom}.`
+    };
+  }
+  if (validUntil && /^\d{4}-\d{2}-\d{2}$/.test(validUntil) && todayStr > validUntil) {
+    return {
+      valid: false,
+      error: `Kode promo '${cleanedCode}' sudah berakhir pada tanggal ${validUntil}.`
+    };
+  }
+
+  // 3. Validasi Studio / Cabang yang berlaku
+  const currentBranchKey = normalizeBranchKeyForPromo(input.branch);
+  const rawBranches = matchedPromo.applicableBranches;
+  if (rawBranches && currentBranchKey !== 'all') {
+    const allowedBranches = Array.isArray(rawBranches)
+      ? rawBranches.map(b => normalizeBranchKeyForPromo(String(b))).filter(b => b !== 'all')
+      : (() => {
+        const single = normalizeBranchKeyForPromo(String(rawBranches));
+        return single === 'all' ? [] : [single];
+      })();
+
+    if (allowedBranches.length > 0 && !allowedBranches.includes(currentBranchKey)) {
+      const studioNames = allowedBranches.map(b =>
+        b === 'cabang-1' ? 'Studio 1 (Junrejo)' : 'Studio 2 (Dinoyo)'
+      );
+      return {
+        valid: false,
+        error: `Kode promo '${cleanedCode}' hanya berlaku untuk ${studioNames.join(' & ')}.`
+      };
+    }
+  }
+
+  // 4. Validasi Cakupan Paket / Kategori (wajib sesuai paket yang ada & dipilih)
+  const configPackages: any[] = Array.isArray(activeCfg?.studioPackages) ? activeCfg.studioPackages : [];
+  const lookupPackages = [...configPackages, ...(Array.isArray(input.allPackages) ? input.allPackages : [])];
+  const pkgNameMap = new Map<string, string>();
+  lookupPackages.forEach((pkg: any) => {
+    if (pkg && pkg.id) {
+      pkgNameMap.set(String(pkg.id).toLowerCase(), String(pkg.name || pkg.title || pkg.id));
+    }
+  });
+
+  const candidatePkgIds = new Set<string>(
+    [input.packageId, ...(input.extraPackageIds || [])]
+      .map(id => String(id || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const currentCategory = normalizePromoCategory(input.packageCategory);
+  const currentSubCategory = String(input.packageSubCategory || '').trim().toLowerCase();
+
+  const rawScope = String(matchedPromo.applicableScope || '').trim().toLowerCase();
+  const explicitPkgIds: string[] = Array.isArray(matchedPromo.applicablePackageIds)
+    ? matchedPromo.applicablePackageIds.map((id: any) => String(id || '').trim()).filter(Boolean)
+    : [];
+  const explicitCategories: string[] = Array.isArray(matchedPromo.applicableCategories)
+    ? matchedPromo.applicableCategories.map((c: any) => normalizePromoCategory(String(c))).filter(Boolean)
+    : [];
+
+  let effectiveScope: 'all' | 'categories' | 'packages';
+  let effectivePkgIds = explicitPkgIds;
+  let effectiveCategories = explicitCategories;
+
+  if (rawScope === 'packages') {
+    effectiveScope = 'packages';
+  } else if (rawScope === 'categories') {
+    effectiveScope = 'categories';
+  } else if (rawScope === 'all') {
+    effectiveScope = 'all';
+  } else if (explicitPkgIds.length > 0) {
+    effectiveScope = 'packages';
+  } else if (explicitCategories.length > 0) {
+    effectiveScope = 'categories';
+  } else if (matchedPromo.preselectedPackageId) {
+    // Fallback aman untuk promo lama tanpa applicableScope: batasi ke paket/kategori targetnya
+    const preId = String(matchedPromo.preselectedPackageId).trim();
+    const preLower = preId.toLowerCase();
+    if (pkgNameMap.has(preLower)) {
+      effectiveScope = 'packages';
+      effectivePkgIds = [preId];
+    } else if (preLower.includes('grad')) {
+      effectiveScope = 'categories';
+      effectiveCategories = ['grad-indoor', 'grad-outdoor', 'grad-bundling'];
+    } else if (preLower.includes('couple') || preLower.includes('prewed')) {
+      effectiveScope = 'categories';
+      effectiveCategories = ['couple', 'prewed'];
+    } else if (preLower.includes('self')) {
+      effectiveScope = 'categories';
+      effectiveCategories = ['self-studio'];
+    } else {
+      effectiveScope = 'all';
+    }
+  } else {
+    effectiveScope = 'all';
+  }
+
+  if (effectiveScope === 'packages') {
+    if (effectivePkgIds.length === 0) {
+      return {
+        valid: false,
+        error: `Kode promo '${cleanedCode}' belum terhubung ke paket foto mana pun.`
+      };
+    }
+    const allowedSet = new Set(effectivePkgIds.map(id => id.toLowerCase()));
+    const isPackageMatched = Array.from(candidatePkgIds).some(id => allowedSet.has(id));
+    if (!isPackageMatched) {
+      const readableNames = effectivePkgIds.map(id => pkgNameMap.get(id.toLowerCase()) || id);
+      const previewNames = readableNames.length > 4
+        ? `${readableNames.slice(0, 4).join(', ')} (+${readableNames.length - 4} paket lainnya)`
+        : readableNames.join(', ');
+      return {
+        valid: false,
+        error: `Kode promo '${cleanedCode}' tidak berlaku untuk paket ini. Khusus paket: ${previewNames}.`
+      };
+    }
+  } else if (effectiveScope === 'categories') {
+    if (effectiveCategories.length === 0) {
+      return {
+        valid: false,
+        error: `Kode promo '${cleanedCode}' belum terhubung ke kategori paket mana pun.`
+      };
+    }
+    const isCatMatched = effectiveCategories.some(cat => {
+      if (cat === 'graduation') {
+        return ['grad-indoor', 'grad-outdoor', 'grad-bundling'].includes(currentCategory);
+      }
+      return cat === currentCategory || (currentSubCategory && cat === currentSubCategory);
+    });
+    if (!isCatMatched) {
+      const readableCats = effectiveCategories.map(c => PROMO_CATEGORY_LABELS[c] || c);
+      return {
+        valid: false,
+        error: `Kode promo '${cleanedCode}' tidak berlaku untuk paket ini. Khusus kategori: ${readableCats.join(', ')}.`
+      };
+    }
+  }
+
+  // 5. Validasi Minimal Transaksi (opsional)
+  const minTransaction = Number(matchedPromo.minTransaction) > 0 ? Math.round(Number(matchedPromo.minTransaction)) : 0;
+  const subtotal = Number(input.subtotal) || 0;
+  if (minTransaction > 0 && subtotal > 0 && subtotal < minTransaction) {
+    return {
+      valid: false,
+      error: `Kode promo '${cleanedCode}' berlaku untuk minimal transaksi Rp ${minTransaction.toLocaleString('id-ID')}.`
+    };
+  }
+
+  const appliedPromo: AppliedPromoState = {
+    promoId: String(matchedPromo.id || cleanedCode),
+    code: cleanedCode,
+    title: matchedPromo.title ? String(matchedPromo.title) : undefined,
+    discountPercent: discountSpec.discountPercent,
+    discountAmount: discountSpec.discountAmount,
+    maxDiscountAmount: discountSpec.maxDiscountAmount,
+    minTransaction: minTransaction > 0 ? minTransaction : undefined,
+    applicableScope: effectiveScope,
+    applicableCategories: effectiveCategories.length > 0 ? effectiveCategories : undefined,
+    applicablePackageIds: effectivePkgIds.length > 0 ? effectivePkgIds : undefined,
+    applicableBranches: matchedPromo.applicableBranches
+  };
+
+  return {
+    valid: true,
+    appliedPromo,
+    discountAmountCalculated: calculatePromoDiscountAmount(appliedPromo, subtotal)
+  };
+}

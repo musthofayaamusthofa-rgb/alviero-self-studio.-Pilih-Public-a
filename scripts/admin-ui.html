@@ -5294,6 +5294,123 @@
             placeholder="Contoh: Potongan 10% Total Transaksi">
         </div>
 
+        <!-- PENGATURAN DISKON & CAKUPAN PAKET (KHUSUS KODE PROMO) -->
+        <div id="promoRuleEngineSection"
+          style="background: #FAF8F5; border: 1.5px solid #A9BCA7; border-radius: 14px; padding: 1.1rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
+            <span style="font-size: 1.15rem;">🎯</span>
+            <label class="form-label" style="margin: 0; font-size: 0.94rem; font-weight: 800; color: #2E2E2E;">
+              Aturan Validasi Kode Promo &amp; Paket Berlaku
+            </label>
+          </div>
+          <div style="font-size: 0.75rem; color: #5C725A; margin-bottom: 0.9rem; font-weight: 600;">
+            Kode promo hanya bisa digunakan di website jika status Aktif dan klien memilih paket yang sesuai aturan di bawah ini.
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tipe Potongan Diskon *</label>
+              <select id="promoDiscountTypeSelect" class="form-control" onchange="handlePromoDiscountTypeChange(this.value)">
+                <option value="percent">Persentase (%)</option>
+                <option value="amount">Nominal Tetap (Rp)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" id="promoDiscountValueLabel">Nilai Diskon (%) *</label>
+              <input type="number" id="promoDiscountValueInput" class="form-control" min="1" step="1" value="10"
+                placeholder="Contoh: 10">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" id="promoMaxDiscountWrap">
+              <label class="form-label">Maks. Potongan Rp (Opsional)</label>
+              <input type="number" id="promoMaxDiscountInput" class="form-control" min="0" step="1000"
+                placeholder="Kosongkan jika tanpa batas">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Minimal Transaksi Rp (Opsional)</label>
+              <input type="number" id="promoMinTransactionInput" class="form-control" min="0" step="5000"
+                placeholder="Contoh: 200000 (0 = tanpa minimal)">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Berlaku di Studio</label>
+              <select id="promoApplicableBranchesSelect" class="form-control">
+                <option value="all">Semua Studio (Studio 1 &amp; Studio 2)</option>
+                <option value="cabang-1">Khusus Studio 1 (Junrejo)</option>
+                <option value="cabang-2">Khusus Studio 2 (Dinoyo)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cakupan Paket Berlaku *</label>
+              <select id="promoApplicableScopeSelect" class="form-control" onchange="handlePromoScopeChange(this.value)">
+                <option value="packages">🎯 Paket Spesifik (Pilih Paket)</option>
+                <option value="categories">📂 Kategori Paket Tertentu</option>
+                <option value="all">🌐 Semua Paket di Katalog</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Berlaku Dari Tanggal (Opsional)</label>
+              <input type="date" id="promoValidFromInput" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Berlaku Sampai Tanggal (Opsional)</label>
+              <input type="date" id="promoValidUntilInput" class="form-control">
+            </div>
+          </div>
+
+          <!-- Picker: Kategori Paket Tertentu -->
+          <div id="promoCategoriesPickerWrap"
+            style="display: none; background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; margin-top: 0.35rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.4rem;">
+              <span style="font-size: 0.8rem; font-weight: 800; color: var(--charcoal);">
+                Pilih Kategori Paket yang Boleh Memakai Kode Ini:
+              </span>
+              <span id="promoSelectedCatCount"
+                style="font-size: 0.72rem; font-weight: 700; color: #5C725A; background: #EBF2EA; border: 1px solid #A9BCA7; padding: 0.15rem 0.55rem; border-radius: 999px;">
+                0 kategori dipilih
+              </span>
+            </div>
+            <div id="promoCategoriesChecklist"
+              style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.45rem;">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Picker: Paket Spesifik -->
+          <div id="promoPackagesPickerWrap"
+            style="display: none; background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; margin-top: 0.35rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem; flex-wrap: wrap; gap: 0.4rem;">
+              <span style="font-size: 0.8rem; font-weight: 800; color: var(--charcoal);">
+                Pilih Paket Spesifik yang Boleh Memakai Kode Ini:
+              </span>
+              <span id="promoSelectedPkgCount"
+                style="font-size: 0.72rem; font-weight: 700; color: #5C725A; background: #EBF2EA; border: 1px solid #A9BCA7; padding: 0.15rem 0.55rem; border-radius: 999px;">
+                0 paket dipilih
+              </span>
+            </div>
+            <div style="display: flex; gap: 0.45rem; margin-bottom: 0.65rem; flex-wrap: wrap;">
+              <input type="text" id="promoPackageSearchInput" class="form-control"
+                style="flex: 1; min-width: 180px; font-size: 0.8rem; padding: 0.4rem 0.65rem;"
+                placeholder="Cari nama paket atau kategori..." oninput="renderPromoPackagesChecklist()">
+              <button type="button" class="btn btn-preview" style="padding: 0.35rem 0.65rem; font-size: 0.73rem;"
+                onclick="toggleAllVisiblePromoPackages(true)">Pilih Semua Terlihat</button>
+              <button type="button" class="btn btn-preview" style="padding: 0.35rem 0.65rem; font-size: 0.73rem;"
+                onclick="toggleAllVisiblePromoPackages(false)">Bersihkan</button>
+            </div>
+            <div id="promoPackagesChecklist"
+              style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem; padding-right: 0.25rem;">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
 
         <!-- PENGATURAN BAGAN STRUKTUR TIM ALVIERO (KHUSUS KONTEN TIM - FOTO 2) -->
         <div id="promoTeamStructureSection"
@@ -5391,10 +5508,11 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">ID Paket Terpilih Otomatis (Opsional)</label>
-          <input type="text" id="promoPreselectedPackageInput" class="form-control"
-            placeholder="Contoh: grad-indoor-1, couple-1, selfstudio-special (opsional)">
+        <div class="form-group" id="promoPreselectedPackageWrap">
+          <label class="form-label">Paket Terpilih Otomatis Saat Klik Kartu Promo (Opsional)</label>
+          <select id="promoPreselectedPackageInput" class="form-control">
+            <option value="">— Tidak Ada (Biarkan Klien Memilih Sendiri) —</option>
+          </select>
         </div>
 
       </div>
@@ -9178,6 +9296,44 @@
         const kindIcon = p.kind === 'berita' ? '📰' : p.kind === 'tim' ? '👥' : '🏷️';
         const tagCodePrefix = p.kind === 'berita' ? 'INFO:' : p.kind === 'tim' ? 'PROFIL:' : 'KODE:';
 
+        let promoRuleBadgesHtml = '';
+        if (!p.kind || p.kind === 'promo') {
+          const dSpec = inferPromoDiscountForAdmin(p);
+          const discLabel = dSpec.type === 'percent' && dSpec.value > 0
+            ? `💰 Diskon ${dSpec.value}%${Number(p.maxDiscountAmount) > 0 ? ` (Maks Rp ${Number(p.maxDiscountAmount).toLocaleString('id-ID')})` : ''}`
+            : (dSpec.type === 'amount' && dSpec.value > 0
+              ? `💰 Potongan Rp ${Number(dSpec.value).toLocaleString('id-ID')}`
+              : '⚠️ Diskon belum diatur');
+
+          const scope = p.applicableScope || (Array.isArray(p.applicablePackageIds) && p.applicablePackageIds.length > 0 ? 'packages' : (Array.isArray(p.applicableCategories) && p.applicableCategories.length > 0 ? 'categories' : 'all'));
+          let scopeLabel = '🌐 Semua Paket';
+          if (scope === 'packages') {
+            const count = Array.isArray(p.applicablePackageIds) ? p.applicablePackageIds.length : 0;
+            scopeLabel = count > 0 ? `🎯 ${count} Paket Spesifik` : '⚠️ Belum pilih paket';
+          } else if (scope === 'categories') {
+            const cats = Array.isArray(p.applicableCategories) ? p.applicableCategories : [];
+            const catNames = cats.map(c => PROMO_CATEGORY_LABELS_MAP[c] || c);
+            scopeLabel = catNames.length > 0
+              ? `📂 ${catNames.slice(0, 2).join(', ')}${catNames.length > 2 ? ` +${catNames.length - 2}` : ''}`
+              : '⚠️ Belum pilih kategori';
+          }
+
+          const brLabel = p.applicableBranches === 'cabang-1'
+            ? '🏢 Studio 1'
+            : (p.applicableBranches === 'cabang-2' ? '🏢 Studio 2' : '🏢 Semua Studio');
+
+          const expLabel = p.validUntil ? `<span style="font-size: 0.68rem; font-weight: 700; color: #92400E; background: #FEF3C7; border: 1px solid #FDE68A; padding: 0.14rem 0.45rem; border-radius: 999px;">📅 s.d. ${escapeHtml(p.validUntil)}</span>` : '';
+
+          promoRuleBadgesHtml = `
+            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; margin-bottom: 0.35rem;">
+              <span style="font-size: 0.68rem; font-weight: 700; color: #166534; background: #DCFCE7; border: 1px solid #BBF7D0; padding: 0.14rem 0.45rem; border-radius: 999px;">${escapeHtml(discLabel)}</span>
+              <span style="font-size: 0.68rem; font-weight: 700; color: #3F553D; background: #EBF2EA; border: 1px solid #C6D8C4; padding: 0.14rem 0.45rem; border-radius: 999px;">${escapeHtml(scopeLabel)}</span>
+              <span style="font-size: 0.68rem; font-weight: 700; color: #44403C; background: #F5F5F4; border: 1px solid #E7E5E4; padding: 0.14rem 0.45rem; border-radius: 999px;">${escapeHtml(brLabel)}</span>
+              ${expLabel}
+            </div>
+          `;
+        }
+
         const card = document.createElement('div');
         card.className = 'promo-item-card' + (isAct ? '' : ' inactive-promo');
         card.innerHTML = `
@@ -9199,6 +9355,7 @@
             </div>
             <h3 class="promo-card-title">${escapeHtml(p.title)}</h3>
             <p class="promo-card-desc">${escapeHtml(p.shortDesc || '')}</p>
+            ${promoRuleBadgesHtml}
             <div class="promo-card-footer">
               <div class="promo-code-pill" title="Kode atau Tipe">
                 <span class="promo-code-label">${tagCodePrefix}</span>
@@ -9950,6 +10107,252 @@
       }
     }
 
+    const PROMO_CATEGORY_OPTIONS = [
+      { key: 'grad-indoor', label: 'Graduation Indoor' },
+      { key: 'grad-bundling', label: 'Graduation Bundling' },
+      { key: 'grad-outdoor', label: 'Graduation Outdoor' },
+      { key: 'group', label: 'Group / Bestie' },
+      { key: 'family', label: 'Family' },
+      { key: 'couple', label: 'Couple' },
+      { key: 'prewed', label: 'Prewedding Studio' },
+      { key: 'personal', label: 'Personal Portrait' },
+      { key: 'maternity', label: 'Maternity' },
+      { key: 'birthday', label: 'Birthday' },
+      { key: 'pass-foto', label: 'Pass Foto' },
+      { key: 'sewa-studio', label: 'Sewa Studio' },
+      { key: 'undangan', label: 'Undangan / Lite' },
+      { key: 'self-studio', label: 'Self Studio' },
+      { key: 'wedding', label: 'Wedding & Prewedding' },
+      { key: 'event-dokumentasi', label: 'Event Dokumentasi' }
+    ];
+    const PROMO_CATEGORY_LABELS_MAP = PROMO_CATEGORY_OPTIONS.reduce((acc, item) => {
+      acc[item.key] = item.label;
+      return acc;
+    }, {});
+
+    let selectedPromoCategoryKeys = new Set();
+    let selectedPromoPackageIds = new Set();
+
+    function inferPromoDiscountForAdmin(p) {
+      if (!p || typeof p !== 'object') return { type: 'percent', value: 10 };
+      if (p.discountType === 'percent' && Number(p.discountValue) > 0) {
+        return { type: 'percent', value: Number(p.discountValue) };
+      }
+      if (p.discountType === 'amount' && Number(p.discountValue) > 0) {
+        return { type: 'amount', value: Number(p.discountValue) };
+      }
+      if (Number(p.discountPercent) > 0) {
+        return { type: 'percent', value: Number(p.discountPercent) };
+      }
+      if (Number(p.discountAmount) > 0) {
+        return { type: 'amount', value: Number(p.discountAmount) };
+      }
+      const hint = `${p.badge || ''} ${p.discountHighlight || ''} ${p.title || ''}`;
+      const pct = hint.match(/(\d+(?:[.,]\d+)?)\s*%/i);
+      if (pct) return { type: 'percent', value: parseFloat(pct[1].replace(',', '.')) };
+      const rp = hint.match(/Rp\.?\s*([\d.]+)/i);
+      if (rp) return { type: 'amount', value: parseInt(rp[1].replace(/\./g, ''), 10) };
+      const k = hint.match(/\b(\d+)\s*K\b/i);
+      if (k) return { type: 'amount', value: parseInt(k[1], 10) * 1000 };
+      return { type: 'percent', value: 0 };
+    }
+
+    function handlePromoDiscountTypeChange(val) {
+      const label = document.getElementById('promoDiscountValueLabel');
+      const input = document.getElementById('promoDiscountValueInput');
+      const maxWrap = document.getElementById('promoMaxDiscountWrap');
+      if (val === 'amount') {
+        if (label) label.textContent = 'Nilai Potongan Tetap (Rp) *';
+        if (input) {
+          input.placeholder = 'Contoh: 15000';
+          input.removeAttribute('max');
+          input.step = '1000';
+        }
+        if (maxWrap) maxWrap.style.display = 'none';
+      } else {
+        if (label) label.textContent = 'Nilai Diskon (%) *';
+        if (input) {
+          input.placeholder = 'Contoh: 10';
+          input.max = '100';
+          input.step = '1';
+        }
+        if (maxWrap) maxWrap.style.display = 'block';
+      }
+    }
+
+    function handlePromoScopeChange(scope) {
+      const catWrap = document.getElementById('promoCategoriesPickerWrap');
+      const pkgWrap = document.getElementById('promoPackagesPickerWrap');
+      if (catWrap) catWrap.style.display = scope === 'categories' ? 'block' : 'none';
+      if (pkgWrap) pkgWrap.style.display = scope === 'packages' ? 'block' : 'none';
+      if (scope === 'categories') renderPromoCategoriesChecklist();
+      if (scope === 'packages') renderPromoPackagesChecklist();
+    }
+
+    function renderPromoCategoriesChecklist() {
+      const container = document.getElementById('promoCategoriesChecklist');
+      const countEl = document.getElementById('promoSelectedCatCount');
+      if (!container) return;
+      container.innerHTML = '';
+      PROMO_CATEGORY_OPTIONS.forEach(opt => {
+        const checked = selectedPromoCategoryKeys.has(opt.key);
+        const label = document.createElement('label');
+        label.className = 'checkbox-item';
+        label.style.cssText = `font-size: 0.78rem; padding: 0.4rem 0.55rem; border-radius: 8px; border: 1px solid ${checked ? '#6E856C' : '#E7E5E4'}; background: ${checked ? '#EBF2EA' : '#FAF9F7'}; cursor: pointer; display: flex; align-items: center; gap: 0.45rem; font-weight: ${checked ? '700' : '500'}; color: var(--charcoal);`;
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checked;
+        cb.onchange = () => {
+          if (cb.checked) selectedPromoCategoryKeys.add(opt.key);
+          else selectedPromoCategoryKeys.delete(opt.key);
+          renderPromoCategoriesChecklist();
+        };
+        const span = document.createElement('span');
+        span.textContent = opt.label;
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+      if (countEl) countEl.textContent = `${selectedPromoCategoryKeys.size} kategori dipilih`;
+    }
+
+    function getAllAvailablePackagesForPromo() {
+      return (appConfig && Array.isArray(appConfig.studioPackages)) ? appConfig.studioPackages : [];
+    }
+
+    function populatePromoPreselectedPackageSelect(currentValue) {
+      const sel = document.getElementById('promoPreselectedPackageInput');
+      if (!sel) return;
+      const pkgs = getAllAvailablePackagesForPromo();
+      sel.innerHTML = '<option value="">— Tidak Ada (Biarkan Klien Memilih Sendiri) —</option>';
+
+      const grouped = {};
+      pkgs.forEach(pkg => {
+        if (!pkg || !pkg.id) return;
+        const cat = pkg.category || 'lainnya';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(pkg);
+      });
+
+      let foundCurrent = false;
+      Object.keys(grouped).forEach(cat => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = PROMO_CATEGORY_LABELS_MAP[cat] || cat;
+        grouped[cat].forEach(pkg => {
+          const opt = document.createElement('option');
+          opt.value = pkg.id;
+          const priceTxt = pkg.price ? ` (${pkg.price})` : '';
+          opt.textContent = `${pkg.name || pkg.id}${priceTxt}`;
+          if (currentValue && currentValue === pkg.id) {
+            opt.selected = true;
+            foundCurrent = true;
+          }
+          optgroup.appendChild(opt);
+        });
+        sel.appendChild(optgroup);
+      });
+
+      if (currentValue && !foundCurrent) {
+        const legacyOpt = document.createElement('option');
+        legacyOpt.value = currentValue;
+        legacyOpt.textContent = `${currentValue} (ID Lama)`;
+        legacyOpt.selected = true;
+        sel.appendChild(legacyOpt);
+      }
+    }
+
+    function renderPromoPackagesChecklist() {
+      const container = document.getElementById('promoPackagesChecklist');
+      const countEl = document.getElementById('promoSelectedPkgCount');
+      const searchVal = (document.getElementById('promoPackageSearchInput')?.value || '').toLowerCase().trim();
+      if (!container) return;
+      container.innerHTML = '';
+
+      const pkgs = getAllAvailablePackagesForPromo();
+      const grouped = {};
+      pkgs.forEach(pkg => {
+        if (!pkg || !pkg.id) return;
+        const catKey = pkg.category || 'lainnya';
+        const catLabel = PROMO_CATEGORY_LABELS_MAP[catKey] || catKey;
+        if (searchVal) {
+          const hay = `${pkg.name || ''} ${pkg.id || ''} ${catLabel} ${pkg.subCategory || ''}`.toLowerCase();
+          if (!hay.includes(searchVal)) return;
+        }
+        if (!grouped[catKey]) grouped[catKey] = { label: catLabel, items: [] };
+        grouped[catKey].items.push(pkg);
+      });
+
+      const catKeys = Object.keys(grouped);
+      if (catKeys.length === 0) {
+        container.innerHTML = '<div style="font-size: 0.78rem; color: #78716C; padding: 0.75rem; text-align: center;">Tidak ada paket yang cocok dengan pencarian.</div>';
+      } else {
+        catKeys.forEach(catKey => {
+          const grp = grouped[catKey];
+          const grpWrap = document.createElement('div');
+          grpWrap.style.cssText = 'border: 1px solid #E8DDD6; border-radius: 10px; padding: 0.55rem 0.65rem; background: #FDFBF7;';
+          const header = document.createElement('div');
+          header.style.cssText = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;';
+          header.innerHTML = `<span style="font-size: 0.73rem; font-weight: 800; color: #5C725A; text-transform: uppercase; letter-spacing: 0.04em;">${escapeHtml(grp.label)} (${grp.items.length})</span>`;
+
+          const grpToggleBtn = document.createElement('button');
+          grpToggleBtn.type = 'button';
+          const allGrpSelected = grp.items.every(item => selectedPromoPackageIds.has(item.id));
+          grpToggleBtn.textContent = allGrpSelected ? 'Batal Grup' : 'Pilih Grup';
+          grpToggleBtn.style.cssText = 'font-size: 0.68rem; font-weight: 700; color: #3F553D; background: #EBF2EA; border: 1px solid #C6D8C4; border-radius: 6px; padding: 0.12rem 0.45rem; cursor: pointer;';
+          grpToggleBtn.onclick = () => {
+            grp.items.forEach(item => {
+              if (allGrpSelected) selectedPromoPackageIds.delete(item.id);
+              else selectedPromoPackageIds.add(item.id);
+            });
+            renderPromoPackagesChecklist();
+          };
+          header.appendChild(grpToggleBtn);
+          grpWrap.appendChild(header);
+
+          const grid = document.createElement('div');
+          grid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.35rem;';
+          grp.items.forEach(pkg => {
+            const checked = selectedPromoPackageIds.has(pkg.id);
+            const label = document.createElement('label');
+            label.style.cssText = `font-size: 0.75rem; padding: 0.35rem 0.5rem; border-radius: 7px; border: 1px solid ${checked ? '#6E856C' : '#E7E5E4'}; background: ${checked ? '#EBF2EA' : '#FFFFFF'}; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; font-weight: ${checked ? '700' : '500'}; color: var(--charcoal);`;
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = checked;
+            cb.dataset.promoPkgId = pkg.id;
+            cb.onchange = () => {
+              if (cb.checked) selectedPromoPackageIds.add(pkg.id);
+              else selectedPromoPackageIds.delete(pkg.id);
+              renderPromoPackagesChecklist();
+            };
+            const textSpan = document.createElement('span');
+            textSpan.style.cssText = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
+            textSpan.title = `${pkg.name || pkg.id}${pkg.price ? ' • ' + pkg.price : ''}`;
+            textSpan.textContent = `${pkg.name || pkg.id}${pkg.price ? ' (' + pkg.price + ')' : ''}`;
+            label.appendChild(cb);
+            label.appendChild(textSpan);
+            grid.appendChild(label);
+          });
+          grpWrap.appendChild(grid);
+          container.appendChild(grpWrap);
+        });
+      }
+
+      if (countEl) countEl.textContent = `${selectedPromoPackageIds.size} paket dipilih`;
+    }
+
+    function toggleAllVisiblePromoPackages(selectAll) {
+      const container = document.getElementById('promoPackagesChecklist');
+      if (!container) return;
+      if (!selectAll) {
+        selectedPromoPackageIds.clear();
+      } else {
+        container.querySelectorAll('input[data-promo-pkg-id]').forEach(cb => {
+          if (cb.dataset.promoPkgId) selectedPromoPackageIds.add(cb.dataset.promoPkgId);
+        });
+      }
+      renderPromoPackagesChecklist();
+    }
+
     function openAddPromoModal() {
       document.getElementById('promoEditIndex').value = '-1';
       document.getElementById('promoModalTitle').textContent = 'Tambah Promo / Informasi Baru';
@@ -9965,7 +10368,23 @@
       document.getElementById('promoFullDescInput').value = '';
       document.getElementById('promoTermsInput').value = 'Berlaku untuk pemesanan online via website Alviero Studio.\nKuota voucher promo terbatas setiap harinya.\nTidak dapat digabungkan dengan promo sejenis lainnya.';
       document.getElementById('promoHowToUseInput').value = 'Salin kode kupon promo.\nTekan tombol reservasi atau booking.\nKode akan otomatis memotong total biaya.';
-      document.getElementById('promoPreselectedPackageInput').value = '';
+
+      // Reset rule engine fields
+      document.getElementById('promoDiscountTypeSelect').value = 'percent';
+      document.getElementById('promoDiscountValueInput').value = '10';
+      document.getElementById('promoMaxDiscountInput').value = '';
+      document.getElementById('promoMinTransactionInput').value = '';
+      document.getElementById('promoApplicableBranchesSelect').value = 'all';
+      document.getElementById('promoApplicableScopeSelect').value = 'packages';
+      document.getElementById('promoValidFromInput').value = '';
+      document.getElementById('promoValidUntilInput').value = '';
+      const pkgSearch = document.getElementById('promoPackageSearchInput');
+      if (pkgSearch) pkgSearch.value = '';
+      selectedPromoCategoryKeys = new Set();
+      selectedPromoPackageIds = new Set();
+      populatePromoPreselectedPackageSelect('');
+      handlePromoDiscountTypeChange('percent');
+      handlePromoScopeChange('packages');
 
       promoPhotos = [{ url: '/images/categories/selfphoto.jpg', tag: 'BEHIND THE SCENES', caption: '' }];
       renderPromoPhotoSlots();
@@ -9998,7 +10417,29 @@
       document.getElementById('promoFullDescInput').value = p.fullDesc || '';
       document.getElementById('promoTermsInput').value = Array.isArray(p.terms) ? p.terms.join('\n') : (p.terms || '');
       document.getElementById('promoHowToUseInput').value = Array.isArray(p.howToUse) ? p.howToUse.join('\n') : (p.howToUse || '');
-      document.getElementById('promoPreselectedPackageInput').value = p.preselectedPackageId || '';
+
+      // Load promo discount & package scope rules
+      const dSpec = inferPromoDiscountForAdmin(p);
+      document.getElementById('promoDiscountTypeSelect').value = dSpec.type || 'percent';
+      document.getElementById('promoDiscountValueInput').value = dSpec.value > 0 ? String(dSpec.value) : '';
+      document.getElementById('promoMaxDiscountInput').value = Number(p.maxDiscountAmount) > 0 ? String(p.maxDiscountAmount) : '';
+      document.getElementById('promoMinTransactionInput').value = Number(p.minTransaction) > 0 ? String(p.minTransaction) : '';
+      const branchVal = Array.isArray(p.applicableBranches) ? (p.applicableBranches[0] || 'all') : (p.applicableBranches || 'all');
+      document.getElementById('promoApplicableBranchesSelect').value = branchVal;
+      document.getElementById('promoValidFromInput').value = p.validFrom || '';
+      document.getElementById('promoValidUntilInput').value = p.validUntil || '';
+
+      const detectedScope = p.applicableScope ||
+        (Array.isArray(p.applicablePackageIds) && p.applicablePackageIds.length > 0 ? 'packages'
+          : (Array.isArray(p.applicableCategories) && p.applicableCategories.length > 0 ? 'categories' : 'packages'));
+      document.getElementById('promoApplicableScopeSelect').value = detectedScope;
+      const pkgSearch = document.getElementById('promoPackageSearchInput');
+      if (pkgSearch) pkgSearch.value = '';
+      selectedPromoCategoryKeys = new Set(Array.isArray(p.applicableCategories) ? p.applicableCategories : []);
+      selectedPromoPackageIds = new Set(Array.isArray(p.applicablePackageIds) ? p.applicablePackageIds : []);
+      populatePromoPreselectedPackageSelect(p.preselectedPackageId || '');
+      handlePromoDiscountTypeChange(dSpec.type || 'percent');
+      handlePromoScopeChange(detectedScope);
 
       if (Array.isArray(p.teamGallery) && p.teamGallery.length > 0) {
         promoPhotos = p.teamGallery.map(g => ({
@@ -10043,6 +10484,8 @@
       const teamSection = document.getElementById('promoTeamStructureSection');
       const teamGallerySection = document.getElementById('promoTeamGallerySection');
       const photosSection = document.getElementById('promoPhotosSection');
+      const ruleSection = document.getElementById('promoRuleEngineSection');
+      const preselectWrap = document.getElementById('promoPreselectedPackageWrap');
 
       if (kind === 'berita') {
         codeLabel.textContent = 'Label Tag Berita *';
@@ -10050,6 +10493,8 @@
         if (teamSection) teamSection.style.display = 'none';
         if (teamGallerySection) teamGallerySection.style.display = 'none';
         if (photosSection) photosSection.style.display = 'block';
+        if (ruleSection) ruleSection.style.display = 'none';
+        if (preselectWrap) preselectWrap.style.display = 'none';
       } else if (kind === 'tim') {
         codeLabel.textContent = 'Label Tag Tim *';
         if (!codeInput.value || codeInput.value === 'STUDENT10' || codeInput.value === 'INFO') codeInput.value = 'TEAM';
@@ -10068,12 +10513,16 @@
           }
         }
         if (photosSection) photosSection.style.display = 'none';
+        if (ruleSection) ruleSection.style.display = 'none';
+        if (preselectWrap) preselectWrap.style.display = 'none';
       } else {
         codeLabel.textContent = 'Kode Kupon / Voucher *';
-        if (!codeInput.value || codeInput.value === 'INFO' || codeInput.value === 'TEAM') codeInput.value = 'PROMO10';
+        if (!codeInput.value || codeInput.value === 'INFO' || codeInput.value === 'TEAM') codeInput.value = '';
         if (teamSection) teamSection.style.display = 'none';
         if (teamGallerySection) teamGallerySection.style.display = 'none';
         if (photosSection) photosSection.style.display = 'block';
+        if (ruleSection) ruleSection.style.display = 'block';
+        if (preselectWrap) preselectWrap.style.display = 'block';
       }
     }
 
@@ -10122,6 +10571,48 @@
         return;
       }
 
+      // Validasi khusus untuk kartu Promo Diskon / Kupon
+      let discountType = 'percent';
+      let discountValue = 0;
+      let maxDiscountAmount = 0;
+      let minTransaction = 0;
+      let applicableBranches = 'all';
+      let applicableScope = 'packages';
+      let validFrom = '';
+      let validUntil = '';
+
+      if (kind === 'promo') {
+        if (!code) {
+          alert('Mohon isi Kode Kupon / Voucher terlebih dahulu!');
+          return;
+        }
+        discountType = document.getElementById('promoDiscountTypeSelect')?.value || 'percent';
+        discountValue = Number(document.getElementById('promoDiscountValueInput')?.value || 0);
+        maxDiscountAmount = Number(document.getElementById('promoMaxDiscountInput')?.value || 0);
+        minTransaction = Number(document.getElementById('promoMinTransactionInput')?.value || 0);
+        applicableBranches = document.getElementById('promoApplicableBranchesSelect')?.value || 'all';
+        applicableScope = document.getElementById('promoApplicableScopeSelect')?.value || 'packages';
+        validFrom = (document.getElementById('promoValidFromInput')?.value || '').trim();
+        validUntil = (document.getElementById('promoValidUntilInput')?.value || '').trim();
+
+        if (!discountValue || discountValue <= 0) {
+          alert('Mohon isi Nilai Diskon yang valid (lebih dari 0)!');
+          return;
+        }
+        if (discountType === 'percent' && discountValue > 100) {
+          alert('Nilai diskon persentase maksimal 100%!');
+          return;
+        }
+        if (applicableScope === 'packages' && selectedPromoPackageIds.size === 0) {
+          alert('Pilih minimal 1 paket foto untuk cakupan "Paket Spesifik" (atau ubah cakupan ke Kategori / Semua Paket)!');
+          return;
+        }
+        if (applicableScope === 'categories' && selectedPromoCategoryKeys.size === 0) {
+          alert('Pilih minimal 1 kategori paket untuk cakupan "Kategori Paket Tertentu"!');
+          return;
+        }
+      }
+
       const terms = termsRaw.split('\n').map(s => s.trim()).filter(s => s.length > 0);
       const howToUse = howToUseRaw.split('\n').map(s => s.trim()).filter(s => s.length > 0);
 
@@ -10145,6 +10636,27 @@
         active
       };
 
+      if (kind === 'promo') {
+        promoData.discountType = discountType;
+        promoData.discountValue = discountValue;
+        if (discountType === 'percent') {
+          promoData.discountPercent = discountValue;
+          if (maxDiscountAmount > 0) promoData.maxDiscountAmount = Math.round(maxDiscountAmount);
+        } else {
+          promoData.discountAmount = Math.round(discountValue);
+        }
+        if (minTransaction > 0) promoData.minTransaction = Math.round(minTransaction);
+        promoData.applicableBranches = applicableBranches;
+        promoData.applicableScope = applicableScope;
+        if (applicableScope === 'packages') {
+          promoData.applicablePackageIds = Array.from(selectedPromoPackageIds);
+        } else if (applicableScope === 'categories') {
+          promoData.applicableCategories = Array.from(selectedPromoCategoryKeys);
+        }
+        if (validFrom) promoData.validFrom = validFrom;
+        if (validUntil) promoData.validUntil = validUntil;
+      }
+
       if (kind === 'tim') {
         promoData.structureSubtitle = document.getElementById('promoStructureSubtitleInput')?.value.trim() || 'Struktur Organisasi & Pembagian Peran';
         promoData.teamStructure = JSON.parse(JSON.stringify(currentTeamStructure));
@@ -10160,7 +10672,7 @@
         if (appConfig.promos[editIndex].teamGallery) promoData.teamGallery = appConfig.promos[editIndex].teamGallery;
       }
 
-      if (preselectedPackageId) {
+      if (kind === 'promo' && preselectedPackageId) {
         promoData.preselectedPackageId = preselectedPackageId;
       }
 

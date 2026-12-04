@@ -1338,6 +1338,18 @@ interface StudioPromo {
   howToUse: string[];
   preselectedPackageId?: string;
   active?: boolean;
+  discountType?: 'percent' | 'amount';
+  discountValue?: number;
+  discountPercent?: number;
+  discountAmount?: number;
+  maxDiscountAmount?: number;
+  minTransaction?: number;
+  applicableScope?: 'all' | 'categories' | 'packages';
+  applicableCategories?: string[];
+  applicablePackageIds?: string[];
+  applicableBranches?: string | string[];
+  validFrom?: string;
+  validUntil?: string;
   structureSubtitle?: string;
   teamStructure?: TeamMemberRole[];
   teamGallery?: TeamGalleryItem[];
@@ -1559,9 +1571,10 @@ export const PromoSpecialSection: React.FC<{
   const studioConfig = useStudioConfig();
   const displayPromos = useMemo(() => {
     const raw = (studioConfig as any)?.promos as StudioPromo[];
-    const src = (Array.isArray(raw) && raw.length > 0) ? raw : STUDIO_PROMOS;
-    const act = src.filter(p => (p as any).active !== false);
-    return act.length > 0 ? act : src;
+    if (Array.isArray(raw)) {
+      return raw.filter(p => (p as any)?.active !== false);
+    }
+    return STUDIO_PROMOS.filter(p => (p as any)?.active !== false);
   }, [studioConfig]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [activePromoIdx, setActivePromoIdx] = useState<number>(0);
@@ -2426,7 +2439,8 @@ export const PromoDetailModal: React.FC<{
             type="button"
             onClick={() => {
               if (onApplyPromo) {
-                onApplyPromo(promo.code, promo.preselectedPackageId);
+                const targetPkgId = promo.preselectedPackageId || (Array.isArray(promo.applicablePackageIds) && promo.applicablePackageIds[0]) || undefined;
+                onApplyPromo(promo.code, targetPkgId);
               }
             }}
             className="flex-1 min-h-[44px] rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md active:scale-98"

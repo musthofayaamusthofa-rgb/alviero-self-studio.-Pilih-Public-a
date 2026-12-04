@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-03T15:10:36.579Z",
+  "lastUpdated": "2026-12-04T05:14:08.555Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -1167,42 +1167,22 @@
         "Tekan tombol \"Gunakan Promo & Booking\" di bawah.",
         "Kode akan langsung memotong total biaya saat simulasi pembayaran."
       ],
-      "preselectedPackageId": "grad-indoor-1",
+      "preselectedPackageId": "grad-indoor-elegant-scholar",
       "active": false,
       "_origIndex": 0,
       "images": [
         "/images/categories/graduation.jpg"
-      ]
-    },
-    {
-      "id": "promo-couple",
-      "kind": "promo",
-      "code": "COUPLE15",
-      "badge": "HEMAT 15%",
-      "category": "COUPLE & PREWEDDING",
-      "title": "Sweet Romance: Hemat 15% Sesi Foto Pasangan",
-      "shortDesc": "Abadikan momen romantis dan prewedding bersama orang tersayang dengan potongan 15%.",
-      "fullDesc": "Momen berharga bersama pasangan semakin berkesan dengan penawaran spesial hemat 15% untuk Paket Foto Couple Studio dan Paket Prewedding. Termasuk cetak foto premium berbingkai dan arahan pose natural dari fotografer berpengalaman.",
-      "discountHighlight": "Potongan 15% Paket Couple & Prewed",
-      "period": "Berlaku s.d. Akhir Bulan",
-      "imageUrl": "/images/categories/couple.jpg",
-      "terms": [
-        "Berlaku untuk Paket Foto Couple dan Paket Prewedding Studio.",
-        "Berlaku untuk sesi foto di Studio 1 (Junrejo) & Studio 2 (Dinoyo).",
-        "Wajib melakukan reservasi jadwal sesi terlebih dahulu via website.",
-        "Sudah termasuk cetak foto berbingkai estetis dan all soft files Google Drive."
       ],
-      "howToUse": [
-        "Salin kode kupon COUPLE15.",
-        "Tekan tombol \"Gunakan Promo & Booking\" di bawah.",
-        "Potongan diskon 15% otomatis teraplikasikan pada tagihan reservasi."
+      "discountType": "percent",
+      "discountValue": 10,
+      "discountPercent": 10,
+      "applicableScope": "categories",
+      "applicableCategories": [
+        "grad-indoor",
+        "grad-outdoor",
+        "grad-bundling"
       ],
-      "preselectedPackageId": "couple-1",
-      "active": false,
-      "_origIndex": 1,
-      "images": [
-        "/images/categories/couple.jpg"
-      ]
+      "applicableBranches": "all"
     },
     {
       "id": "team-alviero",
@@ -1397,7 +1377,7 @@
           "caption": "Foto Bersama Seluruh Kru Alviero Studio"
         }
       ],
-      "_origIndex": 2
+      "_origIndex": 1
     }
   ],
   "history": {
