@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-04T06:03:18.152Z",
+  "lastUpdated": "2026-12-04T06:04:53.977Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -5195,8 +5195,10 @@
       "note": "*Liputan seharian Akad & Resepsi (12 Jam) lengkap dengan 100 cetak 4R & Cetak 16Rs + Frame.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_1___akad___resepsi_foto1_1796364223958.jpg",
+      "imageUrls": [
+        "/images/packages/paket_1___akad___resepsi_foto1_1796364223958.jpg"
+      ],
       "_origIndex": 52
     },
     {
@@ -5310,8 +5312,10 @@
       "note": "*Sesi Prewedding Outdoor fleksibel sesuai lokasi pilihan Anda.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_1___prewedding_outdoor_foto1_1796364284924.jpg",
+      "imageUrls": [
+        "/images/packages/paket_1___prewedding_outdoor_foto1_1796364284924.jpg"
+      ],
       "_origIndex": 54
     },
     {
@@ -7649,6 +7653,42 @@
       "title": "Paket 1 — Resepsi (Resepsi)",
       "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
       "caption": "Paket 1 — Resepsi (Resepsi)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-resepsi-1-1",
+      "packageId": "wedding-akad-resepsi-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Akad & Resepsi",
+      "branchId": "all",
+      "src": "/images/packages/paket_1___akad___resepsi_foto1_1796364223958.jpg",
+      "imageUrl": "/images/packages/paket_1___akad___resepsi_foto1_1796364223958.jpg",
+      "image": "/images/packages/paket_1___akad___resepsi_foto1_1796364223958.jpg",
+      "title": "Paket 1 — Akad & Resepsi (Akad & Resepsi)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Akad & Resepsi (Akad & Resepsi)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-1-1",
+      "packageId": "wedding-prewed-outdoor-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Prewedding Outdoor",
+      "branchId": "all",
+      "src": "/images/packages/paket_1___prewedding_outdoor_foto1_1796364284924.jpg",
+      "imageUrl": "/images/packages/paket_1___prewedding_outdoor_foto1_1796364284924.jpg",
+      "image": "/images/packages/paket_1___prewedding_outdoor_foto1_1796364284924.jpg",
+      "title": "Paket 1 — Prewedding Outdoor (Prewedding Outdoor)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Prewedding Outdoor (Prewedding Outdoor)",
       "tag": "HASIL FOTO STUDIO",
       "badge": "HASIL FOTO STUDIO",
       "active": true,
