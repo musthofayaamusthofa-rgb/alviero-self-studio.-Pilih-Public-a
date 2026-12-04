@@ -6,7 +6,8 @@ import {
   evaluateAlternatingBackdropAvailability,
   generateOutdoorTimeSlots,
   getPackageMaxBackdrops,
-  getPackageIndoorSlotsCount
+  getPackageIndoorSlotsCount,
+  getCanonicalBackdropKeyForBranch
 } from '../src/components/BookingCalculator';
 import studioConfigData from '../src/data/studioConfig.json';
 import { PACKAGES } from '../src/data/pricelistData';
@@ -739,5 +740,22 @@ assert(
   }).isAvailable === false,
   'Paket 1-BG durasi 45-55m (2 slot) menolak background yang sudah terpakai di sub-slot kedua (10:30)'
 );
+
+// Kasus 12: Paritas Kunci Kanonik Background Studio 1 (Frontend <-> Apps Script)
+const studio1ParityCases: Array<[string, string]> = [
+  ['Classic White Window', 'putih-jendela'],
+  ['Black Noir', 'hitam'],
+  ['Amber Wood', 'amber-wood'],
+  ['List White Panel', 'white-panel'],
+  ['Ivory Mediterania', 'ivory-mediterania'],
+  ['Limbo', 'limbo']
+];
+for (const [bgName, expectedKey] of studio1ParityCases) {
+  assert(
+    getCanonicalBackdropKeyForBranch(bgName, 'cabang-1') === expectedKey &&
+    gasSandbox.getCanonicalBackdropKey(bgName, 'Cabang 1') === expectedKey,
+    `Paritas kunci Studio 1 untuk "${bgName}" === "${expectedKey}" (Frontend & Apps Script)`
+  );
+}
 
 console.log('Production booking logic tests passed.');

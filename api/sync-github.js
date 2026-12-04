@@ -47,7 +47,11 @@ async function updateFileOnGitHub(path, contentStr, message, token) {
     body: JSON.stringify(bodyPayload)
   });
 
-  return res.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Gagal menyimpan ${path} ke GitHub (HTTP ${res.status})`);
+  }
+  return data;
 }
 
 export default async function handler(req, res) {

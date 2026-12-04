@@ -1238,15 +1238,15 @@ export const getCanonicalBackdropKeyForBranch = (
     return lower;
   }
 
-  // Studio 1: bedakan secara presisi setiap background studio & custom dashboard
+  // Studio 1: bedakan secara presisi setiap background studio & custom dashboard (100% selaras dengan Apps Script)
   if (lower.includes('limbo')) return 'limbo';
   if (lower.includes('putih tengah') || lower.includes('putih-tengah')) return 'putih-tengah';
   if (lower.includes('putih jendela') || lower.includes('putih-jendela') || lower.includes('classic white window') || lower === 'putih-tematik') return 'putih-jendela';
   if (lower.includes('ivory mediterania') || lower.includes('ivory-mediterania')) return 'ivory-mediterania';
   if (lower.includes('hijau pastel') || lower.includes('hijau-pastel')) return 'hijau-pastel';
-  if (lower.includes('black noir') || lower === 'hitam-list') return 'hitam-list';
-  if (lower.includes('amber wood') || lower === 'coklat-tematik') return 'coklat-tematik';
-  if (lower.includes('list white panel') || lower === 'putih-list') return 'putih-list';
+  if (lower.includes('black noir') || lower.includes('hitam') || lower === 'hitam-list') return 'hitam';
+  if (lower.includes('amber wood') || lower === 'coklat-tematik') return 'amber-wood';
+  if (lower.includes('list white panel') || lower.includes('white panel') || lower === 'putih-list') return 'white-panel';
   if (lower.includes('cream') || lower.includes('krem')) return 'cream';
 
   const matched = catalogList.find(
@@ -4817,7 +4817,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                             Tambahan Biaya Sesi Melebihi Jam 21.00 WIB (+Rp 35.000):
                           </p>
                           <p className="text-amber-800 text-[11px] leading-snug">
-                            Anda memilih Paket 2 Background (durasi 60 menit dari <strong>20:30 s.d. 21:30 WIB</strong>). Karena sesi melebihi jam operasional tutup studio (21.00 WIB), otomatis dikenakan tambahan biaya operasional overtime sebesar <strong className="text-amber-950 font-bold">Rp 35.000</strong>.
+                            Anda memilih {maxBackdrops > 1 ? 'Paket 2 Background' : 'Paket Sesi 60 Menit'} (durasi 60 menit dari <strong>20:30 s.d. 21:30 WIB</strong>). Karena sesi melebihi jam operasional tutup studio (21.00 WIB), otomatis dikenakan tambahan biaya operasional overtime sebesar <strong className="text-amber-950 font-bold">Rp 35.000</strong>.
                           </p>
                         </div>
                       </div>

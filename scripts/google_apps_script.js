@@ -1170,16 +1170,17 @@ function getCanonicalBackdropKey(name, sheetName) {
   if (!lower || lower === '-') return '';
   if (lower.indexOf('pass foto') !== -1 || lower.indexOf('passfoto') !== -1) return '';
 
-  // Studio 1 membedakan Putih Tengah vs Putih Jendela agar tidak saling mengunci!
+  // Studio 1 membedakan setiap background secara presisi (100% selaras dengan Frontend getCanonicalBackdropKeyForBranch)
   if (sheetName === 'Cabang 1') {
-    if (hasBackdropKeyword(lower, ['putih tengah', 'putih-tengah'])) return 'putih-tengah';
-    if (hasBackdropKeyword(lower, ['putih jendela', 'putih-jendela'])) return 'putih-jendela';
-    if (hasBackdropKeyword(lower, ['hijau pastel', 'hijau'])) return 'hijau-pastel';
-    if (hasBackdropKeyword(lower, ['ivory'])) return 'ivory-mediterania';
     if (hasBackdropKeyword(lower, ['limbo'])) return 'limbo';
+    if (hasBackdropKeyword(lower, ['putih tengah', 'putih-tengah'])) return 'putih-tengah';
+    if (hasBackdropKeyword(lower, ['putih jendela', 'putih-jendela', 'classic white window', 'putih-tematik'])) return 'putih-jendela';
+    if (hasBackdropKeyword(lower, ['ivory'])) return 'ivory-mediterania';
+    if (hasBackdropKeyword(lower, ['hijau pastel', 'hijau'])) return 'hijau-pastel';
+    if (hasBackdropKeyword(lower, ['hitam', 'black noir', 'hitam-list'])) return 'hitam';
+    if (hasBackdropKeyword(lower, ['amber wood', 'coklat-tematik'])) return 'amber-wood';
+    if (hasBackdropKeyword(lower, ['white panel', 'list white', 'putih-list'])) return 'white-panel';
     if (hasBackdropKeyword(lower, ['cream', 'krem'])) return 'cream';
-    if (hasBackdropKeyword(lower, ['hitam', 'black noir'])) return 'hitam';
-    if (hasBackdropKeyword(lower, ['white panel', 'list white'])) return 'white-panel';
   }
 
   // Studio 2 & umum (mendukung penamaan Indonesia & Inggris: Black Noir, List White Panel, Misty Grey, Classic Brown Window, Cozy Cream Corner)
@@ -1307,12 +1308,14 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
       var secondKey = getCanonicalBackdropKey(requested[otherIndex], sheetName);
 
       var samePhysicalBackdrop = Boolean(firstKey && firstKey === secondKey);
-      var limboPutihConflict =
+      var limboPutihConflict = sheetName === 'Cabang 1' && (
         (firstKey === 'limbo' && secondKey === 'putih-tengah') ||
-        (secondKey === 'limbo' && firstKey === 'putih-tengah');
-      var coklatCreamConflict =
+        (secondKey === 'limbo' && firstKey === 'putih-tengah')
+      );
+      var coklatCreamConflict = sheetName === 'Cabang 2' && (
         (firstKey === 'coklat' && secondKey === 'cream') ||
-        (secondKey === 'coklat' && firstKey === 'cream');
+        (secondKey === 'coklat' && firstKey === 'cream')
+      );
 
       if (samePhysicalBackdrop || limboPutihConflict || coklatCreamConflict) {
         return {
@@ -1330,29 +1333,33 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
     var existing = slotBackdrops[slot] || [];
 
     if (studioType === 'studio_foto') {
-      for (var r = 0; r < requested.length; r++) {
-        var reqKey = getCanonicalBackdropKey(requested[r], sheetName);
-        for (var exIdx = 0; exIdx < existing.length; exIdx++) {
-          var exKey = getCanonicalBackdropKey(existing[exIdx], sheetName);
-          if ((reqKey === 'limbo' && exKey === 'putih-tengah') || (reqKey === 'putih-tengah' && exKey === 'limbo')) {
-            return {
-              available: false,
-              message: 'Background Limbo dan Putih Tengah memakai panggung yang sama pada slot ' + slot + '.',
-              occupiedSlots: [slot]
-            };
+      if (sheetName === 'Cabang 1') {
+        for (var r = 0; r < requested.length; r++) {
+          var reqKey = getCanonicalBackdropKey(requested[r], sheetName);
+          for (var exIdx = 0; exIdx < existing.length; exIdx++) {
+            var exKey = getCanonicalBackdropKey(existing[exIdx], sheetName);
+            if ((reqKey === 'limbo' && exKey === 'putih-tengah') || (reqKey === 'putih-tengah' && exKey === 'limbo')) {
+              return {
+                available: false,
+                message: 'Background Limbo dan Putih Tengah memakai panggung yang sama pada slot ' + slot + '.',
+                occupiedSlots: [slot]
+              };
+            }
           }
         }
       }
 
-      var combined = existing.concat(requested);
-      var hasCoklat = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'coklat'; });
-      var hasCream = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'cream'; });
-      if (hasCoklat && hasCream) {
-        return {
-          available: false,
-          message: 'Background Coklat dan Cream tidak dapat dipakai bersamaan pada slot ' + slot + '.',
-          occupiedSlots: [slot]
-        };
+      if (sheetName === 'Cabang 2') {
+        var combined = existing.concat(requested);
+        var hasCoklat = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'coklat'; });
+        var hasCream = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'cream'; });
+        if (hasCoklat && hasCream) {
+          return {
+            available: false,
+            message: 'Background Coklat dan Cream tidak dapat dipakai bersamaan pada slot ' + slot + '.',
+            occupiedSlots: [slot]
+          };
+        }
       }
     }
   }
