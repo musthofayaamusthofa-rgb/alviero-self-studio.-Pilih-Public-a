@@ -527,6 +527,11 @@ function handleBookSlot(params) {
       explicitOutdoorMaxCapacity: Number(params.outdoor_max_capacity) || 0
     };
 
+    var explicitIndoorCap = Number(params.indoor_max_capacity) || 0;
+    var effectiveIndoorMaxCapacity = (explicitIndoorCap >= 1 && explicitIndoorCap <= 10)
+      ? Math.round(explicitIndoorCap)
+      : 3;
+
     var availability = getBookingAvailability(
       existingData,
       existingAllNotes,
@@ -537,7 +542,7 @@ function handleBookSlot(params) {
       backdrop,
       outdoorTime,
       outdoorDuration,
-      3,
+      effectiveIndoorMaxCapacity,
       packageName,
       rotationOptions
     );

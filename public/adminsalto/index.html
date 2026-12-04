@@ -5436,6 +5436,59 @@
             <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('morning-only')">☀️ Pagi Saja (06:00–11:30)</button>
             <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('afternoon-only')">🌤️ Siang–Sore (12:00–17:30)</button>
             <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;" onclick="applyDateOverrideQuickPreset('close-night')">🌙 Tutup Malam (18:00–21:00)</button>
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem; background: #EEF4EE; border-color: #A9BCA7; color: #2D452B; font-weight: 700;" onclick="applyDateOvQuickCapacityRange('08:00', '21:00', 1)">👤 Maks. 1 Klien (08:00–21:00)</button>
+            <button type="button" class="btn-preset" style="font-size: 0.72rem; padding: 0.3rem 0.65rem; background: #EEF4EE; border-color: #A9BCA7; color: #2D452B; font-weight: 700;" onclick="applyDateOvQuickCapacityRange('08:00', '21:00', 2)">👥 Maks. 2 Klien (08:00–21:00)</button>
+          </div>
+
+          <!-- ATUR RENTANG JAM SEKALIGUS (MASSAL — TANPA KLIK 1 PER 1) -->
+          <div style="background: #FFFFFF; border: 1.5px solid #A9BCA7; border-radius: 12px; padding: 0.85rem; margin-bottom: 0.9rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.65rem;">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 800; color: #2D452B;">⚡ Atur Rentang Jam Sekaligus (Massal)</div>
+                <div style="font-size: 0.7rem; color: #5C725A;">Ubah status buka/tutup, kapasitas maks. klien, atau biaya tambahan untuk banyak jam sekaligus dalam 1 klik.</div>
+              </div>
+              <button type="button" class="badge-tag-btn" onclick="resetAllDateOvSlotDetails()" title="Hapus seluruh aturan kapasitas/biaya khusus pada tanggal ini">🔄 Reset Kapasitas Semua Jam</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 0.55rem; align-items: end;">
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Dari Jam</label>
+                <select id="dateOvBulkStartSelect" class="form-control" style="font-size: 0.78rem; padding: 0.4rem 0.5rem; font-family: monospace; font-weight: 700;"></select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Sampai Jam</label>
+                <select id="dateOvBulkEndSelect" class="form-control" style="font-size: 0.78rem; padding: 0.4rem 0.5rem; font-family: monospace; font-weight: 700;"></select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Status Slot</label>
+                <select id="dateOvBulkStatusSelect" class="form-control" style="font-size: 0.76rem; padding: 0.4rem 0.45rem;">
+                  <option value="keep">Biarkan Seperti Sekarang</option>
+                  <option value="open">🟢 Buka Semua</option>
+                  <option value="close">🔴 Tutup Semua</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Kapasitas Maks. Klien</label>
+                <select id="dateOvBulkCapSelect" class="form-control" style="font-size: 0.76rem; padding: 0.4rem 0.45rem; font-weight: 700;">
+                  <option value="keep">Biarkan (Reguler)</option>
+                  <option value="1">1 Klien Saja</option>
+                  <option value="2">Maks. 2 Klien</option>
+                  <option value="3">Maks. 3 Klien</option>
+                  <option value="4">Maks. 4 Klien</option>
+                  <option value="5">Maks. 5 Klien</option>
+                  <option value="reset">Reset ke Reguler</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Biaya Tambahan (Rp)</label>
+                <input type="number" id="dateOvBulkChargeInput" class="form-control" min="0" step="5000" placeholder="Kosong = tetap" style="font-size: 0.76rem; padding: 0.4rem 0.5rem;">
+              </div>
+              <div>
+                <button type="button" class="btn btn-save-local" style="width: 100%; justify-content: center; font-size: 0.76rem; padding: 0.48rem 0.65rem; white-space: nowrap;" onclick="applyDateOvBulkRange()">
+                  ⚡ Terapkan Rentang
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Grid Tombol Jam -->
@@ -12190,7 +12243,21 @@
             parts.push(`<div style="font-size: 0.75rem; color: #991B1B;"><strong>🔴 Ditutup Khusus (${closedSlots.length}):</strong> ${closedSlots.slice(0, 8).join(', ')}${closedSlots.length > 8 ? ` (+${closedSlots.length - 8} lagi)` : ''}</div>`);
           }
           if (customSlotCount > 0) {
-            parts.push(`<div style="font-size: 0.75rem; color: #92400E;"><strong>⚙️ Kapasitas / Biaya Khusus:</strong> ${customSlotCount} slot jam disesuaikan</div>`);
+            const ovEntries = Object.entries(item.slotOverrides || {}).sort((a, b) => a[0].localeCompare(b[0]));
+            const capGroups = {};
+            ovEntries.forEach(([t, d]) => {
+              if (d && d.maxCapacity !== undefined && d.maxCapacity !== null) {
+                const c = String(d.maxCapacity);
+                if (!capGroups[c]) capGroups[c] = [];
+                capGroups[c].push(t);
+              }
+            });
+            const capSummaryParts = Object.entries(capGroups).map(([capVal, tList]) => {
+              const rangeText = tList.length > 1 ? `${tList[0]}–${tList[tList.length - 1]}` : tList[0];
+              return `Maks. ${capVal} klien (${rangeText})`;
+            });
+            const capSuffix = capSummaryParts.length > 0 ? ` — ${capSummaryParts.join(', ')}` : '';
+            parts.push(`<div style="font-size: 0.75rem; color: #92400E;"><strong>⚙️ Kapasitas / Biaya Khusus:</strong> ${customSlotCount} slot jam disesuaikan${capSuffix}</div>`);
           }
           detailsHtml = parts.length > 0
             ? `<div style="display: flex; flex-direction: column; gap: 0.3rem; background: #FAF8F5; border: 1px solid var(--border); border-radius: 10px; padding: 0.65rem 0.8rem;">${parts.join('')}</div>`
@@ -12311,6 +12378,125 @@
 
       const badge = document.getElementById('dateOvSlotSummaryBadge');
       if (badge) badge.textContent = `🟢 ${openCount} Buka • 🔴 ${closeCount} Tutup`;
+      populateDateOvBulkTimeSelects(times);
+    }
+
+    function populateDateOvBulkTimeSelects(times) {
+      const startSel = document.getElementById('dateOvBulkStartSelect');
+      const endSel = document.getElementById('dateOvBulkEndSelect');
+      if (!startSel || !endSel || !Array.isArray(times) || times.length === 0) return;
+
+      const prevStart = startSel.value;
+      const prevEnd = endSel.value;
+      const optsHtml = times.map(t => `<option value="${t}">${t} WIB</option>`).join('');
+      startSel.innerHTML = optsHtml;
+      endSel.innerHTML = optsHtml;
+
+      if (prevStart && times.includes(prevStart)) {
+        startSel.value = prevStart;
+      } else if (times.includes('08:00')) {
+        startSel.value = '08:00';
+      } else {
+        startSel.value = times[0];
+      }
+
+      if (prevEnd && times.includes(prevEnd)) {
+        endSel.value = prevEnd;
+      } else if (times.includes('21:00')) {
+        endSel.value = '21:00';
+      } else if (times.includes('20:30')) {
+        endSel.value = '20:30';
+      } else {
+        endSel.value = times[times.length - 1];
+      }
+    }
+
+    function applyDateOvBulkRange() {
+      const startTime = document.getElementById('dateOvBulkStartSelect')?.value || '';
+      const endTime = document.getElementById('dateOvBulkEndSelect')?.value || '';
+      const statusMode = document.getElementById('dateOvBulkStatusSelect')?.value || 'keep';
+      const capMode = document.getElementById('dateOvBulkCapSelect')?.value || 'keep';
+      const chargeRaw = (document.getElementById('dateOvBulkChargeInput')?.value || '').trim();
+
+      if (!startTime || !endTime) {
+        alert('Mohon pilih rentang jam awal dan akhir terlebih dahulu.');
+        return;
+      }
+      if (startTime > endTime) {
+        alert('Jam awal tidak boleh lebih besar dari jam akhir.');
+        return;
+      }
+
+      const branches = getSelectedDraftBranches();
+      const { times } = getRegularSlotBaselineForBranches(branches);
+      const targetTimes = times.filter(t => t >= startTime && t <= endTime);
+      if (targetTimes.length === 0) {
+        alert('Tidak ada slot jam pada rentang tersebut.');
+        return;
+      }
+
+      targetTimes.forEach(t => {
+        if (statusMode === 'open') {
+          dateOvDraftOpenMap[t] = true;
+        } else if (statusMode === 'close') {
+          dateOvDraftOpenMap[t] = false;
+        }
+
+        const existing = dateOvDraftSlotOverrides[t] ? { ...dateOvDraftSlotOverrides[t] } : {};
+        if (capMode === 'reset') {
+          delete existing.maxCapacity;
+        } else if (capMode !== 'keep') {
+          const parsedCap = parseInt(capMode, 10);
+          if (!isNaN(parsedCap) && parsedCap >= 1) {
+            existing.maxCapacity = parsedCap;
+          }
+        }
+
+        if (chargeRaw !== '' && !isNaN(parseInt(chargeRaw, 10))) {
+          existing.earlyCharge = Math.max(0, parseInt(chargeRaw, 10));
+        }
+
+        if (Object.keys(existing).length > 0) {
+          dateOvDraftSlotOverrides[t] = existing;
+        } else {
+          delete dateOvDraftSlotOverrides[t];
+        }
+      });
+
+      renderDateOverrideSlotGrid();
+      const capDesc = capMode === 'reset' ? 'Kapasitas Reguler' : (capMode !== 'keep' ? `Maks. ${capMode} Klien` : '');
+      const statusDesc = statusMode === 'open' ? 'Buka' : (statusMode === 'close' ? 'Tutup' : '');
+      const summaryParts = [statusDesc, capDesc, chargeRaw !== '' ? `+Rp${Number(chargeRaw).toLocaleString('id-ID')}` : ''].filter(Boolean);
+      showToast(`Berhasil diterapkan ke ${targetTimes.length} slot (${startTime}–${endTime})${summaryParts.length ? ': ' + summaryParts.join(', ') : ''}!`, '⚡');
+    }
+
+    function applyDateOvQuickCapacityRange(startTime, endTime, maxCap) {
+      const branches = getSelectedDraftBranches();
+      const { times } = getRegularSlotBaselineForBranches(branches);
+      const targetTimes = times.filter(t => t >= startTime && t <= endTime);
+      targetTimes.forEach(t => {
+        const existing = dateOvDraftSlotOverrides[t] ? { ...dateOvDraftSlotOverrides[t] } : {};
+        existing.maxCapacity = maxCap;
+        dateOvDraftSlotOverrides[t] = existing;
+      });
+      const startSel = document.getElementById('dateOvBulkStartSelect');
+      const endSel = document.getElementById('dateOvBulkEndSelect');
+      const capSel = document.getElementById('dateOvBulkCapSelect');
+      if (startSel && times.includes(startTime)) startSel.value = startTime;
+      if (endSel && times.includes(endTime)) endSel.value = endTime;
+      if (capSel) capSel.value = String(maxCap);
+      renderDateOverrideSlotGrid();
+      showToast(`Kapasitas Maks. ${maxCap} Klien langsung diterapkan ke ${targetTimes.length} slot (${startTime}–${endTime})!`, '👤');
+    }
+
+    function resetAllDateOvSlotDetails() {
+      dateOvDraftSlotOverrides = {};
+      const capSel = document.getElementById('dateOvBulkCapSelect');
+      const chargeIn = document.getElementById('dateOvBulkChargeInput');
+      if (capSel) capSel.value = 'keep';
+      if (chargeIn) chargeIn.value = '';
+      renderDateOverrideSlotGrid();
+      showToast('Seluruh aturan kapasitas & biaya khusus tanggal ini direset ke reguler.', '🔄');
     }
 
     function toggleDateOverrideSlot(timeStr) {

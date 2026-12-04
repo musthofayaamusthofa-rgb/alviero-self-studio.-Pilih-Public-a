@@ -11,7 +11,7 @@ import {
 } from '../src/components/BookingCalculator';
 import studioConfigData from '../src/data/studioConfig.json';
 import { PACKAGES } from '../src/data/pricelistData';
-import { getActivePackages, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
+import { getActivePackages, getSlotEffectiveMaxCapacity, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
 
 const slots = ['10:00', '10:30', '11:00', '11:30'];
 const outdoorSlots = generateOutdoorTimeSlots();
@@ -763,6 +763,40 @@ assert(
   gasSandbox.buildBackendInvoiceNo('INV-ALV', '2026-12-06', 'abc12345') === 'INV-ALV-20261206-12345' &&
   gasSource.includes("'No. Invoice'"),
   'Apps Script mendukung kolom No. Invoice (Kolom V Cabang 1/2 & Kolom N Extra Booking) dengan format INV-ALV-YYYYMMDD-XXXXX'
+);
+
+// Kasus 14: Jadwal Khusus Tanggal Tertentu — Kapasitas Massal 1 Klien (08:00 - 21:00) & Validasi Server
+const bulkDateSlotsOverride: Record<string, { maxCapacity: number }> = {};
+for (let mins = 8 * 60; mins <= 21 * 60; mins += 30) {
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  bulkDateSlotsOverride[`${hh}:${mm}`] = { maxCapacity: 1 };
+}
+const mockBulkDateCapConfig = {
+  ...(studioConfigData as any),
+  dateScheduleOverrides: [
+    {
+      id: 'ov-tgl-14',
+      date: '2026-12-14',
+      branches: ['cabang-1', 'cabang-2'],
+      mode: 'custom_slots',
+      active: true,
+      note: 'Batasi 1 klien per slot',
+      closedSlots: [],
+      openedSlots: [],
+      slotOverrides: bulkDateSlotsOverride
+    }
+  ]
+};
+assert(
+  getSlotEffectiveMaxCapacity('08:00', mockBulkDateCapConfig, 'cabang-1', '2026-12-14') === 1 &&
+  getSlotEffectiveMaxCapacity('14:30', mockBulkDateCapConfig, 'cabang-2', '2026-12-14') === 1 &&
+  getSlotEffectiveMaxCapacity('21:00', mockBulkDateCapConfig, 'cabang-1', '2026-12-14') === 1 &&
+  getSlotEffectiveMaxCapacity('14:30', mockBulkDateCapConfig, 'cabang-1', '2026-12-15') === 3 &&
+  getSlotEffectiveMaxCapacity('21:00', mockBulkDateCapConfig, 'cabang-1', '2026-12-15') === 2 &&
+  gasSource.includes('params.indoor_max_capacity') &&
+  gasSource.includes('effectiveIndoorMaxCapacity'),
+  'Jadwal Khusus Tanggal Tertentu (14 Des, 08:00-21:00) membatasi kapasitas ke 1 klien (tanggal lain tetap reguler 3/2) & Apps Script menerima indoor_max_capacity'
 );
 
 console.log('Production booking logic tests passed.');

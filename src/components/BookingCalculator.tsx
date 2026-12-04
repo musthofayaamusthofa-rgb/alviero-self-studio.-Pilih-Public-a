@@ -3667,6 +3667,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     const outdoorEffectiveCap = hasOutdoorSession
       ? (getSlotEffectiveMaxCapacity(outdoorTimeSlot, studioConfig, selectedBranch, bookingDate) || 2)
       : 0;
+    const indoorEffectiveCap = (!isOutdoorOnly && !isSelfStudio)
+      ? (getSlotMaxCapacity(timeSlot) || 3)
+      : 0;
 
     const invoiceNo = generateInvoiceNumber(bookingId, bookingDate);
 
@@ -3676,6 +3679,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       booking_id: bookingId,
       invoice_no: invoiceNo,
       max_backdrops: maxBackdrops,
+      indoor_max_capacity: indoorEffectiveCap,
       outdoor_max_capacity: outdoorEffectiveCap,
       allow_rotation: activeRotationCfg.enabled ? 'true' : 'false',
       allow_paket1_rotation: activeRotationCfg.allowPaket1WithPaket2 ? 'true' : 'false',
