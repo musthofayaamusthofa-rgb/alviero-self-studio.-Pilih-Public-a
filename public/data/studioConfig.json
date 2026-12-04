@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-04T05:47:52.333Z",
+  "lastUpdated": "2026-12-04T06:03:18.152Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -5073,8 +5073,10 @@
       "note": "*Liputan resepsi penuh 9 jam dengan 2 Fotografer + Asisten & Free Flashdisk.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_1___resepsi_foto1_1796363996430.jpg",
+      "imageUrls": [
+        "/images/packages/paket_1___resepsi_foto1_1796363996430.jpg"
+      ],
       "_origIndex": 50
     },
     {
@@ -7629,6 +7631,24 @@
       "title": "Paket 1 — Akad & Engagement (Akad & Engagement)",
       "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
       "caption": "Paket 1 — Akad & Engagement (Akad & Engagement)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-resepsi-1-1",
+      "packageId": "wedding-resepsi-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 1 — Resepsi",
+      "branchId": "all",
+      "src": "/images/packages/paket_1___resepsi_foto1_1796363996430.jpg",
+      "imageUrl": "/images/packages/paket_1___resepsi_foto1_1796363996430.jpg",
+      "image": "/images/packages/paket_1___resepsi_foto1_1796363996430.jpg",
+      "title": "Paket 1 — Resepsi (Resepsi)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 1 — Resepsi (Resepsi)",
       "tag": "HASIL FOTO STUDIO",
       "badge": "HASIL FOTO STUDIO",
       "active": true,
