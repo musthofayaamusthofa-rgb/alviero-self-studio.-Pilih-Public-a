@@ -224,30 +224,74 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     selectedTime.trim() !== '' &&
     !!paymentProofImage;
 
-  const compressPaymentProof = (file: File): Promise<string> => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Bukti transfer tidak dapat dibaca.'));
-    reader.onload = () => {
-      const image = new Image();
-      image.onerror = () => reject(new Error('Format bukti transfer tidak valid.'));
-      image.onload = () => {
-        const maxDimension = 1400;
-        const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
-        const context = canvas.getContext('2d');
-        if (!context) {
-          reject(new Error('Browser tidak mendukung kompresi gambar.'));
-          return;
-        }
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.72));
-      };
-      image.src = String(reader.result);
+  const compressPaymentProof = async (file: File): Promise<string> => {
+    const drawToJpeg = (source: CanvasImageSource, w: number, h: number, maxDim: number, q: number): string => {
+      const scale = Math.min(1, maxDim / Math.max(1, w, h));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', q);
     };
-    reader.readAsDataURL(file);
-  });
+
+    const passes: Array<[number, number]> = [[840, 0.66], [680, 0.56], [540, 0.48], [440, 0.42]];
+
+    // Jalur 1: createImageBitmap (hemat RAM untuk HP)
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(file);
+        try {
+          let best = '';
+          for (const [dim, q] of passes) {
+            const out = drawToJpeg(bitmap, bitmap.width, bitmap.height, dim, q);
+            if (out) {
+              best = out;
+              if (out.length <= 220000) return out;
+            }
+          }
+          if (best) return best;
+        } finally {
+          try { bitmap.close(); } catch {}
+        }
+      } catch {}
+    }
+
+    // Jalur 2: ObjectURL / FileReader
+    return new Promise((resolve, reject) => {
+      const objUrl = typeof URL !== 'undefined' && URL.createObjectURL ? URL.createObjectURL(file) : '';
+      const cleanup = () => { if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch {} } };
+      const runImg = (src: string) => {
+        const image = new Image();
+        image.onerror = () => { cleanup(); reject(new Error('Format bukti transfer tidak valid.')); };
+        image.onload = () => {
+          let best = '';
+          for (const [dim, q] of passes) {
+            const out = drawToJpeg(image, image.naturalWidth || image.width, image.naturalHeight || image.height, dim, q);
+            if (out) {
+              best = out;
+              if (out.length <= 220000) break;
+            }
+          }
+          cleanup();
+          if (best) resolve(best);
+          else reject(new Error('Browser tidak mendukung kompresi gambar.'));
+        };
+        image.src = src;
+      };
+      if (objUrl) {
+        runImg(objUrl);
+      } else {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Bukti transfer tidak dapat dibaca.'));
+        reader.onload = () => runImg(String(reader.result));
+        reader.readAsDataURL(file);
+      }
+    });
+  };
 
   const handleProofUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -312,7 +356,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       paymentProofFileName: paymentProofFileName || '',
     };
 
-    const hasInlineProof = Boolean(paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 480000);
+    const hasInlineProof = Boolean(paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 750000);
 
     const tryPostExtra = async (payloadObj: Record<string, any>, timeoutMs: number, useKeepalive: boolean) => {
       const controller = new AbortController();
@@ -335,11 +379,11 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       }
     };
 
-    // Percobaan 1 (Hybrid Direct): Kirim langsung dengan bukti terkompresi agar link Drive langsung masuk Spreadsheet
+    // Percobaan 1 (Hybrid Direct): Kirim langsung dengan bukti terkompresi (< 220KB) agar link Drive langsung masuk Spreadsheet di HP & PC
     const firstPayload = hasInlineProof
       ? { ...lightPayload, paymentProofImage: paymentProofImage || '' }
       : lightPayload;
-    let saveRes = await tryPostExtra(firstPayload, hasInlineProof ? 15000 : 10000, !hasInlineProof);
+    let saveRes = await tryPostExtra(firstPayload, hasInlineProof ? 22000 : 12000, !hasInlineProof);
 
     // Percobaan 2 (Fallback Ringan): Jika timeout/gangguan jaringan, simpan teks ringan dulu
     if (!saveRes.ok) {
@@ -365,9 +409,9 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       } catch {}
     }
 
-    // Fase 2 (Hanya jika Percobaan 1 belum menyertakan link Drive)
+    // Fase 2 (Hanya jika Percobaan 1 belum menyertakan link Drive): tunggu selesai sebelum pindah ke WA di HP
     const alreadyUploadedProof = Boolean(saveRes.proofUrl && /^https?:\/\//i.test(saveRes.proofUrl));
-    if (!alreadyUploadedProof && paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 950000) {
+    if (!alreadyUploadedProof && paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 1100000) {
       const proofPayload = {
         action: 'upload_proof',
         target_type: 'extra_booking',
@@ -378,11 +422,18 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
         image_base64: paymentProofImage,
         image_name: paymentProofFileName || `bukti_extra_${Date.now()}.jpg`,
       };
-      void fetch(GOOGLE_APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(proofPayload),
-      }).catch(() => {});
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        await fetch(GOOGLE_APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(proofPayload),
+          signal: controller.signal,
+        });
+      } catch {} finally {
+        clearTimeout(timer);
+      }
     }
   };
 

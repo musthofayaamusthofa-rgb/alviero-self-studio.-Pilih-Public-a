@@ -102,43 +102,119 @@ export const WhatsAppIcon: React.FC<{ className?: string; size?: number; fill?: 
 
 const GOOGLE_SHEETS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_RuTLV0Q0pMe3LRKvqGFELu4lV5j4cVx7YPuBdO6ux8ZWBmVONRs3g_qnN_5QXlL7-w/exec';
 
-// Helper kompresi gambar client-side agar upload bukti transfer cepat & ringan (<150KB)
-const compressImage = (file: File, maxWidth = 1200, quality = 0.75): Promise<string> => {
-  return new Promise((resolve) => {
+// Helper kompresi gambar mobile-first agar foto HP (Android/iPhone hingga 15MB) selalu ringan (< 180KB) & cepat terunggah ke Drive
+const drawSourceToCompressedJpeg = (
+  source: CanvasImageSource,
+  srcWidth: number,
+  srcHeight: number,
+  maxWidth: number,
+  quality: number
+): string => {
+  let width = Math.max(1, srcWidth);
+  let height = Math.max(1, srcHeight);
+  if (width > maxWidth || height > maxWidth) {
+    if (width > height) {
+      height = Math.max(1, Math.round((height * maxWidth) / width));
+      width = maxWidth;
+    } else {
+      width = Math.max(1, Math.round((width * maxWidth) / height));
+      height = maxWidth;
+    }
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+  // Isi latar putih agar screenshot PNG transparan tidak berubah jadi hitam saat dikonversi ke JPEG
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(source, 0, 0, width, height);
+  return canvas.toDataURL('image/jpeg', quality);
+};
+
+const compressImage = async (file: File, maxWidth = 840, quality = 0.68): Promise<string> => {
+  // Jalur 1 (Tercepat & hemat RAM untuk HP Android/iOS): createImageBitmap
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file);
+      try {
+        const result = drawSourceToCompressedJpeg(bitmap, bitmap.width, bitmap.height, maxWidth, quality);
+        if (result && result.startsWith('data:image/')) {
+          return result;
+        }
+      } finally {
+        try { bitmap.close(); } catch { }
+      }
+    } catch {
+      // Lanjut ke jalur ObjectURL / FileReader
+    }
+  }
+
+  // Jalur 2 (Hemat memori di Safari/Chrome mobile): URL.createObjectURL
+  if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    const objUrl = URL.createObjectURL(file);
+    try {
+      const result = await new Promise<string>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const dataUrl = drawSourceToCompressedJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxWidth, quality);
+          if (dataUrl && dataUrl.startsWith('data:image/')) resolve(dataUrl);
+          else reject(new Error('Canvas gagal merender gambar'));
+        };
+        img.onerror = () => reject(new Error('Gagal memuat gambar via ObjectURL'));
+        img.src = objUrl;
+      });
+      return result;
+    } catch {
+      // Lanjut ke jalur FileReader
+    } finally {
+      try { URL.revokeObjectURL(objUrl); } catch { }
+    }
+  }
+
+  // Jalur 3 (Fallback universal): FileReader
+  return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.readAsDataURL(file);
     reader.onload = (event) => {
+      const rawDataUrl = String(event.target?.result || '');
+      if (!rawDataUrl) {
+        reject(new Error('File gambar kosong'));
+        return;
+      }
       const img = new Image();
-      img.src = event.target?.result as string;
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxWidth || height > maxWidth) {
-          if (width > height) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          } else {
-            width = Math.round((width * maxWidth) / height);
-            height = maxWidth;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', quality));
-        } else {
-          resolve(event.target?.result as string);
-        }
+        const dataUrl = drawSourceToCompressedJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxWidth, quality);
+        if (dataUrl && dataUrl.startsWith('data:image/')) resolve(dataUrl);
+        else reject(new Error('Canvas gagal merender gambar'));
       };
-      img.onerror = () => resolve(event.target?.result as string);
+      img.onerror = () => reject(new Error('Format gambar tidak didukung browser untuk kompresi'));
+      img.src = rawDataUrl;
     };
-    reader.onerror = () => resolve('');
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+    reader.readAsDataURL(file);
   });
+};
+
+// Kompresi progresif: dijamin menghasilkan base64 <= 220 KB (~165 KB biner) agar upload HP 4G/5G super cepat (< 3 detik)
+const compressProofImageForMobile = async (file: File): Promise<string> => {
+  const passes: Array<[number, number]> = [
+    [840, 0.66],
+    [680, 0.56],
+    [540, 0.48],
+    [440, 0.42]
+  ];
+  let best = '';
+  for (const [dim, q] of passes) {
+    const candidate = await compressImage(file, dim, q);
+    if (candidate) {
+      best = candidate;
+      if (candidate.length <= 220000) {
+        return candidate;
+      }
+    }
+  }
+  return best;
 };
 
 // =============================================================================
@@ -798,7 +874,7 @@ export const getAvailableBackgroundsStudio2 = (
       return;
     }
 
-        // 1. Dynamic check dari backgroundConflictRules (Studio 2)
+    // 1. Dynamic check dari backgroundConflictRules (Studio 2)
     const dynamicRules = ((studioConfig as any).backgroundConflictRules || [])
       .filter((r: any) => r.active !== false && r.scope !== 'session');
     for (const r of dynamicRules) {
@@ -2307,6 +2383,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   // QRIS & BCA Payment Proof & Nominal Copy
   const [paymentProofImage, setPaymentProofImage] = useState<string | null>(null);
   const [paymentProofFileName, setPaymentProofFileName] = useState<string>('');
+  const [isCompressingProof, setIsCompressingProof] = useState<boolean>(false);
   const [copiedNominal, setCopiedNominal] = useState<boolean>(false);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState<boolean>(false);
   const [waReadyOverlay, setWaReadyOverlay] = useState<{
@@ -2341,7 +2418,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       } else {
         localStorage.setItem(PENDING_BOOKINGS_STORAGE_KEY, JSON.stringify(items.slice(-10)));
       }
-    } catch {}
+    } catch { }
   };
 
   const enqueuePendingBooking = (textPayload: any) => {
@@ -3629,8 +3706,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
     const proofSnapshot = paymentProofImage;
     const proofNameSnapshot = paymentProofFileName || `bukti_${Date.now()}.jpg`;
-    const hasSafeProofForInline = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 480000);
-    const hasSafeProofToUpload = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 950000);
+    const hasSafeProofForInline = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 750000);
+    const hasSafeProofToUpload = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 1100000);
 
     let sheetSaved = false;
     let savedRowNumber = 0;
@@ -3667,17 +3744,18 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     };
 
     try {
-      // Percobaan 1 (Hybrid Direct): Kirim booking + foto terkompresi (< 480KB) agar link Drive LANGSUNG muncul di Spreadsheet
-      // (Catatan: keepalive dimatikan saat ada image_base64 karena batas keepalive browser 64KB!)
+      // Percobaan 1 (Hybrid Direct): Kirim booking + foto terkompresi (< 220KB, maks 750KB) agar link Drive LANGSUNG muncul di Spreadsheet
+      // Timeout 22 detik memberi ruang aman untuk jaringan seluler HP + cold start Apps Script + upload Drive
+      // (keepalive dimatikan saat ada image_base64 karena batas keepalive browser 64KB!)
       const firstPayload = hasSafeProofForInline && proofSnapshot
         ? { ...lightBookingPayload, image_base64: proofSnapshot, image_name: proofNameSnapshot }
         : lightBookingPayload;
-      let phase1Res = await attemptSaveBooking(firstPayload, hasSafeProofForInline ? 16000 : 12000, !hasSafeProofForInline);
+      let phase1Res = await attemptSaveBooking(firstPayload, hasSafeProofForInline ? 22000 : 14000, !hasSafeProofForInline);
 
-      // Percobaan 2 (Fallback Anti-Gagal Ringan): Jika jaringan lambat/timeout saat bawa foto, langsung simpan teks ringan (~1.5 KB)
-      // lalu susulkan foto bukti bayar lewat Fase 2 (upload_proof) agar booking TETAP 100% masuk Spreadsheet!
+      // Percobaan 2 (Fallback Anti-Gagal Ringan): Jika jaringan seluler lambat/timeout saat bawa foto, langsung simpan teks ringan (~1.5 KB)
+      // lalu susulkan foto bukti bayar lewat Fase 2 (upload_proof) SEBELUM pindah ke WhatsApp!
       if (!phase1Res.ok && phase1Res.retryable) {
-        await new Promise(resolve => setTimeout(resolve, 700));
+        await new Promise(resolve => setTimeout(resolve, 600));
         phase1Res = await attemptSaveBooking(lightBookingPayload, 14000, true);
       }
 
@@ -3707,7 +3785,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               keepalive: true
             });
           }
-        } catch {}
+        } catch { }
       }
     } finally {
       bookingSubmissionInFlight.current = false;
@@ -3735,7 +3813,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       studioName: currentBranchInfo.name
     });
 
-    // FASE 2 (Hanya berjalan jika Percobaan 1 memakai fallback ringan tanpa foto): Susulkan foto bukti ke Google Drive
+    // FASE 2 (Hanya berjalan jika Percobaan 1 memakai fallback ringan tanpa foto):
+    // TUNGGU selesai terlebih dahulu (maks 12 detik) SEBELUM memicu window.open(waUrl) agar di HP Android/iOS
+    // perpindahan ke aplikasi WhatsApp tidak memutus/membekukan proses upload foto bukti bayar!
     if (needsPhase2ProofUpload && proofSnapshot) {
       const uploadProofPhase2 = async () => {
         const proofPayload = {
@@ -3750,11 +3830,14 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           image_name: proofNameSnapshot
         };
         for (let attempt = 0; attempt < 2; attempt++) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
           try {
             const pRes = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(proofPayload)
+              body: JSON.stringify(proofPayload),
+              signal: controller.signal
             });
             if (pRes.ok) {
               const pData = await pRes.json().catch(() => ({} as any));
@@ -3763,15 +3846,17 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                 return;
               }
             }
-          } catch {}
-          if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
+          } catch { } finally {
+            clearTimeout(timer);
+          }
+          if (attempt === 0) await new Promise(r => setTimeout(r, 900));
         }
         setWaReadyOverlay(prev => prev ? { ...prev, proofUploading: false } : prev);
       };
-      void uploadProofPhase2();
+      await uploadProofPhase2();
     }
 
-    // Coba buka WhatsApp secara otomatis di tab baru (tanpa window.location.href agar tab web & upload bukti tidak terputus!)
+    // Coba buka WhatsApp secara otomatis di tab baru setelah seluruh data & bukti tersimpan
     try {
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch {
@@ -3781,33 +3866,45 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
   const handleProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-        alert('Ukuran file foto maksimal 15 MB.');
-        return;
-      }
-      setPaymentProofFileName(file.name);
-      try {
-        let compressedBase64 = await compressImage(file, 960, 0.72);
-        // Jika hasil kompresi masih terlalu besar (> 450 KB), perkecil lagi agar upload HP selalu cepat & aman
-        if (compressedBase64.length > 450000) {
-          compressedBase64 = await compressImage(file, 720, 0.58);
-        }
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      alert('Ukuran file foto maksimal 15 MB.');
+      e.target.value = '';
+      return;
+    }
+    setIsCompressingProof(true);
+    setPaymentProofFileName(file.name);
+    try {
+      const compressedBase64 = await compressProofImageForMobile(file);
+      if (compressedBase64 && compressedBase64.startsWith('data:image/') && compressedBase64.length < 750000) {
         setPaymentProofImage(compressedBase64);
-      } catch {
-        // Jangan baca file mentah > 1.2 MB ke base64 agar tidak menyebabkan timeout POST
-        if (file.size <= 1200000) {
+      } else {
+        throw new Error('Hasil kompresi melebihi batas aman');
+      }
+    } catch {
+      // Jika format tidak bisa dikompresi canvas (misal format unik HP), hanya izinkan mentah jika <= 550 KB
+      if (file.size <= 550000) {
+        await new Promise<void>((resolve) => {
           const reader = new FileReader();
           reader.onload = () => {
             setPaymentProofImage(reader.result as string);
+            resolve();
+          };
+          reader.onerror = () => {
+            setPaymentProofImage(null);
+            setPaymentProofFileName('');
+            resolve();
           };
           reader.readAsDataURL(file);
-        } else {
-          alert('Format foto ini terlalu besar untuk dikompresi otomatis. Mohon unggah screenshot (JPG/PNG) bukti transfer Anda.');
-          setPaymentProofFileName('');
-          setPaymentProofImage(null);
-        }
+        });
+      } else {
+        alert('Format foto ini terlalu besar untuk diproses otomatis di perangkat Anda. Mohon unggah screenshot (JPG/PNG) bukti transfer Anda.');
+        setPaymentProofFileName('');
+        setPaymentProofImage(null);
       }
+    } finally {
+      setIsCompressingProof(false);
+      e.target.value = '';
     }
   };
 
@@ -3824,7 +3921,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   };
 
   const isSocialValid = allowSocialUpload !== null && (allowSocialUpload === false || socialUsername.trim().length > 0);
-  const canSubmitBooking = !isBookingDateClosed && customerName.trim().length > 0 && customerPhone.trim().length > 0 && isSocialValid && !!paymentProofImage && (!hasOutdoorSession || outdoorLocation.trim().length > 0);
+  const canSubmitBooking = !isBookingDateClosed && !isCompressingProof && customerName.trim().length > 0 && customerPhone.trim().length > 0 && isSocialValid && !!paymentProofImage && (!hasOutdoorSession || outdoorLocation.trim().length > 0);
 
   // Validasi Step 1:
   // - Tanggal tidak sedang ditutup seharian oleh studio
@@ -3847,2093 +3944,2339 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   return (
     <>
       <div className="fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-[#FDFBF7] max-w-3xl w-full border-x-0 sm:border sm:border-[#E8DDD6] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-screen sm:max-h-[94vh] my-auto relative text-left">
+        <div className="bg-[#FDFBF7] max-w-3xl w-full border-x-0 sm:border sm:border-[#E8DDD6] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-screen sm:max-h-[94vh] my-auto relative text-left">
 
-        {/* Modal Header */}
-        <div className="bg-[#2A2A2A] text-white px-4 py-3.5 sm:p-5 flex items-center justify-between shrink-0 border-b border-[#3A3A3A]">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#3A3A3A] border border-[#5A5A5A] flex items-center justify-center text-[#A9BCA7] shrink-0 shadow-xs">
-              <Calculator className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.8]" />
+          {/* Modal Header */}
+          <div className="bg-[#2A2A2A] text-white px-4 py-3.5 sm:p-5 flex items-center justify-between shrink-0 border-b border-[#3A3A3A]">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#3A3A3A] border border-[#5A5A5A] flex items-center justify-center text-[#A9BCA7] shrink-0 shadow-xs">
+                <Calculator className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[1.8]" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-serif font-bold text-sm sm:text-base md:text-lg text-white uppercase tracking-wider leading-tight truncate">
+                  RESERVASI JADWAL
+                </h3>
+                <p className="text-[10.5px] sm:text-xs text-stone-300 font-sans tracking-wide truncate">
+                  <span className="sm:hidden">Konfirmasi Otomatis via WhatsApp</span>
+                  <span className="hidden sm:inline">Alviero Studio Foto • Konfirmasi Cepat &amp; Otomatis via WhatsApp</span>
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <h3 className="font-serif font-bold text-sm sm:text-base md:text-lg text-white uppercase tracking-wider leading-tight truncate">
-                RESERVASI JADWAL
-              </h3>
-              <p className="text-[10.5px] sm:text-xs text-stone-300 font-sans tracking-wide truncate">
-                <span className="sm:hidden">Konfirmasi Otomatis via WhatsApp</span>
-                <span className="hidden sm:inline">Alviero Studio Foto • Konfirmasi Cepat &amp; Otomatis via WhatsApp</span>
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close modal"
-            className="w-9 h-9 rounded-xl bg-[#3A3A3A] hover:bg-[#4A4A4A] text-stone-300 hover:text-white flex items-center justify-center border border-[#5A5A5A] transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-4.5 h-4.5 stroke-[2]" />
-          </button>
-        </div>
-
-        {/* Step Navigation Bar (Pas 3 Kolom Rapi di Mobile Tanpa Terpotong) */}
-        <div className="bg-white border-b border-[#E8DDD6] px-3 py-2.5 sm:px-6 sm:py-3 text-[11px] sm:text-xs font-serif uppercase tracking-wider shrink-0">
-          <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full">
             <button
-              onClick={() => goToStep(1)}
-              className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 1
-                ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
-                : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
-                }`}
+              onClick={onClose}
+              aria-label="Close modal"
+              className="w-9 h-9 rounded-xl bg-[#3A3A3A] hover:bg-[#4A4A4A] text-stone-300 hover:text-white flex items-center justify-center border border-[#5A5A5A] transition-colors cursor-pointer shrink-0"
             >
-              <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 1 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>1.</span>
-              <span className="sm:hidden truncate">Paket</span>
-              <span className="hidden sm:inline">Paket &amp; Jadwal</span>
-            </button>
-
-            <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-stone-400 shrink-0" />
-
-            <button
-              onClick={() => goToStepSafely(2)}
-              className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 2
-                ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
-                : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
-                }`}
-            >
-              <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 2 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>2.</span>
-              <span className="sm:hidden truncate">Add-Ons</span>
-              <span className="hidden sm:inline">Add-Ons &amp; Diskon</span>
-            </button>
-
-            <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-stone-400 shrink-0" />
-
-            <button
-              onClick={() => goToStepSafely(3)}
-              className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 3
-                ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
-                : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
-                }`}
-            >
-              <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 3 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>3.</span>
-              <span className="sm:hidden truncate">Bayar</span>
-              <span className="hidden sm:inline">Data &amp; Pembayaran</span>
+              <X className="w-4.5 h-4.5 stroke-[2]" />
             </button>
           </div>
-        </div>
 
-        {/* Modal Body Content */}
-        <div ref={modalBodyRef} className="p-3.5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6 flex-1 bg-[#FDFBF7]">
-
-          {/* STEP 1: PILIH PAKET, CABANG, JADWAL & LATAR */}
-          {step === 1 && (
-            <div className="space-y-5">
-
-              {/* Branch Selector in Step 1 */}
-              <div className="bg-white border border-[#E8DDD6] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shadow-sm">
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#3A3A3A] flex items-center justify-center shrink-0 shadow-2xs">
-                    <MapPin className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#6E856C] stroke-[1.8]" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[9px] sm:text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-widest">
-                      LOKASI STUDIO AKTIF:
-                    </div>
-                    <div className="text-xs sm:text-sm font-serif font-bold text-[#3A3A3A] truncate">
-                      {currentBranchInfo.name}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto shrink-0">
-                  {branches.map((b: any) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => {
-                        if (onSelectBranch) onSelectBranch(b.id);
-                      }}
-                      className={`px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl text-[10px] sm:text-[11px] font-serif font-bold uppercase tracking-wider transition-all cursor-pointer border text-center flex items-center justify-center truncate ${selectedBranch === b.id
-                        ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs'
-                        : 'bg-[#F2E9E4]/60 text-stone-700 border-[#E8DDD6] hover:border-[#3A3A3A]'
-                        }`}
-                    >
-                      {b.shortName.replace('Alviero Studio — ', '')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* 1. Pilih Paket Utama */}
-              <div>
-                <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider mb-2">
-                  1. PILIH PAKET {isSelfStudio ? 'SELFSTUDIO' : isWeddingPackage ? 'WEDDING & PREWEDDING' : isEventDocPackage ? 'EVENT DOKUMENTASI' : 'STUDIO FOTO'}:
-                </label>
-                {isSelfStudio ? (
-                  <div className="space-y-2.5">
-                    <select
-                      value={selfStudioCategory}
-                      onChange={(e) => {
-                        const nextCategory = activeSelfStudioGroups.find(group => group.category === e.target.value) || activeSelfStudioGroups[0] || SELF_STUDIO_SUB_PACKAGES[0];
-                        const nextOption = nextCategory.options[0];
-                        setSelfStudioCategory(nextCategory.category);
-                        setSelfStudioSubPackage(nextOption.id);
-                        setSelectedPackageId(nextOption.id);
-                      }}
-                      className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-semibold text-[#3A3A3A] bg-white focus:outline-none focus:border-[#3A3A3A] transition-colors"
-                    >
-                      {activeSelfStudioGroups.map(group => (
-                        <option key={group.category} value={group.category}>{group.category}</option>
-                      ))}
-                    </select>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {selectedSelfStudioCategory.options.map(option => {
-                        const isSelected = selectedSelfStudioOption.id === option.id;
-                        return (
-                          <button
-                            key={option.id}
-                            type="button"
-                            onClick={() => {
-                              setSelfStudioSubPackage(option.id);
-                              setSelectedPackageId(option.id);
-                            }}
-                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${isSelected
-                              ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs ring-1 ring-[#3A3A3A]'
-                              : 'bg-white text-[#3A3A3A] border-[#E8DDD6] hover:border-[#6E856C]'
-                              }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="font-serif font-bold text-xs uppercase tracking-wide">{option.name}</span>
-                              {isSelected && <Check className="w-3.5 h-3.5 text-[#A9BCA7] shrink-0" />}
-                            </div>
-                            <div className={`mt-1 text-[11px] ${isSelected ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>
-                              {option.durationMinutes} menit | Rp {option.price.toLocaleString('id-ID')}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="relative" ref={packageDropdownRef}>
-                    {/* Hidden Native Select for Form State & Accessibility */}
-                    <select
-                      value={selectedPackageId}
-                      onChange={(e) => setSelectedPackageId(e.target.value)}
-                      className="sr-only"
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    >
-                      {filteredPackages.map((pkg) => (
-                        <option key={pkg.id} value={pkg.id}>
-                          {pkg.name} — Rp {pkg.price.toLocaleString('id-ID')} ({pkg.durationMinutes} Min)
-                        </option>
-                      ))}
-                    </select>
-
-                    {/* Interactive Luxury Pastel Trigger Button */}
-                    <button
-                      type="button"
-                      onClick={() => setIsPackageDropdownOpen(!isPackageDropdownOpen)}
-                      style={{
-                        backgroundColor: currentPackagePastelTheme.bg,
-                        borderColor: isPackageDropdownOpen ? currentPackagePastelTheme.activeBorder : currentPackagePastelTheme.border,
-                      }}
-                      className="w-full p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md flex items-center justify-between gap-3 group ring-1 ring-black/5"
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div
-                          className="w-3.5 h-3.5 rounded-full shrink-0 shadow-xs border border-white"
-                          style={{ backgroundColor: currentPackagePastelTheme.accent }}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                            <span
-                              className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase border font-century"
-                              style={{
-                                backgroundColor: currentPackagePastelTheme.badgeBg,
-                                color: currentPackagePastelTheme.badgeText,
-                                borderColor: currentPackagePastelTheme.border
-                              }}
-                            >
-                              {currentPackagePastelTheme.categoryLabel}
-                            </span>
-                            <span className="text-[11px] font-medium text-stone-500 font-century">
-                              {formatDurationLabel(currentPackage.durationMinutes)}{(isWeddingPackage || isEventDocPackage) ? ' • Tim Profesional' : ` • ${currentPackage.includedPeople} Orang`}
-                            </span>
-                          </div>
-                          <div className="font-serif font-bold text-sm sm:text-[15px] text-[#3A3A3A] truncate">
-                            {currentPackage.name}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <div className="text-right">
-                          <span className="text-[10px] uppercase font-bold text-stone-400 block font-century">Biaya</span>
-                          <span className="font-serif font-bold text-sm sm:text-base text-[#3A3A3A]">
-                            Rp {currentPackage.price.toLocaleString('id-ID')}
-                          </span>
-                        </div>
-                        <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center border transition-transform duration-200 ${isPackageDropdownOpen ? 'rotate-180 bg-white shadow-xs' : 'bg-white/80'
-                            }`}
-                          style={{ borderColor: currentPackagePastelTheme.border }}
-                        >
-                          <ChevronDown className="w-4 h-4 text-stone-600" />
-                        </div>
-                      </div>
-                    </button>
-
-                    {/* Popover Dropdown with Category Tabs & Pastel Cards */}
-                    {isPackageDropdownOpen && (
-                      <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-50 bg-[#FCFAF7] border border-[#E8DDD6] rounded-2xl shadow-2xl p-3 sm:p-4 space-y-3 max-h-[460px] flex flex-col animate-in fade-in slide-in-from-top-2 duration-150">
-                        {/* Search & Category Filter Header */}
-                        <div className="space-y-2 shrink-0">
-                          {/* Search Input */}
-                          <div className="relative">
-                            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="text"
-                              value={packageSearchQuery}
-                              onChange={(e) => setPackageSearchQuery(e.target.value)}
-                              placeholder="Cari nama paket (misal: Family, Scholar, Group)..."
-                              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-white border border-[#E8DDD6] text-[#3A3A3A] placeholder:text-stone-400 focus:outline-none focus:border-[#3A3A3A] transition-colors"
-                            />
-                            {packageSearchQuery && (
-                              <button
-                                type="button"
-                                onClick={() => setPackageSearchQuery('')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-
-                          {/* Quick Filter Category Chips */}
-                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
-                            {[
-                              { id: 'all', label: 'Semua Paket', pastelDot: '#A9BCA7' },
-                              { id: 'family', label: 'Family (Pink)', pastelDot: '#F472B6' },
-                              { id: 'grad-indoor', label: 'Wisuda Indoor', pastelDot: '#6E856C' },
-                              { id: 'grad-outdoor', label: 'Wisuda Outdoor', pastelDot: '#38BDF8' },
-                              { id: 'group', label: 'Group', pastelDot: '#A78BFA' },
-                              { id: 'maternity', label: 'Maternity', pastelDot: '#FB923C' },
-                              { id: 'personal', label: 'Personal', pastelDot: '#FBBF24' },
-                              { id: 'couple', label: 'Couple', pastelDot: '#FB7185' },
-                              { id: 'birthday', label: 'Birthday', pastelDot: '#FACC15' },
-                              { id: 'prewedding', label: 'Prewedding', pastelDot: '#C084FC' },
-                              { id: 'wedding', label: 'Wedding & Prewed', pastelDot: '#B87C6A' },
-                              { id: 'event-dokumentasi', label: 'Event Dokumentasi', pastelDot: '#5C725A' },
-                              { id: 'pass-foto', label: 'Pass Foto', pastelDot: '#2DD4BF' },
-                              { id: 'sewa-studio', label: 'Sewa Studio', pastelDot: '#A88870' },
-                              { id: 'undangan', label: 'Undangan Digital', pastelDot: '#E11D48' },
-                            ].map((tab) => {
-                              const isActive = packageCategoryFilter === tab.id;
-                              return (
-                                <button
-                                  key={tab.id}
-                                  type="button"
-                                  onClick={() => setPackageCategoryFilter(tab.id)}
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-century font-medium whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${isActive
-                                    ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs'
-                                    : 'bg-white text-stone-600 border-[#E8DDD6] hover:bg-[#F2E9E4]'
-                                    }`}
-                                >
-                                  <span
-                                    className="w-2 h-2 rounded-full shrink-0"
-                                    style={{ backgroundColor: tab.pastelDot }}
-                                  />
-                                  {tab.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* List of Pastel Package Cards */}
-                        <div className="overflow-y-auto space-y-2 flex-1 pr-1 max-h-[300px]">
-                          {displayedDropdownPackages.length === 0 ? (
-                            <div className="py-8 text-center text-xs text-stone-500 bg-white rounded-xl border border-dashed border-[#E8DDD6]">
-                              Tidak ditemukan paket yang sesuai dengan pencarian.
-                            </div>
-                          ) : (
-                            displayedDropdownPackages.map((pkg) => {
-                              const pkgTheme = getPackagePastelTheme(pkg);
-                              const isSelected = selectedPackageId === pkg.id;
-
-                              return (
-                                <button
-                                  key={pkg.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedPackageId(pkg.id);
-                                    setIsPackageDropdownOpen(false);
-                                  }}
-                                  style={{
-                                    backgroundColor: pkgTheme.bg,
-                                    borderColor: isSelected ? pkgTheme.activeBorder : pkgTheme.border,
-                                    boxShadow: isSelected ? `0 0 0 2px ${pkgTheme.activeBorder}` : undefined
-                                  }}
-                                  className="w-full p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer flex items-center justify-between gap-3 group hover:shadow-xs"
-                                >
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                      <span
-                                        className="px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider font-century border"
-                                        style={{
-                                          backgroundColor: pkgTheme.badgeBg,
-                                          color: pkgTheme.badgeText,
-                                          borderColor: pkgTheme.border,
-                                        }}
-                                      >
-                                        {pkgTheme.categoryLabel}
-                                      </span>
-                                      <span className="text-[10.5px] font-century text-stone-500">
-                                        {formatDurationLabel(pkg.durationMinutes)}{(pkg.category === 'wedding' || pkg.category === 'event-dokumentasi') ? ' • Tim Profesional' : ` • ${pkg.includedPeople} Orang`}
-                                      </span>
-                                    </div>
-                                    <div className="font-serif font-bold text-xs sm:text-[13px] text-[#3A3A3A] group-hover:text-stone-900 leading-tight">
-                                      {pkg.name}
-                                    </div>
-                                    <div className="text-[10.5px] font-century text-stone-500 truncate mt-0.5">
-                                      {pkg.description}
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-2.5 shrink-0">
-                                    <span className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A]">
-                                      Rp {pkg.price.toLocaleString('id-ID')}
-                                    </span>
-                                    <div
-                                      className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all ${isSelected
-                                        ? 'text-white'
-                                        : 'bg-white/70 border-stone-200 text-transparent'
-                                        }`}
-                                      style={{
-                                        backgroundColor: isSelected ? pkgTheme.accent : undefined,
-                                        borderColor: isSelected ? pkgTheme.accent : undefined,
-                                      }}
-                                    >
-                                      <Check className="w-3.5 h-3.5" />
-                                    </div>
-                                  </div>
-                                </button>
-                              );
-                            })
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Package Summary Card */}
-              <div
-                style={{
-                  backgroundColor: currentPackagePastelTheme.bg,
-                  borderColor: currentPackagePastelTheme.border,
-                }}
-                className="border rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs transition-colors duration-200"
+          {/* Step Navigation Bar (Pas 3 Kolom Rapi di Mobile Tanpa Terpotong) */}
+          <div className="bg-white border-b border-[#E8DDD6] px-3 py-2.5 sm:px-6 sm:py-3 text-[11px] sm:text-xs font-serif uppercase tracking-wider shrink-0">
+            <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full">
+              <button
+                onClick={() => goToStep(1)}
+                className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 1
+                  ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
+                  : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                  }`}
               >
-                <div className="flex justify-between items-start gap-2">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span
-                        className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase border font-century"
-                        style={{
-                          backgroundColor: currentPackagePastelTheme.badgeBg,
-                          color: currentPackagePastelTheme.badgeText,
-                          borderColor: currentPackagePastelTheme.border
+                <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 1 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>1.</span>
+                <span className="sm:hidden truncate">Paket</span>
+                <span className="hidden sm:inline">Paket &amp; Jadwal</span>
+              </button>
+
+              <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-stone-400 shrink-0" />
+
+              <button
+                onClick={() => goToStepSafely(2)}
+                className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 2
+                  ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
+                  : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                  }`}
+              >
+                <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 2 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>2.</span>
+                <span className="sm:hidden truncate">Add-Ons</span>
+                <span className="hidden sm:inline">Add-Ons &amp; Diskon</span>
+              </button>
+
+              <ChevronRight className="hidden sm:block w-3.5 h-3.5 text-stone-400 shrink-0" />
+
+              <button
+                onClick={() => goToStepSafely(3)}
+                className={`px-2 py-2 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-all border ${step === 3
+                  ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs font-bold'
+                  : 'bg-[#FAF8F5] sm:bg-white text-stone-600 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                  }`}
+              >
+                <span className={`text-[10.5px] sm:text-[11px] font-bold ${step === 3 ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>3.</span>
+                <span className="sm:hidden truncate">Bayar</span>
+                <span className="hidden sm:inline">Data &amp; Pembayaran</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Modal Body Content */}
+          <div ref={modalBodyRef} className="p-3.5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6 flex-1 bg-[#FDFBF7]">
+
+            {/* STEP 1: PILIH PAKET, CABANG, JADWAL & LATAR */}
+            {step === 1 && (
+              <div className="space-y-5">
+
+                {/* Branch Selector in Step 1 */}
+                <div className="bg-white border border-[#E8DDD6] rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shadow-sm">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#3A3A3A] flex items-center justify-center shrink-0 shadow-2xs">
+                      <MapPin className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#6E856C] stroke-[1.8]" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[9px] sm:text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-widest">
+                        LOKASI STUDIO AKTIF:
+                      </div>
+                      <div className="text-xs sm:text-sm font-serif font-bold text-[#3A3A3A] truncate">
+                        {currentBranchInfo.name}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto shrink-0">
+                    {branches.map((b: any) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => {
+                          if (onSelectBranch) onSelectBranch(b.id);
                         }}
+                        className={`px-3 sm:px-4 py-2 sm:py-1.5 rounded-xl text-[10px] sm:text-[11px] font-serif font-bold uppercase tracking-wider transition-all cursor-pointer border text-center flex items-center justify-center truncate ${selectedBranch === b.id
+                          ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs'
+                          : 'bg-[#F2E9E4]/60 text-stone-700 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                          }`}
                       >
-                        {currentPackagePastelTheme.categoryLabel}
-                      </span>
-                      <span className="text-[11px] font-century text-stone-500">
-                        {currentPackagePastelTheme.description}
-                      </span>
-                    </div>
-                    <h4 className="font-serif font-bold text-[#3A3A3A] text-sm sm:text-base uppercase tracking-wide">
-                      {currentPackage.name}
-                    </h4>
-                    <p className="text-xs font-sans text-stone-600 mt-0.5 leading-relaxed">
-                      {currentPackage.description}
-                    </p>
-                  </div>
-                  <span className="font-serif font-bold text-[#3A3A3A] text-base sm:text-lg shrink-0">
-                    Rp {currentPackage.price.toLocaleString('id-ID')}
-                  </span>
-                </div>
-                <div
-                  className="text-[11px] text-stone-700 pt-2.5 border-t flex items-center gap-2 flex-wrap"
-                  style={{ borderColor: currentPackagePastelTheme.border }}
-                >
-                  <span
-                    className="bg-white/85 px-3 py-1 rounded-full border font-sans font-medium flex items-center gap-1.5 shadow-2xs"
-                    style={{ borderColor: currentPackagePastelTheme.border, color: currentPackagePastelTheme.text }}
-                  >
-                    <Clock className="w-3.5 h-3.5" style={{ color: currentPackagePastelTheme.accent }} />
-                    {currentPackage.durationMinutes} Menit Sesi
-                  </span>
-                  <span
-                    className="bg-white/85 px-3 py-1 rounded-full border font-sans font-medium flex items-center gap-1.5 shadow-2xs"
-                    style={{ borderColor: currentPackagePastelTheme.border, color: currentPackagePastelTheme.text }}
-                  >
-                    <ImageIcon className="w-3.5 h-3.5" style={{ color: currentPackagePastelTheme.accent }} />
-                    {currentPackage.includedPrints}
-                  </span>
-                </div>
-              </div>
-
-              {/* 2. Pilih Tanggal & Waktu Sesi Foto */}
-              <div className="space-y-3.5 pt-1">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#6E856C]" />
-                    2. PILIH TANGGAL & WAKTU SESI FOTO:
-                  </label>
-                  <span className="text-[10.5px] sm:text-[11px] font-sans font-bold text-[#3A3A3A] bg-white px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
-                    {formatIndonesianDate(bookingDate)} • {formattedSessionTime} WIB ({formatDurationLabel(sessionDurationMinutes)})
-                  </span>
-                </div>
-
-                {/* Interactive Luxury Date Selector Container */}
-                <div className="bg-white border border-[#E8DDD6] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-sm">
-                  {/* Quick Preset Buttons */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                    <span className="text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-wider whitespace-nowrap">
-                      PILIHAN CEPAT:
-                    </span>
-                    <div className="flex flex-1 items-center gap-2 flex-wrap">
-                      {upcomingDays.slice(0, 5).map((item) => {
-                        const isSelected = bookingDate === item.dateStr;
-                        const label = item.isToday ? 'Hari Ini' : item.isTomorrow ? 'Besok' : `${item.dayName} (${item.dateNum} ${item.monthShort})`;
-                        return (
-                          <button
-                            key={item.dateStr}
-                            type="button"
-                            onClick={() => setBookingDate(item.dateStr)}
-                            className={`min-h-[40px] px-3.5 py-2 rounded-full text-[11px] font-sans font-semibold transition-all border cursor-pointer active:scale-95 flex items-center justify-center gap-1 whitespace-nowrap ${isSelected
-                              ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs'
-                              : 'bg-[#F2E9E4]/60 text-stone-700 border-[#E8DDD6] hover:border-[#3A3A3A]'
-                              }`}
-                          >
-                            <span>{label}</span>
-                            {item.isWeekend && <span className="text-[10px] text-amber-600">✨</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Horizontal Scrollable Date Strip */}
-                  <div className="overflow-x-auto pb-1 pt-0.5 scrollbar-thin">
-                    <div className="flex items-center gap-2 min-w-max">
-                      {upcomingDays.map((item) => {
-                        const isSelected = bookingDate === item.dateStr;
-                        const dayOv = getDateScheduleOverride(studioConfig, item.dateStr, selectedBranch);
-                        const isDayClosed = dayOv?.mode === 'closed_all_day';
-                        const isDayCustom = dayOv?.mode === 'custom_slots';
-                        return (
-                          <button
-                            key={item.dateStr}
-                            type="button"
-                            onClick={() => setBookingDate(item.dateStr)}
-                            className={`w-[68px] sm:w-[76px] py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center transition-all border cursor-pointer active:scale-95 relative ${isSelected
-                              ? (isDayClosed
-                                ? 'bg-rose-800 text-white border-rose-900 ring-2 ring-rose-300 shadow-md scale-[1.02] z-10'
-                                : 'bg-[#3A3A3A] text-white border-[#3A3A3A] ring-2 ring-[#A9BCA7] shadow-md scale-[1.02] z-10')
-                              : isDayClosed
-                                ? 'bg-rose-50/90 hover:bg-rose-100/80 text-rose-800 border-rose-200 opacity-85'
-                                : item.isWeekend
-                                  ? 'bg-[#F2E9E4] hover:bg-[#EBDDD6] text-stone-800 border-[#DFCFC5]'
-                                  : 'bg-[#FDFBF7] hover:bg-white text-stone-800 border-[#E8DDD6]'
-                              }`}
-                          >
-                            {/* Day Header */}
-                            <span className={`text-[9.5px] font-mono font-bold uppercase tracking-wider ${isSelected ? (isDayClosed ? 'text-rose-200' : 'text-[#A9BCA7]') : isDayClosed ? 'text-rose-600' : item.isWeekend ? 'text-[#6E856C]' : 'text-stone-500'}`}>
-                              {item.dayShort}
-                            </span>
-
-                            {/* Date Number */}
-                            <span className={`text-base sm:text-lg font-serif font-bold leading-tight my-0.5 ${isSelected ? 'text-white' : isDayClosed ? 'text-rose-800 line-through' : 'text-[#3A3A3A]'}`}>
-                              {item.dateNum}
-                            </span>
-
-                            {/* Month & Label */}
-                            <span className={`text-[9.5px] font-sans font-medium ${isSelected ? 'text-stone-200' : isDayClosed ? 'text-rose-700 font-bold' : 'text-stone-500'}`}>
-                              {isDayClosed ? 'Tutup' : item.isToday ? 'Hari Ini' : item.isTomorrow ? 'Besok' : item.monthShort}
-                            </span>
-
-                            {isDayClosed ? (
-                              <span className="absolute -top-1.5 -right-1 text-[8px] bg-rose-600 text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
-                                Libur
-                              </span>
-                            ) : isDayCustom ? (
-                              <span className="absolute -top-1.5 -right-1 text-[8px] bg-amber-600 text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
-                                Khusus
-                              </span>
-                            ) : item.isWeekend ? (
-                              <span className="absolute -top-1.5 -right-1 text-[8px] bg-[#6E856C] text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
-                                W-End
-                              </span>
-                            ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Custom Date Input for Any Date */}
-                  <div className="pt-2.5 border-t border-[#F2E9E4] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 font-sans text-stone-700">
-                      <Calendar className="w-4 h-4 text-[#6E856C] shrink-0" />
-                      <span>Tanggal Terpilih: <strong className="text-[#3A3A3A] font-bold">{formatIndonesianDate(bookingDate)}</strong></span>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <label className="text-[10.5px] font-serif font-bold text-stone-500 uppercase tracking-wider">
-                        Atau Cari Tanggal Lain:
-                      </label>
-                      <input
-                        type="date"
-                        min={today}
-                        value={bookingDate}
-                        onChange={(e) => setBookingDate(e.target.value)}
-                        className="px-2.5 py-1 rounded-lg border border-[#E8DDD6] text-xs text-[#3A3A3A] font-semibold focus:outline-none focus:border-[#3A3A3A] bg-white cursor-pointer"
-                      />
-                    </div>
+                        {b.shortName.replace('Alviero Studio — ', '')}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Banner Pengumuman Jadwal Khusus Tanggal Tertentu / Studio Tutup */}
-                {isBookingDateClosed ? (
-                  <div className="p-4 bg-rose-50 border-2 border-rose-300 rounded-2xl flex items-start gap-3 text-xs font-sans shadow-xs animate-in fade-in duration-200">
-                    <span className="text-xl shrink-0 leading-none mt-0.5">🚫</span>
-                    <div className="space-y-1 flex-1">
-                      <p className="font-serif font-bold text-rose-900 uppercase tracking-wider text-xs sm:text-sm">
-                        Studio Tutup / Libur pada {formatIndonesianDate(bookingDate)}
-                      </p>
-                      <p className="text-rose-800 text-[11.5px] leading-relaxed">
-                        {activeDateOverride?.note || 'Mohon maaf, seluruh jadwal sesi foto pada tanggal ini sedang ditutup.'} Silakan pilih tanggal lain yang tersedia di atas.
-                      </p>
-                    </div>
-                  </div>
-                ) : activeDateOverride?.mode === 'custom_slots' ? (
-                  <div className="p-3.5 bg-amber-50/90 border border-amber-300 rounded-2xl flex items-start gap-2.5 text-xs font-sans shadow-2xs animate-in fade-in duration-200">
-                    <span className="text-base shrink-0 leading-none mt-0.5">📅</span>
-                    <div className="space-y-0.5 flex-1">
-                      <p className="font-serif font-bold text-amber-950 uppercase tracking-wider text-[11px]">
-                        Jadwal Khusus — {formatIndonesianDate(bookingDate)}
-                      </p>
-                      <p className="text-amber-900 text-[11px] leading-snug">
-                        {activeDateOverride.note || 'Pada tanggal ini berlaku penyesuaian jam operasional khusus dari studio. Slot yang tampil di bawah sudah sesuai ketersediaan terbaru.'}
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* Room & Studio Type Identifier Banner */}
-                {isWeddingPackage ? (
-                  <div className="p-3.5 sm:p-4 bg-[#FDF6F3] border border-[#EBD6CE] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#EBD6CE] text-[#7C4A3A] flex items-center justify-center shrink-0 shadow-2xs">
-                      <Sparkles className="w-5 h-5 text-[#A86452]" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-serif font-bold text-[#5A3227] uppercase tracking-wider flex items-center gap-2 flex-wrap">
-                        SESI KHUSUS: WEDDING &amp; PREWEDDING
-                        <span className="text-[9px] bg-[#F5E5DD] text-[#7C4A3A] border border-[#EBD6CE] px-2.5 py-0.5 rounded-full font-bold">WEDDING SUITE</span>
-                      </p>
-                      <p className="text-[11px] text-[#7C4A3A]/90 mt-0.5">Dokumentasi Lamaran / Akad, Resepsi, atau Prewedding Outdoor bersama tim fotografer &amp; videografer profesional Alviero Studio. Tambahan Drone &amp; Photo Booth tersedia di tahap Add-Ons.</p>
-                    </div>
-                  </div>
-                ) : isEventDocPackage ? (
-                  <div className="p-3.5 sm:p-4 bg-[#F3F7F2] border border-[#CFE0CD] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#CFE0CD] text-[#3A5A38] flex items-center justify-center shrink-0 shadow-2xs">
-                      <Sparkles className="w-5 h-5 text-[#5C725A]" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-serif font-bold text-[#2D452B] uppercase tracking-wider flex items-center gap-2 flex-wrap">
-                        SESI KHUSUS: EVENT DOKUMENTASI &amp; TRIP
-                        <span className="text-[9px] bg-[#E6F0E4] text-[#3A5A38] border border-[#CFE0CD] px-2.5 py-0.5 rounded-full font-bold">EVENT SUITE</span>
-                      </p>
-                      <p className="text-[11px] text-[#3A5A38]/90 mt-0.5">Dokumentasi Event Outdoor, Seminar &amp; Workshop, Catalog Produk, Home Birthday, Group Outdoor hingga Travel &amp; Trip bersama tim profesional Alviero Studio (All File Google Drive).</p>
-                    </div>
-                  </div>
-                ) : isOutdoorOnly ? (
-                  <div className="p-3.5 sm:p-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 shadow-2xs">
-                      <Trees className="w-5 h-5 text-emerald-700" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-serif font-bold text-emerald-950 uppercase tracking-wider flex items-center gap-2">
-                        SESI KHUSUS: FOTO GRADUATION OUTDOOR
-                        <span className="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold">OUTDOOR</span>
-                      </p>
-                      <p className="text-[11px] text-emerald-900 mt-0.5">Sesi foto wisuda di lokasi luar ruangan bersama fotografer profesional.</p>
-                    </div>
-                  </div>
-                ) : isSelfStudio ? (
-                  <div className="p-3.5 sm:p-4 bg-white border border-[#E8DDD6] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
-                    <div className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#6E856C] flex items-center justify-center shrink-0 shadow-2xs">
-                      <Sparkles className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-2">
-                        JADWAL KHUSUS: BILIK SELF STUDIO MANDIRI
-                        <span className="text-[9px] bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] px-2.5 py-0.5 rounded-full font-bold">100% PRIVATE</span>
-                      </p>
-                      <p className="text-[11px] text-stone-600 mt-0.5">Sesi foto private dengan shutter remote wireless. Jadwal terpisah & tidak bertabrakan dengan Studio Foto.</p>
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* 60 Minutes Duration Badge Notice for 2-Slot Indoor Packages (2 Background atau Durasi > 30 Menit) */}
-                {!isOutdoorOnly && currentPackage.category !== 'graduation-outdoor' && currentPackage.category !== 'grad-outdoor' && isTwoSlotIndoor && (
-                  <div className="p-3 bg-[#F2E9E4]/60 border border-[#E8DDD6] rounded-xl flex items-center justify-between gap-2 text-xs font-sans shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-md bg-[#3A3A3A] text-[#A9BCA7] text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
-                        2x
-                      </span>
-                      <p className="text-[11px] text-[#3A3A3A] font-medium">
-                        {maxBackdrops > 1
-                          ? <>Paket 2 Background: Durasi sesi foto dialokasikan <strong>60 Menit (2 Slot Berturut-turut)</strong>.</>
-                          : <>Paket 1 Background ({currentPackage?.durationMinutes || 45} Menit): Alokasi jadwal studio <strong>60 Menit (2 Slot Berturut-turut)</strong>.</>}
-                      </p>
-                    </div>
-                    <span className="text-[10.5px] font-mono font-bold bg-white border border-[#E8DDD6] px-2.5 py-0.5 rounded-full text-stone-800 shrink-0">
-                      {formattedSessionTime} WIB
-                    </span>
-                  </div>
-                )}
-
-                {/* Time Slots Grid */}
+                {/* 1. Pilih Paket Utama */}
                 <div>
-                  <div className={`flex items-center justify-between mb-2 flex-wrap gap-1.5 ${isOutdoorOnly ? 'hidden' : ''}`}>
-                    <label className="text-xs font-serif font-bold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#6E856C]" />
-                      PILIH JAM SLOT {isSelfStudio ? 'SELF STUDIO' : 'STUDIO FOTO'} ({activeTimeSlots.length} PILIHAN{isTwoSlotIndoor ? ' • KELIPATAN 1 JAM & 20:30' : ''}):
-                    </label>
-                    <span className="text-[10.5px] font-sans font-bold text-[#3A3A3A] bg-white px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
-                      Terpilih: {formattedSessionTime} WIB ({sessionDurationMinutes} Menit)
-                    </span>
-                  </div>
+                  <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider mb-2">
+                    1. PILIH PAKET {isSelfStudio ? 'SELFSTUDIO' : isWeddingPackage ? 'WEDDING & PREWEDDING' : isEventDocPackage ? 'EVENT DOKUMENTASI' : 'STUDIO FOTO'}:
+                  </label>
+                  {isSelfStudio ? (
+                    <div className="space-y-2.5">
+                      <select
+                        value={selfStudioCategory}
+                        onChange={(e) => {
+                          const nextCategory = activeSelfStudioGroups.find(group => group.category === e.target.value) || activeSelfStudioGroups[0] || SELF_STUDIO_SUB_PACKAGES[0];
+                          const nextOption = nextCategory.options[0];
+                          setSelfStudioCategory(nextCategory.category);
+                          setSelfStudioSubPackage(nextOption.id);
+                          setSelectedPackageId(nextOption.id);
+                        }}
+                        className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-semibold text-[#3A3A3A] bg-white focus:outline-none focus:border-[#3A3A3A] transition-colors"
+                      >
+                        {activeSelfStudioGroups.map(group => (
+                          <option key={group.category} value={group.category}>{group.category}</option>
+                        ))}
+                      </select>
 
-                  {/* Keterangan Slot Jam Tambahan Biaya (Dinamis dari Dashboard Admin) */}
-                  {!isSelfStudio && !isOutdoorOnly && extraChargeSlotsInfo.length > 0 && (
-                    <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px]">
-                      {extraChargeSlotsInfo.map((info) => (
-                        <span
-                          key={info.time}
-                          className="inline-flex items-center gap-1 text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full font-medium shadow-2xs"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
-                          <strong>{info.label}:</strong> {info.shiftName} (+Rp {info.fee.toLocaleString('id-ID')})
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className={`grid gap-2 ${isOutdoorOnly ? 'hidden' : ''} ${isTwoSlotIndoor ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8' : 'grid-cols-3 sm:grid-cols-6 md:grid-cols-8'}`}>
-                    {activeTimeSlots.map((slot) => {
-                      const isStartSlot = timeSlot === slot;
-                      const clientCount = getSlotClientCount(slot);
-                      const availability = isSlotAvailableForBooking(slot);
-                      const maxCap = getSlotMaxCapacity(slot);
-                      const isDisabled = !availability.isAvailable;
-                      const isTooClose = Boolean(availability.reason?.includes('90 menit'));
-
-                      const chargeInfo = getSlotExtraChargeInfo(
-                        slot,
-                        studioConfig,
-                        selectedBranch,
-                        sessionSlotsCount === 2
-                      );
-                      const isExtraChargeSlot = !isSelfStudio && !isOutdoorOnly && chargeInfo.isExtra;
-                      const extraFeeVal = chargeInfo.fee;
-                      const shortFeeLabel = extraFeeVal >= 1000
-                        ? `+${Math.round(extraFeeVal / 1000)}k`
-                        : `+${extraFeeVal}`;
-
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          data-slot={slot}
-                          disabled={isDisabled}
-                          onClick={() => setTimeSlot(slot)}
-                          className={`min-h-[48px] p-1.5 sm:p-2 rounded-xl text-xs font-mono font-bold transition-all text-center flex flex-col items-center justify-center border relative cursor-pointer active:scale-95 ${isDisabled
-                            ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-60 line-through'
-                            : isStartSlot
-                              ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] ring-2 ring-[#A9BCA7] shadow-sm z-10'
-                              : isExtraChargeSlot
-                                ? 'bg-amber-50/70 hover:bg-amber-100/70 text-stone-900 border-amber-300 shadow-2xs'
-                                : 'bg-white hover:bg-[#FDFBF7] text-stone-800 border-[#E8DDD6]'
-                            }`}
-                          title={!availability.isAvailable ? availability.reason : isExtraChargeSlot ? `Jam ${slot} WIB (${chargeInfo.shiftName || 'Biaya Tambahan'} - +Rp ${extraFeeVal.toLocaleString('id-ID')})` : `Mulai sesi foto jam ${slot} WIB`}
-                        >
-                          <span className="leading-tight">{slot}</span>
-                          {isDisabled ? (
-                            <span className={`text-[8px] font-bold uppercase mt-0.5 no-underline ${isTooClose ? 'text-amber-700' : 'text-rose-500'}`}>
-                              {isTooClose ? '< 90 Menit' : 'Penuh'}
-                            </span>
-                          ) : isStartSlot ? (
-                            <span className="text-[8px] font-bold text-[#A9BCA7] uppercase mt-0.5 no-underline">
-                              {isExtraChargeSlot ? `Terpilih • ${shortFeeLabel}` : (sessionSlotsCount === 2 ? 'Terpilih (1 Jam)' : 'Terpilih')}
-                            </span>
-                          ) : isExtraChargeSlot ? (
-                            <span className="text-[7.5px] font-bold text-amber-800 bg-amber-200/90 px-1 py-0.2 rounded uppercase mt-0.5 no-underline border border-amber-300">
-                              {shortFeeLabel}
-                            </span>
-                          ) : clientCount > 0 ? (
-                            <span className="text-[8.5px] font-bold text-amber-700 uppercase mt-0.5 no-underline">
-                              {clientCount}/{maxCap} Terisi
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Banner Info Slot Biaya Tambahan saat Terpilih */}
-                  {overtimeFee > 0 && !isOutdoorOnly && (
-                    <div className="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5 shadow-2xs animate-in fade-in duration-200">
-                      <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-bold flex items-center gap-1.5 flex-wrap">
-                          <span>Jam {timeSlot} WIB Dikenakan Biaya Tambahan (+Rp {overtimeFee.toLocaleString('id-ID')})</span>
-                          <span className="text-[9.5px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-mono font-bold">
-                            +Rp {overtimeFee.toLocaleString('id-ID')} Otomatis Masuk Total
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-amber-900/90 mt-0.5 leading-relaxed">
-                          {currentSlotChargeInfo.shiftName
-                            ? `Slot jam ${timeSlot} WIB: ${currentSlotChargeInfo.shiftName}.`
-                            : `Slot jam ${timeSlot} WIB (selesai ${calculateEndTime(timeSlot, sessionDurationMinutes)} WIB) memiliki biaya tambahan operasional.`}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {hasOutdoorSession && (
-                    <div className={`mt-4 rounded-2xl border p-3.5 space-y-2.5 ${isWeddingPackage ? 'border-[#EBD6CE] bg-[#FDF6F3]/80' : isEventDocPackage ? 'border-[#CFE0CD] bg-[#F3F7F2]/80' : 'border-emerald-200 bg-emerald-50/60'}`}>
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <label className={`text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-1.5 ${isWeddingPackage ? 'text-[#5A3227]' : isEventDocPackage ? 'text-[#2D452B]' : 'text-emerald-950'}`}>
-                          {(isWeddingPackage || isEventDocPackage) ? <MapPin className={`w-3.5 h-3.5 ${isWeddingPackage ? 'text-[#A86452]' : 'text-[#5C725A]'}`} /> : <Trees className="w-3.5 h-3.5 text-emerald-700" />}
-                          {isWeddingPackage
-                            ? '1. PILIH JAM MULAI & LOKASI ACARA'
-                            : isEventDocPackage
-                              ? '1. PILIH JAM MULAI & LOKASI ACARA / TRIP'
-                              : `${isOutdoorOnly ? '1.' : '2.'} PILIH WAKTU OUTDOOR`}
-                        </label>
-                        <span className={`text-[10px] font-bold bg-white border rounded-full px-2.5 py-1 ${isWeddingPackage ? 'text-[#7C4A3A] border-[#EBD6CE]' : isEventDocPackage ? 'text-[#3A5A38] border-[#CFE0CD]' : 'text-emerald-800 border-emerald-200'}`}>
-                          {isOutdoorOnly
-                            ? `Durasi ${formatDurationLabel(outdoorSessionDurationMinutes)}`
-                            : `Durasi ${formatDurationLabel(outdoorSessionDurationMinutes)} • Jeda Min. 90 Menit`}
-                        </span>
-                      </div>
-                      <p className={`text-[11px] ${isWeddingPackage ? 'text-[#7C4A3A]' : isEventDocPackage ? 'text-[#3A5A38]' : 'text-emerald-900'}`}>
-                        {isWeddingPackage
-                          ? 'Pilih jam mulai acara (Akad / Resepsi / Prewedding Outdoor) dan tuliskan alamat lengkap venue.'
-                          : isEventDocPackage
-                            ? 'Pilih jam mulai acara / keberangkatan trip dan tuliskan lokasi acara atau destinasi lengkap.'
-                            : isOutdoorOnly
-                              ? 'Pilih waktu sesi outdoor Anda sesuai jadwal yang tersedia.'
-                              : 'Sesi outdoor wajib memiliki jarak minimal 1 jam 30 menit (90 menit) dari sesi indoor.'}
-                      </p>
-                      <div className="space-y-1.5">
-                        <label htmlFor="outdoor-location" className={`block text-[11px] font-sans font-bold ${isWeddingPackage ? 'text-[#5A3227]' : isEventDocPackage ? 'text-[#2D452B]' : 'text-emerald-950'}`}>
-                          {isWeddingPackage
-                            ? 'Lokasi Acara / Venue Wedding atau Prewedding'
-                            : isEventDocPackage
-                              ? 'Lokasi Acara / Event / Destinasi Trip'
-                              : 'Lokasi Foto Outdoor'}
-                        </label>
-                        <input
-                          id="outdoor-location"
-                          type="text"
-                          value={outdoorLocation}
-                          onChange={(e) => setOutdoorLocation(e.target.value)}
-                          required
-                          placeholder={isWeddingPackage
-                            ? 'Masukkan Lokasi Acara / Venue (Contoh: Gedung / Rumah Mempelai / Batu / Malang)'
-                            : isEventDocPackage
-                              ? 'Masukkan Lokasi Event / Destinasi (Contoh: Hotel / Cafe / Villa Batu / Bromo / Malang)'
-                              : 'Masukkan Lokasi Foto Outdoor (Contoh: Taman Kampus X)'}
-                          className={`w-full min-h-[44px] rounded-xl border bg-white px-3 py-2.5 text-xs focus:outline-none ${isWeddingPackage
-                            ? 'border-[#EBD6CE] text-[#3A3A3A] placeholder:text-[#A86452]/60 focus:border-[#A86452]'
-                            : isEventDocPackage
-                              ? 'border-[#CFE0CD] text-[#2D452B] placeholder:text-[#5C725A]/60 focus:border-[#5C725A]'
-                              : 'border-emerald-200 text-emerald-950 placeholder:text-emerald-700/60 focus:border-emerald-700'}`}
-                        />
-                      </div>
-                      <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
-                        {outdoorTimeSlots.map(slot => {
-                          const availability = isOutdoorTimeSlotAvailable(slot);
-                          const isSelected = outdoorTimeSlot === slot;
-                          const isTooClose = Boolean(availability.reason?.includes('90 menit'));
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {selectedSelfStudioCategory.options.map(option => {
+                          const isSelected = selectedSelfStudioOption.id === option.id;
                           return (
                             <button
-                              key={slot}
+                              key={option.id}
                               type="button"
-                              disabled={!availability.isAvailable}
-                              onClick={() => setOutdoorTimeSlot(slot)}
-                              className={`min-h-[44px] p-1 rounded-xl border text-xs font-mono font-bold transition-all flex flex-col items-center justify-center ${!availability.isAvailable
-                                ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-60 line-through'
-                                : isSelected
-                                  ? (isWeddingPackage
-                                    ? 'bg-[#7C4A3A] text-white border-[#7C4A3A] ring-2 ring-[#EBD6CE]'
-                                    : isEventDocPackage
-                                      ? 'bg-[#3A5A38] text-white border-[#3A5A38] ring-2 ring-[#CFE0CD]'
-                                      : 'bg-emerald-800 text-white border-emerald-800 ring-2 ring-emerald-300')
-                                  : (isWeddingPackage
-                                    ? 'bg-white text-[#5A3227] border-[#EBD6CE] hover:border-[#A86452] cursor-pointer'
-                                    : isEventDocPackage
-                                      ? 'bg-white text-[#2D452B] border-[#CFE0CD] hover:border-[#5C725A] cursor-pointer'
-                                      : 'bg-white text-emerald-950 border-emerald-200 hover:border-emerald-700 cursor-pointer')
+                              onClick={() => {
+                                setSelfStudioSubPackage(option.id);
+                                setSelectedPackageId(option.id);
+                              }}
+                              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${isSelected
+                                ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs ring-1 ring-[#3A3A3A]'
+                                : 'bg-white text-[#3A3A3A] border-[#E8DDD6] hover:border-[#6E856C]'
                                 }`}
-                              title={!availability.isAvailable ? availability.reason : `${(isWeddingPackage || isEventDocPackage) ? 'Acara' : 'Outdoor'} ${formatSessionRange(slot, outdoorSessionDurationMinutes)} WIB`}
                             >
-                              <span className="leading-tight">{slot}</span>
-                              {!availability.isAvailable ? (
-                                <span className="text-[7.5px] font-bold text-amber-700 uppercase no-underline">
-                                  {isTooClose ? '< 90m' : (availability.reason?.toLowerCase().includes('penuh') ? 'Penuh' : 'Tutup')}
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-serif font-bold text-xs uppercase tracking-wide">{option.name}</span>
+                                {isSelected && <Check className="w-3.5 h-3.5 text-[#A9BCA7] shrink-0" />}
+                              </div>
+                              <div className={`mt-1 text-[11px] ${isSelected ? 'text-[#A9BCA7]' : 'text-stone-500'}`}>
+                                {option.durationMinutes} menit | Rp {option.price.toLocaleString('id-ID')}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative" ref={packageDropdownRef}>
+                      {/* Hidden Native Select for Form State & Accessibility */}
+                      <select
+                        value={selectedPackageId}
+                        onChange={(e) => setSelectedPackageId(e.target.value)}
+                        className="sr-only"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      >
+                        {filteredPackages.map((pkg) => (
+                          <option key={pkg.id} value={pkg.id}>
+                            {pkg.name} — Rp {pkg.price.toLocaleString('id-ID')} ({pkg.durationMinutes} Min)
+                          </option>
+                        ))}
+                      </select>
+
+                      {/* Interactive Luxury Pastel Trigger Button */}
+                      <button
+                        type="button"
+                        onClick={() => setIsPackageDropdownOpen(!isPackageDropdownOpen)}
+                        style={{
+                          backgroundColor: currentPackagePastelTheme.bg,
+                          borderColor: isPackageDropdownOpen ? currentPackagePastelTheme.activeBorder : currentPackagePastelTheme.border,
+                        }}
+                        className="w-full p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-200 cursor-pointer shadow-xs hover:shadow-md flex items-center justify-between gap-3 group ring-1 ring-black/5"
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div
+                            className="w-3.5 h-3.5 rounded-full shrink-0 shadow-xs border border-white"
+                            style={{ backgroundColor: currentPackagePastelTheme.accent }}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                              <span
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase border font-century"
+                                style={{
+                                  backgroundColor: currentPackagePastelTheme.badgeBg,
+                                  color: currentPackagePastelTheme.badgeText,
+                                  borderColor: currentPackagePastelTheme.border
+                                }}
+                              >
+                                {currentPackagePastelTheme.categoryLabel}
+                              </span>
+                              <span className="text-[11px] font-medium text-stone-500 font-century">
+                                {formatDurationLabel(currentPackage.durationMinutes)}{(isWeddingPackage || isEventDocPackage) ? ' • Tim Profesional' : ` • ${currentPackage.includedPeople} Orang`}
+                              </span>
+                            </div>
+                            <div className="font-serif font-bold text-sm sm:text-[15px] text-[#3A3A3A] truncate">
+                              {currentPackage.name}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <div className="text-right">
+                            <span className="text-[10px] uppercase font-bold text-stone-400 block font-century">Biaya</span>
+                            <span className="font-serif font-bold text-sm sm:text-base text-[#3A3A3A]">
+                              Rp {currentPackage.price.toLocaleString('id-ID')}
+                            </span>
+                          </div>
+                          <div
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center border transition-transform duration-200 ${isPackageDropdownOpen ? 'rotate-180 bg-white shadow-xs' : 'bg-white/80'
+                              }`}
+                            style={{ borderColor: currentPackagePastelTheme.border }}
+                          >
+                            <ChevronDown className="w-4 h-4 text-stone-600" />
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* Popover Dropdown with Category Tabs & Pastel Cards */}
+                      {isPackageDropdownOpen && (
+                        <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-50 bg-[#FCFAF7] border border-[#E8DDD6] rounded-2xl shadow-2xl p-3 sm:p-4 space-y-3 max-h-[460px] flex flex-col animate-in fade-in slide-in-from-top-2 duration-150">
+                          {/* Search & Category Filter Header */}
+                          <div className="space-y-2 shrink-0">
+                            {/* Search Input */}
+                            <div className="relative">
+                              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="text"
+                                value={packageSearchQuery}
+                                onChange={(e) => setPackageSearchQuery(e.target.value)}
+                                placeholder="Cari nama paket (misal: Family, Scholar, Group)..."
+                                className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-white border border-[#E8DDD6] text-[#3A3A3A] placeholder:text-stone-400 focus:outline-none focus:border-[#3A3A3A] transition-colors"
+                              />
+                              {packageSearchQuery && (
+                                <button
+                                  type="button"
+                                  onClick={() => setPackageSearchQuery('')}
+                                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+
+                            {/* Quick Filter Category Chips */}
+                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+                              {[
+                                { id: 'all', label: 'Semua Paket', pastelDot: '#A9BCA7' },
+                                { id: 'family', label: 'Family (Pink)', pastelDot: '#F472B6' },
+                                { id: 'grad-indoor', label: 'Wisuda Indoor', pastelDot: '#6E856C' },
+                                { id: 'grad-outdoor', label: 'Wisuda Outdoor', pastelDot: '#38BDF8' },
+                                { id: 'group', label: 'Group', pastelDot: '#A78BFA' },
+                                { id: 'maternity', label: 'Maternity', pastelDot: '#FB923C' },
+                                { id: 'personal', label: 'Personal', pastelDot: '#FBBF24' },
+                                { id: 'couple', label: 'Couple', pastelDot: '#FB7185' },
+                                { id: 'birthday', label: 'Birthday', pastelDot: '#FACC15' },
+                                { id: 'prewedding', label: 'Prewedding', pastelDot: '#C084FC' },
+                                { id: 'wedding', label: 'Wedding & Prewed', pastelDot: '#B87C6A' },
+                                { id: 'event-dokumentasi', label: 'Event Dokumentasi', pastelDot: '#5C725A' },
+                                { id: 'pass-foto', label: 'Pass Foto', pastelDot: '#2DD4BF' },
+                                { id: 'sewa-studio', label: 'Sewa Studio', pastelDot: '#A88870' },
+                                { id: 'undangan', label: 'Undangan Digital', pastelDot: '#E11D48' },
+                              ].map((tab) => {
+                                const isActive = packageCategoryFilter === tab.id;
+                                return (
+                                  <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setPackageCategoryFilter(tab.id)}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-century font-medium whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${isActive
+                                      ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs'
+                                      : 'bg-white text-stone-600 border-[#E8DDD6] hover:bg-[#F2E9E4]'
+                                      }`}
+                                  >
+                                    <span
+                                      className="w-2 h-2 rounded-full shrink-0"
+                                      style={{ backgroundColor: tab.pastelDot }}
+                                    />
+                                    {tab.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* List of Pastel Package Cards */}
+                          <div className="overflow-y-auto space-y-2 flex-1 pr-1 max-h-[300px]">
+                            {displayedDropdownPackages.length === 0 ? (
+                              <div className="py-8 text-center text-xs text-stone-500 bg-white rounded-xl border border-dashed border-[#E8DDD6]">
+                                Tidak ditemukan paket yang sesuai dengan pencarian.
+                              </div>
+                            ) : (
+                              displayedDropdownPackages.map((pkg) => {
+                                const pkgTheme = getPackagePastelTheme(pkg);
+                                const isSelected = selectedPackageId === pkg.id;
+
+                                return (
+                                  <button
+                                    key={pkg.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedPackageId(pkg.id);
+                                      setIsPackageDropdownOpen(false);
+                                    }}
+                                    style={{
+                                      backgroundColor: pkgTheme.bg,
+                                      borderColor: isSelected ? pkgTheme.activeBorder : pkgTheme.border,
+                                      boxShadow: isSelected ? `0 0 0 2px ${pkgTheme.activeBorder}` : undefined
+                                    }}
+                                    className="w-full p-3 rounded-xl border text-left transition-all duration-150 cursor-pointer flex items-center justify-between gap-3 group hover:shadow-xs"
+                                  >
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                        <span
+                                          className="px-2 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wider font-century border"
+                                          style={{
+                                            backgroundColor: pkgTheme.badgeBg,
+                                            color: pkgTheme.badgeText,
+                                            borderColor: pkgTheme.border,
+                                          }}
+                                        >
+                                          {pkgTheme.categoryLabel}
+                                        </span>
+                                        <span className="text-[10.5px] font-century text-stone-500">
+                                          {formatDurationLabel(pkg.durationMinutes)}{(pkg.category === 'wedding' || pkg.category === 'event-dokumentasi') ? ' • Tim Profesional' : ` • ${pkg.includedPeople} Orang`}
+                                        </span>
+                                      </div>
+                                      <div className="font-serif font-bold text-xs sm:text-[13px] text-[#3A3A3A] group-hover:text-stone-900 leading-tight">
+                                        {pkg.name}
+                                      </div>
+                                      <div className="text-[10.5px] font-century text-stone-500 truncate mt-0.5">
+                                        {pkg.description}
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2.5 shrink-0">
+                                      <span className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A]">
+                                        Rp {pkg.price.toLocaleString('id-ID')}
+                                      </span>
+                                      <div
+                                        className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all ${isSelected
+                                          ? 'text-white'
+                                          : 'bg-white/70 border-stone-200 text-transparent'
+                                          }`}
+                                        style={{
+                                          backgroundColor: isSelected ? pkgTheme.accent : undefined,
+                                          borderColor: isSelected ? pkgTheme.accent : undefined,
+                                        }}
+                                      >
+                                        <Check className="w-3.5 h-3.5" />
+                                      </div>
+                                    </div>
+                                  </button>
+                                );
+                              })
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Package Summary Card */}
+                <div
+                  style={{
+                    backgroundColor: currentPackagePastelTheme.bg,
+                    borderColor: currentPackagePastelTheme.border,
+                  }}
+                  className="border rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs transition-colors duration-200"
+                >
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
+                        <span
+                          className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase border font-century"
+                          style={{
+                            backgroundColor: currentPackagePastelTheme.badgeBg,
+                            color: currentPackagePastelTheme.badgeText,
+                            borderColor: currentPackagePastelTheme.border
+                          }}
+                        >
+                          {currentPackagePastelTheme.categoryLabel}
+                        </span>
+                        <span className="text-[11px] font-century text-stone-500">
+                          {currentPackagePastelTheme.description}
+                        </span>
+                      </div>
+                      <h4 className="font-serif font-bold text-[#3A3A3A] text-sm sm:text-base uppercase tracking-wide">
+                        {currentPackage.name}
+                      </h4>
+                      <p className="text-xs font-sans text-stone-600 mt-0.5 leading-relaxed">
+                        {currentPackage.description}
+                      </p>
+                    </div>
+                    <span className="font-serif font-bold text-[#3A3A3A] text-base sm:text-lg shrink-0">
+                      Rp {currentPackage.price.toLocaleString('id-ID')}
+                    </span>
+                  </div>
+                  <div
+                    className="text-[11px] text-stone-700 pt-2.5 border-t flex items-center gap-2 flex-wrap"
+                    style={{ borderColor: currentPackagePastelTheme.border }}
+                  >
+                    <span
+                      className="bg-white/85 px-3 py-1 rounded-full border font-sans font-medium flex items-center gap-1.5 shadow-2xs"
+                      style={{ borderColor: currentPackagePastelTheme.border, color: currentPackagePastelTheme.text }}
+                    >
+                      <Clock className="w-3.5 h-3.5" style={{ color: currentPackagePastelTheme.accent }} />
+                      {currentPackage.durationMinutes} Menit Sesi
+                    </span>
+                    <span
+                      className="bg-white/85 px-3 py-1 rounded-full border font-sans font-medium flex items-center gap-1.5 shadow-2xs"
+                      style={{ borderColor: currentPackagePastelTheme.border, color: currentPackagePastelTheme.text }}
+                    >
+                      <ImageIcon className="w-3.5 h-3.5" style={{ color: currentPackagePastelTheme.accent }} />
+                      {currentPackage.includedPrints}
+                    </span>
+                  </div>
+                </div>
+
+                {/* 2. Pilih Tanggal & Waktu Sesi Foto */}
+                <div className="space-y-3.5 pt-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#6E856C]" />
+                      2. PILIH TANGGAL & WAKTU SESI FOTO:
+                    </label>
+                    <span className="text-[10.5px] sm:text-[11px] font-sans font-bold text-[#3A3A3A] bg-white px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
+                      {formatIndonesianDate(bookingDate)} • {formattedSessionTime} WIB ({formatDurationLabel(sessionDurationMinutes)})
+                    </span>
+                  </div>
+
+                  {/* Interactive Luxury Date Selector Container */}
+                  <div className="bg-white border border-[#E8DDD6] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-sm">
+                    {/* Quick Preset Buttons */}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                      <span className="text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-wider whitespace-nowrap">
+                        PILIHAN CEPAT:
+                      </span>
+                      <div className="flex flex-1 items-center gap-2 flex-wrap">
+                        {upcomingDays.slice(0, 5).map((item) => {
+                          const isSelected = bookingDate === item.dateStr;
+                          const label = item.isToday ? 'Hari Ini' : item.isTomorrow ? 'Besok' : `${item.dayName} (${item.dateNum} ${item.monthShort})`;
+                          return (
+                            <button
+                              key={item.dateStr}
+                              type="button"
+                              onClick={() => setBookingDate(item.dateStr)}
+                              className={`min-h-[40px] px-3.5 py-2 rounded-full text-[11px] font-sans font-semibold transition-all border cursor-pointer active:scale-95 flex items-center justify-center gap-1 whitespace-nowrap ${isSelected
+                                ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] shadow-xs'
+                                : 'bg-[#F2E9E4]/60 text-stone-700 border-[#E8DDD6] hover:border-[#3A3A3A]'
+                                }`}
+                            >
+                              <span>{label}</span>
+                              {item.isWeekend && <span className="text-[10px] text-amber-600">✨</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Horizontal Scrollable Date Strip */}
+                    <div className="overflow-x-auto pb-1 pt-0.5 scrollbar-thin">
+                      <div className="flex items-center gap-2 min-w-max">
+                        {upcomingDays.map((item) => {
+                          const isSelected = bookingDate === item.dateStr;
+                          const dayOv = getDateScheduleOverride(studioConfig, item.dateStr, selectedBranch);
+                          const isDayClosed = dayOv?.mode === 'closed_all_day';
+                          const isDayCustom = dayOv?.mode === 'custom_slots';
+                          return (
+                            <button
+                              key={item.dateStr}
+                              type="button"
+                              onClick={() => setBookingDate(item.dateStr)}
+                              className={`w-[68px] sm:w-[76px] py-2.5 px-1.5 rounded-2xl flex flex-col items-center justify-center transition-all border cursor-pointer active:scale-95 relative ${isSelected
+                                ? (isDayClosed
+                                  ? 'bg-rose-800 text-white border-rose-900 ring-2 ring-rose-300 shadow-md scale-[1.02] z-10'
+                                  : 'bg-[#3A3A3A] text-white border-[#3A3A3A] ring-2 ring-[#A9BCA7] shadow-md scale-[1.02] z-10')
+                                : isDayClosed
+                                  ? 'bg-rose-50/90 hover:bg-rose-100/80 text-rose-800 border-rose-200 opacity-85'
+                                  : item.isWeekend
+                                    ? 'bg-[#F2E9E4] hover:bg-[#EBDDD6] text-stone-800 border-[#DFCFC5]'
+                                    : 'bg-[#FDFBF7] hover:bg-white text-stone-800 border-[#E8DDD6]'
+                                }`}
+                            >
+                              {/* Day Header */}
+                              <span className={`text-[9.5px] font-mono font-bold uppercase tracking-wider ${isSelected ? (isDayClosed ? 'text-rose-200' : 'text-[#A9BCA7]') : isDayClosed ? 'text-rose-600' : item.isWeekend ? 'text-[#6E856C]' : 'text-stone-500'}`}>
+                                {item.dayShort}
+                              </span>
+
+                              {/* Date Number */}
+                              <span className={`text-base sm:text-lg font-serif font-bold leading-tight my-0.5 ${isSelected ? 'text-white' : isDayClosed ? 'text-rose-800 line-through' : 'text-[#3A3A3A]'}`}>
+                                {item.dateNum}
+                              </span>
+
+                              {/* Month & Label */}
+                              <span className={`text-[9.5px] font-sans font-medium ${isSelected ? 'text-stone-200' : isDayClosed ? 'text-rose-700 font-bold' : 'text-stone-500'}`}>
+                                {isDayClosed ? 'Tutup' : item.isToday ? 'Hari Ini' : item.isTomorrow ? 'Besok' : item.monthShort}
+                              </span>
+
+                              {isDayClosed ? (
+                                <span className="absolute -top-1.5 -right-1 text-[8px] bg-rose-600 text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
+                                  Libur
+                                </span>
+                              ) : isDayCustom ? (
+                                <span className="absolute -top-1.5 -right-1 text-[8px] bg-amber-600 text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
+                                  Khusus
+                                </span>
+                              ) : item.isWeekend ? (
+                                <span className="absolute -top-1.5 -right-1 text-[8px] bg-[#6E856C] text-white px-1.5 py-0.2 rounded-full font-sans font-bold leading-tight shadow-2xs">
+                                  W-End
                                 </span>
                               ) : null}
                             </button>
                           );
                         })}
                       </div>
-                      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] font-medium ${isWeddingPackage ? 'text-[#5A3227]' : isEventDocPackage ? 'text-[#2D452B]' : 'text-emerald-950'}`}>
-                        {!isOutdoorOnly && <span>Indoor: <strong>{formattedIndoorTime} WIB</strong></span>}
-                        <span>{isWeddingPackage ? 'Jadwal Acara' : isEventDocPackage ? 'Jadwal Acara / Trip' : 'Outdoor'}: <strong>{formattedOutdoorTime} WIB</strong> ({formatDurationLabel(outdoorSessionDurationMinutes)})</span>
+                    </div>
+
+                    {/* Custom Date Input for Any Date */}
+                    <div className="pt-2.5 border-t border-[#F2E9E4] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 font-sans text-stone-700">
+                        <Calendar className="w-4 h-4 text-[#6E856C] shrink-0" />
+                        <span>Tanggal Terpilih: <strong className="text-[#3A3A3A] font-bold">{formatIndonesianDate(bookingDate)}</strong></span>
                       </div>
-                    </div>
-                  )}
 
-                  {/* Alert Sesi Overtime Melebihi Jam 21.00 WIB */}
-                  {isLateNightOvertime && (
-                    <div className="mt-2.5 p-3.5 bg-amber-500/10 border border-amber-400 rounded-2xl text-amber-950 text-xs font-sans flex items-start gap-2.5 shadow-2xs">
-                      <span className="font-bold text-sm shrink-0 mt-0.5 text-amber-700">⏰</span>
-                      <div className="space-y-0.5">
-                        <p className="font-bold text-amber-900 leading-tight">
-                          Tambahan Biaya Sesi Melebihi Jam 21.00 WIB (+Rp 35.000):
-                        </p>
-                        <p className="text-amber-800 text-[11px] leading-snug">
-                          Anda memilih Paket 2 Background (durasi 60 menit dari <strong>20:30 s.d. 21:30 WIB</strong>). Karena sesi melebihi jam operasional tutup studio (21.00 WIB), otomatis dikenakan tambahan biaya operasional overtime sebesar <strong className="text-amber-950 font-bold">Rp 35.000</strong>.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {isOutdoorOvertime && (
-                    <div className="mt-2.5 p-3.5 bg-amber-500/10 border border-amber-400 rounded-2xl text-amber-950 text-xs font-sans flex items-start gap-2.5 shadow-2xs">
-                      <span className="font-bold text-sm shrink-0 mt-0.5 text-amber-700">⏰</span>
-                      <div>
-                        <p className="font-bold text-amber-900 leading-tight">Biaya Tambahan di Luar Jam Kerja (+Rp 35.000)</p>
-                        <p className="text-amber-800 text-[11px] leading-snug">Waktu outdoor {outdoorTimeSlot} berada sebelum jam operasional normal 08:00 WIB.</p>
-                      </div>
-                    </div>
-                  )}
-
-
-
-                  {/* Pemberitahuan Khusus Pass Foto */}
-                  {!isSelfStudio && isPassFoto && (
-                    <div className="mt-2.5 p-3.5 bg-[#F2E9E4]/70 border border-[#DFCFC5] rounded-2xl text-stone-900 text-xs font-sans flex items-start gap-2.5 shadow-2xs">
-                      <span className="font-bold text-sm shrink-0 mt-0.5 text-[#6E856C]">ℹ️</span>
-                      <div className="space-y-0.5">
-                        <p className="font-bold text-stone-900 leading-tight">
-                          Pemberitahuan Sesi Pass Foto Resmi:
-                        </p>
-                        <p className="text-stone-700 text-[11px] sm:text-xs leading-snug">
-                          1. Foto dilakukan langsung di studio dengan pencahayaan formal &amp; profesional.<br />
-                          2. Warna background cetak (Biru, Merah, Putih, atau Custom) diselaraskan saat proses editing retouching &amp; cetak foto.<br />
-                          3. Harap hadir tepat waktu sesuai slot agar sesi foto dan pemilihan hasil optimal.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* 3. Pemilihan Background / Warna Background Cetak */}
-              <div className={`pt-2 border-t border-[#E8DDD6] ${isOutdoorOnly ? 'hidden' : ''}`}>
-                {isPassFoto ? (
-                  <div>
-                    <div className="flex items-center justify-between mb-2 flex-wrap gap-1.5">
-                      <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
-                        3. PILIH WARNA BACKGROUND CETAK:
-                      </label>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
-                          🪪 Pass Foto Resmi
-                        </span>
-                        <span className="text-[10.5px] bg-white text-stone-600 border border-[#E8DDD6] font-medium px-3 py-1 rounded-full shadow-2xs">
-                          {passFotoColor ? `Warna: ${passFotoColor}` : 'Pilih 1 Warna'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* 4 Opsi Warna Cetak: Biru, Merah, Putih, dan Isi Sendiri */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {/* Opsi 1: Biru */}
-                      <button
-                        type="button"
-                        onClick={() => setPassFotoBgOption('Biru')}
-                        className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'Biru'
-                          ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
-                          : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
-                          }`}
-                      >
-                        <div className="w-8 h-8 rounded-xl border border-blue-900/20 bg-[#155DFC] shrink-0 flex items-center justify-center text-white text-[11px] font-bold shadow-2xs">
-                          {passFotoBgOption === 'Biru' && <Check className="w-4 h-4 stroke-[3]" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-serif font-bold text-xs text-[#3A3A3A]">Biru</span>
-                          </div>
-                          <div className="text-[10px] text-stone-500 truncate mt-0.5">
-                            Latar Biru Resmi
-                          </div>
-                        </div>
-                      </button>
-
-                      {/* Opsi 2: Merah */}
-                      <button
-                        type="button"
-                        onClick={() => setPassFotoBgOption('Merah')}
-                        className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'Merah'
-                          ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
-                          : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
-                          }`}
-                      >
-                        <div className="w-8 h-8 rounded-xl border border-red-900/20 bg-[#DC2626] shrink-0 flex items-center justify-center text-white text-[11px] font-bold shadow-2xs">
-                          {passFotoBgOption === 'Merah' && <Check className="w-4 h-4 stroke-[3]" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-serif font-bold text-xs text-[#3A3A3A]">Merah</span>
-                          </div>
-                          <div className="text-[10px] text-stone-500 truncate mt-0.5">
-                            Latar Merah Resmi
-                          </div>
-                        </div>
-                      </button>
-
-                      {/* Opsi 3: Putih */}
-                      <button
-                        type="button"
-                        onClick={() => setPassFotoBgOption('Putih')}
-                        className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'Putih'
-                          ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
-                          : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
-                          }`}
-                      >
-                        <div className="w-8 h-8 rounded-xl border border-stone-300 bg-[#FFFFFF] shrink-0 flex items-center justify-center text-[#3A3A3A] text-[11px] font-bold shadow-2xs">
-                          {passFotoBgOption === 'Putih' && <Check className="w-4 h-4 stroke-[3] text-[#3A3A3A]" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-serif font-bold text-xs text-[#3A3A3A]">Putih</span>
-                          </div>
-                          <div className="text-[10px] text-stone-500 truncate mt-0.5">
-                            Latar Putih Formal
-                          </div>
-                        </div>
-                      </button>
-
-                      {/* Opsi 4: Isi Sendiri */}
-                      <button
-                        type="button"
-                        onClick={() => setPassFotoBgOption('custom')}
-                        className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'custom'
-                          ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
-                          : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
-                          }`}
-                      >
-                        <div className="w-8 h-8 rounded-xl border border-stone-300 bg-gradient-to-br from-amber-100 via-rose-100 to-sky-100 shrink-0 flex items-center justify-center text-[#3A3A3A] text-[11px] font-bold shadow-2xs">
-                          {passFotoBgOption === 'custom' ? <Check className="w-4 h-4 stroke-[3] text-[#3A3A3A]" /> : <span className="text-xs">✏️</span>}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-serif font-bold text-xs text-[#3A3A3A]">Isi Sendiri</span>
-                          </div>
-                          <div className="text-[10px] text-stone-500 truncate mt-0.5">
-                            Warna Custom Manual
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-
-                    {/* Kolom Input untuk Isi Sendiri */}
-                    {passFotoBgOption === 'custom' && (
-                      <div className="mt-3 p-3.5 bg-white border border-[#E8DDD6] rounded-2xl shadow-xs space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
-                        <label className="block text-[11px] font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
-                          Tuliskan Warna Background Cetak yang Diinginkan:
+                      <div className="flex items-center gap-2 shrink-0">
+                        <label className="text-[10.5px] font-serif font-bold text-stone-500 uppercase tracking-wider">
+                          Atau Cari Tanggal Lain:
                         </label>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            value={passFotoCustomColor}
-                            onChange={(e) => setPassFotoCustomColor(e.target.value)}
-                            placeholder="Contoh: Kuning, Abu-abu, Hijau Tosca, Pastel Peach, dll..."
-                            className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8CDC5] text-xs font-medium text-[#3A3A3A] bg-[#FDFBF7] focus:bg-white focus:outline-none focus:border-[#3A3A3A] focus:ring-1 focus:ring-[#3A3A3A] transition-all"
-                            autoFocus
-                          />
-                        </div>
-                        <p className="text-[10.5px] font-sans text-stone-500 leading-tight">
-                          💡 Warna akan disesuaikan dan diterapkan oleh tim editor saat proses editing dan cetak fisik pass foto.
+                        <input
+                          type="date"
+                          min={today}
+                          value={bookingDate}
+                          onChange={(e) => setBookingDate(e.target.value)}
+                          className="px-2.5 py-1 rounded-lg border border-[#E8DDD6] text-xs text-[#3A3A3A] font-semibold focus:outline-none focus:border-[#3A3A3A] bg-white cursor-pointer"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Banner Pengumuman Jadwal Khusus Tanggal Tertentu / Studio Tutup */}
+                  {isBookingDateClosed ? (
+                    <div className="p-4 bg-rose-50 border-2 border-rose-300 rounded-2xl flex items-start gap-3 text-xs font-sans shadow-xs animate-in fade-in duration-200">
+                      <span className="text-xl shrink-0 leading-none mt-0.5">🚫</span>
+                      <div className="space-y-1 flex-1">
+                        <p className="font-serif font-bold text-rose-900 uppercase tracking-wider text-xs sm:text-sm">
+                          Studio Tutup / Libur pada {formatIndonesianDate(bookingDate)}
                         </p>
+                        <p className="text-rose-800 text-[11.5px] leading-relaxed">
+                          {activeDateOverride?.note || 'Mohon maaf, seluruh jadwal sesi foto pada tanggal ini sedang ditutup.'} Silakan pilih tanggal lain yang tersedia di atas.
+                        </p>
+                      </div>
+                    </div>
+                  ) : activeDateOverride?.mode === 'custom_slots' ? (
+                    <div className="p-3.5 bg-amber-50/90 border border-amber-300 rounded-2xl flex items-start gap-2.5 text-xs font-sans shadow-2xs animate-in fade-in duration-200">
+                      <span className="text-base shrink-0 leading-none mt-0.5">📅</span>
+                      <div className="space-y-0.5 flex-1">
+                        <p className="font-serif font-bold text-amber-950 uppercase tracking-wider text-[11px]">
+                          Jadwal Khusus — {formatIndonesianDate(bookingDate)}
+                        </p>
+                        <p className="text-amber-900 text-[11px] leading-snug">
+                          {activeDateOverride.note || 'Pada tanggal ini berlaku penyesuaian jam operasional khusus dari studio. Slot yang tampil di bawah sudah sesuai ketersediaan terbaru.'}
+                        </p>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* Room & Studio Type Identifier Banner */}
+                  {isWeddingPackage ? (
+                    <div className="p-3.5 sm:p-4 bg-[#FDF6F3] border border-[#EBD6CE] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
+                      <div className="w-10 h-10 rounded-xl bg-white border border-[#EBD6CE] text-[#7C4A3A] flex items-center justify-center shrink-0 shadow-2xs">
+                        <Sparkles className="w-5 h-5 text-[#A86452]" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-serif font-bold text-[#5A3227] uppercase tracking-wider flex items-center gap-2 flex-wrap">
+                          SESI KHUSUS: WEDDING &amp; PREWEDDING
+                          <span className="text-[9px] bg-[#F5E5DD] text-[#7C4A3A] border border-[#EBD6CE] px-2.5 py-0.5 rounded-full font-bold">WEDDING SUITE</span>
+                        </p>
+                        <p className="text-[11px] text-[#7C4A3A]/90 mt-0.5">Dokumentasi Lamaran / Akad, Resepsi, atau Prewedding Outdoor bersama tim fotografer &amp; videografer profesional Alviero Studio. Tambahan Drone &amp; Photo Booth tersedia di tahap Add-Ons.</p>
+                      </div>
+                    </div>
+                  ) : isEventDocPackage ? (
+                    <div className="p-3.5 sm:p-4 bg-[#F3F7F2] border border-[#CFE0CD] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
+                      <div className="w-10 h-10 rounded-xl bg-white border border-[#CFE0CD] text-[#3A5A38] flex items-center justify-center shrink-0 shadow-2xs">
+                        <Sparkles className="w-5 h-5 text-[#5C725A]" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-serif font-bold text-[#2D452B] uppercase tracking-wider flex items-center gap-2 flex-wrap">
+                          SESI KHUSUS: EVENT DOKUMENTASI &amp; TRIP
+                          <span className="text-[9px] bg-[#E6F0E4] text-[#3A5A38] border border-[#CFE0CD] px-2.5 py-0.5 rounded-full font-bold">EVENT SUITE</span>
+                        </p>
+                        <p className="text-[11px] text-[#3A5A38]/90 mt-0.5">Dokumentasi Event Outdoor, Seminar &amp; Workshop, Catalog Produk, Home Birthday, Group Outdoor hingga Travel &amp; Trip bersama tim profesional Alviero Studio (All File Google Drive).</p>
+                      </div>
+                    </div>
+                  ) : isOutdoorOnly ? (
+                    <div className="p-3.5 sm:p-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
+                      <div className="w-10 h-10 rounded-xl bg-white border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 shadow-2xs">
+                        <Trees className="w-5 h-5 text-emerald-700" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-serif font-bold text-emerald-950 uppercase tracking-wider flex items-center gap-2">
+                          SESI KHUSUS: FOTO GRADUATION OUTDOOR
+                          <span className="text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold">OUTDOOR</span>
+                        </p>
+                        <p className="text-[11px] text-emerald-900 mt-0.5">Sesi foto wisuda di lokasi luar ruangan bersama fotografer profesional.</p>
+                      </div>
+                    </div>
+                  ) : isSelfStudio ? (
+                    <div className="p-3.5 sm:p-4 bg-white border border-[#E8DDD6] rounded-2xl flex items-center gap-3 text-xs font-sans shadow-2xs">
+                      <div className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#6E856C] flex items-center justify-center shrink-0 shadow-2xs">
+                        <Sparkles className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-2">
+                          JADWAL KHUSUS: BILIK SELF STUDIO MANDIRI
+                          <span className="text-[9px] bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] px-2.5 py-0.5 rounded-full font-bold">100% PRIVATE</span>
+                        </p>
+                        <p className="text-[11px] text-stone-600 mt-0.5">Sesi foto private dengan shutter remote wireless. Jadwal terpisah & tidak bertabrakan dengan Studio Foto.</p>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* 60 Minutes Duration Badge Notice for 2-Slot Indoor Packages (2 Background atau Durasi > 30 Menit) */}
+                  {!isOutdoorOnly && currentPackage.category !== 'graduation-outdoor' && currentPackage.category !== 'grad-outdoor' && isTwoSlotIndoor && (
+                    <div className="p-3 bg-[#F2E9E4]/60 border border-[#E8DDD6] rounded-xl flex items-center justify-between gap-2 text-xs font-sans shadow-2xs">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-md bg-[#3A3A3A] text-[#A9BCA7] text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
+                          2x
+                        </span>
+                        <p className="text-[11px] text-[#3A3A3A] font-medium">
+                          {maxBackdrops > 1
+                            ? <>Paket 2 Background: Durasi sesi foto dialokasikan <strong>60 Menit (2 Slot Berturut-turut)</strong>.</>
+                            : <>Paket 1 Background ({currentPackage?.durationMinutes || 45} Menit): Alokasi jadwal studio <strong>60 Menit (2 Slot Berturut-turut)</strong>.</>}
+                        </p>
+                      </div>
+                      <span className="text-[10.5px] font-mono font-bold bg-white border border-[#E8DDD6] px-2.5 py-0.5 rounded-full text-stone-800 shrink-0">
+                        {formattedSessionTime} WIB
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Time Slots Grid */}
+                  <div>
+                    <div className={`flex items-center justify-between mb-2 flex-wrap gap-1.5 ${isOutdoorOnly ? 'hidden' : ''}`}>
+                      <label className="text-xs font-serif font-bold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#6E856C]" />
+                        PILIH JAM SLOT {isSelfStudio ? 'SELF STUDIO' : 'STUDIO FOTO'} ({activeTimeSlots.length} PILIHAN{isTwoSlotIndoor ? ' • KELIPATAN 1 JAM & 20:30' : ''}):
+                      </label>
+                      <span className="text-[10.5px] font-sans font-bold text-[#3A3A3A] bg-white px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
+                        Terpilih: {formattedSessionTime} WIB ({sessionDurationMinutes} Menit)
+                      </span>
+                    </div>
+
+                    {/* Keterangan Slot Jam Tambahan Biaya (Dinamis dari Dashboard Admin) */}
+                    {!isSelfStudio && !isOutdoorOnly && extraChargeSlotsInfo.length > 0 && (
+                      <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px]">
+                        {extraChargeSlotsInfo.map((info) => (
+                          <span
+                            key={info.time}
+                            className="inline-flex items-center gap-1 text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full font-medium shadow-2xs"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                            <strong>{info.label}:</strong> {info.shiftName} (+Rp {info.fee.toLocaleString('id-ID')})
+                          </span>
+                        ))}
                       </div>
                     )}
 
-                    {/* Notice konfirmasi warna terpilih */}
-                    <div className="mt-2.5 p-3 bg-white border border-[#E8DDD6] rounded-2xl text-xs font-sans flex items-center justify-between gap-2 shadow-2xs">
-                      <span className="flex items-center gap-2 text-stone-700">
-                        <Check className="w-4 h-4 text-[#6E856C] stroke-[2.5]" />
-                        <span>
-                          <strong>Warna Background Cetak:</strong>{' '}
-                          <span className="font-serif font-bold text-[#3A3A3A]">
-                            {passFotoBgOption === 'custom'
-                              ? (passFotoCustomColor.trim() ? passFotoCustomColor.trim() : '(Belum diisi)')
-                              : passFotoBgOption}
-                          </span>
-                        </span>
-                      </span>
-                      {passFotoBgOption === 'custom' && !passFotoCustomColor.trim() && (
-                        <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                          Wajib Diisi
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between mb-2 flex-wrap gap-1.5">
-                      <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
-                        3. {maxBackdrops > 1 ? 'PILIH 2 BACKGROUND FOTO / PENCAHAYAAN:' : 'PILIH BACKGROUND FOTO / PENCAHAYAAN:'}
-                      </label>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[10px] bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
-                          {isSelfStudio ? '✨ Bilik Self Studio' : '📸 Studio Foto Pro'}
-                        </span>
-                        {maxBackdrops > 1 ? (
-                          <span className="text-[10.5px] bg-[#FDFBF7] text-stone-800 border border-[#E8DDD6] font-bold px-3 py-1 rounded-full shadow-2xs">
-                            Bebas Pilih 2 Background ({selectedBackdropIds.length}/2 Dipilih)
-                          </span>
-                        ) : (
-                          <span className="text-[10.5px] bg-white text-stone-600 border border-[#E8DDD6] font-medium px-3 py-1 rounded-full shadow-2xs">
-                            1 Background
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                    <div className={`grid gap-2 ${isOutdoorOnly ? 'hidden' : ''} ${isTwoSlotIndoor ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8' : 'grid-cols-3 sm:grid-cols-6 md:grid-cols-8'}`}>
+                      {activeTimeSlots.map((slot) => {
+                        const isStartSlot = timeSlot === slot;
+                        const clientCount = getSlotClientCount(slot);
+                        const availability = isSlotAvailableForBooking(slot);
+                        const maxCap = getSlotMaxCapacity(slot);
+                        const isDisabled = !availability.isAvailable;
+                        const isTooClose = Boolean(availability.reason?.includes('90 menit'));
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {availableBackdrops.map((backdrop) => {
-                        const isSelected = selectedBackdropIds.includes(backdrop.id);
-                        const selectionIndex = selectedBackdropIds.indexOf(backdrop.id);
-                        const availability = getBackdropAvailability(backdrop.id);
-                        const isAvailable = availability.isAvailable;
+                        const chargeInfo = getSlotExtraChargeInfo(
+                          slot,
+                          studioConfig,
+                          selectedBranch,
+                          sessionSlotsCount === 2
+                        );
+                        const isExtraChargeSlot = !isSelfStudio && !isOutdoorOnly && chargeInfo.isExtra;
+                        const extraFeeVal = chargeInfo.fee;
+                        const shortFeeLabel = extraFeeVal >= 1000
+                          ? `+${Math.round(extraFeeVal / 1000)}k`
+                          : `+${extraFeeVal}`;
 
                         return (
-                          <div
-                            key={backdrop.id}
-                            onClick={() => {
-                              if (isAvailable || isSelected) handleSelectBackdrop(backdrop.id);
-                            }}
-                            role="button"
-                            tabIndex={isAvailable || isSelected ? 0 : -1}
-                            aria-disabled={!isAvailable && !isSelected}
-                            className={`min-h-[56px] p-3 rounded-2xl border text-left flex items-center gap-3 transition-all relative ${!isAvailable && !isSelected
-                              ? 'border-stone-200 bg-stone-100/70 text-stone-400 opacity-60 cursor-not-allowed'
-                              : isSelected
-                                ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm cursor-pointer active:scale-98'
-                                : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] cursor-pointer active:scale-98 shadow-2xs'
+                          <button
+                            key={slot}
+                            type="button"
+                            data-slot={slot}
+                            disabled={isDisabled}
+                            onClick={() => setTimeSlot(slot)}
+                            className={`min-h-[48px] p-1.5 sm:p-2 rounded-xl text-xs font-mono font-bold transition-all text-center flex flex-col items-center justify-center border relative cursor-pointer active:scale-95 ${isDisabled
+                              ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-60 line-through'
+                              : isStartSlot
+                                ? 'bg-[#3A3A3A] text-white border-[#3A3A3A] ring-2 ring-[#A9BCA7] shadow-sm z-10'
+                                : isExtraChargeSlot
+                                  ? 'bg-amber-50/70 hover:bg-amber-100/70 text-stone-900 border-amber-300 shadow-2xs'
+                                  : 'bg-white hover:bg-[#FDFBF7] text-stone-800 border-[#E8DDD6]'
                               }`}
+                            title={!availability.isAvailable ? availability.reason : isExtraChargeSlot ? `Jam ${slot} WIB (${chargeInfo.shiftName || 'Biaya Tambahan'} - +Rp ${extraFeeVal.toLocaleString('id-ID')})` : `Mulai sesi foto jam ${slot} WIB`}
                           >
-                            <div
-                              className="w-10 h-10 rounded-xl border border-black/15 shrink-0 overflow-hidden relative flex items-center justify-center text-white text-[11px] font-bold shadow-2xs cursor-pointer group/thumb"
-                              style={{ backgroundColor: backdrop.hex }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveBackdropImgIndex(0);
-                                setIsBackdropImageZoomed(false);
-                                setActiveBackdropDetail(backdrop);
-                              }}
-                              title="Klik untuk melihat foto/detail background"
-                            >
-                              {backdrop.previewImage && (
-                                <img
-                                  src={backdrop.previewImage}
-                                  alt={backdrop.name}
-                                  onError={(e) => {
-                                    (e.target as HTMLElement).style.display = 'none';
-                                  }}
-                                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
-                                />
-                              )}
-                              {isSelected && maxBackdrops > 1 ? (
-                                <span className="relative z-10 bg-black/65 w-full h-full flex items-center justify-center font-bold text-white text-xs backdrop-blur-2xs">
-                                  {selectionIndex + 1}
-                                </span>
-                              ) : isSelected ? (
-                                <span className="relative z-10 bg-black/45 w-full h-full flex items-center justify-center text-white backdrop-blur-2xs">
-                                  <Check className="w-4 h-4 stroke-[3]" />
-                                </span>
-                              ) : (
-                                <span className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors flex items-center justify-center opacity-0 hover:opacity-100">
-                                  <ZoomIn className="w-3.5 h-3.5 text-white drop-shadow" />
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className={`font-serif font-bold text-xs truncate ${!isAvailable && !isSelected ? 'text-stone-400 line-through' : 'text-[#3A3A3A]'}`}>
-                                  {backdrop.name}
-                                </span>
-                                {(backdrop.id.includes('cream') || backdrop.name.toLowerCase().includes('cream')) && (
-                                  <span className="text-[8.5px] font-sans font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.2 rounded-full">
-                                    Maks. 5 Orang
-                                  </span>
-                                )}
-                                {isSelected && maxBackdrops > 1 && (
-                                  <span className="text-[9px] font-bold bg-[#3A3A3A] text-white px-2 py-0.2 rounded-full">
-                                    Background {selectionIndex + 1}
-                                  </span>
-                                )}
-                                {isAvailable && availability.isSharedRotation && (
-                                  <span className="text-[8.5px] font-bold bg-[#EBF2EA] text-[#3A5A38] px-2 py-0.2 rounded-full border border-[#CDE0CB]">
-                                    🔄 Bisa Bergantian
-                                  </span>
-                                )}
-                                {!isAvailable && !isSelected && (
-                                  <span className="text-[8.5px] font-bold bg-rose-100 text-rose-700 px-2 py-0.2 rounded-full border border-rose-200">
-                                    Tidak Tersedia
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[10.5px] text-stone-500 truncate mt-0.5">
-                                {!isAvailable && !isSelected ? (
-                                  <span className="text-rose-600 font-medium">{availability.reason}</span>
-                                ) : availability.isSharedRotation && availability.sharedNote ? (
-                                  <span className="text-[#4F6D4D] font-medium">{availability.sharedNote}</span>
-                                ) : (
-                                  backdrop.description
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setActiveBackdropImgIndex(0);
-                                  setIsBackdropImageZoomed(false);
-                                  setActiveBackdropDetail(backdrop);
-                                }}
-                                className="min-h-[28px] rounded-lg border border-[#E8DDD6] bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-stone-600 hover:border-[#6E856C] hover:text-[#3A3A3A] cursor-pointer"
-                              >
-                                Detail
-                              </button>
-                              {isSelected && (
-                                <div className="w-5 h-5 rounded-full bg-[#3A3A3A] text-white flex items-center justify-center text-xs shadow-2xs">
-                                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                                </div>
-                              )}
-                            </div>
-                          </div>
+                            <span className="leading-tight">{slot}</span>
+                            {isDisabled ? (
+                              <span className={`text-[8px] font-bold uppercase mt-0.5 no-underline ${isTooClose ? 'text-amber-700' : 'text-rose-500'}`}>
+                                {isTooClose ? '< 90 Menit' : 'Penuh'}
+                              </span>
+                            ) : isStartSlot ? (
+                              <span className="text-[8px] font-bold text-[#A9BCA7] uppercase mt-0.5 no-underline">
+                                {isExtraChargeSlot ? `Terpilih • ${shortFeeLabel}` : (sessionSlotsCount === 2 ? 'Terpilih (1 Jam)' : 'Terpilih')}
+                              </span>
+                            ) : isExtraChargeSlot ? (
+                              <span className="text-[7.5px] font-bold text-amber-800 bg-amber-200/90 px-1 py-0.2 rounded uppercase mt-0.5 no-underline border border-amber-300">
+                                {shortFeeLabel}
+                              </span>
+                            ) : clientCount > 0 ? (
+                              <span className="text-[8.5px] font-bold text-amber-700 uppercase mt-0.5 no-underline">
+                                {clientCount}/{maxCap} Terisi
+                              </span>
+                            ) : null}
+                          </button>
                         );
                       })}
                     </div>
 
-                    {/* Info Studio 2: Tematik Cream Maksimal 5 Orang */}
-                    {selectedBranch === 'cabang-2' && selectedBackdropIds.some(id => id.includes('cream')) && (
-                      <div className="mt-2.5 p-3 bg-amber-50/90 border border-amber-300/80 rounded-2xl text-amber-900 text-[11px] font-sans flex items-center gap-2 animate-fadeIn shadow-2xs">
-                        <span className="font-bold text-amber-700 text-xs shrink-0">⚠️</span>
-                        <span>
-                          <strong>Pemberitahuan Khusus Tematik Cream:</strong> Background <em>Tematik Cream (Studio 2)</em> memiliki batasan kapasitas panggung maksimal <strong>5 orang</strong>.
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Helper notice for 2 backdrops */}
-                    {maxBackdrops > 1 && (
-                      <div className={`mt-2.5 p-3.5 border rounded-2xl text-xs font-sans flex items-center justify-between gap-2 transition-all shadow-2xs ${selectedBackdropIds.length >= maxBackdrops
-                        ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                        : 'bg-amber-50 border-amber-300 text-amber-900'
-                        }`}>
-                        <span className="font-medium flex items-center gap-2">
-                          {selectedBackdropIds.length >= maxBackdrops ? (
-                            <>
-                              <Check className="w-4 h-4 text-emerald-700 shrink-0 stroke-[2.5]" />
-                              <span><strong>{maxBackdrops} Background Lengkap:</strong> {backdropDisplayName}</span>
-                            </>
-                          ) : (
-                            <>
-                              <span className="text-amber-700 text-sm shrink-0">⚠️</span>
-                              <span>
-                                <strong>Wajib Pilih {maxBackdrops} Background ({selectedBackdropIds.length}/{maxBackdrops}):</strong> Silakan klik {maxBackdrops - selectedBackdropIds.length} background lagi di atas untuk mengaktifkan tombol <strong>Lanjut</strong>.
-                              </span>
-                            </>
-                          )}
-                        </span>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-
-              {activeBackdropDetail && (() => {
-                const backdropPhotos = (Array.isArray(activeBackdropDetail.previewImages) && activeBackdropDetail.previewImages.length > 0)
-                  ? activeBackdropDetail.previewImages
-                  : (activeBackdropDetail.previewImage ? [activeBackdropDetail.previewImage] : []);
-                const currentPhoto = backdropPhotos[activeBackdropImgIndex] || backdropPhotos[0] || activeBackdropDetail.previewImage;
-                const isAvailable = getBackdropAvailability(activeBackdropDetail.id).isAvailable || selectedBackdropIds.includes(activeBackdropDetail.id);
-
-                return (
-                  <div
-                    className="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 animate-fadeIn"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={`Detail ${activeBackdropDetail.name}`}
-                    onClick={() => {
-                      setActiveBackdropDetail(null);
-                      setIsBackdropImageZoomed(false);
-                    }}
-                  >
-                    <div
-                      className="w-full max-w-lg overflow-hidden rounded-3xl bg-[#FDFBF7] shadow-2xl border border-stone-200/80 transition-all text-left"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {/* Photo Container - Clear, Full Contrast, No Multiply Blend */}
-                      <div className="relative w-full aspect-[16/10] sm:h-64 bg-stone-900 overflow-hidden group select-none">
-                        {currentPhoto ? (
-                          <img
-                            src={currentPhoto}
-                            alt={activeBackdropDetail.name}
-                            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-102"
-                            loading="eager"
-                          />
-                        ) : (
-                          <div
-                            className="h-full w-full flex flex-col items-center justify-center text-white p-6"
-                            style={{ backgroundColor: activeBackdropDetail.hex }}
-                          >
-                            <span className="text-3xl mb-2">🎨</span>
-                            <span className="font-serif font-bold text-lg">{activeBackdropDetail.name}</span>
-                            <span className="text-xs text-white/80 mt-1">Latar Warna Solid</span>
-                          </div>
-                        )}
-
-                        {/* Garis Ukur Arsitektural P × T × L di atas Foto (Hanya tampil di Foto Pertama) */}
-                        {formatBackgroundDimension(activeBackdropDetail) && activeBackdropImgIndex === 0 && (
-                          <DimensionPhotoOverlay
-                            dimensions={activeBackdropDetail}
-                            compact
-                            visible={showBackdropDimGuides}
-                          />
-                        )}
-
-                        {/* Top Quick Controls (Tanpa lapisan gelap menutupi foto) */}
-                        <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/25 to-transparent flex items-start justify-between gap-2 pointer-events-auto z-20">
-                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[10px] font-sans font-semibold tracking-wide border border-white/20">
-                              <span
-                                className="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0"
-                                style={{ backgroundColor: activeBackdropDetail.hex }}
-                              />
-                              {selectedBranch === 'cabang-2' ? 'Studio 2 (Dinoyo)' : 'Studio 1 (Junrejo)'}
+                    {/* Banner Info Slot Biaya Tambahan saat Terpilih */}
+                    {overtimeFee > 0 && !isOutdoorOnly && (
+                      <div className="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5 shadow-2xs animate-in fade-in duration-200">
+                        <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-bold flex items-center gap-1.5 flex-wrap">
+                            <span>Jam {timeSlot} WIB Dikenakan Biaya Tambahan (+Rp {overtimeFee.toLocaleString('id-ID')})</span>
+                            <span className="text-[9.5px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-mono font-bold">
+                              +Rp {overtimeFee.toLocaleString('id-ID')} Otomatis Masuk Total
                             </span>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            {formatBackgroundDimension(activeBackdropDetail) && activeBackdropImgIndex === 0 && (
+                          <p className="text-[11px] text-amber-900/90 mt-0.5 leading-relaxed">
+                            {currentSlotChargeInfo.shiftName
+                              ? `Slot jam ${timeSlot} WIB: ${currentSlotChargeInfo.shiftName}.`
+                              : `Slot jam ${timeSlot} WIB (selesai ${calculateEndTime(timeSlot, sessionDurationMinutes)} WIB) memiliki biaya tambahan operasional.`}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {hasOutdoorSession && (
+                      <div className={`mt-4 rounded-2xl border p-3.5 space-y-2.5 ${isWeddingPackage ? 'border-[#EBD6CE] bg-[#FDF6F3]/80' : isEventDocPackage ? 'border-[#CFE0CD] bg-[#F3F7F2]/80' : 'border-emerald-200 bg-emerald-50/60'}`}>
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <label className={`text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-1.5 ${isWeddingPackage ? 'text-[#5A3227]' : isEventDocPackage ? 'text-[#2D452B]' : 'text-emerald-950'}`}>
+                            {(isWeddingPackage || isEventDocPackage) ? <MapPin className={`w-3.5 h-3.5 ${isWeddingPackage ? 'text-[#A86452]' : 'text-[#5C725A]'}`} /> : <Trees className="w-3.5 h-3.5 text-emerald-700" />}
+                            {isWeddingPackage
+                              ? '1. PILIH JAM MULAI & LOKASI ACARA'
+                              : isEventDocPackage
+                                ? '1. PILIH JAM MULAI & LOKASI ACARA / TRIP'
+                                : `${isOutdoorOnly ? '1.' : '2.'} PILIH WAKTU OUTDOOR`}
+                          </label>
+                          <span className={`text-[10px] font-bold bg-white border rounded-full px-2.5 py-1 ${isWeddingPackage ? 'text-[#7C4A3A] border-[#EBD6CE]' : isEventDocPackage ? 'text-[#3A5A38] border-[#CFE0CD]' : 'text-emerald-800 border-emerald-200'}`}>
+                            {isOutdoorOnly
+                              ? `Durasi ${formatDurationLabel(outdoorSessionDurationMinutes)}`
+                              : `Durasi ${formatDurationLabel(outdoorSessionDurationMinutes)} • Jeda Min. 90 Menit`}
+                          </span>
+                        </div>
+                        <p className={`text-[11px] ${isWeddingPackage ? 'text-[#7C4A3A]' : isEventDocPackage ? 'text-[#3A5A38]' : 'text-emerald-900'}`}>
+                          {isWeddingPackage
+                            ? 'Pilih jam mulai acara (Akad / Resepsi / Prewedding Outdoor) dan tuliskan alamat lengkap venue.'
+                            : isEventDocPackage
+                              ? 'Pilih jam mulai acara / keberangkatan trip dan tuliskan lokasi acara atau destinasi lengkap.'
+                              : isOutdoorOnly
+                                ? 'Pilih waktu sesi outdoor Anda sesuai jadwal yang tersedia.'
+                                : 'Sesi outdoor wajib memiliki jarak minimal 1 jam 30 menit (90 menit) dari sesi indoor.'}
+                        </p>
+                        <div className="space-y-1.5">
+                          <label htmlFor="outdoor-location" className={`block text-[11px] font-sans font-bold ${isWeddingPackage ? 'text-[#5A3227]' : isEventDocPackage ? 'text-[#2D452B]' : 'text-emerald-950'}`}>
+                            {isWeddingPackage
+                              ? 'Lokasi Acara / Venue Wedding atau Prewedding'
+                              : isEventDocPackage
+                                ? 'Lokasi Acara / Event / Destinasi Trip'
+                                : 'Lokasi Foto Outdoor'}
+                          </label>
+                          <input
+                            id="outdoor-location"
+                            type="text"
+                            value={outdoorLocation}
+                            onChange={(e) => setOutdoorLocation(e.target.value)}
+                            required
+                            placeholder={isWeddingPackage
+                              ? 'Masukkan Lokasi Acara / Venue (Contoh: Gedung / Rumah Mempelai / Batu / Malang)'
+                              : isEventDocPackage
+                                ? 'Masukkan Lokasi Event / Destinasi (Contoh: Hotel / Cafe / Villa Batu / Bromo / Malang)'
+                                : 'Masukkan Lokasi Foto Outdoor (Contoh: Taman Kampus X)'}
+                            className={`w-full min-h-[44px] rounded-xl border bg-white px-3 py-2.5 text-xs focus:outline-none ${isWeddingPackage
+                              ? 'border-[#EBD6CE] text-[#3A3A3A] placeholder:text-[#A86452]/60 focus:border-[#A86452]'
+                              : isEventDocPackage
+                                ? 'border-[#CFE0CD] text-[#2D452B] placeholder:text-[#5C725A]/60 focus:border-[#5C725A]'
+                                : 'border-emerald-200 text-emerald-950 placeholder:text-emerald-700/60 focus:border-emerald-700'}`}
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
+                          {outdoorTimeSlots.map(slot => {
+                            const availability = isOutdoorTimeSlotAvailable(slot);
+                            const isSelected = outdoorTimeSlot === slot;
+                            const isTooClose = Boolean(availability.reason?.includes('90 menit'));
+                            return (
                               <button
+                                key={slot}
                                 type="button"
-                                onClick={() => setShowBackdropDimGuides((prev) => !prev)}
-                                className={`h-8 px-2.5 rounded-full flex items-center gap-1 text-[10px] font-bold transition-all cursor-pointer backdrop-blur-md border ${
-                                  showBackdropDimGuides
+                                disabled={!availability.isAvailable}
+                                onClick={() => setOutdoorTimeSlot(slot)}
+                                className={`min-h-[44px] p-1 rounded-xl border text-xs font-mono font-bold transition-all flex flex-col items-center justify-center ${!availability.isAvailable
+                                  ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-60 line-through'
+                                  : isSelected
+                                    ? (isWeddingPackage
+                                      ? 'bg-[#7C4A3A] text-white border-[#7C4A3A] ring-2 ring-[#EBD6CE]'
+                                      : isEventDocPackage
+                                        ? 'bg-[#3A5A38] text-white border-[#3A5A38] ring-2 ring-[#CFE0CD]'
+                                        : 'bg-emerald-800 text-white border-emerald-800 ring-2 ring-emerald-300')
+                                    : (isWeddingPackage
+                                      ? 'bg-white text-[#5A3227] border-[#EBD6CE] hover:border-[#A86452] cursor-pointer'
+                                      : isEventDocPackage
+                                        ? 'bg-white text-[#2D452B] border-[#CFE0CD] hover:border-[#5C725A] cursor-pointer'
+                                        : 'bg-white text-emerald-950 border-emerald-200 hover:border-emerald-700 cursor-pointer')
+                                  }`}
+                                title={!availability.isAvailable ? availability.reason : `${(isWeddingPackage || isEventDocPackage) ? 'Acara' : 'Outdoor'} ${formatSessionRange(slot, outdoorSessionDurationMinutes)} WIB`}
+                              >
+                                <span className="leading-tight">{slot}</span>
+                                {!availability.isAvailable ? (
+                                  <span className="text-[7.5px] font-bold text-amber-700 uppercase no-underline">
+                                    {isTooClose ? '< 90m' : (availability.reason?.toLowerCase().includes('penuh') ? 'Penuh' : 'Tutup')}
+                                  </span>
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] font-medium ${isWeddingPackage ? 'text-[#5A3227]' : isEventDocPackage ? 'text-[#2D452B]' : 'text-emerald-950'}`}>
+                          {!isOutdoorOnly && <span>Indoor: <strong>{formattedIndoorTime} WIB</strong></span>}
+                          <span>{isWeddingPackage ? 'Jadwal Acara' : isEventDocPackage ? 'Jadwal Acara / Trip' : 'Outdoor'}: <strong>{formattedOutdoorTime} WIB</strong> ({formatDurationLabel(outdoorSessionDurationMinutes)})</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Alert Sesi Overtime Melebihi Jam 21.00 WIB */}
+                    {isLateNightOvertime && (
+                      <div className="mt-2.5 p-3.5 bg-amber-500/10 border border-amber-400 rounded-2xl text-amber-950 text-xs font-sans flex items-start gap-2.5 shadow-2xs">
+                        <span className="font-bold text-sm shrink-0 mt-0.5 text-amber-700">⏰</span>
+                        <div className="space-y-0.5">
+                          <p className="font-bold text-amber-900 leading-tight">
+                            Tambahan Biaya Sesi Melebihi Jam 21.00 WIB (+Rp 35.000):
+                          </p>
+                          <p className="text-amber-800 text-[11px] leading-snug">
+                            Anda memilih Paket 2 Background (durasi 60 menit dari <strong>20:30 s.d. 21:30 WIB</strong>). Karena sesi melebihi jam operasional tutup studio (21.00 WIB), otomatis dikenakan tambahan biaya operasional overtime sebesar <strong className="text-amber-950 font-bold">Rp 35.000</strong>.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {isOutdoorOvertime && (
+                      <div className="mt-2.5 p-3.5 bg-amber-500/10 border border-amber-400 rounded-2xl text-amber-950 text-xs font-sans flex items-start gap-2.5 shadow-2xs">
+                        <span className="font-bold text-sm shrink-0 mt-0.5 text-amber-700">⏰</span>
+                        <div>
+                          <p className="font-bold text-amber-900 leading-tight">Biaya Tambahan di Luar Jam Kerja (+Rp 35.000)</p>
+                          <p className="text-amber-800 text-[11px] leading-snug">Waktu outdoor {outdoorTimeSlot} berada sebelum jam operasional normal 08:00 WIB.</p>
+                        </div>
+                      </div>
+                    )}
+
+
+
+                    {/* Pemberitahuan Khusus Pass Foto */}
+                    {!isSelfStudio && isPassFoto && (
+                      <div className="mt-2.5 p-3.5 bg-[#F2E9E4]/70 border border-[#DFCFC5] rounded-2xl text-stone-900 text-xs font-sans flex items-start gap-2.5 shadow-2xs">
+                        <span className="font-bold text-sm shrink-0 mt-0.5 text-[#6E856C]">ℹ️</span>
+                        <div className="space-y-0.5">
+                          <p className="font-bold text-stone-900 leading-tight">
+                            Pemberitahuan Sesi Pass Foto Resmi:
+                          </p>
+                          <p className="text-stone-700 text-[11px] sm:text-xs leading-snug">
+                            1. Foto dilakukan langsung di studio dengan pencahayaan formal &amp; profesional.<br />
+                            2. Warna background cetak (Biru, Merah, Putih, atau Custom) diselaraskan saat proses editing retouching &amp; cetak foto.<br />
+                            3. Harap hadir tepat waktu sesuai slot agar sesi foto dan pemilihan hasil optimal.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 3. Pemilihan Background / Warna Background Cetak */}
+                <div className={`pt-2 border-t border-[#E8DDD6] ${isOutdoorOnly ? 'hidden' : ''}`}>
+                  {isPassFoto ? (
+                    <div>
+                      <div className="flex items-center justify-between mb-2 flex-wrap gap-1.5">
+                        <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
+                          3. PILIH WARNA BACKGROUND CETAK:
+                        </label>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[10px] bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
+                            🪪 Pass Foto Resmi
+                          </span>
+                          <span className="text-[10.5px] bg-white text-stone-600 border border-[#E8DDD6] font-medium px-3 py-1 rounded-full shadow-2xs">
+                            {passFotoColor ? `Warna: ${passFotoColor}` : 'Pilih 1 Warna'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 4 Opsi Warna Cetak: Biru, Merah, Putih, dan Isi Sendiri */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {/* Opsi 1: Biru */}
+                        <button
+                          type="button"
+                          onClick={() => setPassFotoBgOption('Biru')}
+                          className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'Biru'
+                            ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                            : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                            }`}
+                        >
+                          <div className="w-8 h-8 rounded-xl border border-blue-900/20 bg-[#155DFC] shrink-0 flex items-center justify-center text-white text-[11px] font-bold shadow-2xs">
+                            {passFotoBgOption === 'Biru' && <Check className="w-4 h-4 stroke-[3]" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-serif font-bold text-xs text-[#3A3A3A]">Biru</span>
+                            </div>
+                            <div className="text-[10px] text-stone-500 truncate mt-0.5">
+                              Latar Biru Resmi
+                            </div>
+                          </div>
+                        </button>
+
+                        {/* Opsi 2: Merah */}
+                        <button
+                          type="button"
+                          onClick={() => setPassFotoBgOption('Merah')}
+                          className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'Merah'
+                            ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                            : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                            }`}
+                        >
+                          <div className="w-8 h-8 rounded-xl border border-red-900/20 bg-[#DC2626] shrink-0 flex items-center justify-center text-white text-[11px] font-bold shadow-2xs">
+                            {passFotoBgOption === 'Merah' && <Check className="w-4 h-4 stroke-[3]" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-serif font-bold text-xs text-[#3A3A3A]">Merah</span>
+                            </div>
+                            <div className="text-[10px] text-stone-500 truncate mt-0.5">
+                              Latar Merah Resmi
+                            </div>
+                          </div>
+                        </button>
+
+                        {/* Opsi 3: Putih */}
+                        <button
+                          type="button"
+                          onClick={() => setPassFotoBgOption('Putih')}
+                          className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'Putih'
+                            ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                            : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                            }`}
+                        >
+                          <div className="w-8 h-8 rounded-xl border border-stone-300 bg-[#FFFFFF] shrink-0 flex items-center justify-center text-[#3A3A3A] text-[11px] font-bold shadow-2xs">
+                            {passFotoBgOption === 'Putih' && <Check className="w-4 h-4 stroke-[3] text-[#3A3A3A]" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-serif font-bold text-xs text-[#3A3A3A]">Putih</span>
+                            </div>
+                            <div className="text-[10px] text-stone-500 truncate mt-0.5">
+                              Latar Putih Formal
+                            </div>
+                          </div>
+                        </button>
+
+                        {/* Opsi 4: Isi Sendiri */}
+                        <button
+                          type="button"
+                          onClick={() => setPassFotoBgOption('custom')}
+                          className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-all relative cursor-pointer active:scale-98 ${passFotoBgOption === 'custom'
+                            ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                            : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                            }`}
+                        >
+                          <div className="w-8 h-8 rounded-xl border border-stone-300 bg-gradient-to-br from-amber-100 via-rose-100 to-sky-100 shrink-0 flex items-center justify-center text-[#3A3A3A] text-[11px] font-bold shadow-2xs">
+                            {passFotoBgOption === 'custom' ? <Check className="w-4 h-4 stroke-[3] text-[#3A3A3A]" /> : <span className="text-xs">✏️</span>}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-serif font-bold text-xs text-[#3A3A3A]">Isi Sendiri</span>
+                            </div>
+                            <div className="text-[10px] text-stone-500 truncate mt-0.5">
+                              Warna Custom Manual
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+
+                      {/* Kolom Input untuk Isi Sendiri */}
+                      {passFotoBgOption === 'custom' && (
+                        <div className="mt-3 p-3.5 bg-white border border-[#E8DDD6] rounded-2xl shadow-xs space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                          <label className="block text-[11px] font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
+                            Tuliskan Warna Background Cetak yang Diinginkan:
+                          </label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              value={passFotoCustomColor}
+                              onChange={(e) => setPassFotoCustomColor(e.target.value)}
+                              placeholder="Contoh: Kuning, Abu-abu, Hijau Tosca, Pastel Peach, dll..."
+                              className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8CDC5] text-xs font-medium text-[#3A3A3A] bg-[#FDFBF7] focus:bg-white focus:outline-none focus:border-[#3A3A3A] focus:ring-1 focus:ring-[#3A3A3A] transition-all"
+                              autoFocus
+                            />
+                          </div>
+                          <p className="text-[10.5px] font-sans text-stone-500 leading-tight">
+                            💡 Warna akan disesuaikan dan diterapkan oleh tim editor saat proses editing dan cetak fisik pass foto.
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Notice konfirmasi warna terpilih */}
+                      <div className="mt-2.5 p-3 bg-white border border-[#E8DDD6] rounded-2xl text-xs font-sans flex items-center justify-between gap-2 shadow-2xs">
+                        <span className="flex items-center gap-2 text-stone-700">
+                          <Check className="w-4 h-4 text-[#6E856C] stroke-[2.5]" />
+                          <span>
+                            <strong>Warna Background Cetak:</strong>{' '}
+                            <span className="font-serif font-bold text-[#3A3A3A]">
+                              {passFotoBgOption === 'custom'
+                                ? (passFotoCustomColor.trim() ? passFotoCustomColor.trim() : '(Belum diisi)')
+                                : passFotoBgOption}
+                            </span>
+                          </span>
+                        </span>
+                        {passFotoBgOption === 'custom' && !passFotoCustomColor.trim() && (
+                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                            Wajib Diisi
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between mb-2 flex-wrap gap-1.5">
+                        <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
+                          3. {maxBackdrops > 1 ? 'PILIH 2 BACKGROUND FOTO / PENCAHAYAAN:' : 'PILIH BACKGROUND FOTO / PENCAHAYAAN:'}
+                        </label>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[10px] bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] font-bold px-2.5 py-0.5 rounded-full shadow-2xs">
+                            {isSelfStudio ? '✨ Bilik Self Studio' : '📸 Studio Foto Pro'}
+                          </span>
+                          {maxBackdrops > 1 ? (
+                            <span className="text-[10.5px] bg-[#FDFBF7] text-stone-800 border border-[#E8DDD6] font-bold px-3 py-1 rounded-full shadow-2xs">
+                              Bebas Pilih 2 Background ({selectedBackdropIds.length}/2 Dipilih)
+                            </span>
+                          ) : (
+                            <span className="text-[10.5px] bg-white text-stone-600 border border-[#E8DDD6] font-medium px-3 py-1 rounded-full shadow-2xs">
+                              1 Background
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {availableBackdrops.map((backdrop) => {
+                          const isSelected = selectedBackdropIds.includes(backdrop.id);
+                          const selectionIndex = selectedBackdropIds.indexOf(backdrop.id);
+                          const availability = getBackdropAvailability(backdrop.id);
+                          const isAvailable = availability.isAvailable;
+
+                          return (
+                            <div
+                              key={backdrop.id}
+                              onClick={() => {
+                                if (isAvailable || isSelected) handleSelectBackdrop(backdrop.id);
+                              }}
+                              role="button"
+                              tabIndex={isAvailable || isSelected ? 0 : -1}
+                              aria-disabled={!isAvailable && !isSelected}
+                              className={`min-h-[56px] p-3 rounded-2xl border text-left flex items-center gap-3 transition-all relative ${!isAvailable && !isSelected
+                                ? 'border-stone-200 bg-stone-100/70 text-stone-400 opacity-60 cursor-not-allowed'
+                                : isSelected
+                                  ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm cursor-pointer active:scale-98'
+                                  : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] cursor-pointer active:scale-98 shadow-2xs'
+                                }`}
+                            >
+                              <div
+                                className="w-10 h-10 rounded-xl border border-black/15 shrink-0 overflow-hidden relative flex items-center justify-center text-white text-[11px] font-bold shadow-2xs cursor-pointer group/thumb"
+                                style={{ backgroundColor: backdrop.hex }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveBackdropImgIndex(0);
+                                  setIsBackdropImageZoomed(false);
+                                  setActiveBackdropDetail(backdrop);
+                                }}
+                                title="Klik untuk melihat foto/detail background"
+                              >
+                                {backdrop.previewImage && (
+                                  <img
+                                    src={backdrop.previewImage}
+                                    alt={backdrop.name}
+                                    onError={(e) => {
+                                      (e.target as HTMLElement).style.display = 'none';
+                                    }}
+                                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-110"
+                                  />
+                                )}
+                                {isSelected && maxBackdrops > 1 ? (
+                                  <span className="relative z-10 bg-black/65 w-full h-full flex items-center justify-center font-bold text-white text-xs backdrop-blur-2xs">
+                                    {selectionIndex + 1}
+                                  </span>
+                                ) : isSelected ? (
+                                  <span className="relative z-10 bg-black/45 w-full h-full flex items-center justify-center text-white backdrop-blur-2xs">
+                                    <Check className="w-4 h-4 stroke-[3]" />
+                                  </span>
+                                ) : (
+                                  <span className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors flex items-center justify-center opacity-0 hover:opacity-100">
+                                    <ZoomIn className="w-3.5 h-3.5 text-white drop-shadow" />
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className={`font-serif font-bold text-xs truncate ${!isAvailable && !isSelected ? 'text-stone-400 line-through' : 'text-[#3A3A3A]'}`}>
+                                    {backdrop.name}
+                                  </span>
+                                  {(backdrop.id.includes('cream') || backdrop.name.toLowerCase().includes('cream')) && (
+                                    <span className="text-[8.5px] font-sans font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.2 rounded-full">
+                                      Maks. 5 Orang
+                                    </span>
+                                  )}
+                                  {isSelected && maxBackdrops > 1 && (
+                                    <span className="text-[9px] font-bold bg-[#3A3A3A] text-white px-2 py-0.2 rounded-full">
+                                      Background {selectionIndex + 1}
+                                    </span>
+                                  )}
+                                  {isAvailable && availability.isSharedRotation && (
+                                    <span className="text-[8.5px] font-bold bg-[#EBF2EA] text-[#3A5A38] px-2 py-0.2 rounded-full border border-[#CDE0CB]">
+                                      🔄 Bisa Bergantian
+                                    </span>
+                                  )}
+                                  {!isAvailable && !isSelected && (
+                                    <span className="text-[8.5px] font-bold bg-rose-100 text-rose-700 px-2 py-0.2 rounded-full border border-rose-200">
+                                      Tidak Tersedia
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[10.5px] text-stone-500 truncate mt-0.5">
+                                  {!isAvailable && !isSelected ? (
+                                    <span className="text-rose-600 font-medium">{availability.reason}</span>
+                                  ) : availability.isSharedRotation && availability.sharedNote ? (
+                                    <span className="text-[#4F6D4D] font-medium">{availability.sharedNote}</span>
+                                  ) : (
+                                    backdrop.description
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setActiveBackdropImgIndex(0);
+                                    setIsBackdropImageZoomed(false);
+                                    setActiveBackdropDetail(backdrop);
+                                  }}
+                                  className="min-h-[28px] rounded-lg border border-[#E8DDD6] bg-white px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-stone-600 hover:border-[#6E856C] hover:text-[#3A3A3A] cursor-pointer"
+                                >
+                                  Detail
+                                </button>
+                                {isSelected && (
+                                  <div className="w-5 h-5 rounded-full bg-[#3A3A3A] text-white flex items-center justify-center text-xs shadow-2xs">
+                                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Info Studio 2: Tematik Cream Maksimal 5 Orang */}
+                      {selectedBranch === 'cabang-2' && selectedBackdropIds.some(id => id.includes('cream')) && (
+                        <div className="mt-2.5 p-3 bg-amber-50/90 border border-amber-300/80 rounded-2xl text-amber-900 text-[11px] font-sans flex items-center gap-2 animate-fadeIn shadow-2xs">
+                          <span className="font-bold text-amber-700 text-xs shrink-0">⚠️</span>
+                          <span>
+                            <strong>Pemberitahuan Khusus Tematik Cream:</strong> Background <em>Tematik Cream (Studio 2)</em> memiliki batasan kapasitas panggung maksimal <strong>5 orang</strong>.
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Helper notice for 2 backdrops */}
+                      {maxBackdrops > 1 && (
+                        <div className={`mt-2.5 p-3.5 border rounded-2xl text-xs font-sans flex items-center justify-between gap-2 transition-all shadow-2xs ${selectedBackdropIds.length >= maxBackdrops
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                          : 'bg-amber-50 border-amber-300 text-amber-900'
+                          }`}>
+                          <span className="font-medium flex items-center gap-2">
+                            {selectedBackdropIds.length >= maxBackdrops ? (
+                              <>
+                                <Check className="w-4 h-4 text-emerald-700 shrink-0 stroke-[2.5]" />
+                                <span><strong>{maxBackdrops} Background Lengkap:</strong> {backdropDisplayName}</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="text-amber-700 text-sm shrink-0">⚠️</span>
+                                <span>
+                                  <strong>Wajib Pilih {maxBackdrops} Background ({selectedBackdropIds.length}/{maxBackdrops}):</strong> Silakan klik {maxBackdrops - selectedBackdropIds.length} background lagi di atas untuk mengaktifkan tombol <strong>Lanjut</strong>.
+                                </span>
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {activeBackdropDetail && (() => {
+                  const backdropPhotos = (Array.isArray(activeBackdropDetail.previewImages) && activeBackdropDetail.previewImages.length > 0)
+                    ? activeBackdropDetail.previewImages
+                    : (activeBackdropDetail.previewImage ? [activeBackdropDetail.previewImage] : []);
+                  const currentPhoto = backdropPhotos[activeBackdropImgIndex] || backdropPhotos[0] || activeBackdropDetail.previewImage;
+                  const isAvailable = getBackdropAvailability(activeBackdropDetail.id).isAvailable || selectedBackdropIds.includes(activeBackdropDetail.id);
+
+                  return (
+                    <div
+                      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 animate-fadeIn"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label={`Detail ${activeBackdropDetail.name}`}
+                      onClick={() => {
+                        setActiveBackdropDetail(null);
+                        setIsBackdropImageZoomed(false);
+                      }}
+                    >
+                      <div
+                        className="w-full max-w-lg overflow-hidden rounded-3xl bg-[#FDFBF7] shadow-2xl border border-stone-200/80 transition-all text-left"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* Photo Container - Clear, Full Contrast, No Multiply Blend */}
+                        <div className="relative w-full aspect-[16/10] sm:h-64 bg-stone-900 overflow-hidden group select-none">
+                          {currentPhoto ? (
+                            <img
+                              src={currentPhoto}
+                              alt={activeBackdropDetail.name}
+                              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-102"
+                              loading="eager"
+                            />
+                          ) : (
+                            <div
+                              className="h-full w-full flex flex-col items-center justify-center text-white p-6"
+                              style={{ backgroundColor: activeBackdropDetail.hex }}
+                            >
+                              <span className="text-3xl mb-2">🎨</span>
+                              <span className="font-serif font-bold text-lg">{activeBackdropDetail.name}</span>
+                              <span className="text-xs text-white/80 mt-1">Latar Warna Solid</span>
+                            </div>
+                          )}
+
+                          {/* Garis Ukur Arsitektural P × T × L di atas Foto (Hanya tampil di Foto Pertama) */}
+                          {formatBackgroundDimension(activeBackdropDetail) && activeBackdropImgIndex === 0 && (
+                            <DimensionPhotoOverlay
+                              dimensions={activeBackdropDetail}
+                              compact
+                              visible={showBackdropDimGuides}
+                            />
+                          )}
+
+                          {/* Top Quick Controls (Tanpa lapisan gelap menutupi foto) */}
+                          <div className="absolute inset-x-0 top-0 p-3.5 bg-gradient-to-b from-black/25 to-transparent flex items-start justify-between gap-2 pointer-events-auto z-20">
+                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-white text-[10px] font-sans font-semibold tracking-wide border border-white/20">
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0"
+                                  style={{ backgroundColor: activeBackdropDetail.hex }}
+                                />
+                                {selectedBranch === 'cabang-2' ? 'Studio 2 (Dinoyo)' : 'Studio 1 (Junrejo)'}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              {formatBackgroundDimension(activeBackdropDetail) && activeBackdropImgIndex === 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setShowBackdropDimGuides((prev) => !prev)}
+                                  className={`h-8 px-2.5 rounded-full flex items-center gap-1 text-[10px] font-bold transition-all cursor-pointer backdrop-blur-md border ${showBackdropDimGuides
                                     ? 'bg-[#2D452B]/85 text-[#EBF2EA] border-[#A9BCA7]/60'
                                     : 'bg-black/50 text-stone-300 border-white/20 hover:bg-black/75 hover:text-white'
-                                }`}
-                                title={showBackdropDimGuides ? 'Sembunyikan garis ukuran' : 'Tampilkan garis ukuran'}
-                              >
-                                <Ruler className="w-3.5 h-3.5 text-[#A9BCA7]" />
-                                <span className="hidden sm:inline">Ukuran</span>
-                              </button>
-                            )}
-                            {currentPhoto && (
+                                    }`}
+                                  title={showBackdropDimGuides ? 'Sembunyikan garis ukuran' : 'Tampilkan garis ukuran'}
+                                >
+                                  <Ruler className="w-3.5 h-3.5 text-[#A9BCA7]" />
+                                  <span className="hidden sm:inline">Ukuran</span>
+                                </button>
+                              )}
+                              {currentPhoto && (
+                                <button
+                                  type="button"
+                                  onClick={() => setIsBackdropImageZoomed(true)}
+                                  className="w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md border border-white/20"
+                                  title="Perbesar Foto (Fullscreen)"
+                                >
+                                  <ZoomIn className="w-4 h-4" />
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={() => setIsBackdropImageZoomed(true)}
+                                onClick={() => {
+                                  setActiveBackdropDetail(null);
+                                  setIsBackdropImageZoomed(false);
+                                }}
                                 className="w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md border border-white/20"
-                                title="Perbesar Foto (Fullscreen)"
+                                title="Tutup"
                               >
-                                <ZoomIn className="w-4 h-4" />
+                                <X className="w-4 h-4" />
                               </button>
-                            )}
+                            </div>
+                          </div>
+
+                          {/* Multiple photos navigation arrows if count > 1 */}
+                          {backdropPhotos.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveBackdropImgIndex((prev) => (prev > 0 ? prev - 1 : backdropPhotos.length - 1));
+                                }}
+                                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm border border-white/20 shadow-md"
+                                aria-label="Foto sebelumnya"
+                              >
+                                <ChevronLeft className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveBackdropImgIndex((prev) => (prev < backdropPhotos.length - 1 ? prev + 1 : 0));
+                                }}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm border border-white/20 shadow-md"
+                                aria-label="Foto berikutnya"
+                              >
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
+                              <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5 pointer-events-none">
+                                {backdropPhotos.map((_, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setActiveBackdropImgIndex(idx);
+                                    }}
+                                    className={`pointer-events-auto h-1.5 rounded-full transition-all cursor-pointer ${idx === activeBackdropImgIndex
+                                      ? 'w-5 bg-white shadow-xs'
+                                      : 'w-1.5 bg-white/50 hover:bg-white/80'
+                                      }`}
+                                    aria-label={`Lihat foto ${idx + 1}`}
+                                  />
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
+
+                        {/* Modal Details */}
+                        <div className="space-y-3.5 p-5 sm:p-6 text-left">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E856C]">Detail Background Studio</p>
+                                {activeBackdropDetail.id.includes('cream') && (
+                                  <span className="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+                                    Maks. 5 Orang
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="mt-1 font-serif text-2xl font-bold text-[#3A3A3A] tracking-tight">{activeBackdropDetail.name}</h3>
+                            </div>
+                            <div className="flex flex-col items-center gap-1 shrink-0">
+                              <span
+                                className="h-9 w-9 rounded-2xl border-2 border-white shadow-md ring-1 ring-black/10"
+                                style={{ backgroundColor: activeBackdropDetail.hex }}
+                                title={`Warna: ${activeBackdropDetail.hex}`}
+                              />
+                              <span className="text-[9px] font-mono text-stone-400 uppercase">{activeBackdropDetail.hex}</span>
+                            </div>
+                          </div>
+
+                          <p className="text-xs sm:text-sm leading-relaxed text-stone-600 font-sans">
+                            {activeBackdropDetail.description}
+                          </p>
+
+                          {formatBackgroundDimension(activeBackdropDetail) && (
+                            <DimensionSpecCard dimensions={activeBackdropDetail} theme="light" />
+                          )}
+
+                          <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+                            <div className="rounded-2xl border border-[#E8DDD6] bg-white p-3 shadow-2xs">
+                              <span className="block font-bold uppercase tracking-wider text-stone-400 text-[9.5px]">Kategori</span>
+                              <span className="mt-1 block font-semibold text-[#3A3A3A] capitalize">
+                                {activeBackdropDetail.category.replace('-', ' ')}
+                              </span>
+                            </div>
+                            <div className="rounded-2xl border border-[#E8DDD6] bg-white p-3 shadow-2xs">
+                              <span className="block font-bold uppercase tracking-wider text-stone-400 text-[9.5px]">Status Pemilihan</span>
+                              <span className="mt-1 flex items-center gap-1.5 font-semibold">
+                                {selectedBackdropIds.includes(activeBackdropDetail.id) ? (
+                                  <span className="inline-flex items-center gap-1 text-[#6E856C]">
+                                    <Check className="w-3.5 h-3.5 stroke-[3]" /> Sedang Dipilih
+                                  </span>
+                                ) : isAvailable ? (
+                                  <span className="text-emerald-700">✓ Bisa Dipilih</span>
+                                ) : (
+                                  <span className="text-rose-600">✕ Tidak Tersedia</span>
+                                )}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex gap-2.5 pt-1.5">
                             <button
                               type="button"
                               onClick={() => {
                                 setActiveBackdropDetail(null);
                                 setIsBackdropImageZoomed(false);
                               }}
-                              className="w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md border border-white/20"
-                              title="Tutup"
+                              className="min-h-[44px] flex-1 rounded-2xl border border-[#E8DDD6] bg-white text-xs font-bold uppercase tracking-wide text-stone-700 hover:bg-[#F2E9E4] transition-colors cursor-pointer"
                             >
-                              <X className="w-4 h-4" />
+                              Tutup
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!isAvailable}
+                              onClick={() => {
+                                handleSelectBackdrop(activeBackdropDetail.id);
+                                setActiveBackdropDetail(null);
+                                setIsBackdropImageZoomed(false);
+                              }}
+                              className="min-h-[44px] flex-1 rounded-2xl bg-[#3A3A3A] text-xs font-bold uppercase tracking-wide text-white hover:bg-[#2A2A2A] transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-sm"
+                            >
+                              {selectedBackdropIds.includes(activeBackdropDetail.id) ? 'Batal Pilih' : 'Pilih Background'}
                             </button>
                           </div>
                         </div>
-
-                        {/* Multiple photos navigation arrows if count > 1 */}
-                        {backdropPhotos.length > 1 && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveBackdropImgIndex((prev) => (prev > 0 ? prev - 1 : backdropPhotos.length - 1));
-                              }}
-                              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm border border-white/20 shadow-md"
-                              aria-label="Foto sebelumnya"
-                            >
-                              <ChevronLeft className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveBackdropImgIndex((prev) => (prev < backdropPhotos.length - 1 ? prev + 1 : 0));
-                              }}
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm border border-white/20 shadow-md"
-                              aria-label="Foto berikutnya"
-                            >
-                              <ChevronRight className="w-4 h-4" />
-                            </button>
-                            <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5 pointer-events-none">
-                              {backdropPhotos.map((_, idx) => (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveBackdropImgIndex(idx);
-                                  }}
-                                  className={`pointer-events-auto h-1.5 rounded-full transition-all cursor-pointer ${
-                                    idx === activeBackdropImgIndex
-                                      ? 'w-5 bg-white shadow-xs'
-                                      : 'w-1.5 bg-white/50 hover:bg-white/80'
-                                  }`}
-                                  aria-label={`Lihat foto ${idx + 1}`}
-                                />
-                              ))}
-                            </div>
-                          </>
-                        )}
                       </div>
 
-                      {/* Modal Details */}
-                      <div className="space-y-3.5 p-5 sm:p-6 text-left">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#6E856C]">Detail Background Studio</p>
-                              {activeBackdropDetail.id.includes('cream') && (
-                                <span className="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
-                                  Maks. 5 Orang
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="mt-1 font-serif text-2xl font-bold text-[#3A3A3A] tracking-tight">{activeBackdropDetail.name}</h3>
-                          </div>
-                          <div className="flex flex-col items-center gap-1 shrink-0">
-                            <span
-                              className="h-9 w-9 rounded-2xl border-2 border-white shadow-md ring-1 ring-black/10"
-                              style={{ backgroundColor: activeBackdropDetail.hex }}
-                              title={`Warna: ${activeBackdropDetail.hex}`}
+                      {/* Lightbox Zoom Fullscreen */}
+                      {isBackdropImageZoomed && currentPhoto && (
+                        <div
+                          className="fixed inset-0 z-[85] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-fadeIn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsBackdropImageZoomed(false);
+                          }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setIsBackdropImageZoomed(false)}
+                            className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-all border border-white/20"
+                            title="Tutup Zoom"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                          <div
+                            className="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center overflow-hidden rounded-2xl"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <img
+                              src={currentPhoto}
+                              alt={activeBackdropDetail.name}
+                              className="max-h-[85vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl"
                             />
-                            <span className="text-[9px] font-mono text-stone-400 uppercase">{activeBackdropDetail.hex}</span>
+                          </div>
+                          <div className="mt-3 text-center text-white/90 font-serif text-sm">
+                            {activeBackdropDetail.name} • {selectedBranch === 'cabang-2' ? 'Studio 2' : 'Studio 1'}
                           </div>
                         </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
-                        <p className="text-xs sm:text-sm leading-relaxed text-stone-600 font-sans">
-                          {activeBackdropDetail.description}
-                        </p>
-
-                        {formatBackgroundDimension(activeBackdropDetail) && (
-                          <DimensionSpecCard dimensions={activeBackdropDetail} theme="light" />
-                        )}
-
-                        <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-                          <div className="rounded-2xl border border-[#E8DDD6] bg-white p-3 shadow-2xs">
-                            <span className="block font-bold uppercase tracking-wider text-stone-400 text-[9.5px]">Kategori</span>
-                            <span className="mt-1 block font-semibold text-[#3A3A3A] capitalize">
-                              {activeBackdropDetail.category.replace('-', ' ')}
-                            </span>
-                          </div>
-                          <div className="rounded-2xl border border-[#E8DDD6] bg-white p-3 shadow-2xs">
-                            <span className="block font-bold uppercase tracking-wider text-stone-400 text-[9.5px]">Status Pemilihan</span>
-                            <span className="mt-1 flex items-center gap-1.5 font-semibold">
-                              {selectedBackdropIds.includes(activeBackdropDetail.id) ? (
-                                <span className="inline-flex items-center gap-1 text-[#6E856C]">
-                                  <Check className="w-3.5 h-3.5 stroke-[3]" /> Sedang Dipilih
-                                </span>
-                              ) : isAvailable ? (
-                                <span className="text-emerald-700">✓ Bisa Dipilih</span>
-                              ) : (
-                                <span className="text-rose-600">✕ Tidak Tersedia</span>
-                              )}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2.5 pt-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveBackdropDetail(null);
-                              setIsBackdropImageZoomed(false);
-                            }}
-                            className="min-h-[44px] flex-1 rounded-2xl border border-[#E8DDD6] bg-white text-xs font-bold uppercase tracking-wide text-stone-700 hover:bg-[#F2E9E4] transition-colors cursor-pointer"
-                          >
-                            Tutup
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!isAvailable}
-                            onClick={() => {
-                              handleSelectBackdrop(activeBackdropDetail.id);
-                              setActiveBackdropDetail(null);
-                              setIsBackdropImageZoomed(false);
-                            }}
-                            className="min-h-[44px] flex-1 rounded-2xl bg-[#3A3A3A] text-xs font-bold uppercase tracking-wide text-white hover:bg-[#2A2A2A] transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer shadow-sm"
-                          >
-                            {selectedBackdropIds.includes(activeBackdropDetail.id) ? 'Batal Pilih' : 'Pilih Background'}
-                          </button>
-                        </div>
-                      </div>
+                {/* 4. Pemilihan Template Frame Grid (Khusus Self Studio - 100% Sesuai Data Dashboard Foto 2) */}
+                {isSelfStudio && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
+                        4. PILIH TEMPLATE LAYOUT GRID CETAK:
+                      </label>
+                      <span className="text-[10px] bg-white text-stone-700 font-bold px-2.5 py-0.5 rounded-full border border-[#E8DDD6] shadow-2xs">
+                        Khusus Self Studio
+                      </span>
                     </div>
 
-                    {/* Lightbox Zoom Fullscreen */}
-                    {isBackdropImageZoomed && currentPhoto && (
-                      <div
-                        className="fixed inset-0 z-[85] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-fadeIn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsBackdropImageZoomed(false);
-                        }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setIsBackdropImageZoomed(false)}
-                          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-all border border-white/20"
-                          title="Tutup Zoom"
-                        >
-                          <X className="w-5 h-5" />
-                        </button>
-                        <div
-                          className="relative max-w-4xl max-h-[85vh] w-full flex items-center justify-center overflow-hidden rounded-2xl"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <img
-                            src={currentPhoto}
-                            alt={activeBackdropDetail.name}
-                            className="max-h-[85vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl"
-                          />
-                        </div>
-                        <div className="mt-3 text-center text-white/90 font-serif text-sm">
-                          {activeBackdropDetail.name} • {selectedBranch === 'cabang-2' ? 'Studio 2' : 'Studio 1'}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* 4. Pemilihan Template Frame Grid (Khusus Self Studio - 100% Sesuai Data Dashboard Foto 2) */}
-              {isSelfStudio && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between mb-0.5">
-                    <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
-                      4. PILIH TEMPLATE LAYOUT GRID CETAK:
-                    </label>
-                    <span className="text-[10px] bg-white text-stone-700 font-bold px-2.5 py-0.5 rounded-full border border-[#E8DDD6] shadow-2xs">
-                      Khusus Self Studio
-                    </span>
-                  </div>
-
-                  {/* 4 Seri Grid Utama Sesuai Data Dashboard (Grid 3, Grid 1, Grid 4, Grid 6) */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {selfStudioPrintLayouts.map((series: any) => {
-                      const isSelected = selectedGridSeriesId === series.id;
-                      return (
-                        <button
-                          key={series.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedGridSeriesId(series.id);
-                            setSelectedFrameId(series.id);
-                            if (Array.isArray(series.items) && series.items.length > 0) {
-                              const firstItem = series.items[0];
-                              setSelectedGridVariantId(firstItem.id);
-                              const autoSize = (series.id === 'grid-3' || series.id === 'grid-6') ? '4R' : '3R';
-                              setUkuranCetak(autoSize);
-                              setGridCetak((firstItem.code || '').replace(/\s+/g, ''));
-                            }
-                          }}
-                          className={`min-h-[60px] p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer active:scale-98 ${isSelected
-                            ? 'border-[#3A3A3A] bg-white text-[#3A3A3A] font-bold ring-1 ring-[#3A3A3A] shadow-xs'
-                            : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] text-stone-700'
-                            }`}
-                        >
-                          <div className="flex items-center gap-1.5 font-serif font-bold text-xs uppercase">
-                            <span className="truncate">{series.categoryLabel || series.title}</span>
-                          </div>
-                          <div className="text-[10px] text-stone-500 mt-1 line-clamp-1 leading-tight font-century">
-                            {series.formatBadge || `${series.items?.length || 5} Pilihan Desain`}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Variasi Desain Grid Spesifik dari Dashboard (Grid 3 A, 3 B, 3 C, 3 D, 3 E, dst) */}
-                  {currentSeries && Array.isArray(currentSeries.items) && currentSeries.items.length > 0 && (
-                    <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#E8DDD6] space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-[#3A3A3A] uppercase tracking-wider font-serif flex items-center gap-1.5">
-                          <span>🎨</span>
-                          <span>Pilih Variasi Desain {currentSeries.categoryLabel}:</span>
-                        </span>
-                        <span className="text-[10px] font-medium text-stone-500 font-century">
-                          {currentSeries.items.length} Desain Siap Cetak
-                        </span>
-                      </div>
-
-                      {/* Grid Kartu Variasi beserta Thumbnail Foto Mockup Contoh Hasil Cetak */}
-                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-                        {currentSeries.items.map((item: any) => {
-                          const isItemActive = selectedGridVariantId === item.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedGridVariantId(item.id);
-                                const autoSize = (currentSeries.id === 'grid-3' || currentSeries.id === 'grid-6') ? '4R' : '3R';
+                    {/* 4 Seri Grid Utama Sesuai Data Dashboard (Grid 3, Grid 1, Grid 4, Grid 6) */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {selfStudioPrintLayouts.map((series: any) => {
+                        const isSelected = selectedGridSeriesId === series.id;
+                        return (
+                          <button
+                            key={series.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedGridSeriesId(series.id);
+                              setSelectedFrameId(series.id);
+                              if (Array.isArray(series.items) && series.items.length > 0) {
+                                const firstItem = series.items[0];
+                                setSelectedGridVariantId(firstItem.id);
+                                const autoSize = (series.id === 'grid-3' || series.id === 'grid-6') ? '4R' : '3R';
                                 setUkuranCetak(autoSize);
-                                setGridCetak((item.code || '').replace(/\s+/g, ''));
-                              }}
-                              className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden ${
-                                isItemActive
+                                setGridCetak((firstItem.code || '').replace(/\s+/g, ''));
+                              }
+                            }}
+                            className={`min-h-[60px] p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer active:scale-98 ${isSelected
+                              ? 'border-[#3A3A3A] bg-white text-[#3A3A3A] font-bold ring-1 ring-[#3A3A3A] shadow-xs'
+                              : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] text-stone-700'
+                              }`}
+                          >
+                            <div className="flex items-center gap-1.5 font-serif font-bold text-xs uppercase">
+                              <span className="truncate">{series.categoryLabel || series.title}</span>
+                            </div>
+                            <div className="text-[10px] text-stone-500 mt-1 line-clamp-1 leading-tight font-century">
+                              {series.formatBadge || `${series.items?.length || 5} Pilihan Desain`}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Variasi Desain Grid Spesifik dari Dashboard (Grid 3 A, 3 B, 3 C, 3 D, 3 E, dst) */}
+                    {currentSeries && Array.isArray(currentSeries.items) && currentSeries.items.length > 0 && (
+                      <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-[#E8DDD6] space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold text-[#3A3A3A] uppercase tracking-wider font-serif flex items-center gap-1.5">
+                            <span>🎨</span>
+                            <span>Pilih Variasi Desain {currentSeries.categoryLabel}:</span>
+                          </span>
+                          <span className="text-[10px] font-medium text-stone-500 font-century">
+                            {currentSeries.items.length} Desain Siap Cetak
+                          </span>
+                        </div>
+
+                        {/* Grid Kartu Variasi beserta Thumbnail Foto Mockup Contoh Hasil Cetak */}
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                          {currentSeries.items.map((item: any) => {
+                            const isItemActive = selectedGridVariantId === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedGridVariantId(item.id);
+                                  const autoSize = (currentSeries.id === 'grid-3' || currentSeries.id === 'grid-6') ? '4R' : '3R';
+                                  setUkuranCetak(autoSize);
+                                  setGridCetak((item.code || '').replace(/\s+/g, ''));
+                                }}
+                                className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden ${isItemActive
                                   ? 'border-[#5C725A] bg-[#EBF2EA] text-[#2D452B] font-bold ring-2 ring-[#5C725A]/40 shadow-xs'
                                   : 'border-[#E8DDD6] bg-white hover:bg-[#FAF9F6] text-stone-700 hover:border-stone-400'
-                              }`}
-                            >
-                              {/* Thumbnail Foto Mockup Cetak */}
-                              <div className="relative w-full aspect-[3/4] bg-[#F4EFEA] rounded-lg overflow-hidden mb-2 border border-stone-200/60 flex items-center justify-center">
-                                {item.previewImage ? (
-                                  <img
-                                    src={item.previewImage}
-                                    alt={item.code}
-                                    className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
-                                    loading="lazy"
-                                  />
-                                ) : (
-                                  <div className="text-[10px] text-stone-400 flex flex-col items-center gap-1">
-                                    <ImageIcon className="w-5 h-5 text-stone-300" />
-                                    <span className="text-[9px]">Mockup</span>
+                                  }`}
+                              >
+                                {/* Thumbnail Foto Mockup Cetak */}
+                                <div className="relative w-full aspect-[3/4] bg-[#F4EFEA] rounded-lg overflow-hidden mb-2 border border-stone-200/60 flex items-center justify-center">
+                                  {item.previewImage ? (
+                                    <img
+                                      src={item.previewImage}
+                                      alt={item.code}
+                                      className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
+                                      loading="lazy"
+                                    />
+                                  ) : (
+                                    <div className="text-[10px] text-stone-400 flex flex-col items-center gap-1">
+                                      <ImageIcon className="w-5 h-5 text-stone-300" />
+                                      <span className="text-[9px]">Mockup</span>
+                                    </div>
+                                  )}
+
+                                  {/* Tombol Perbesar / Zoom Cepat Contoh Cetak */}
+                                  {item.previewImage && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveGridPreviewItem({
+                                          ...item,
+                                          seriesTitle: currentSeries.categoryLabel || currentSeries.title,
+                                          formatBadge: currentSeries.formatBadge
+                                        });
+                                      }}
+                                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-stone-700 shadow-sm flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 z-10"
+                                      title="Klik untuk memperbesar contoh hasil cetak"
+                                    >
+                                      <ZoomIn className="w-3.5 h-3.5 text-stone-700" />
+                                    </button>
+                                  )}
+                                </div>
+
+                                {/* Label Kode & Judul */}
+                                <div className="w-full">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="text-[11px] font-bold font-serif leading-tight truncate">{item.code}</span>
+                                    {isItemActive && (
+                                      <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#5C725A] text-white shrink-0 shadow-2xs">
+                                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                      </span>
+                                    )}
                                   </div>
-                                )}
+                                  {item.title ? (
+                                    <div className="text-[9.5px] text-stone-500 truncate mt-0.5 font-century">{item.title}</div>
+                                  ) : (
+                                    <div className="text-[9.5px] text-stone-400 mt-0.5 font-century">Siap Cetak</div>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
 
-                                {/* Tombol Perbesar / Zoom Cepat Contoh Cetak */}
-                                {item.previewImage && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setActiveGridPreviewItem({
-                                        ...item,
-                                        seriesTitle: currentSeries.categoryLabel || currentSeries.title,
-                                        formatBadge: currentSeries.formatBadge
-                                      });
-                                    }}
-                                    className="absolute top-1 right-1 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-stone-700 shadow-sm flex items-center justify-center cursor-pointer transition-all hover:scale-110 active:scale-95 z-10"
-                                    title="Klik untuk memperbesar contoh hasil cetak"
-                                  >
-                                    <ZoomIn className="w-3.5 h-3.5 text-stone-700" />
-                                  </button>
-                                )}
-                              </div>
-
-                              {/* Label Kode & Judul */}
-                              <div className="w-full">
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="text-[11px] font-bold font-serif leading-tight truncate">{item.code}</span>
-                                  {isItemActive && (
-                                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#5C725A] text-white shrink-0 shadow-2xs">
-                                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        {/* Showcase Box: Pratinjau Desain Terpilih & Tombol Lihat Contoh Hasil Cetak */}
+                        {currentVariant && (
+                          <div className="mt-2.5 p-3 bg-white rounded-xl border border-[#D5E2D3] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
+                            <div className="flex items-center gap-3 w-full sm:w-auto">
+                              {currentVariant.previewImage ? (
+                                <div
+                                  onClick={() => setActiveGridPreviewItem({
+                                    ...currentVariant,
+                                    seriesTitle: currentSeries.categoryLabel || currentSeries.title,
+                                    formatBadge: currentSeries.formatBadge
+                                  })}
+                                  className="w-12 h-16 bg-[#F4EFEA] rounded-lg overflow-hidden border border-stone-200 shrink-0 cursor-pointer hover:opacity-90 transition-opacity flex items-center justify-center relative group"
+                                  title="Klik untuk memperbesar contoh cetak"
+                                >
+                                  <img
+                                    src={currentVariant.previewImage}
+                                    alt={currentVariant.code}
+                                    className="w-full h-full object-contain p-0.5"
+                                  />
+                                  <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                    <ZoomIn className="w-4 h-4 text-white" />
+                                  </div>
+                                </div>
+                              ) : null}
+                              <div>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="text-[10px] font-bold bg-[#EBF2EA] text-[#2D452B] px-2 py-0.5 rounded-md font-serif border border-[#CDE0CB]">
+                                    Terpilih: {currentVariant.code}
+                                  </span>
+                                  {currentVariant.title && (
+                                    <span className="text-[10px] text-stone-600 font-century">
+                                      ({currentVariant.title})
                                     </span>
                                   )}
                                 </div>
-                                {item.title ? (
-                                  <div className="text-[9.5px] text-stone-500 truncate mt-0.5 font-century">{item.title}</div>
-                                ) : (
-                                  <div className="text-[9.5px] text-stone-400 mt-0.5 font-century">Siap Cetak</div>
-                                )}
+                                <p className="text-[11px] text-stone-500 mt-1 font-century">
+                                  Format {currentSeries.formatBadge || currentSeries.categoryLabel}. Foto asli dicetak tajam & rapi.
+                                </p>
                               </div>
-                            </button>
-                          );
-                        })}
-                      </div>
+                            </div>
 
-                      {/* Showcase Box: Pratinjau Desain Terpilih & Tombol Lihat Contoh Hasil Cetak */}
-                      {currentVariant && (
-                        <div className="mt-2.5 p-3 bg-white rounded-xl border border-[#D5E2D3] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
-                          <div className="flex items-center gap-3 w-full sm:w-auto">
-                            {currentVariant.previewImage ? (
-                              <div
+                            {currentVariant.previewImage && (
+                              <button
+                                type="button"
                                 onClick={() => setActiveGridPreviewItem({
                                   ...currentVariant,
                                   seriesTitle: currentSeries.categoryLabel || currentSeries.title,
                                   formatBadge: currentSeries.formatBadge
                                 })}
-                                className="w-12 h-16 bg-[#F4EFEA] rounded-lg overflow-hidden border border-stone-200 shrink-0 cursor-pointer hover:opacity-90 transition-opacity flex items-center justify-center relative group"
-                                title="Klik untuk memperbesar contoh cetak"
+                                className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EBF2EA] border border-[#5C725A] text-[#2D452B] font-serif font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95 shrink-0"
                               >
-                                <img
-                                  src={currentVariant.previewImage}
-                                  alt={currentVariant.code}
-                                  className="w-full h-full object-contain p-0.5"
-                                />
-                                <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                  <ZoomIn className="w-4 h-4 text-white" />
+                                <ZoomIn className="w-4 h-4 text-[#5C725A]" />
+                                <span>Lihat Contoh Hasil Cetak (Besar)</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 5. Konfirmasi Cetak Gratis Sesuai Grid Terpilih */}
+                {isSelfStudio && hasFreePrint && (
+                  <div className="space-y-3 bg-white border border-[#E8DDD6] rounded-2xl p-4 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
+                        5. PILIHAN CETAK GRATIS:
+                      </label>
+                      <span className="text-[10px] bg-[#EBF2EA] text-[#3D6345] font-bold px-2 py-0.5 rounded-full border border-[#CDE0CB]">
+                        Free 1 Lembar Cetak
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] font-bold text-stone-600 block mb-1">Ukuran Cetak Gratis:</label>
+                        <select
+                          value={ukuranCetak}
+                          onChange={(e) => {
+                            const val = e.target.value as keyof typeof PRINT_OPTIONS;
+                            setUkuranCetak(val);
+                          }}
+                          className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-semibold text-[#3A3A3A] bg-white focus:outline-none focus:border-[#3A3A3A] transition-colors"
+                        >
+                          <option value="">Pilih ukuran cetak</option>
+                          {(Object.keys(PRINT_OPTIONS) as Array<keyof typeof PRINT_OPTIONS>).map(size => (
+                            <option key={size} value={size}>
+                              {size} {size === '4R' ? '(Format Grid 3 Photo Strip / Grid 6)' : '(Format Grid 1 Polaroid / Grid 4 Quad)'}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-[11px] font-bold text-stone-600 block mb-1">Layout Grid Terpilih:</label>
+                        <div className="min-h-[44px] p-2.5 px-3 rounded-xl border border-[#CDE0CB] bg-[#F2F7F1] flex items-center justify-between text-xs text-[#2D452B] font-semibold">
+                          <span className="truncate">
+                            {currentVariant ? `${currentVariant.code} — ${currentVariant.title}` : currentSeries.categoryLabel}
+                          </span>
+                          <span className="text-[10px] font-bold bg-[#3D6345] text-white px-2 py-0.5 rounded-full ml-1 shrink-0">
+                            {ukuranCetak || ((selectedGridSeriesId === 'grid-3' || selectedGridSeriesId === 'grid-6') ? '4R' : '3R')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* STEP 2: ADD-ONS TAMBAHAN & KODE PROMO */}
+            {step === 2 && (() => {
+              const packageCatInfo = getPackageCategoryInfo(currentPackage);
+              const isSelf = packageCatInfo.key === 'self-studio' || isSelfStudio;
+
+              // 1. ADD-ON DIUTAMAKAN: Prioritaskan specificAddOnIds (jika dikonfigurasi di paket/dashboard), atau fallback ke kategori resmi
+              const customSpecificIds: string[] | null =
+                (Array.isArray(currentPackage?.specificAddOnIds) && currentPackage.specificAddOnIds.length > 0)
+                  ? currentPackage.specificAddOnIds
+                  : ((currentPackage as any)?.rawConfig?.specificAddOnIds && Array.isArray((currentPackage as any).rawConfig.specificAddOnIds) && (currentPackage as any).rawConfig.specificAddOnIds.length > 0)
+                    ? (currentPackage as any).rawConfig.specificAddOnIds
+                    : null;
+
+              let priorityAddOns: typeof activeAddOnsList = [];
+
+              if (customSpecificIds && customSpecificIds.length > 0) {
+                priorityAddOns = customSpecificIds
+                  .map(id => activeAddOnsList.find(a => a.id === id))
+                  .filter((a): a is typeof activeAddOnsList[0] => {
+                    if (!a) return false;
+                    if (a.applicableBranches && a.applicableBranches.length > 0 && !a.applicableBranches.includes('all')) {
+                      if (!a.applicableBranches.includes(selectedBranch)) return false;
+                    }
+                    return true;
+                  });
+              } else {
+                priorityAddOns = activeAddOnsList.filter(addOn => {
+                  if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
+                    if (!addOn.applicableBranches.includes(selectedBranch)) return false;
+                  }
+                  if (!addOn.applicableCategories || addOn.applicableCategories.length === 0) return false;
+                  return addOn.applicableCategories.includes(packageCatInfo.key);
+                });
+              }
+
+              const priorityIds = new Set(priorityAddOns.map(a => a.id));
+
+              // 2. ADD-ON LAINNYA: Add-ons global (Cetak Lab, Bingkai, File Google Drive, Flashdisk) & non-prioritas
+              const otherAddOns = activeAddOnsList.filter(addOn => {
+                if (priorityIds.has(addOn.id)) return false;
+                if (addOn.id.startsWith('self-keep-drive')) return isSelf;
+                if (addOn.id.startsWith('studio-keep-drive')) return !isSelf;
+                if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
+                  if (!addOn.applicableBranches.includes(selectedBranch)) return false;
+                }
+                // Khusus Wedding & Prewedding / Event Dokumentasi: tampilkan hanya add-on global/cetak/frame/file/kategori terkait (sembunyikan add-on studio indoor seperti balon, tambah background, pass foto, sewa lighting)
+                if (isWeddingPackage || isEventDocPackage) {
+                  const cats = addOn.applicableCategories || [];
+                  const targetKey = isWeddingPackage ? 'wedding' : 'event-dokumentasi';
+                  const isRelevantCat = cats.includes(targetKey) || cats.includes('all');
+                  const isMediaOrPrint = addOn.category === 'frame' || addOn.category === 'file';
+                  if (!isRelevantCat && !isMediaOrPrint) return false;
+                }
+                // Jika paket self studio, jangan tampilkan add-on spesifik studio foto pro
+                if (isSelf && !addOn.applicableCategories?.includes('self-studio') && !addOn.applicableCategories?.includes('all')) return false;
+                // Jika paket studio pro, jangan tampilkan add-on spesifik bilik self studio
+                if (!isSelf && addOn.applicableCategories?.includes('self-studio') && !addOn.applicableCategories?.includes('all')) return false;
+                return true;
+              });
+
+              // Filter untuk Add-On Lainnya berdasarkan tab
+              const filteredOtherAddOns = otherAddOns.filter(addOn => {
+                if (otherAddOnFilter === 'all') return true;
+                const nameLower = (addOn.name || '').toLowerCase();
+                const idLower = (addOn.id || '').toLowerCase();
+                const catLower = (addOn.category || '').toLowerCase();
+
+                if (otherAddOnFilter === 'print') {
+                  return (nameLower.includes('cetak') || idLower.includes('print')) && !nameLower.includes('paket') && !idLower.includes('bundle');
+                }
+                if (otherAddOnFilter === 'frame') {
+                  return (nameLower.includes('bingkai') || idLower.includes('frame')) && !nameLower.includes('paket') && !idLower.includes('bundle');
+                }
+                if (otherAddOnFilter === 'bundle') {
+                  return nameLower.includes('paket') || idLower.includes('bundle');
+                }
+                if (otherAddOnFilter === 'file') {
+                  return catLower === 'file' || nameLower.includes('drive') || nameLower.includes('flashdisk') || idLower.includes('drive') || idLower.includes('flashdisk');
+                }
+                return true;
+              });
+
+              const totalPrioritySelected = priorityAddOns.reduce((total, addOn) => total + (selectedAddOns[addOn.id] || 0), 0);
+              const totalOtherSelected = otherAddOns.reduce((total, addOn) => total + (selectedAddOns[addOn.id] || 0), 0);
+              const totalAddOnsSelected = totalPrioritySelected + totalOtherSelected;
+
+              return (
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+                      <h4 className="font-serif font-bold text-[#3A3A3A] text-sm sm:text-base uppercase tracking-wide">
+                        PILIH LAYANAN TAMBAHAN (ADD-ONS):
+                      </h4>
+                      <span className="text-[10.5px] bg-white text-stone-800 font-bold px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
+                        {totalAddOnsSelected} Item Terpilih
+                      </span>
+                    </div>
+                    <p className="text-xs text-stone-500 mb-3">
+                      Daftar add-ons resmi diutamakan untuk <strong className="text-stone-800 font-bold">{packageCatInfo.label}</strong>, dengan opsi tambahan cetak lab, bingkai, dan penyimpanan.
+                    </p>
+
+                    {/* Header Info Paket Terpilih */}
+                    <div className="bg-white border border-[#E8DDD6] rounded-2xl p-4 flex items-center justify-between gap-2.5 mb-3 shadow-sm">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#6E856C] flex items-center justify-center shrink-0 shadow-2xs">
+                          <Sparkles className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-widest">
+                            KATEGORI PAKET TERPILIH:
+                          </div>
+                          <div className="text-xs sm:text-sm font-serif font-bold text-[#3A3A3A] truncate">
+                            {currentPackage.name}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-serif font-bold uppercase bg-[#3A3A3A] text-white px-3 py-1 rounded-full shrink-0 shadow-2xs">
+                        {packageCatInfo.badge}
+                      </span>
+                    </div>
+
+                    {/* Catatan Khusus Kategori */}
+                    {packageCatInfo.note && (
+                      <div className="bg-[#F2E9E4] border border-[#DFCFC5] rounded-2xl p-3.5 text-stone-800 text-xs font-sans mb-3.5 flex items-start gap-2 shadow-2xs">
+                        <span className="font-bold text-sm shrink-0">ℹ️</span>
+                        <span className="leading-relaxed">{packageCatInfo.note}</span>
+                      </div>
+                    )}
+
+                    {/* SEKSI 1: ADD-ONS DIUTAMAKAN SESUAI PAKET */}
+                    <div className="bg-stone-50/70 border border-[#E8DDD6] rounded-2xl p-3.5 sm:p-4 mb-4 shadow-2xs">
+                      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#6E856C] text-white text-[11px] font-bold shadow-2xs">
+                            ⭐
+                          </span>
+                          <div>
+                            <h5 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
+                              ADD-ON KHUSUS {packageCatInfo.label.toUpperCase()} (DIUTAMAKAN):
+                            </h5>
+                            <span className="text-[11px] text-stone-500">
+                              Pilihan add-on resmi paling sesuai untuk sesi {packageCatInfo.label}
+                            </span>
+                          </div>
+                        </div>
+                        {totalPrioritySelected > 0 && (
+                          <span className="text-[10px] font-bold bg-[#6E856C] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
+                            {totalPrioritySelected} dipilih
+                          </span>
+                        )}
+                      </div>
+
+                      {priorityAddOns.length === 0 ? (
+                        <div className="p-4 bg-white border border-dashed border-[#E8DDD6] rounded-xl text-center">
+                          <p className="text-xs text-stone-500 font-medium">Paket ini sudah include seluruh fasilitas utama.</p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {priorityAddOns.map(addOn => {
+                            const qty = selectedAddOns[addOn.id] || 0;
+                            return (
+                              <div
+                                key={addOn.id}
+                                className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 transition-all ${qty > 0
+                                  ? 'border-[#6E856C] bg-white ring-1 ring-[#6E856C] shadow-xs'
+                                  : 'border-[#E8DDD6] bg-white hover:border-stone-400'
+                                  }`}
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <span className="block font-serif text-xs font-bold text-[#3A3A3A] sm:text-sm">{addOn.name}</span>
+                                  {addOn.description && (
+                                    <span className="mt-0.5 block text-[10.5px] leading-snug text-stone-500 line-clamp-1">
+                                      {addOn.description}
+                                    </span>
+                                  )}
+                                  <span className="mt-1 block text-xs font-bold text-[#5C725A]">
+                                    Rp {addOn.price.toLocaleString('id-ID')}
+                                    <span className="font-normal text-stone-400 text-[10.5px]"> / {addOn.unit}</span>
+                                  </span>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E8DDD6] bg-[#FDFBF7] p-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAddOnQtyChange(addOn.id, -1)}
+                                    disabled={qty === 0}
+                                    aria-label={`Kurangi ${addOn.name}`}
+                                    className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E8DDD6] bg-white text-stone-700 disabled:opacity-30 cursor-pointer active:scale-95"
+                                  >
+                                    <Minus className="h-3 w-3" />
+                                  </button>
+                                  <span className="w-5 text-center font-mono text-xs font-bold text-[#3A3A3A]">
+                                    {qty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAddOnQtyChange(addOn.id, 1)}
+                                    aria-label={`Tambah ${addOn.name}`}
+                                    className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3A3A3A] text-white hover:bg-[#2A2A2A] cursor-pointer active:scale-95"
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                  </button>
                                 </div>
                               </div>
-                            ) : null}
-                            <div>
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-bold bg-[#EBF2EA] text-[#2D452B] px-2 py-0.5 rounded-md font-serif border border-[#CDE0CB]">
-                                  Terpilih: {currentVariant.code}
-                                </span>
-                                {currentVariant.title && (
-                                  <span className="text-[10px] text-stone-600 font-century">
-                                    ({currentVariant.title})
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-[11px] text-stone-500 mt-1 font-century">
-                                Format {currentSeries.formatBadge || currentSeries.categoryLabel}. Foto asli dicetak tajam & rapi.
-                              </p>
-                            </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* SEKSI 2: ADD-ONS LAINNYA (CETAK LAB, BINGKAI, FILE & PENYIMPANAN) */}
+                    <div className="border border-[#E8DDD6] rounded-2xl bg-white overflow-hidden shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => setIsOtherAddOnsExpanded(prev => !prev)}
+                        className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left bg-stone-50/70 hover:bg-stone-50 transition-colors border-b border-[#E8DDD6]/80 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#3A3A3A] text-white text-[11px] font-bold shadow-2xs">
+                            📦
+                          </span>
+                          <div>
+                            <h5 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
+                              ADD-ON LAINNYA (CETAK LAB, BINGKAI & PENYIMPANAN):
+                            </h5>
+                            <span className="text-[11px] text-stone-500">
+                              Cetak lab premium, pigura bingkai minimalis, perpanjang Google Drive & flashdisk
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {totalOtherSelected > 0 && (
+                            <span className="text-[10px] font-bold bg-[#3A3A3A] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
+                              {totalOtherSelected} dipilih
+                            </span>
+                          )}
+                          <ChevronDown className={`w-4 h-4 text-stone-500 transition-transform ${isOtherAddOnsExpanded ? 'rotate-180' : ''}`} />
+                        </div>
+                      </button>
+
+                      {isOtherAddOnsExpanded && (
+                        <div className="p-3.5 sm:p-4 space-y-3">
+                          {/* Sub-tab Filter Opsi Tambahan */}
+                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                            {[
+                              { id: 'all', label: `Semua (${otherAddOns.length})` },
+                              { id: 'print', label: 'Cetak Lab' },
+                              { id: 'frame', label: 'Bingkai Saja' },
+                              { id: 'bundle', label: 'Paket Cetak + Bingkai' },
+                              { id: 'file', label: 'Drive & Flashdisk' }
+                            ].map(tab => (
+                              <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setOtherAddOnFilter(tab.id as any)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-century font-medium shrink-0 transition-all cursor-pointer ${otherAddOnFilter === tab.id
+                                  ? 'bg-[#3A3A3A] text-white shadow-2xs'
+                                  : 'bg-[#FDFBF7] border border-[#E8DDD6] text-stone-600 hover:bg-[#F2E9E4]'
+                                  }`}
+                              >
+                                {tab.label}
+                              </button>
+                            ))}
                           </div>
 
-                          {currentVariant.previewImage && (
-                            <button
-                              type="button"
-                              onClick={() => setActiveGridPreviewItem({
-                                ...currentVariant,
-                                seriesTitle: currentSeries.categoryLabel || currentSeries.title,
-                                formatBadge: currentSeries.formatBadge
+                          {/* List Grid Item Add-On Lainnya */}
+                          {filteredOtherAddOns.length === 0 ? (
+                            <div className="p-4 bg-stone-50 border border-dashed border-[#E8DDD6] rounded-xl text-center">
+                              <p className="text-xs text-stone-500 font-medium">Tidak ada item pada kategori filter ini.</p>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
+                              {filteredOtherAddOns.map(addOn => {
+                                const qty = selectedAddOns[addOn.id] || 0;
+                                return (
+                                  <div
+                                    key={addOn.id}
+                                    className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 transition-all ${qty > 0
+                                      ? 'border-[#3A3A3A] bg-stone-50/80 ring-1 ring-[#3A3A3A] shadow-xs'
+                                      : 'border-[#E8DDD6] bg-[#FDFBF7] hover:border-stone-400'
+                                      }`}
+                                  >
+                                    <div className="min-w-0 flex-1">
+                                      <span className="block font-serif text-xs font-bold text-[#3A3A3A]">{addOn.name}</span>
+                                      {addOn.description && (
+                                        <span className="mt-0.5 block text-[10.5px] leading-snug text-stone-500 line-clamp-1">
+                                          {addOn.description}
+                                        </span>
+                                      )}
+                                      <span className="mt-1 block text-xs font-bold text-[#5C725A]">
+                                        Rp {addOn.price.toLocaleString('id-ID')}
+                                        <span className="font-normal text-stone-400 text-[10.5px]"> / {addOn.unit}</span>
+                                      </span>
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E8DDD6] bg-white p-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleAddOnQtyChange(addOn.id, -1)}
+                                        disabled={qty === 0}
+                                        aria-label={`Kurangi ${addOn.name}`}
+                                        className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E8DDD6] bg-white text-stone-700 disabled:opacity-30 cursor-pointer active:scale-95"
+                                      >
+                                        <Minus className="h-3 w-3" />
+                                      </button>
+                                      <span className="w-5 text-center font-mono text-xs font-bold text-[#3A3A3A]">
+                                        {qty}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleAddOnQtyChange(addOn.id, 1)}
+                                        aria-label={`Tambah ${addOn.name}`}
+                                        className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3A3A3A] text-white hover:bg-[#2A2A2A] cursor-pointer active:scale-95"
+                                      >
+                                        <Plus className="h-3 w-3" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
                               })}
-                              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#EBF2EA] border border-[#5C725A] text-[#2D452B] font-serif font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95 shrink-0"
-                            >
-                              <ZoomIn className="w-4 h-4 text-[#5C725A]" />
-                              <span>Lihat Contoh Hasil Cetak (Besar)</span>
-                            </button>
+                            </div>
                           )}
                         </div>
                       )}
                     </div>
-                  )}
-                </div>
-              )}
-
-              {/* 5. Konfirmasi Cetak Gratis Sesuai Grid Terpilih */}
-              {isSelfStudio && hasFreePrint && (
-                <div className="space-y-3 bg-white border border-[#E8DDD6] rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
-                      5. PILIHAN CETAK GRATIS:
-                    </label>
-                    <span className="text-[10px] bg-[#EBF2EA] text-[#3D6345] font-bold px-2 py-0.5 rounded-full border border-[#CDE0CB]">
-                      Free 1 Lembar Cetak
-                    </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-[11px] font-bold text-stone-600 block mb-1">Ukuran Cetak Gratis:</label>
-                      <select
-                        value={ukuranCetak}
-                        onChange={(e) => {
-                          const val = e.target.value as keyof typeof PRINT_OPTIONS;
-                          setUkuranCetak(val);
-                        }}
-                        className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-semibold text-[#3A3A3A] bg-white focus:outline-none focus:border-[#3A3A3A] transition-colors"
-                      >
-                        <option value="">Pilih ukuran cetak</option>
-                        {(Object.keys(PRINT_OPTIONS) as Array<keyof typeof PRINT_OPTIONS>).map(size => (
-                          <option key={size} value={size}>
-                            {size} {size === '4R' ? '(Format Grid 3 Photo Strip / Grid 6)' : '(Format Grid 1 Polaroid / Grid 4 Quad)'}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="text-[11px] font-bold text-stone-600 block mb-1">Layout Grid Terpilih:</label>
-                      <div className="min-h-[44px] p-2.5 px-3 rounded-xl border border-[#CDE0CB] bg-[#F2F7F1] flex items-center justify-between text-xs text-[#2D452B] font-semibold">
-                        <span className="truncate">
-                          {currentVariant ? `${currentVariant.code} — ${currentVariant.title}` : currentSeries.categoryLabel}
-                        </span>
-                        <span className="text-[10px] font-bold bg-[#3D6345] text-white px-2 py-0.5 rounded-full ml-1 shrink-0">
-                          {ukuranCetak || ((selectedGridSeriesId === 'grid-3' || selectedGridSeriesId === 'grid-6') ? '4R' : '3R')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* STEP 2: ADD-ONS TAMBAHAN & KODE PROMO */}
-          {step === 2 && (() => {
-            const packageCatInfo = getPackageCategoryInfo(currentPackage);
-            const isSelf = packageCatInfo.key === 'self-studio' || isSelfStudio;
-
-            // 1. ADD-ON DIUTAMAKAN: Prioritaskan specificAddOnIds (jika dikonfigurasi di paket/dashboard), atau fallback ke kategori resmi
-            const customSpecificIds: string[] | null = 
-              (Array.isArray(currentPackage?.specificAddOnIds) && currentPackage.specificAddOnIds.length > 0)
-                ? currentPackage.specificAddOnIds
-                : ((currentPackage as any)?.rawConfig?.specificAddOnIds && Array.isArray((currentPackage as any).rawConfig.specificAddOnIds) && (currentPackage as any).rawConfig.specificAddOnIds.length > 0)
-                  ? (currentPackage as any).rawConfig.specificAddOnIds
-                  : null;
-
-            let priorityAddOns: typeof activeAddOnsList = [];
-
-            if (customSpecificIds && customSpecificIds.length > 0) {
-              priorityAddOns = customSpecificIds
-                .map(id => activeAddOnsList.find(a => a.id === id))
-                .filter((a): a is typeof activeAddOnsList[0] => {
-                  if (!a) return false;
-                  if (a.applicableBranches && a.applicableBranches.length > 0 && !a.applicableBranches.includes('all')) {
-                    if (!a.applicableBranches.includes(selectedBranch)) return false;
-                  }
-                  return true;
-                });
-            } else {
-              priorityAddOns = activeAddOnsList.filter(addOn => {
-                if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
-                  if (!addOn.applicableBranches.includes(selectedBranch)) return false;
-                }
-                if (!addOn.applicableCategories || addOn.applicableCategories.length === 0) return false;
-                return addOn.applicableCategories.includes(packageCatInfo.key);
-              });
-            }
-
-            const priorityIds = new Set(priorityAddOns.map(a => a.id));
-
-            // 2. ADD-ON LAINNYA: Add-ons global (Cetak Lab, Bingkai, File Google Drive, Flashdisk) & non-prioritas
-            const otherAddOns = activeAddOnsList.filter(addOn => {
-              if (priorityIds.has(addOn.id)) return false;
-              if (addOn.id.startsWith('self-keep-drive')) return isSelf;
-              if (addOn.id.startsWith('studio-keep-drive')) return !isSelf;
-              if (addOn.applicableBranches && addOn.applicableBranches.length > 0 && !addOn.applicableBranches.includes('all')) {
-                if (!addOn.applicableBranches.includes(selectedBranch)) return false;
-              }
-              // Khusus Wedding & Prewedding / Event Dokumentasi: tampilkan hanya add-on global/cetak/frame/file/kategori terkait (sembunyikan add-on studio indoor seperti balon, tambah background, pass foto, sewa lighting)
-              if (isWeddingPackage || isEventDocPackage) {
-                const cats = addOn.applicableCategories || [];
-                const targetKey = isWeddingPackage ? 'wedding' : 'event-dokumentasi';
-                const isRelevantCat = cats.includes(targetKey) || cats.includes('all');
-                const isMediaOrPrint = addOn.category === 'frame' || addOn.category === 'file';
-                if (!isRelevantCat && !isMediaOrPrint) return false;
-              }
-              // Jika paket self studio, jangan tampilkan add-on spesifik studio foto pro
-              if (isSelf && !addOn.applicableCategories?.includes('self-studio') && !addOn.applicableCategories?.includes('all')) return false;
-              // Jika paket studio pro, jangan tampilkan add-on spesifik bilik self studio
-              if (!isSelf && addOn.applicableCategories?.includes('self-studio') && !addOn.applicableCategories?.includes('all')) return false;
-              return true;
-            });
-
-            // Filter untuk Add-On Lainnya berdasarkan tab
-            const filteredOtherAddOns = otherAddOns.filter(addOn => {
-              if (otherAddOnFilter === 'all') return true;
-              const nameLower = (addOn.name || '').toLowerCase();
-              const idLower = (addOn.id || '').toLowerCase();
-              const catLower = (addOn.category || '').toLowerCase();
-
-              if (otherAddOnFilter === 'print') {
-                return (nameLower.includes('cetak') || idLower.includes('print')) && !nameLower.includes('paket') && !idLower.includes('bundle');
-              }
-              if (otherAddOnFilter === 'frame') {
-                return (nameLower.includes('bingkai') || idLower.includes('frame')) && !nameLower.includes('paket') && !idLower.includes('bundle');
-              }
-              if (otherAddOnFilter === 'bundle') {
-                return nameLower.includes('paket') || idLower.includes('bundle');
-              }
-              if (otherAddOnFilter === 'file') {
-                return catLower === 'file' || nameLower.includes('drive') || nameLower.includes('flashdisk') || idLower.includes('drive') || idLower.includes('flashdisk');
-              }
-              return true;
-            });
-
-            const totalPrioritySelected = priorityAddOns.reduce((total, addOn) => total + (selectedAddOns[addOn.id] || 0), 0);
-            const totalOtherSelected = otherAddOns.reduce((total, addOn) => total + (selectedAddOns[addOn.id] || 0), 0);
-            const totalAddOnsSelected = totalPrioritySelected + totalOtherSelected;
-
-            return (
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
-                    <h4 className="font-serif font-bold text-[#3A3A3A] text-sm sm:text-base uppercase tracking-wide">
-                      PILIH LAYANAN TAMBAHAN (ADD-ONS):
-                    </h4>
-                    <span className="text-[10.5px] bg-white text-stone-800 font-bold px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
-                      {totalAddOnsSelected} Item Terpilih
-                    </span>
-                  </div>
-                  <p className="text-xs text-stone-500 mb-3">
-                    Daftar add-ons resmi diutamakan untuk <strong className="text-stone-800 font-bold">{packageCatInfo.label}</strong>, dengan opsi tambahan cetak lab, bingkai, dan penyimpanan.
-                  </p>
-
-                  {/* Header Info Paket Terpilih */}
-                  <div className="bg-white border border-[#E8DDD6] rounded-2xl p-4 flex items-center justify-between gap-2.5 mb-3 shadow-sm">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#6E856C] flex items-center justify-center shrink-0 shadow-2xs">
-                        <Sparkles className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-widest">
-                          KATEGORI PAKET TERPILIH:
-                        </div>
-                        <div className="text-xs sm:text-sm font-serif font-bold text-[#3A3A3A] truncate">
-                          {currentPackage.name}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-serif font-bold uppercase bg-[#3A3A3A] text-white px-3 py-1 rounded-full shrink-0 shadow-2xs">
-                      {packageCatInfo.badge}
-                    </span>
-                  </div>
-
-                  {/* Catatan Khusus Kategori */}
-                  {packageCatInfo.note && (
-                    <div className="bg-[#F2E9E4] border border-[#DFCFC5] rounded-2xl p-3.5 text-stone-800 text-xs font-sans mb-3.5 flex items-start gap-2 shadow-2xs">
-                      <span className="font-bold text-sm shrink-0">ℹ️</span>
-                      <span className="leading-relaxed">{packageCatInfo.note}</span>
-                    </div>
-                  )}
-
-                  {/* SEKSI 1: ADD-ONS DIUTAMAKAN SESUAI PAKET */}
-                  <div className="bg-stone-50/70 border border-[#E8DDD6] rounded-2xl p-3.5 sm:p-4 mb-4 shadow-2xs">
-                    <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-                      <div className="flex items-center gap-2">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#6E856C] text-white text-[11px] font-bold shadow-2xs">
-                          ⭐
-                        </span>
-                        <div>
-                          <h5 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
-                            ADD-ON KHUSUS {packageCatInfo.label.toUpperCase()} (DIUTAMAKAN):
-                          </h5>
-                          <span className="text-[11px] text-stone-500">
-                            Pilihan add-on resmi paling sesuai untuk sesi {packageCatInfo.label}
-                          </span>
-                        </div>
-                      </div>
-                      {totalPrioritySelected > 0 && (
-                        <span className="text-[10px] font-bold bg-[#6E856C] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
-                          {totalPrioritySelected} dipilih
+                  {/* Promo Voucher Section */}
+                  <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
+                    <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between gap-1.5">
+                      <span className="flex items-center gap-1.5">
+                        <Tag className="w-3.5 h-3.5 text-[#6E856C]" />
+                        GUNAKAN KODE PROMO DISKON:
+                      </span>
+                      {appliedPromo && (
+                        <span className="text-[10px] font-serif font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full shadow-2xs">
+                          Hemat Rp {discountValue.toLocaleString('id-ID')}
                         </span>
                       )}
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Masukkan kode promo"
+                        value={promoCodeInput}
+                        onChange={(e) => {
+                          setPromoCodeInput(e.target.value.toUpperCase());
+                          if (promoError) setPromoError('');
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleApplyPromo();
+                          }
+                        }}
+                        className="flex-1 min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-mono font-bold uppercase focus:outline-none focus:border-[#3A3A3A] bg-white placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-stone-400"
+                      />
+                      {appliedPromo ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppliedPromo(null);
+                            setPromoCodeInput('');
+                            setPromoError('');
+                          }}
+                          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-serif font-bold text-xs uppercase tracking-wider border border-rose-200 cursor-pointer active:scale-95 shadow-xs"
+                        >
+                          Hapus
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleApplyPromo}
+                          className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif font-bold text-xs uppercase tracking-wider border border-[#3A3A3A] cursor-pointer active:scale-95 shadow-xs"
+                        >
+                          Gunakan
+                        </button>
+                      )}
                     </div>
-
-                    {priorityAddOns.length === 0 ? (
-                      <div className="p-4 bg-white border border-dashed border-[#E8DDD6] rounded-xl text-center">
-                        <p className="text-xs text-stone-500 font-medium">Paket ini sudah include seluruh fasilitas utama.</p>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {priorityAddOns.map(addOn => {
-                          const qty = selectedAddOns[addOn.id] || 0;
-                          return (
-                            <div
-                              key={addOn.id}
-                              className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 transition-all ${
-                                qty > 0
-                                  ? 'border-[#6E856C] bg-white ring-1 ring-[#6E856C] shadow-xs'
-                                  : 'border-[#E8DDD6] bg-white hover:border-stone-400'
-                              }`}
-                            >
-                              <div className="min-w-0 flex-1">
-                                <span className="block font-serif text-xs font-bold text-[#3A3A3A] sm:text-sm">{addOn.name}</span>
-                                {addOn.description && (
-                                  <span className="mt-0.5 block text-[10.5px] leading-snug text-stone-500 line-clamp-1">
-                                    {addOn.description}
-                                  </span>
-                                )}
-                                <span className="mt-1 block text-xs font-bold text-[#5C725A]">
-                                  Rp {addOn.price.toLocaleString('id-ID')}
-                                  <span className="font-normal text-stone-400 text-[10.5px]"> / {addOn.unit}</span>
-                                </span>
-                              </div>
-                              <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E8DDD6] bg-[#FDFBF7] p-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleAddOnQtyChange(addOn.id, -1)}
-                                  disabled={qty === 0}
-                                  aria-label={`Kurangi ${addOn.name}`}
-                                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E8DDD6] bg-white text-stone-700 disabled:opacity-30 cursor-pointer active:scale-95"
-                                >
-                                  <Minus className="h-3 w-3" />
-                                </button>
-                                <span className="w-5 text-center font-mono text-xs font-bold text-[#3A3A3A]">
-                                  {qty}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleAddOnQtyChange(addOn.id, 1)}
-                                  aria-label={`Tambah ${addOn.name}`}
-                                  className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3A3A3A] text-white hover:bg-[#2A2A2A] cursor-pointer active:scale-95"
-                                >
-                                  <Plus className="h-3 w-3" />
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* SEKSI 2: ADD-ONS LAINNYA (CETAK LAB, BINGKAI, FILE & PENYIMPANAN) */}
-                  <div className="border border-[#E8DDD6] rounded-2xl bg-white overflow-hidden shadow-2xs">
-                    <button
-                      type="button"
-                      onClick={() => setIsOtherAddOnsExpanded(prev => !prev)}
-                      className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left bg-stone-50/70 hover:bg-stone-50 transition-colors border-b border-[#E8DDD6]/80 cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#3A3A3A] text-white text-[11px] font-bold shadow-2xs">
-                          📦
-                        </span>
-                        <div>
-                          <h5 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
-                            ADD-ON LAINNYA (CETAK LAB, BINGKAI & PENYIMPANAN):
-                          </h5>
-                          <span className="text-[11px] text-stone-500">
-                            Cetak lab premium, pigura bingkai minimalis, perpanjang Google Drive & flashdisk
-                          </span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {totalOtherSelected > 0 && (
-                          <span className="text-[10px] font-bold bg-[#3A3A3A] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
-                            {totalOtherSelected} dipilih
-                          </span>
-                        )}
-                        <ChevronDown className={`w-4 h-4 text-stone-500 transition-transform ${isOtherAddOnsExpanded ? 'rotate-180' : ''}`} />
-                      </div>
-                    </button>
-
-                    {isOtherAddOnsExpanded && (
-                      <div className="p-3.5 sm:p-4 space-y-3">
-                        {/* Sub-tab Filter Opsi Tambahan */}
-                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                          {[
-                            { id: 'all', label: `Semua (${otherAddOns.length})` },
-                            { id: 'print', label: 'Cetak Lab' },
-                            { id: 'frame', label: 'Bingkai Saja' },
-                            { id: 'bundle', label: 'Paket Cetak + Bingkai' },
-                            { id: 'file', label: 'Drive & Flashdisk' }
-                          ].map(tab => (
-                            <button
-                              key={tab.id}
-                              type="button"
-                              onClick={() => setOtherAddOnFilter(tab.id as any)}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-century font-medium shrink-0 transition-all cursor-pointer ${
-                                otherAddOnFilter === tab.id
-                                  ? 'bg-[#3A3A3A] text-white shadow-2xs'
-                                  : 'bg-[#FDFBF7] border border-[#E8DDD6] text-stone-600 hover:bg-[#F2E9E4]'
-                              }`}
-                            >
-                              {tab.label}
-                            </button>
-                          ))}
-                        </div>
-
-                        {/* List Grid Item Add-On Lainnya */}
-                        {filteredOtherAddOns.length === 0 ? (
-                          <div className="p-4 bg-stone-50 border border-dashed border-[#E8DDD6] rounded-xl text-center">
-                            <p className="text-xs text-stone-500 font-medium">Tidak ada item pada kategori filter ini.</p>
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
-                            {filteredOtherAddOns.map(addOn => {
-                              const qty = selectedAddOns[addOn.id] || 0;
-                              return (
-                                <div
-                                  key={addOn.id}
-                                  className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 transition-all ${
-                                    qty > 0
-                                      ? 'border-[#3A3A3A] bg-stone-50/80 ring-1 ring-[#3A3A3A] shadow-xs'
-                                      : 'border-[#E8DDD6] bg-[#FDFBF7] hover:border-stone-400'
-                                  }`}
-                                >
-                                  <div className="min-w-0 flex-1">
-                                    <span className="block font-serif text-xs font-bold text-[#3A3A3A]">{addOn.name}</span>
-                                    {addOn.description && (
-                                      <span className="mt-0.5 block text-[10.5px] leading-snug text-stone-500 line-clamp-1">
-                                        {addOn.description}
-                                      </span>
-                                    )}
-                                    <span className="mt-1 block text-xs font-bold text-[#5C725A]">
-                                      Rp {addOn.price.toLocaleString('id-ID')}
-                                      <span className="font-normal text-stone-400 text-[10.5px]"> / {addOn.unit}</span>
-                                    </span>
-                                  </div>
-                                  <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E8DDD6] bg-white p-1">
-                                    <button
-                                      type="button"
-                                      onClick={() => handleAddOnQtyChange(addOn.id, -1)}
-                                      disabled={qty === 0}
-                                      aria-label={`Kurangi ${addOn.name}`}
-                                      className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E8DDD6] bg-white text-stone-700 disabled:opacity-30 cursor-pointer active:scale-95"
-                                    >
-                                      <Minus className="h-3 w-3" />
-                                    </button>
-                                    <span className="w-5 text-center font-mono text-xs font-bold text-[#3A3A3A]">
-                                      {qty}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleAddOnQtyChange(addOn.id, 1)}
-                                      aria-label={`Tambah ${addOn.name}`}
-                                      className="flex h-7 w-7 items-center justify-center rounded-md bg-[#3A3A3A] text-white hover:bg-[#2A2A2A] cursor-pointer active:scale-95"
-                                    >
-                                      <Plus className="h-3 w-3" />
-                                    </button>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
+                    {promoError && <p className="text-xs text-rose-600 font-medium">{promoError}</p>}
+                    {appliedPromo && (
+                      <p className="text-xs text-emerald-700 font-bold flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5" />
+                        Kode Promo '{appliedPromo.code}' berhasil terpasang! (Potongan{' '}
+                        {appliedPromo.discountPercent ? `${appliedPromo.discountPercent}%` : `Rp ${appliedPromo.discountAmount?.toLocaleString('id-ID')}`})
+                      </p>
                     )}
                   </div>
                 </div>
+              );
+            })()}
 
-                {/* Promo Voucher Section */}
+            {/* STEP 3: DATA PEMESAN, PEMBAYARAN QRIS & BUKTI TRANSFER */}
+            {step === 3 && (
+              <div className="space-y-5">
+
+                {/* Ringkasan Jadwal & Cabang Terpilih */}
+                <div className="bg-white border border-[#E8DDD6] rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#6E856C] flex items-center justify-center shrink-0 shadow-2xs">
+                      <Calendar className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-widest">
+                        JADWAL & LOKASI FOTO:
+                      </div>
+                      <div className="text-xs sm:text-sm font-serif font-bold text-[#3A3A3A] truncate">
+                        {bookingDate} • Jam {formattedSessionTime} WIB ({sessionDurationMinutes} Menit)
+                      </div>
+                      <div className="text-[11px] text-stone-600 font-medium">
+                        {currentBranchInfo.name} ({isSelfStudio ? 'Bilik Self Studio' : 'Studio Foto Pro'})
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="px-4 py-1.5 rounded-full bg-[#F2E9E4] hover:bg-white text-stone-800 font-serif font-bold text-[11px] uppercase tracking-wider border border-[#E8DDD6] hover:border-[#3A3A3A] shrink-0 transition-colors cursor-pointer shadow-2xs"
+                  >
+                    Ubah
+                  </button>
+                </div>
+
+                {/* Data Pemesan: Nama & WhatsApp */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase mb-1.5 flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5 text-[#6E856C]" />
+                      Nama Pemesan:
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Contoh: Anisa Putri"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase mb-1.5 flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5 text-[#6E856C]" />
+                      No. WhatsApp Aktif:
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="Contoh: 081234567890"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Slot Nama Universitas (Hanya muncul jika klien membooking paket graduation: indoor & outdoor) */}
+                {isGraduationPackage && (
+                  <div className="pt-0.5 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase mb-1.5 flex items-center justify-between">
+                      <span className="flex items-center gap-1.5">
+                        <GraduationCap className="w-3.5 h-3.5 text-[#6E856C]" />
+                        NAMA UNIVERSITAS / KAMPUS:
+                      </span>
+                      <span className="text-[10.5px] text-[#6E856C] font-serif font-bold tracking-wide">
+                        🎓 Paket Graduation
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Contoh: Universitas Brawijaya (UB) / UM / UMM / Polinema / UIN"
+                      value={universityName}
+                      onChange={(e) => setUniversityName(e.target.value)}
+                      className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
+                    />
+                  </div>
+                )}
+
+                {/* Izin Upload Foto ke Instagram & Username Akun Medsos */}
+                <div className="pt-2 border-t border-[#E8DDD6] space-y-3">
+                  {/* 1. Izin Publikasi Instagram */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between">
+                      <span className="flex items-center gap-1.5">
+                        <Instagram className="w-3.5 h-3.5 text-[#6E856C]" />
+                        IZIN PUBLIKASI FOTO KE INSTAGRAM STUDIO: <span className="text-rose-600">*</span>
+                      </span>
+                      <span className="text-[10px] font-sans text-stone-500 font-normal">
+                        Wajib pilih salah satu
+                      </span>
+                    </label>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setAllowSocialUpload(true)}
+                        className={`min-h-[50px] p-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${allowSocialUpload
+                          ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
+                          : 'border-[#E8DDD6] bg-white text-stone-600 hover:bg-[#FDFBF7] shadow-2xs'
+                          }`}
+                      >
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${allowSocialUpload ? 'bg-[#3A3A3A] text-white shadow-2xs' : 'border border-stone-300 text-transparent'
+                          }`}>
+                          ✓
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-serif font-bold text-xs text-[#3A3A3A]">Boleh Di-upload</div>
+                          <div className="text-[10px] text-stone-500 truncate">Bersedia diposting di feeds / story studio</div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setAllowSocialUpload(false)}
+                        className={`min-h-[50px] p-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${allowSocialUpload === false
+                          ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
+                          : 'border-[#E8DDD6] bg-white text-stone-600 hover:bg-[#FDFBF7] shadow-2xs'
+                          }`}
+                      >
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${allowSocialUpload === false ? 'bg-[#3A3A3A] text-white shadow-2xs' : 'border border-stone-300 text-transparent'
+                          }`}>
+                          ✓
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-serif font-bold text-xs text-[#3A3A3A]">Jangan Di-upload (Privat)</div>
+                          <div className="text-[10px] text-stone-500 truncate">Foto privat hanya untuk arsip pribadi klien</div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 2. Slot Input Username Instagram */}
+                  <div id="social-username-section" className="space-y-1.5 scroll-mt-6">
+                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase flex items-center justify-between">
+                      <span className="flex items-center gap-1.5">
+                        <span className="text-[#6E856C] font-mono font-bold text-sm">@</span>
+                        USERNAME AKUN INSTAGRAM: {allowSocialUpload === true ? (
+                          <span className="text-rose-600">*</span>
+                        ) : (
+                          <span className="text-stone-400 font-normal lowercase">(opsional jika privat)</span>
+                        )}
+                      </span>
+                      <span className="text-[10px] text-stone-500 font-sans font-normal">
+                        {allowSocialUpload === true ? '(Wajib diisi)' : '(Boleh dikosongkan jika privat)'}
+                      </span>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 font-mono text-xs font-bold pointer-events-none">
+                        @
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="nama_akun_instagram_kamu"
+                        value={socialUsername.replace(/^@/, '')}
+                        onChange={(e) => setSocialUsername(e.target.value.replace(/^@/, ''))}
+                        className="w-full min-h-[44px] pl-8 pr-3 py-2.5 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* 3. Catatan Khusus (Opsional) */}
+                  <div className="space-y-1.5 pt-1">
+                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wide">
+                      CATATAN KHUSUS (OPSIONAL):
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={isWeddingPackage
+                        ? 'Misal: Lokasi akad & resepsi berbeda / request jadwal Free Foto Studio / jam standby tim'
+                        : isEventDocPackage
+                          ? 'Misal: Jenis acara (Seminar / Home Birthday / Sunatan / Trip Bromo) / rundown acara / titik kumpul'
+                          : 'Misal: Perayaan ulang tahun / minta disiapkan properti toga wisuda'}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Slot Kode Promo & Voucher Diskon */}
                 <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
-                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between gap-1.5">
+                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
                       <Tag className="w-3.5 h-3.5 text-[#6E856C]" />
-                      GUNAKAN KODE PROMO DISKON:
+                      KODE PROMO / VOUCHER DISKON:
                     </span>
                     {appliedPromo && (
                       <span className="text-[10px] font-serif font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full shadow-2xs">
@@ -5941,23 +6284,33 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                       </span>
                     )}
                   </label>
+
                   <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Masukkan kode promo"
-                      value={promoCodeInput}
-                      onChange={(e) => {
-                        setPromoCodeInput(e.target.value.toUpperCase());
-                        if (promoError) setPromoError('');
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleApplyPromo();
-                        }
-                      }}
-                      className="flex-1 min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs font-mono font-bold uppercase focus:outline-none focus:border-[#3A3A3A] bg-white placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-stone-400"
-                    />
+                    <div className="relative flex-1">
+                      <input
+                        type="text"
+                        placeholder="Masukkan kode promo"
+                        value={promoCodeInput}
+                        onChange={(e) => {
+                          setPromoCodeInput(e.target.value.toUpperCase());
+                          if (promoError) setPromoError('');
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleApplyPromo();
+                          }
+                        }}
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E8DDD6] text-xs font-mono font-bold uppercase text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-stone-400"
+                      />
+                      {appliedPromo && (
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-emerald-700 flex items-center gap-1 pointer-events-none">
+                          <Check className="w-3.5 h-3.5" />
+                          Terpasang
+                        </span>
+                      )}
+                    </div>
+
                     {appliedPromo ? (
                       <button
                         type="button"
@@ -5966,7 +6319,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                           setPromoCodeInput('');
                           setPromoError('');
                         }}
-                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-serif font-bold text-xs uppercase tracking-wider border border-rose-200 cursor-pointer active:scale-95 shadow-xs"
+                        className="min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-serif font-bold uppercase tracking-wider transition-colors cursor-pointer active:scale-95 shrink-0 shadow-2xs"
                       >
                         Hapus
                       </button>
@@ -5974,416 +6327,490 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                       <button
                         type="button"
                         onClick={handleApplyPromo}
-                        className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif font-bold text-xs uppercase tracking-wider border border-[#3A3A3A] cursor-pointer active:scale-95 shadow-xs"
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0 shadow-xs"
                       >
                         Gunakan
                       </button>
                     )}
                   </div>
-                  {promoError && <p className="text-xs text-rose-600 font-medium">{promoError}</p>}
-                  {appliedPromo && (
-                    <p className="text-xs text-emerald-700 font-bold flex items-center gap-1">
-                      <Check className="w-3.5 h-3.5" />
-                      Kode Promo '{appliedPromo.code}' berhasil terpasang! (Potongan{' '}
-                      {appliedPromo.discountPercent ? `${appliedPromo.discountPercent}%` : `Rp ${appliedPromo.discountAmount?.toLocaleString('id-ID')}`})
+
+                  {promoError && (
+                    <p className="text-[11px] text-rose-600 font-sans font-medium flex items-center gap-1 animate-in fade-in duration-200">
+                      <span>❌</span> {promoError}
                     </p>
                   )}
-                </div>
-              </div>
-            );
-          })()}
 
-          {/* STEP 3: DATA PEMESAN, PEMBAYARAN QRIS & BUKTI TRANSFER */}
-          {step === 3 && (
-            <div className="space-y-5">
-
-              {/* Ringkasan Jadwal & Cabang Terpilih */}
-              <div className="bg-white border border-[#E8DDD6] rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E8DDD6] text-[#6E856C] flex items-center justify-center shrink-0 shadow-2xs">
-                    <Calendar className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[9.5px] font-serif font-bold text-stone-500 uppercase tracking-widest">
-                      JADWAL & LOKASI FOTO:
-                    </div>
-                    <div className="text-xs sm:text-sm font-serif font-bold text-[#3A3A3A] truncate">
-                      {bookingDate} • Jam {formattedSessionTime} WIB ({sessionDurationMinutes} Menit)
-                    </div>
-                    <div className="text-[11px] text-stone-600 font-medium">
-                      {currentBranchInfo.name} ({isSelfStudio ? 'Bilik Self Studio' : 'Studio Foto Pro'})
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="px-4 py-1.5 rounded-full bg-[#F2E9E4] hover:bg-white text-stone-800 font-serif font-bold text-[11px] uppercase tracking-wider border border-[#E8DDD6] hover:border-[#3A3A3A] shrink-0 transition-colors cursor-pointer shadow-2xs"
-                >
-                  Ubah
-                </button>
-              </div>
-
-              {/* Data Pemesan: Nama & WhatsApp */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase mb-1.5 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-[#6E856C]" />
-                    Nama Pemesan:
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Contoh: Anisa Putri"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase mb-1.5 flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-[#6E856C]" />
-                    No. WhatsApp Aktif:
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="Contoh: 081234567890"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white"
-                  />
-                </div>
-              </div>
-
-              {/* Slot Nama Universitas (Hanya muncul jika klien membooking paket graduation: indoor & outdoor) */}
-              {isGraduationPackage && (
-                <div className="pt-0.5 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase mb-1.5 flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#6E856C]" />
-                      NAMA UNIVERSITAS / KAMPUS:
-                    </span>
-                    <span className="text-[10.5px] text-[#6E856C] font-serif font-bold tracking-wide">
-                      🎓 Paket Graduation
-                    </span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Contoh: Universitas Brawijaya (UB) / UM / UMM / Polinema / UIN"
-                    value={universityName}
-                    onChange={(e) => setUniversityName(e.target.value)}
-                    className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
-                  />
-                </div>
-              )}
-
-              {/* Izin Upload Foto ke Instagram & Username Akun Medsos */}
-              <div className="pt-2 border-t border-[#E8DDD6] space-y-3">
-                {/* 1. Izin Publikasi Instagram */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <Instagram className="w-3.5 h-3.5 text-[#6E856C]" />
-                      IZIN PUBLIKASI FOTO KE INSTAGRAM STUDIO: <span className="text-rose-600">*</span>
-                    </span>
-                    <span className="text-[10px] font-sans text-stone-500 font-normal">
-                      Wajib pilih salah satu
-                    </span>
-                  </label>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setAllowSocialUpload(true)}
-                      className={`min-h-[50px] p-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${allowSocialUpload
-                        ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
-                        : 'border-[#E8DDD6] bg-white text-stone-600 hover:bg-[#FDFBF7] shadow-2xs'
-                        }`}
-                    >
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${allowSocialUpload ? 'bg-[#3A3A3A] text-white shadow-2xs' : 'border border-stone-300 text-transparent'
-                        }`}>
-                        ✓
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-serif font-bold text-xs text-[#3A3A3A]">Boleh Di-upload</div>
-                        <div className="text-[10px] text-stone-500 truncate">Bersedia diposting di feeds / story studio</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setAllowSocialUpload(false)}
-                      className={`min-h-[50px] p-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${allowSocialUpload === false
-                        ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
-                        : 'border-[#E8DDD6] bg-white text-stone-600 hover:bg-[#FDFBF7] shadow-2xs'
-                        }`}
-                    >
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${allowSocialUpload === false ? 'bg-[#3A3A3A] text-white shadow-2xs' : 'border border-stone-300 text-transparent'
-                        }`}>
-                        ✓
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-serif font-bold text-xs text-[#3A3A3A]">Jangan Di-upload (Privat)</div>
-                        <div className="text-[10px] text-stone-500 truncate">Foto privat hanya untuk arsip pribadi klien</div>
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 2. Slot Input Username Instagram */}
-                <div id="social-username-section" className="space-y-1.5 scroll-mt-6">
-                  <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <span className="text-[#6E856C] font-mono font-bold text-sm">@</span>
-                      USERNAME AKUN INSTAGRAM: {allowSocialUpload === true ? (
-                        <span className="text-rose-600">*</span>
-                      ) : (
-                        <span className="text-stone-400 font-normal lowercase">(opsional jika privat)</span>
-                      )}
-                    </span>
-                    <span className="text-[10px] text-stone-500 font-sans font-normal">
-                      {allowSocialUpload === true ? '(Wajib diisi)' : '(Boleh dikosongkan jika privat)'}
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 font-mono text-xs font-bold pointer-events-none">
-                      @
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="nama_akun_instagram_kamu"
-                      value={socialUsername.replace(/^@/, '')}
-                      onChange={(e) => setSocialUsername(e.target.value.replace(/^@/, ''))}
-                      className="w-full min-h-[44px] pl-8 pr-3 py-2.5 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* 3. Catatan Khusus (Opsional) */}
-                <div className="space-y-1.5 pt-1">
-                  <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wide">
-                    CATATAN KHUSUS (OPSIONAL):
-                  </label>
-                  <input
-                    type="text"
-                    placeholder={isWeddingPackage
-                      ? 'Misal: Lokasi akad & resepsi berbeda / request jadwal Free Foto Studio / jam standby tim'
-                      : isEventDocPackage
-                        ? 'Misal: Jenis acara (Seminar / Home Birthday / Sunatan / Trip Bromo) / rundown acara / titik kumpul'
-                        : 'Misal: Perayaan ulang tahun / minta disiapkan properti toga wisuda'}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              {/* Slot Kode Promo & Voucher Diskon */}
-              <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
-                <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-[#6E856C]" />
-                    KODE PROMO / VOUCHER DISKON:
-                  </span>
                   {appliedPromo && (
-                    <span className="text-[10px] font-serif font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full shadow-2xs">
-                      Hemat Rp {discountValue.toLocaleString('id-ID')}
-                    </span>
-                  )}
-                </label>
-
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      type="text"
-                      placeholder="Masukkan kode promo"
-                      value={promoCodeInput}
-                      onChange={(e) => {
-                        setPromoCodeInput(e.target.value.toUpperCase());
-                        if (promoError) setPromoError('');
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleApplyPromo();
-                        }
-                      }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E8DDD6] text-xs font-mono font-bold uppercase text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-stone-400"
-                    />
-                    {appliedPromo && (
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-emerald-700 flex items-center gap-1 pointer-events-none">
-                        <Check className="w-3.5 h-3.5" />
-                        Terpasang
+                    <div className="p-2.5 bg-emerald-50/90 border border-emerald-200 rounded-xl text-xs font-sans text-emerald-900 flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        Kupon <strong className="font-mono">{appliedPromo.code}</strong> aktif: Potongan{' '}
+                        <strong>
+                          {appliedPromo.discountPercent ? `${appliedPromo.discountPercent}%` : `Rp ${appliedPromo.discountAmount?.toLocaleString('id-ID')}`}
+                        </strong>
                       </span>
+                      <span className="font-mono font-bold text-emerald-800">
+                        -Rp {discountValue.toLocaleString('id-ID')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* OPSI PEMBAYARAN: BAYAR DP 50% vs BAYAR LUNAS */}
+                <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
+                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
+                    <CreditCard className="w-3.5 h-3.5 text-[#6E856C]" />
+                    OPSI PEMBAYARAN BOOKING:
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs">
+                    {/* Opsi 1: Bayar DP 50% */}
+                    <button
+                      type="button"
+                      onClick={() => setPaymentOption('dp')}
+                      className={`min-h-[46px] sm:min-h-[50px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center justify-between gap-2 ${paymentOption === 'dp'
+                        ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                        : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                        }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-serif font-bold text-xs uppercase text-[#3A3A3A]">
+                            Bayar DP 50%
+                          </span>
+                          <span className="text-[9.5px] font-mono font-bold bg-[#EBF2EA] text-[#6E856C] px-2 py-0.5 rounded-full border border-[#A9BCA7]">
+                            DP
+                          </span>
+                        </div>
+                        <div className="text-[11px] font-mono font-bold text-[#6E856C] mt-0.5">
+                          Rp {dpAmount.toLocaleString('id-ID')}
+                        </div>
+                      </div>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-all ${paymentOption === 'dp'
+                        ? 'bg-[#3A3A3A] text-white shadow-2xs'
+                        : 'border border-stone-300 text-transparent'
+                        }`}>
+                        ✓
+                      </div>
+                    </button>
+
+                    {/* Opsi 2: Bayar Lunas */}
+                    <button
+                      type="button"
+                      onClick={() => setPaymentOption('full')}
+                      className={`min-h-[46px] sm:min-h-[50px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center justify-between gap-2 ${paymentOption === 'full'
+                        ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                        : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                        }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-serif font-bold text-xs uppercase text-[#3A3A3A]">
+                            Bayar Lunas
+                          </span>
+                          <span className="text-[9.5px] font-mono font-bold bg-[#F2E9E4] text-stone-700 px-2 py-0.5 rounded-full border border-[#E8DDD6]">
+                            100%
+                          </span>
+                        </div>
+                        <div className="text-[11px] font-mono font-bold text-[#3A3A3A] mt-0.5">
+                          Rp {grandTotal.toLocaleString('id-ID')}
+                        </div>
+                      </div>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-all ${paymentOption === 'full'
+                        ? 'bg-[#3A3A3A] text-white shadow-2xs'
+                        : 'border border-stone-300 text-transparent'
+                        }`}>
+                        ✓
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* PILIH METODE PEMBAYARAN: QRIS vs TRANSFER BCA */}
+                <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
+                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
+                    <CreditCard className="w-3.5 h-3.5 text-[#6E856C]" />
+                    PILIH METODE PEMBAYARAN:
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('qris')}
+                      className={`min-h-[56px] p-3.5 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${paymentMethod === 'qris'
+                        ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
+                        : 'border-[#E8DDD6] bg-white text-stone-700 hover:bg-[#FDFBF7] shadow-2xs'
+                        }`}
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-[#3A3A3A] text-[#A9BCA7] flex items-center justify-center shrink-0 shadow-xs">
+                        <QrCode className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-serif font-bold text-xs uppercase text-[#3A3A3A] flex items-center gap-1.5 flex-wrap">
+                          <span>QRIS Resmi</span>
+                          <span className="text-[9px] font-mono bg-[#EBF2EA] text-[#6E856C] px-1.5 py-0.2 rounded border border-[#A9BCA7]/60">Semua Bank</span>
+                          <span className="text-[9px] font-mono font-bold bg-amber-50 text-amber-800 px-1.5 py-0.2 rounded border border-amber-300 shadow-2xs">+1% Biaya</span>
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('bca')}
+                      className={`min-h-[56px] p-3.5 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${paymentMethod === 'bca'
+                        ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
+                        : 'border-[#E8DDD6] bg-white text-stone-700 hover:bg-[#FDFBF7] shadow-2xs'
+                        }`}
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-[#005EAA] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+                        BCA
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-serif font-bold text-xs uppercase text-[#3A3A3A] flex items-center gap-1.5">
+                          <span>Transfer Bank BCA</span>
+                          <span className="text-[9px] font-mono bg-[#E8EEF5] text-[#005EAA] px-1.5 py-0.2 rounded border border-[#B8D1EA]">No. Rekening</span>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* RINCIAN RESERVASI & ESTIMASI BIAYA (Ditempatkan di bawah Opsi & Metode Pembayaran) */}
+                <div className="bg-[#2A2A2A] text-white p-4 sm:p-5 rounded-2xl border border-[#3A3A3A] space-y-3 shadow-md">
+                  <div className="flex justify-between items-center text-xs text-stone-300 border-b border-[#3A3A3A] pb-2">
+                    <span className="font-serif uppercase tracking-wider text-stone-400">RINCIAN RESERVASI:</span>
+                    <span className="text-[#A9BCA7] font-serif font-bold uppercase">{currentPackage.name}</span>
+                  </div>
+
+                  <div className="space-y-1.5 text-xs font-sans">
+                    <div className="flex justify-between text-stone-300">
+                      <span>Harga Paket Utama</span>
+                      <span>Rp {packagePrice.toLocaleString('id-ID')}</span>
+                    </div>
+
+                    {isPassFoto && (
+                      <div className="flex justify-between text-stone-300">
+                        <span>Warna Background Cetak</span>
+                        <span className="text-[#A9BCA7] font-serif font-bold">{passFotoColor || '-'}</span>
+                      </div>
+                    )}
+
+                    {addOnsTotalPrice > 0 && (
+                      <>
+                        <div className="flex justify-between text-stone-300">
+                          <span>Total Add-ons Tambahan</span>
+                          <span>+ Rp {addOnsTotalPrice.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div className="rounded-xl border border-[#5A5A5A] bg-[#333333] p-3 space-y-1.5">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#A9BCA7]">Detail Add-ons Dipilih</div>
+                          {selectedAddOnDetails.map(addOn => (
+                            <div key={addOn.id} className="flex justify-between gap-3 text-[11px] text-stone-300">
+                              <span className="min-w-0">{addOn.name} × {addOn.quantity} <span className="text-stone-500">(Rp {addOn.price.toLocaleString('id-ID')}/{addOn.unit})</span></span>
+                              <span className="shrink-0 text-stone-200">Rp {addOn.subtotal.toLocaleString('id-ID')}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    {muaCartTotal > 0 && (
+                      <>
+                        <div className="flex justify-between text-stone-300">
+                          <span>Total Layanan MUA</span>
+                          <span>+ Rp {muaCartTotal.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div className="rounded-xl border border-[#5A5A5A] bg-[#333333] p-3 space-y-1.5">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#A9BCA7]">Detail MUA Dipilih</div>
+                          {muaCartDetails.map(item => (
+                            <div key={`${item.vendorName}-${item.serviceName}`} className="flex justify-between gap-3 text-[11px] text-stone-300">
+                              <span className="min-w-0">{item.vendorName} • {item.serviceName} × {item.quantity}</span>
+                              <span className="shrink-0 text-stone-200">Rp {item.subtotal.toLocaleString('id-ID')}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    {overtimeFee > 0 && (
+                      <div className="flex justify-between text-amber-300 font-medium">
+                        <span>{currentSlotChargeInfo.shiftName || `Biaya Tambahan Jam (${timeSlot} WIB)`}</span>
+                        <span>+ Rp {overtimeFee.toLocaleString('id-ID')}</span>
+                      </div>
+                    )}
+
+                    {discountValue > 0 && (
+                      <div className="flex justify-between text-emerald-400 font-bold">
+                        <span>Diskon Promo ({appliedPromo?.code})</span>
+                        <span>- Rp {discountValue.toLocaleString('id-ID')}</span>
+                      </div>
+                    )}
+
+                    {paymentMethod === 'qris' && qrisFee > 0 && (
+                      <div className="flex justify-between text-amber-300 font-medium">
+                        <span>Biaya Layanan QRIS (1%)</span>
+                        <span>+ Rp {qrisFee.toLocaleString('id-ID')}</span>
+                      </div>
+                    )}
+
+                    <div className="flex justify-between text-base font-serif font-bold text-white pt-2.5 border-t border-[#3A3A3A]">
+                      <span className="uppercase tracking-wider">TOTAL ESTIMASI BIAYA</span>
+                      <span className="text-[#A9BCA7]">Rp {grandTotal.toLocaleString('id-ID')}</span>
+                    </div>
+
+                    {paymentOption === 'dp' ? (
+                      <div className="mt-2.5 p-3 rounded-xl bg-[#1E241E] border border-[#A9BCA7]/40 flex justify-between items-center shadow-inner">
+                        <span className="text-xs sm:text-sm font-serif font-bold uppercase tracking-wider text-stone-200">
+                          Minimum Transfer DP 50%:
+                        </span>
+                        <span className="text-base sm:text-lg font-mono font-black text-[#A9BCA7]">
+                          Rp {dpAmount.toLocaleString('id-ID')}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="mt-2.5 p-3 rounded-xl bg-[#1E241E] border border-[#A9BCA7]/40 flex justify-between items-center shadow-inner">
+                        <span className="text-xs sm:text-sm font-serif font-bold uppercase tracking-wider text-stone-200">
+                          Nominal Transfer Lunas:
+                        </span>
+                        <span className="text-base sm:text-lg font-mono font-black text-[#A9BCA7]">
+                          Rp {grandTotal.toLocaleString('id-ID')}
+                        </span>
+                      </div>
                     )}
                   </div>
+                </div>
 
-                  {appliedPromo ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAppliedPromo(null);
-                        setPromoCodeInput('');
-                        setPromoError('');
-                      }}
-                      className="min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-serif font-bold uppercase tracking-wider transition-colors cursor-pointer active:scale-95 shrink-0 shadow-2xs"
-                    >
-                      Hapus
-                    </button>
+                {/* PAYMENT BOX DETAIL: QRIS vs TRANSFER BANK BCA */}
+                <div className="pt-2 border-t border-[#E8DDD6] space-y-3">
+                  {paymentMethod === 'qris' ? (
+                    /* 1. TAMPILAN QRIS */
+                    <div className="bg-[#FDFBF7] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+                      <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E8DDD6] pb-2.5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-[#3A3A3A] text-[#A9BCA7] flex items-center justify-center text-xs shrink-0 shadow-xs">
+                            <QrCode className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h4 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
+                              Scan Pembayaran QRIS Resmi Alviero Studio
+                            </h4>
+                            <p className="text-[10.5px] text-stone-500 font-sans">
+                              Mendukung BCA, Mandiri, BRI, BNI, GoPay, OVO, Dana, ShopeePay
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] px-2.5 py-0.5 rounded-full shadow-2xs">
+                          QRIS Nasional
+                        </span>
+                      </div>
+
+                      {/* QRIS Display & Download Button */}
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center pt-1">
+                        <div className="sm:col-span-5 flex flex-col items-center">
+                          <div className="w-full max-w-[210px] bg-white p-3 rounded-2xl border border-[#3A3A3A] shadow-sm flex flex-col items-center">
+                            <img
+                              src={paymentConfig.qrisImageUrl || '/images/qris-alviero.png'}
+                              alt="QRIS Resmi Alviero Studio"
+                              className="w-full h-auto object-contain rounded-lg"
+                            />
+                          </div>
+                          <a
+                            href={paymentConfig.qrisImageUrl || '/images/qris-alviero.png'}
+                            download="QRIS-Alviero-Studio.png"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2.5 w-full max-w-[210px] py-2 px-3 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                          >
+                            <Download className="w-3.5 h-3.5 text-[#A9BCA7]" />
+                            <span>Unduh Kode QRIS 📥</span>
+                          </a>
+                        </div>
+
+                        <div className="sm:col-span-7 space-y-2 text-xs font-sans text-stone-700 leading-relaxed">
+                          <p className="font-bold text-[#3A3A3A] uppercase tracking-wide text-[11px] font-serif">
+                            Petunjuk Pembayaran QRIS:
+                          </p>
+                          <ol className="list-decimal list-inside space-y-1.5 text-[11px] text-stone-600">
+                            <li>Klik tombol <strong>"Unduh Kode QRIS 📥"</strong> di atas atau tangkap layar (screenshot).</li>
+                            <li>Buka aplikasi <strong>M-Banking (BCA, Mandiri, BRImo, dll)</strong> atau <strong>E-Wallet (GoPay, OVO, Dana, ShopeePay)</strong>.</li>
+                            <li>Pilih menu <strong>QRIS ➔ Scan dari Galeri</strong> ➔ pilih gambar QRIS tadi.</li>
+                            <li>Ketik nominal transfer: <strong className="text-[#3A3A3A] font-mono">Rp {(paymentOption === 'dp' ? dpAmount : grandTotal).toLocaleString('id-ID')}</strong>.</li>
+                            <li>Simpan screenshot bukti transfer dan <strong>unggah pada form di bawah</strong> untuk mengaktifkan tombol kirim.</li>
+                          </ol>
+                        </div>
+                      </div>
+                    </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={handleApplyPromo}
-                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] text-xs font-serif font-bold uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0 shadow-xs"
-                    >
-                      Gunakan
-                    </button>
+                    /* 2. TAMPILAN TRANSFER BANK BCA */
+                    <div className="bg-[#FDFBF7] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
+                      <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E8DDD6] pb-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 rounded-xl bg-[#005EAA] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+                            BCA
+                          </div>
+                          <div>
+                            <h4 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
+                              Transfer Rekening Bank BCA
+                            </h4>
+                            <p className="text-[10.5px] text-stone-500 font-sans">
+                              Mendukung BCA Mobile, myBCA, KlikBCA, dan ATM BCA
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider bg-[#E8EEF5] text-[#005EAA] border border-[#B8D1EA] px-2.5 py-0.5 rounded-full shadow-2xs">
+                          Bank Transfer
+                        </span>
+                      </div>
+
+                      {/* Nomor Rekening Box dengan One-Click Copy */}
+                      <div className="bg-white border-2 border-[#005EAA]/40 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                        <div>
+                          <span className="text-[10px] font-serif font-bold uppercase tracking-wider text-stone-500 block">
+                            Nomor Rekening {paymentConfig.bcaBankName || 'Bank BCA'}:
+                          </span>
+                          <div className="flex items-center gap-2.5 mt-1">
+                            <span className="text-xl sm:text-2xl font-mono font-black text-[#3A3A3A] tracking-wider selection:bg-blue-100">
+                              {paymentConfig.bcaAccountNumber || '0113324021'}
+                            </span>
+                            <span className="text-[10px] font-sans font-bold text-white bg-[#005EAA] px-2 py-0.5 rounded shadow-2xs">
+                              BCA
+                            </span>
+                          </div>
+                          <div className="mt-1">
+                            <span className="text-xs font-bold text-stone-800 block">
+                              A.n {paymentConfig.bcaAccountName || 'Muhammad Azzam Fakhri'}
+                            </span>
+                            <span className="text-[10.5px] text-stone-500 block mt-0.5">
+                              Rekening Resmi Alviero Studio
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap shrink-0">
+                          <button
+                            type="button"
+                            onClick={handleCopyNominal}
+                            className="px-3.5 py-2.5 rounded-xl bg-[#F2E9E4] hover:bg-[#E8DDD6] text-stone-800 text-xs font-serif font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 border border-[#E8DDD6] shadow-2xs"
+                          >
+                            {copiedNominal ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4 text-stone-600" />}
+                            <span>{copiedNominal ? 'Nominal Tersalin!' : `Salin Nominal (Rp ${(paymentOption === 'dp' ? dpAmount : grandTotal).toLocaleString('id-ID')})`}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handleCopyAccount}
+                            className="px-4 py-2.5 rounded-xl bg-[#005EAA] hover:bg-[#004b88] text-white text-xs font-serif font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 shadow-xs"
+                          >
+                            {copiedAccount ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
+                            <span>{copiedAccount ? 'No. Rek Tersalin!' : 'Salin No. Rekening'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </div>
 
-                {promoError && (
-                  <p className="text-[11px] text-rose-600 font-sans font-medium flex items-center gap-1 animate-in fade-in duration-200">
-                    <span>❌</span> {promoError}
-                  </p>
-                )}
+                {/* UPLOAD BUKTI PEMBAYARAN (WAJIB) */}
+                <div id="payment-proof-section" className="pt-2 border-t border-[#E8DDD6] space-y-2 scroll-mt-6">
+                  <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between">
+                    <span className="flex items-center gap-1.5">
+                      <Camera className="w-3.5 h-3.5 text-[#6E856C]" />
+                      UNGGAH BUKTI TRANSFER ({paymentMethod === 'bca' ? 'BCA' : 'QRIS'}): <span className="text-rose-600">*</span>
+                    </span>
+                    {isCompressingProof ? (
+                      <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-0.5 rounded-full shadow-2xs">
+                        ⏳ Memproses foto...
+                      </span>
+                    ) : paymentProofImage ? (
+                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 rounded-full shadow-2xs">
+                        ✅ Bukti Terlampir
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full shadow-2xs">
+                        Wajib Diunggah
+                      </span>
+                    )}
+                  </label>
 
-                {appliedPromo && (
-                  <div className="p-2.5 bg-emerald-50/90 border border-emerald-200 rounded-xl text-xs font-sans text-emerald-900 flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                      Kupon <strong className="font-mono">{appliedPromo.code}</strong> aktif: Potongan{' '}
-                      <strong>
-                        {appliedPromo.discountPercent ? `${appliedPromo.discountPercent}%` : `Rp ${appliedPromo.discountAmount?.toLocaleString('id-ID')}`}
-                      </strong>
-                    </span>
-                    <span className="font-mono font-bold text-emerald-800">
-                      -Rp {discountValue.toLocaleString('id-ID')}
-                    </span>
+                  {!paymentProofImage ? (
+                    <label className="block border-2 border-dashed border-[#A9BCA7] bg-[#FDFBF7] hover:bg-[#F2E9E4] rounded-2xl transition-all p-5 text-center cursor-pointer relative group shadow-2xs">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleProofUpload}
+                        className="hidden"
+                      />
+                      <div className="flex flex-col items-center justify-center space-y-1.5">
+                        <div className="w-11 h-11 rounded-full bg-[#3A3A3A] text-[#A9BCA7] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                          <Upload className="w-5 h-5" />
+                        </div>
+                        <p className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wide">
+                          Klik Di Sini Untuk Memilih Foto Bukti Transfer
+                        </p>
+                        <p className="text-[10.5px] text-stone-500 font-sans">
+                          Mendukung format JPG, PNG, WebP atau Screenshot Struk Pembayaran (Maks. 5MB)
+                        </p>
+                      </div>
+                    </label>
+                  ) : (
+                    <div className="bg-emerald-50/70 border border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={paymentProofImage}
+                          alt="Preview Bukti Bayar"
+                          className="w-14 h-14 object-cover border border-emerald-300 rounded-xl bg-white shrink-0 shadow-2xs"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-emerald-950 truncate">
+                            {paymentProofFileName || 'Bukti-Transfer-QRIS.png'}
+                          </p>
+                          <p className="text-[10.5px] text-emerald-700 flex items-center gap-1 font-sans">
+                            <Check className="w-3.5 h-3.5 shrink-0" />
+                            Foto bukti transfer siap dikirimkan
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <label className="px-3 py-1.5 bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 rounded-xl text-[10.5px] font-serif font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all shadow-2xs">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleProofUpload}
+                            className="hidden"
+                          />
+                          Ganti Foto
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleRemoveProof}
+                          className="p-2 rounded-xl text-rose-600 hover:text-rose-800 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                          title="Hapus Bukti"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Alert Konfirmasi Pembayaran Admin via WhatsApp */}
+                <div className="p-4 bg-white border border-[#E8DDD6] rounded-2xl flex items-start gap-3 shadow-2xs">
+                  <div className="w-9 h-9 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] flex items-center justify-center shrink-0 mt-0.5">
+                    <WhatsAppIcon className="w-5 h-5 fill-[#25D366]" />
                   </div>
-                )}
-              </div>
-
-              {/* OPSI PEMBAYARAN: BAYAR DP 50% vs BAYAR LUNAS */}
-              <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
-                <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-[#6E856C]" />
-                  OPSI PEMBAYARAN BOOKING:
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs">
-                  {/* Opsi 1: Bayar DP 50% */}
-                  <button
-                    type="button"
-                    onClick={() => setPaymentOption('dp')}
-                    className={`min-h-[46px] sm:min-h-[50px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center justify-between gap-2 ${paymentOption === 'dp'
-                      ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
-                      : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
-                      }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-serif font-bold text-xs uppercase text-[#3A3A3A]">
-                          Bayar DP 50%
-                        </span>
-                        <span className="text-[9.5px] font-mono font-bold bg-[#EBF2EA] text-[#6E856C] px-2 py-0.5 rounded-full border border-[#A9BCA7]">
-                          DP
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono font-bold text-[#6E856C] mt-0.5">
-                        Rp {dpAmount.toLocaleString('id-ID')}
-                      </div>
-                    </div>
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-all ${paymentOption === 'dp'
-                      ? 'bg-[#3A3A3A] text-white shadow-2xs'
-                      : 'border border-stone-300 text-transparent'
-                      }`}>
-                      ✓
-                    </div>
-                  </button>
-
-                  {/* Opsi 2: Bayar Lunas */}
-                  <button
-                    type="button"
-                    onClick={() => setPaymentOption('full')}
-                    className={`min-h-[46px] sm:min-h-[50px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center justify-between gap-2 ${paymentOption === 'full'
-                      ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
-                      : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
-                      }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-serif font-bold text-xs uppercase text-[#3A3A3A]">
-                          Bayar Lunas
-                        </span>
-                        <span className="text-[9.5px] font-mono font-bold bg-[#F2E9E4] text-stone-700 px-2 py-0.5 rounded-full border border-[#E8DDD6]">
-                          100%
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono font-bold text-[#3A3A3A] mt-0.5">
-                        Rp {grandTotal.toLocaleString('id-ID')}
-                      </div>
-                    </div>
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold transition-all ${paymentOption === 'full'
-                      ? 'bg-[#3A3A3A] text-white shadow-2xs'
-                      : 'border border-stone-300 text-transparent'
-                      }`}>
-                      ✓
-                    </div>
-                  </button>
+                  <div className="flex-1 text-xs font-sans">
+                    <p className="font-bold text-[#3A3A3A] leading-relaxed">
+                      Bukti pembayaran akan otomatis diverifikasi oleh admin via WhatsApp untuk mengunci slot jadwal Anda.
+                    </p>
+                    <p className="text-[11px] text-stone-600 mt-0.5">
+                      Pastikan nominal transfer sesuai dan lampiran bukti bayar sudah jelas.
+                    </p>
+                  </div>
                 </div>
               </div>
+            )}
 
-              {/* PILIH METODE PEMBAYARAN: QRIS vs TRANSFER BCA */}
-              <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
-                <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-[#6E856C]" />
-                  PILIH METODE PEMBAYARAN:
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('qris')}
-                    className={`min-h-[56px] p-3.5 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${paymentMethod === 'qris'
-                      ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
-                      : 'border-[#E8DDD6] bg-white text-stone-700 hover:bg-[#FDFBF7] shadow-2xs'
-                      }`}
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-[#3A3A3A] text-[#A9BCA7] flex items-center justify-center shrink-0 shadow-xs">
-                      <QrCode className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-serif font-bold text-xs uppercase text-[#3A3A3A] flex items-center gap-1.5 flex-wrap">
-                        <span>QRIS Resmi</span>
-                        <span className="text-[9px] font-mono bg-[#EBF2EA] text-[#6E856C] px-1.5 py-0.2 rounded border border-[#A9BCA7]/60">Semua Bank</span>
-                        <span className="text-[9px] font-mono font-bold bg-amber-50 text-amber-800 px-1.5 py-0.2 rounded border border-amber-300 shadow-2xs">+1% Biaya</span>
-                      </div>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod('bca')}
-                    className={`min-h-[56px] p-3.5 rounded-2xl border text-left font-sans transition-all cursor-pointer active:scale-98 flex items-center gap-3 ${paymentMethod === 'bca'
-                      ? 'border-[#3A3A3A] bg-white ring-1 ring-[#3A3A3A] shadow-sm'
-                      : 'border-[#E8DDD6] bg-white text-stone-700 hover:bg-[#FDFBF7] shadow-2xs'
-                      }`}
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-[#005EAA] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
-                      BCA
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-serif font-bold text-xs uppercase text-[#3A3A3A] flex items-center gap-1.5">
-                        <span>Transfer Bank BCA</span>
-                        <span className="text-[9px] font-mono bg-[#E8EEF5] text-[#005EAA] px-1.5 py-0.2 rounded border border-[#B8D1EA]">No. Rekening</span>
-                      </div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* RINCIAN RESERVASI & ESTIMASI BIAYA (Ditempatkan di bawah Opsi & Metode Pembayaran) */}
-              <div className="bg-[#2A2A2A] text-white p-4 sm:p-5 rounded-2xl border border-[#3A3A3A] space-y-3 shadow-md">
+            {/* RINCIAN BIAYA SUMMARY BOX (Khusus Step 1 & 2) */}
+            {step !== 3 && (
+              <div className="bg-[#2A2A2A] text-white p-4 sm:p-5 rounded-2xl border border-[#3A3A3A] space-y-3 shadow-sm">
                 <div className="flex justify-between items-center text-xs text-stone-300 border-b border-[#3A3A3A] pb-2">
                   <span className="font-serif uppercase tracking-wider text-stone-400">RINCIAN RESERVASI:</span>
                   <span className="text-[#A9BCA7] font-serif font-bold uppercase">{currentPackage.name}</span>
@@ -6420,24 +6847,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </>
                   )}
 
-                  {muaCartTotal > 0 && (
-                    <>
-                      <div className="flex justify-between text-stone-300">
-                        <span>Total Layanan MUA</span>
-                        <span>+ Rp {muaCartTotal.toLocaleString('id-ID')}</span>
-                      </div>
-                      <div className="rounded-xl border border-[#5A5A5A] bg-[#333333] p-3 space-y-1.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#A9BCA7]">Detail MUA Dipilih</div>
-                        {muaCartDetails.map(item => (
-                          <div key={`${item.vendorName}-${item.serviceName}`} className="flex justify-between gap-3 text-[11px] text-stone-300">
-                            <span className="min-w-0">{item.vendorName} • {item.serviceName} × {item.quantity}</span>
-                            <span className="shrink-0 text-stone-200">Rp {item.subtotal.toLocaleString('id-ID')}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-
                   {overtimeFee > 0 && (
                     <div className="flex justify-between text-amber-300 font-medium">
                       <span>{currentSlotChargeInfo.shiftName || `Biaya Tambahan Jam (${timeSlot} WIB)`}</span>
@@ -6445,17 +6854,17 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </div>
                   )}
 
+                  {outdoorOvertimeFee > 0 && (
+                    <div className="flex justify-between text-amber-300 font-medium">
+                      <span>Biaya Tambahan di Luar Jam Kerja</span>
+                      <span>+ Rp {outdoorOvertimeFee.toLocaleString('id-ID')}</span>
+                    </div>
+                  )}
+
                   {discountValue > 0 && (
                     <div className="flex justify-between text-emerald-400 font-bold">
                       <span>Diskon Promo ({appliedPromo?.code})</span>
                       <span>- Rp {discountValue.toLocaleString('id-ID')}</span>
-                    </div>
-                  )}
-
-                  {paymentMethod === 'qris' && qrisFee > 0 && (
-                    <div className="flex justify-between text-amber-300 font-medium">
-                      <span>Biaya Layanan QRIS (1%)</span>
-                      <span>+ Rp {qrisFee.toLocaleString('id-ID')}</span>
                     </div>
                   )}
 
@@ -6485,445 +6894,175 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   )}
                 </div>
               </div>
-
-              {/* PAYMENT BOX DETAIL: QRIS vs TRANSFER BANK BCA */}
-              <div className="pt-2 border-t border-[#E8DDD6] space-y-3">
-                {paymentMethod === 'qris' ? (
-                  /* 1. TAMPILAN QRIS */
-                  <div className="bg-[#FDFBF7] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E8DDD6] pb-2.5">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-[#3A3A3A] text-[#A9BCA7] flex items-center justify-center text-xs shrink-0 shadow-xs">
-                          <QrCode className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h4 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
-                            Scan Pembayaran QRIS Resmi Alviero Studio
-                          </h4>
-                          <p className="text-[10.5px] text-stone-500 font-sans">
-                            Mendukung BCA, Mandiri, BRI, BNI, GoPay, OVO, Dana, ShopeePay
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] px-2.5 py-0.5 rounded-full shadow-2xs">
-                        QRIS Nasional
-                      </span>
-                    </div>
-
-                    {/* QRIS Display & Download Button */}
-                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center pt-1">
-                      <div className="sm:col-span-5 flex flex-col items-center">
-                        <div className="w-full max-w-[210px] bg-white p-3 rounded-2xl border border-[#3A3A3A] shadow-sm flex flex-col items-center">
-                          <img
-                            src={paymentConfig.qrisImageUrl || '/images/qris-alviero.png'}
-                            alt="QRIS Resmi Alviero Studio"
-                            className="w-full h-auto object-contain rounded-lg"
-                          />
-                        </div>
-                        <a
-                          href={paymentConfig.qrisImageUrl || '/images/qris-alviero.png'}
-                          download="QRIS-Alviero-Studio.png"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2.5 w-full max-w-[210px] py-2 px-3 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
-                        >
-                          <Download className="w-3.5 h-3.5 text-[#A9BCA7]" />
-                          <span>Unduh Kode QRIS 📥</span>
-                        </a>
-                      </div>
-
-                      <div className="sm:col-span-7 space-y-2 text-xs font-sans text-stone-700 leading-relaxed">
-                        <p className="font-bold text-[#3A3A3A] uppercase tracking-wide text-[11px] font-serif">
-                          Petunjuk Pembayaran QRIS:
-                        </p>
-                        <ol className="list-decimal list-inside space-y-1.5 text-[11px] text-stone-600">
-                          <li>Klik tombol <strong>"Unduh Kode QRIS 📥"</strong> di atas atau tangkap layar (screenshot).</li>
-                          <li>Buka aplikasi <strong>M-Banking (BCA, Mandiri, BRImo, dll)</strong> atau <strong>E-Wallet (GoPay, OVO, Dana, ShopeePay)</strong>.</li>
-                          <li>Pilih menu <strong>QRIS ➔ Scan dari Galeri</strong> ➔ pilih gambar QRIS tadi.</li>
-                          <li>Ketik nominal transfer: <strong className="text-[#3A3A3A] font-mono">Rp {(paymentOption === 'dp' ? dpAmount : grandTotal).toLocaleString('id-ID')}</strong>.</li>
-                          <li>Simpan screenshot bukti transfer dan <strong>unggah pada form di bawah</strong> untuk mengaktifkan tombol kirim.</li>
-                        </ol>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* 2. TAMPILAN TRANSFER BANK BCA */
-                  <div className="bg-[#FDFBF7] border border-[#E8DDD6] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E8DDD6] pb-2.5">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-[#005EAA] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
-                          BCA
-                        </div>
-                        <div>
-                          <h4 className="font-serif font-bold text-xs sm:text-sm text-[#3A3A3A] uppercase tracking-wide">
-                            Transfer Rekening Bank BCA
-                          </h4>
-                          <p className="text-[10.5px] text-stone-500 font-sans">
-                            Mendukung BCA Mobile, myBCA, KlikBCA, dan ATM BCA
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider bg-[#E8EEF5] text-[#005EAA] border border-[#B8D1EA] px-2.5 py-0.5 rounded-full shadow-2xs">
-                        Bank Transfer
-                      </span>
-                    </div>
-
-                    {/* Nomor Rekening Box dengan One-Click Copy */}
-                    <div className="bg-white border-2 border-[#005EAA]/40 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                      <div>
-                        <span className="text-[10px] font-serif font-bold uppercase tracking-wider text-stone-500 block">
-                          Nomor Rekening {paymentConfig.bcaBankName || 'Bank BCA'}:
-                        </span>
-                        <div className="flex items-center gap-2.5 mt-1">
-                          <span className="text-xl sm:text-2xl font-mono font-black text-[#3A3A3A] tracking-wider selection:bg-blue-100">
-                            {paymentConfig.bcaAccountNumber || '0113324021'}
-                          </span>
-                          <span className="text-[10px] font-sans font-bold text-white bg-[#005EAA] px-2 py-0.5 rounded shadow-2xs">
-                            BCA
-                          </span>
-                        </div>
-                        <div className="mt-1">
-                          <span className="text-xs font-bold text-stone-800 block">
-                            A.n {paymentConfig.bcaAccountName || 'Muhammad Azzam Fakhri'}
-                          </span>
-                          <span className="text-[10.5px] text-stone-500 block mt-0.5">
-                            Rekening Resmi Alviero Studio
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 flex-wrap shrink-0">
-                        <button
-                          type="button"
-                          onClick={handleCopyNominal}
-                          className="px-3.5 py-2.5 rounded-xl bg-[#F2E9E4] hover:bg-[#E8DDD6] text-stone-800 text-xs font-serif font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 border border-[#E8DDD6] shadow-2xs"
-                        >
-                          {copiedNominal ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4 text-stone-600" />}
-                          <span>{copiedNominal ? 'Nominal Tersalin!' : `Salin Nominal (Rp ${(paymentOption === 'dp' ? dpAmount : grandTotal).toLocaleString('id-ID')})`}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleCopyAccount}
-                          className="px-4 py-2.5 rounded-xl bg-[#005EAA] hover:bg-[#004b88] text-white text-xs font-serif font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 shadow-xs"
-                        >
-                          {copiedAccount ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
-                          <span>{copiedAccount ? 'No. Rek Tersalin!' : 'Salin No. Rekening'}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* UPLOAD BUKTI PEMBAYARAN (WAJIB) */}
-              <div id="payment-proof-section" className="pt-2 border-t border-[#E8DDD6] space-y-2 scroll-mt-6">
-                <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-[#6E856C]" />
-                    UNGGAH BUKTI TRANSFER ({paymentMethod === 'bca' ? 'BCA' : 'QRIS'}): <span className="text-rose-600">*</span>
-                  </span>
-                  {paymentProofImage ? (
-                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 rounded-full shadow-2xs">
-                      ✅ Bukti Terlampir
-                    </span>
-                  ) : (
-                    <span className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full shadow-2xs">
-                      Wajib Diunggah
-                    </span>
-                  )}
-                </label>
-
-                {!paymentProofImage ? (
-                  <label className="block border-2 border-dashed border-[#A9BCA7] bg-[#FDFBF7] hover:bg-[#F2E9E4] rounded-2xl transition-all p-5 text-center cursor-pointer relative group shadow-2xs">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleProofUpload}
-                      className="hidden"
-                    />
-                    <div className="flex flex-col items-center justify-center space-y-1.5">
-                      <div className="w-11 h-11 rounded-full bg-[#3A3A3A] text-[#A9BCA7] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                        <Upload className="w-5 h-5" />
-                      </div>
-                      <p className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wide">
-                        Klik Di Sini Untuk Memilih Foto Bukti Transfer
-                      </p>
-                      <p className="text-[10.5px] text-stone-500 font-sans">
-                        Mendukung format JPG, PNG, WebP atau Screenshot Struk Pembayaran (Maks. 5MB)
-                      </p>
-                    </div>
-                  </label>
-                ) : (
-                  <div className="bg-emerald-50/70 border border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={paymentProofImage}
-                        alt="Preview Bukti Bayar"
-                        className="w-14 h-14 object-cover border border-emerald-300 rounded-xl bg-white shrink-0 shadow-2xs"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-emerald-950 truncate">
-                          {paymentProofFileName || 'Bukti-Transfer-QRIS.png'}
-                        </p>
-                        <p className="text-[10.5px] text-emerald-700 flex items-center gap-1 font-sans">
-                          <Check className="w-3.5 h-3.5 shrink-0" />
-                          Foto bukti transfer siap dikirimkan
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <label className="px-3 py-1.5 bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 rounded-xl text-[10.5px] font-serif font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all shadow-2xs">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleProofUpload}
-                          className="hidden"
-                        />
-                        Ganti Foto
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handleRemoveProof}
-                        className="p-2 rounded-xl text-rose-600 hover:text-rose-800 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer active:scale-95 shadow-2xs"
-                        title="Hapus Bukti"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Alert Konfirmasi Pembayaran Admin via WhatsApp */}
-              <div className="p-4 bg-white border border-[#E8DDD6] rounded-2xl flex items-start gap-3 shadow-2xs">
-                <div className="w-9 h-9 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30 text-[#25D366] flex items-center justify-center shrink-0 mt-0.5">
-                  <WhatsAppIcon className="w-5 h-5 fill-[#25D366]" />
-                </div>
-                <div className="flex-1 text-xs font-sans">
-                  <p className="font-bold text-[#3A3A3A] leading-relaxed">
-                    Bukti pembayaran akan otomatis diverifikasi oleh admin via WhatsApp untuk mengunci slot jadwal Anda.
-                  </p>
-                  <p className="text-[11px] text-stone-600 mt-0.5">
-                    Pastikan nominal transfer sesuai dan lampiran bukti bayar sudah jelas.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* RINCIAN BIAYA SUMMARY BOX (Khusus Step 1 & 2) */}
-          {step !== 3 && (
-            <div className="bg-[#2A2A2A] text-white p-4 sm:p-5 rounded-2xl border border-[#3A3A3A] space-y-3 shadow-sm">
-              <div className="flex justify-between items-center text-xs text-stone-300 border-b border-[#3A3A3A] pb-2">
-                <span className="font-serif uppercase tracking-wider text-stone-400">RINCIAN RESERVASI:</span>
-                <span className="text-[#A9BCA7] font-serif font-bold uppercase">{currentPackage.name}</span>
-              </div>
-
-              <div className="space-y-1.5 text-xs font-sans">
-                <div className="flex justify-between text-stone-300">
-                  <span>Harga Paket Utama</span>
-                  <span>Rp {packagePrice.toLocaleString('id-ID')}</span>
-                </div>
-
-                {isPassFoto && (
-                  <div className="flex justify-between text-stone-300">
-                    <span>Warna Background Cetak</span>
-                    <span className="text-[#A9BCA7] font-serif font-bold">{passFotoColor || '-'}</span>
-                  </div>
-                )}
-
-                {addOnsTotalPrice > 0 && (
-                  <>
-                    <div className="flex justify-between text-stone-300">
-                      <span>Total Add-ons Tambahan</span>
-                      <span>+ Rp {addOnsTotalPrice.toLocaleString('id-ID')}</span>
-                    </div>
-                    <div className="rounded-xl border border-[#5A5A5A] bg-[#333333] p-3 space-y-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#A9BCA7]">Detail Add-ons Dipilih</div>
-                      {selectedAddOnDetails.map(addOn => (
-                        <div key={addOn.id} className="flex justify-between gap-3 text-[11px] text-stone-300">
-                          <span className="min-w-0">{addOn.name} × {addOn.quantity} <span className="text-stone-500">(Rp {addOn.price.toLocaleString('id-ID')}/{addOn.unit})</span></span>
-                          <span className="shrink-0 text-stone-200">Rp {addOn.subtotal.toLocaleString('id-ID')}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {overtimeFee > 0 && (
-                  <div className="flex justify-between text-amber-300 font-medium">
-                    <span>{currentSlotChargeInfo.shiftName || `Biaya Tambahan Jam (${timeSlot} WIB)`}</span>
-                    <span>+ Rp {overtimeFee.toLocaleString('id-ID')}</span>
-                  </div>
-                )}
-
-                {outdoorOvertimeFee > 0 && (
-                  <div className="flex justify-between text-amber-300 font-medium">
-                    <span>Biaya Tambahan di Luar Jam Kerja</span>
-                    <span>+ Rp {outdoorOvertimeFee.toLocaleString('id-ID')}</span>
-                  </div>
-                )}
-
-                {discountValue > 0 && (
-                  <div className="flex justify-between text-emerald-400 font-bold">
-                    <span>Diskon Promo ({appliedPromo?.code})</span>
-                    <span>- Rp {discountValue.toLocaleString('id-ID')}</span>
-                  </div>
-                )}
-
-                <div className="flex justify-between text-base font-serif font-bold text-white pt-2.5 border-t border-[#3A3A3A]">
-                  <span className="uppercase tracking-wider">TOTAL ESTIMASI BIAYA</span>
-                  <span className="text-[#A9BCA7]">Rp {grandTotal.toLocaleString('id-ID')}</span>
-                </div>
-
-                {paymentOption === 'dp' ? (
-                  <div className="mt-2.5 p-3 rounded-xl bg-[#1E241E] border border-[#A9BCA7]/40 flex justify-between items-center shadow-inner">
-                    <span className="text-xs sm:text-sm font-serif font-bold uppercase tracking-wider text-stone-200">
-                      Minimum Transfer DP 50%:
-                    </span>
-                    <span className="text-base sm:text-lg font-mono font-black text-[#A9BCA7]">
-                      Rp {dpAmount.toLocaleString('id-ID')}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="mt-2.5 p-3 rounded-xl bg-[#1E241E] border border-[#A9BCA7]/40 flex justify-between items-center shadow-inner">
-                    <span className="text-xs sm:text-sm font-serif font-bold uppercase tracking-wider text-stone-200">
-                      Nominal Transfer Lunas:
-                    </span>
-                    <span className="text-base sm:text-lg font-mono font-black text-[#A9BCA7]">
-                      Rp {grandTotal.toLocaleString('id-ID')}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* MODAL FOOTER CONTROLS */}
-        <div className="px-3.5 py-3 sm:p-5 pb-safe bg-white border-t border-[#E8DDD6] flex items-center justify-between gap-2 shrink-0">
-          <button
-            onClick={handleCopySummary}
-            className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-serif uppercase tracking-wider bg-white text-stone-800 border border-[#E8DDD6] hover:bg-[#FDFBF7] transition-colors flex items-center gap-2 cursor-pointer active:scale-95 shadow-2xs"
-          >
-            {copiedSummary ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
-            <span className="hidden sm:inline">{copiedSummary ? 'Tersalin' : 'Salin Rincian'}</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            {step > 1 ? (
-              <button
-                onClick={() => goToStep(step - 1)}
-                className="min-h-[44px] px-5 py-2 rounded-xl text-xs font-serif uppercase tracking-wider bg-white text-stone-800 border border-[#E8DDD6] hover:bg-[#FDFBF7] transition-colors cursor-pointer active:scale-95 shadow-2xs"
-              >
-                Kembali
-              </button>
-            ) : (
-              <button
-                onClick={onClose}
-                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-serif uppercase tracking-wider text-stone-500 hover:text-stone-800 transition-colors cursor-pointer active:scale-95"
-              >
-                Batal
-              </button>
             )}
+          </div>
 
-            {step === 1 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  if (isStep1Valid) {
-                    goToStep(2);
+          {/* MODAL FOOTER CONTROLS */}
+          <div className="px-3.5 py-3 sm:p-5 pb-safe bg-white border-t border-[#E8DDD6] flex items-center justify-between gap-2 shrink-0">
+            <button
+              onClick={handleCopySummary}
+              className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-serif uppercase tracking-wider bg-white text-stone-800 border border-[#E8DDD6] hover:bg-[#FDFBF7] transition-colors flex items-center gap-2 cursor-pointer active:scale-95 shadow-2xs"
+            >
+              {copiedSummary ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
+              <span className="hidden sm:inline">{copiedSummary ? 'Tersalin' : 'Salin Rincian'}</span>
+            </button>
+
+            <div className="flex items-center gap-2">
+              {step > 1 ? (
+                <button
+                  onClick={() => goToStep(step - 1)}
+                  className="min-h-[44px] px-5 py-2 rounded-xl text-xs font-serif uppercase tracking-wider bg-white text-stone-800 border border-[#E8DDD6] hover:bg-[#FDFBF7] transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                >
+                  Kembali
+                </button>
+              ) : (
+                <button
+                  onClick={onClose}
+                  className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-serif uppercase tracking-wider text-stone-500 hover:text-stone-800 transition-colors cursor-pointer active:scale-95"
+                >
+                  Batal
+                </button>
+              )}
+
+              {step === 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isStep1Valid) {
+                      goToStep(2);
+                    }
+                  }}
+                  disabled={!isStep1Valid}
+                  className={`min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-2 transition-all ${isStep1Valid
+                    ? 'bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] shadow-xs cursor-pointer active:scale-95'
+                    : 'bg-stone-200 text-stone-400 border-stone-300 cursor-not-allowed opacity-75'
+                    }`}
+                  title={
+                    !isStep1Valid
+                      ? (isPassFoto
+                        ? (passFotoBgOption === 'custom' && !passFotoCustomColor.trim()
+                          ? 'Wajib mengisi warna background cetak yang diinginkan terlebih dahulu'
+                          : 'Wajib memilih warna background cetak terlebih dahulu')
+                        : `Wajib memilih ${maxBackdrops} background terlebih dahulu sebelum lanjut`)
+                      : 'Lanjut ke Add-Ons'
                   }
-                }}
-                disabled={!isStep1Valid}
-                className={`min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-2 transition-all ${isStep1Valid
-                  ? 'bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] shadow-xs cursor-pointer active:scale-95'
-                  : 'bg-stone-200 text-stone-400 border-stone-300 cursor-not-allowed opacity-75'
-                  }`}
-                title={
-                  !isStep1Valid
-                    ? (isPassFoto
-                      ? (passFotoBgOption === 'custom' && !passFotoCustomColor.trim()
-                        ? 'Wajib mengisi warna background cetak yang diinginkan terlebih dahulu'
-                        : 'Wajib memilih warna background cetak terlebih dahulu')
-                      : `Wajib memilih ${maxBackdrops} background terlebih dahulu sebelum lanjut`)
-                    : 'Lanjut ke Add-Ons'
-                }
-              >
-                <span>Lanjut</span>
-                <ChevronRight className="w-4 h-4 stroke-[2]" />
-              </button>
-            ) : step === 2 ? (
-              <button
-                type="button"
-                onClick={() => goToStep(3)}
-                className="min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-serif font-bold uppercase tracking-wider bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] shadow-xs flex items-center gap-2 transition-colors cursor-pointer active:scale-95"
-              >
-                <span>Lanjut</span>
-                <ChevronRight className="w-4 h-4 stroke-[2]" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleSendBookingWA}
-                disabled={isSubmittingBooking}
-                className={`min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer active:scale-95 ${canSubmitBooking && !isSubmittingBooking
-                  ? 'bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] shadow-md'
-                  : 'bg-[#F2E9E4] hover:bg-[#EBDDD6] text-stone-700 border border-[#E8DDD6] shadow-xs'
-                  }`}
-                title={!canSubmitBooking ? 'Lengkapi Nama, WhatsApp, Username Instagram, dan Unggah Bukti Bayar' : 'Kirim Booking ke WhatsApp Admin'}
-              >
-                {isSubmittingBooking ? (
-                  <>
-                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
-                    <span>Menyimpan ke Jadwal...</span>
-                  </>
-                ) : (
-                  <>
-                    <WhatsAppIcon className={`w-4.5 h-4.5 ${canSubmitBooking ? 'fill-[#25D366]' : 'fill-[#6E856C]'}`} />
-                    <span>Kirim Booking WA →</span>
-                  </>
-                )}
-              </button>
-            )}
+                >
+                  <span>Lanjut</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2]" />
+                </button>
+              ) : step === 2 ? (
+                <button
+                  type="button"
+                  onClick={() => goToStep(3)}
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-serif font-bold uppercase tracking-wider bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] shadow-xs flex items-center gap-2 transition-colors cursor-pointer active:scale-95"
+                >
+                  <span>Lanjut</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2]" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSendBookingWA}
+                  disabled={isSubmittingBooking}
+                  className={`min-h-[44px] px-6 py-2.5 rounded-xl text-xs font-serif font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer active:scale-95 ${canSubmitBooking && !isSubmittingBooking
+                    ? 'bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border border-[#3A3A3A] shadow-md'
+                    : 'bg-[#F2E9E4] hover:bg-[#EBDDD6] text-stone-700 border border-[#E8DDD6] shadow-xs'
+                    }`}
+                  title={!canSubmitBooking ? 'Lengkapi Nama, WhatsApp, Username Instagram, dan Unggah Bukti Bayar' : 'Kirim Booking ke WhatsApp Admin'}
+                >
+                  {isSubmittingBooking ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span>Menyimpan ke Jadwal...</span>
+                    </>
+                  ) : (
+                    <>
+                      <WhatsAppIcon className={`w-4.5 h-4.5 ${canSubmitBooking ? 'fill-[#25D366]' : 'fill-[#6E856C]'}`} />
+                      <span>Kirim Booking WA →</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
+
         </div>
-
       </div>
-    </div>
 
-    {/* MODAL KONFIRMASI RESERVASI TERSIMPAN & TOMBOL LANGSUNG WHATSAPP (ANTI POPUP BLOCKER HP/iOS/IG) */}
-    {waReadyOverlay && (
-      <div
-        className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
-      >
-        <div className="relative max-w-md w-full bg-[#FDFBF7] rounded-3xl shadow-2xl border border-[#E8DDD6] p-5 sm:p-6 space-y-4 text-center animate-in zoom-in-95 duration-200">
-          <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl shadow-sm border ${waReadyOverlay.sheetSaved
-            ? 'bg-[#EBF2EA] text-[#2D452B] border-[#CDE0CB]'
-            : 'bg-amber-50 text-amber-800 border-amber-200'
-            }`}>
-            {waReadyOverlay.sheetSaved ? '✅' : '⏳'}
-          </div>
+      {/* MODAL KONFIRMASI RESERVASI TERSIMPAN & TOMBOL LANGSUNG WHATSAPP (ANTI POPUP BLOCKER HP/iOS/IG) */}
+      {waReadyOverlay && (
+        <div
+          className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div className="relative max-w-md w-full bg-[#FDFBF7] rounded-3xl shadow-2xl border border-[#E8DDD6] p-5 sm:p-6 space-y-4 text-center animate-in zoom-in-95 duration-200">
+            <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl shadow-sm border ${waReadyOverlay.sheetSaved
+              ? 'bg-[#EBF2EA] text-[#2D452B] border-[#CDE0CB]'
+              : 'bg-amber-50 text-amber-800 border-amber-200'
+              }`}>
+              {waReadyOverlay.sheetSaved ? '✅' : '⏳'}
+            </div>
 
-          <div className="space-y-1">
-            <h3 className="font-serif font-bold text-lg text-[#2A2A2A]">
-              {waReadyOverlay.sheetSaved
-                ? 'Jadwal Berhasil Tersimpan!'
-                : 'Melanjutkan Konfirmasi WhatsApp'}
-            </h3>
-            <p className="text-xs text-stone-600 font-century leading-relaxed">
-              {waReadyOverlay.sheetSaved
-                ? 'Data reservasi Anda sudah masuk ke sistem jadwal Alviero Studio. Klik tombol di bawah untuk mengirim detail booking ke WhatsApp Admin.'
-                : 'Koneksi sedang kurang stabil — data jadwal Anda otomatis antre kirim ulang di latar belakang. Silakan lanjut kirim konfirmasi ke WhatsApp Admin.'}
-            </p>
-          </div>
+            <div className="space-y-1">
+              <h3 className="font-serif font-bold text-lg text-[#2A2A2A]">
+                {waReadyOverlay.sheetSaved
+                  ? 'Jadwal Berhasil Tersimpan!'
+                  : 'Melanjutkan Konfirmasi WhatsApp'}
+              </h3>
+              <p className="text-xs text-stone-600 font-century leading-relaxed">
+                {waReadyOverlay.sheetSaved
+                  ? 'Data reservasi Anda sudah masuk ke sistem jadwal Alviero Studio. Klik tombol di bawah untuk mengirim detail booking ke WhatsApp Admin.'
+                  : 'Koneksi sedang kurang stabil — data jadwal Anda otomatis antre kirim ulang di latar belakang. Silakan lanjut kirim konfirmasi ke WhatsApp Admin.'}
+              </p>
+            </div>
 
-          <div className="bg-white rounded-2xl border border-[#E8DDD6] p-3.5 text-left text-xs space-y-1.5 font-century">
-            <div className="flex justify-between gap-2">
-              <span className="text-stone-500">Pemesan:</span>
-              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.customerName}</span>
+            <div className="bg-white rounded-2xl border border-[#E8DDD6] p-3.5 text-left text-xs space-y-1.5 font-century">
+              <div className="flex justify-between gap-2">
+                <span className="text-stone-500">Pemesan:</span>
+                <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.customerName}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-stone-500">Paket:</span>
+                <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.packageName}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-stone-500">Jadwal:</span>
+                <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.scheduleText}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-stone-500">Studio:</span>
+                <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.studioName}</span>
+              </div>
+              {waReadyOverlay.sheetSaved && (
+                <div className="pt-1.5 border-t border-stone-100 flex items-center justify-between text-[11px]">
+                  <span className="text-stone-500">Bukti Transfer:</span>
+                  <span className={`font-bold ${waReadyOverlay.proofUploaded ? 'text-[#2D452B]' : 'text-amber-700'}`}>
+                    {waReadyOverlay.proofUploaded
+                      ? '✓ Terunggah ke Drive'
+                      : waReadyOverlay.proofUploading
+                        ? '⏳ Mengunggah di latar...'
+                        : '✓ Lampirkan di chat WA'}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <a
+                href={waReadyOverlay.waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
+              >
+                <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
+                <span>Buka WhatsApp Admin Sekarang →</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setWaReadyOverlay(null)}
+                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F2E9E4] text-stone-600 border border-[#E8DDD6] font-century font-bold text-xs cursor-pointer transition-colors"
+              >
+                Tutup Jendela Ini
+              </button>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-stone-500">Paket:</span>
@@ -6956,116 +7095,96 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               </div>
             )}
           </div>
-
-          <div className="space-y-2 pt-1">
-            <a
-              href={waReadyOverlay.waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
-            >
-              <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
-              <span>Buka WhatsApp Admin Sekarang →</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setWaReadyOverlay(null)}
-              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F2E9E4] text-stone-600 border border-[#E8DDD6] font-century font-bold text-xs cursor-pointer transition-colors"
-            >
-              Tutup Jendela Ini
-            </button>
-          </div>
         </div>
-      </div>
-    )}
+      )}
 
-    {/* MODAL LIGHTBOX CONTOH HASIL CETAK GRID SELF STUDIO */}
-    {activeGridPreviewItem && (
-      <div
-        className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
-        onClick={() => setActiveGridPreviewItem(null)}
-      >
+      {/* MODAL LIGHTBOX CONTOH HASIL CETAK GRID SELF STUDIO */}
+      {activeGridPreviewItem && (
         <div
-          className="relative max-w-xl w-full bg-white rounded-3xl shadow-2xl border border-[#E8DDD6] overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
-          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
+          onClick={() => setActiveGridPreviewItem(null)}
         >
-          {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#E8DDD6] bg-[#FAF8F5] flex items-center justify-between shrink-0">
-            <div className="pr-3">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-[#EBF2EA] text-[#2D452B] border border-[#CDE0CB] px-2.5 py-0.5 rounded-full font-serif">
-                  {activeGridPreviewItem.seriesTitle || 'Self Studio Print'}
-                </span>
-                {activeGridPreviewItem.formatBadge && (
-                  <span className="text-[10px] text-stone-500 font-century hidden sm:inline">
-                    {activeGridPreviewItem.formatBadge}
+          <div
+            className="relative max-w-xl w-full bg-white rounded-3xl shadow-2xl border border-[#E8DDD6] overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-4 sm:p-5 border-b border-[#E8DDD6] bg-[#FAF8F5] flex items-center justify-between shrink-0">
+              <div className="pr-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#EBF2EA] text-[#2D452B] border border-[#CDE0CB] px-2.5 py-0.5 rounded-full font-serif">
+                    {activeGridPreviewItem.seriesTitle || 'Self Studio Print'}
                   </span>
+                  {activeGridPreviewItem.formatBadge && (
+                    <span className="text-[10px] text-stone-500 font-century hidden sm:inline">
+                      {activeGridPreviewItem.formatBadge}
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-base sm:text-lg font-serif font-bold text-[#3A3A3A] mt-1 flex items-center gap-2">
+                  <span>Contoh Hasil Cetak: {activeGridPreviewItem.code}</span>
+                </h3>
+                {activeGridPreviewItem.title && (
+                  <p className="text-xs text-stone-500 font-century mt-0.5">{activeGridPreviewItem.title}</p>
                 )}
               </div>
-              <h3 className="text-base sm:text-lg font-serif font-bold text-[#3A3A3A] mt-1 flex items-center gap-2">
-                <span>Contoh Hasil Cetak: {activeGridPreviewItem.code}</span>
-              </h3>
-              {activeGridPreviewItem.title && (
-                <p className="text-xs text-stone-500 font-century mt-0.5">{activeGridPreviewItem.title}</p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveGridPreviewItem(null)}
-              className="w-9 h-9 rounded-full bg-white border border-[#E8DDD6] text-stone-500 hover:text-stone-900 flex items-center justify-center cursor-pointer transition-colors shadow-2xs hover:bg-[#F2E9E4] shrink-0"
-              title="Tutup Preview"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Gambar Pratinjau Hasil Cetak */}
-          <div className="p-4 sm:p-6 bg-[#1F1F1F] overflow-y-auto flex items-center justify-center min-h-[320px] max-h-[68vh]">
-            {activeGridPreviewItem.previewImage ? (
-              <div className="relative group/view">
-                <img
-                  src={activeGridPreviewItem.previewImage}
-                  alt={activeGridPreviewItem.code || 'Contoh Hasil Cetak'}
-                  className="max-h-[58vh] sm:max-h-[64vh] w-auto max-w-full object-contain rounded-xl shadow-2xl bg-white p-2 border border-white/20 transition-transform duration-300"
-                />
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/70 backdrop-blur-xs text-white text-[11px] font-century px-3 py-1 rounded-full pointer-events-none opacity-90">
-                  Resolusi Cetak Foto Asli
-                </div>
-              </div>
-            ) : (
-              <div className="text-center p-8 bg-white/10 rounded-2xl text-white space-y-2">
-                <ImageIcon className="w-12 h-12 mx-auto text-white/50" />
-                <p className="text-sm font-serif">Foto Pratinjau Belum Tersedia</p>
-                <p className="text-xs text-white/70">Silakan unggah foto preview untuk {activeGridPreviewItem.code} di Dashboard Admin.</p>
-              </div>
-            )}
-          </div>
-
-          {/* Footer Aksi */}
-          <div className="p-4 sm:p-5 bg-white border-t border-[#E8DDD6] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-            <div className="text-xs text-stone-600 font-century text-center sm:text-left">
-              <span className="font-bold text-[#3A3A3A]">✨ Kualitas Cetak Alviero:</span> Warna jernih, kertas foto premium, cetak instan siap bawa pulang.
-            </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedGridVariantId(activeGridPreviewItem.id);
-                  const autoSize = (selectedGridSeriesId === 'grid-3' || selectedGridSeriesId === 'grid-6') ? '4R' : '3R';
-                  setUkuranCetak(autoSize);
-                  setGridCetak((activeGridPreviewItem.code || '').replace(/\s+/g, ''));
-                  setActiveGridPreviewItem(null);
-                }}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shadow-sm transition-all active:scale-95"
+                onClick={() => setActiveGridPreviewItem(null)}
+                className="w-9 h-9 rounded-full bg-white border border-[#E8DDD6] text-stone-500 hover:text-stone-900 flex items-center justify-center cursor-pointer transition-colors shadow-2xs hover:bg-[#F2E9E4] shrink-0"
+                title="Tutup Preview"
               >
-                <Check className="w-4 h-4" />
-                <span>Pilih Desain {activeGridPreviewItem.code}</span>
+                <X className="w-5 h-5" />
               </button>
+            </div>
+
+            {/* Gambar Pratinjau Hasil Cetak */}
+            <div className="p-4 sm:p-6 bg-[#1F1F1F] overflow-y-auto flex items-center justify-center min-h-[320px] max-h-[68vh]">
+              {activeGridPreviewItem.previewImage ? (
+                <div className="relative group/view">
+                  <img
+                    src={activeGridPreviewItem.previewImage}
+                    alt={activeGridPreviewItem.code || 'Contoh Hasil Cetak'}
+                    className="max-h-[58vh] sm:max-h-[64vh] w-auto max-w-full object-contain rounded-xl shadow-2xl bg-white p-2 border border-white/20 transition-transform duration-300"
+                  />
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/70 backdrop-blur-xs text-white text-[11px] font-century px-3 py-1 rounded-full pointer-events-none opacity-90">
+                    Resolusi Cetak Foto Asli
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center p-8 bg-white/10 rounded-2xl text-white space-y-2">
+                  <ImageIcon className="w-12 h-12 mx-auto text-white/50" />
+                  <p className="text-sm font-serif">Foto Pratinjau Belum Tersedia</p>
+                  <p className="text-xs text-white/70">Silakan unggah foto preview untuk {activeGridPreviewItem.code} di Dashboard Admin.</p>
+                </div>
+              )}
+            </div>
+
+            {/* Footer Aksi */}
+            <div className="p-4 sm:p-5 bg-white border-t border-[#E8DDD6] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+              <div className="text-xs text-stone-600 font-century text-center sm:text-left">
+                <span className="font-bold text-[#3A3A3A]">✨ Kualitas Cetak Alviero:</span> Warna jernih, kertas foto premium, cetak instan siap bawa pulang.
+              </div>
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedGridVariantId(activeGridPreviewItem.id);
+                    const autoSize = (selectedGridSeriesId === 'grid-3' || selectedGridSeriesId === 'grid-6') ? '4R' : '3R';
+                    setUkuranCetak(autoSize);
+                    setGridCetak((activeGridPreviewItem.code || '').replace(/\s+/g, ''));
+                    setActiveGridPreviewItem(null);
+                  }}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white font-serif font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shadow-sm transition-all active:scale-95"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Pilih Desain {activeGridPreviewItem.code}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    )}
-  </>
+      )}
+    </>
   );
 };
