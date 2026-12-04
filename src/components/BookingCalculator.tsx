@@ -7033,15 +7033,21 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                 <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.studioName}</span>
               </div>
               {waReadyOverlay.sheetSaved && (
-                <div className="pt-1.5 border-t border-stone-100 flex items-center justify-between text-[11px]">
-                  <span className="text-stone-500">Bukti Transfer:</span>
-                  <span className={`font-bold ${waReadyOverlay.proofUploaded ? 'text-[#2D452B]' : 'text-amber-700'}`}>
-                    {waReadyOverlay.proofUploaded
-                      ? '✓ Terunggah ke Drive'
-                      : waReadyOverlay.proofUploading
-                        ? '⏳ Mengunggah di latar...'
-                        : '✓ Lampirkan di chat WA'}
-                  </span>
+                <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-stone-500">Bukti Transfer:</span>
+                  {waReadyOverlay.proofUploaded ? (
+                    <span className="text-xs sm:text-sm font-extrabold text-[#2D452B] bg-[#EEF4EE] border border-[#A9BCA7] px-2.5 py-1 rounded-lg">
+                      ✓ Terunggah ke Drive
+                    </span>
+                  ) : waReadyOverlay.proofUploading ? (
+                    <span className="text-xs sm:text-sm font-bold text-amber-800">
+                      ⏳ Mengunggah di latar...
+                    </span>
+                  ) : (
+                    <span className="text-sm sm:text-base font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl shadow-2xs tracking-tight">
+                      ✓ Lampirkan di chat WA
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -7064,36 +7070,6 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                 Tutup Jendela Ini
               </button>
             </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-stone-500">Paket:</span>
-              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.packageName}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-stone-500">Jadwal:</span>
-              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.scheduleText}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-stone-500">Studio:</span>
-              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.studioName}</span>
-            </div>
-            {waReadyOverlay.sheetSaved && (
-              <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-stone-500">Bukti Transfer:</span>
-                {waReadyOverlay.proofUploaded ? (
-                  <span className="text-xs sm:text-sm font-extrabold text-[#2D452B] bg-[#EEF4EE] border border-[#A9BCA7] px-2.5 py-1 rounded-lg">
-                    ✓ Terunggah ke Drive
-                  </span>
-                ) : waReadyOverlay.proofUploading ? (
-                  <span className="text-xs sm:text-sm font-bold text-amber-800">
-                    ⏳ Mengunggah di latar...
-                  </span>
-                ) : (
-                  <span className="text-sm sm:text-base font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl shadow-2xs tracking-tight">
-                    ✓ Lampirkan di chat WA
-                  </span>
-                )}
-              </div>
-            )}
           </div>
         </div>
       )}
