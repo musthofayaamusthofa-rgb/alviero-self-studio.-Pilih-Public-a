@@ -70,6 +70,11 @@ import {
 } from 'lucide-react';
 import { useMobileBackButton } from '../hooks/useMobileBackButton';
 import { DimensionPhotoOverlay, DimensionSpecCard } from './BackgroundDimensionVisual';
+import {
+  BookingInvoiceData,
+  downloadBookingInvoicePng,
+  generateInvoiceNumber
+} from '../utils/downloadBookingInvoice';
 
 interface BookingCalculatorProps {
   isOpen: boolean;
@@ -2386,6 +2391,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [isCompressingProof, setIsCompressingProof] = useState<boolean>(false);
   const [copiedNominal, setCopiedNominal] = useState<boolean>(false);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState<boolean>(false);
+  const [isDownloadingInvoice, setIsDownloadingInvoice] = useState<boolean>(false);
+  const [invoiceDownloaded, setInvoiceDownloaded] = useState<boolean>(false);
   const [waReadyOverlay, setWaReadyOverlay] = useState<{
     waUrl: string;
     sheetSaved: boolean;
@@ -2395,6 +2402,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     packageName: string;
     scheduleText: string;
     studioName: string;
+    invoiceData: BookingInvoiceData;
   } | null>(null);
   const bookingSubmissionInFlight = useRef(false);
   const bookingIdRef = useRef<string | null>(null);
@@ -3801,7 +3809,60 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
     const needsPhase2ProofUpload = sheetSaved && !proofUploadedInPhase1 && hasSafeProofToUpload && Boolean(proofSnapshot);
 
-    // Tampilkan overlay konfirmasi dengan tombol langsung buka WA (anti popup blocker iOS/IG/TikTok!)
+    const paidNowAmount = paymentOption === 'dp' ? dpAmount : grandTotal;
+    const remainingDueAmount = Math.max(0, grandTotal - paidNowAmount);
+    const issuedTimestamp = new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(new Date()) + ' WIB';
+
+    const frozenInvoiceData: BookingInvoiceData = {
+      invoiceNo: generateInvoiceNumber(bookingId, bookingDate),
+      issuedAt: issuedTimestamp,
+      customerName: customerName || 'Pelanggan',
+      customerPhone: customerPhone || '-',
+      instagram: socialUsername.trim().replace(/^@/, '') || undefined,
+      studioName: currentBranchInfo.name,
+      studioAddress: currentBranchInfo.address || (selectedBranch === 'cabang-2'
+        ? 'Ruko Gajayana, Jl. Simpang Gajayana No.Kav.P, Dinoyo, Kota Malang'
+        : 'Ruko Hijau, Jl. Ir. Soekarno No.2, Dadaprejo, Junrejo, Kota Batu'),
+      studioWhatsappDisplay: selectedBranch === 'cabang-2' ? '0851-6887-9214' : '0877-7753-8164',
+      packageName: currentPackage.name,
+      scheduleText: `${formatIndonesianDate(bookingDate)} • ${formattedSessionTime} WIB`,
+      durationLabel: formatDurationLabel(sessionDurationMinutes),
+      outdoorScheduleText: (hasOutdoorSession && !isOutdoorOnly && outdoorTimeSlot)
+        ? `${outdoorTimeSlot} - ${calculateEndTime(outdoorTimeSlot, outdoorSessionDurationMinutes)} WIB`
+        : undefined,
+      outdoorLocation: hasOutdoorSession ? outdoorLocation.trim() : undefined,
+      backdropText: isPassFoto
+        ? `Pass Foto (Warna Cetak: ${passFotoColor || '-'})`
+        : (isOutdoorOnly ? 'Sesi Outdoor' : backdropDisplayName),
+      frameText: isSelfStudio ? currentFrame.name : undefined,
+      addonsSummary: selectedAddOnsSummary,
+      muaSummary: muaCartSummaryText,
+      notes: notes.trim() || undefined,
+      packagePrice,
+      addonsTotal: addOnsTotalPrice,
+      muaTotal: muaCartTotal,
+      overtimeFee,
+      overtimeLabel: currentSlotChargeInfo?.shiftName || 'Biaya Tambahan Jam / Overtime',
+      promoCode: appliedPromo?.code,
+      discountValue,
+      qrisFee,
+      grandTotal,
+      paymentOption,
+      paidAmount: paidNowAmount,
+      remainingAmount: remainingDueAmount,
+      paymentMethodLabel: paymentMethod === 'bca' ? 'Transfer BCA 0113324021' : 'QRIS Alviero (Fee 1%)',
+      proofUploaded: proofUploadedInPhase1
+    };
+
+    setInvoiceDownloaded(false);
+
+    // Tampilkan overlay konfirmasi E-Invoice dengan tombol unduh PNG & tombol langsung buka WA (anti popup blocker iOS/IG/TikTok!)
     setWaReadyOverlay({
       waUrl,
       sheetSaved,
@@ -3810,7 +3871,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       customerName: customerName || 'Pelanggan',
       packageName: currentPackage.name,
       scheduleText: `${formatIndonesianDate(bookingDate)} • ${formattedSessionTime} WIB`,
-      studioName: currentBranchInfo.name
+      studioName: currentBranchInfo.name,
+      invoiceData: frozenInvoiceData
     });
 
     // FASE 2 (Hanya berjalan jika Percobaan 1 memakai fallback ringan tanpa foto):
@@ -3842,7 +3904,12 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
             if (pRes.ok) {
               const pData = await pRes.json().catch(() => ({} as any));
               if (pData?.status === 'SUCCESS') {
-                setWaReadyOverlay(prev => prev ? { ...prev, proofUploading: false, proofUploaded: true } : prev);
+                setWaReadyOverlay(prev => prev ? {
+                  ...prev,
+                  proofUploading: false,
+                  proofUploaded: true,
+                  invoiceData: { ...prev.invoiceData, proofUploaded: true }
+                } : prev);
                 return;
               }
             }
@@ -6989,12 +7056,12 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         </div>
       </div>
 
-      {/* MODAL KONFIRMASI RESERVASI TERSIMPAN & TOMBOL LANGSUNG WHATSAPP (ANTI POPUP BLOCKER HP/iOS/IG) */}
+      {/* MODAL KONFIRMASI E-INVOICE, UNDUH PNG & TOMBOL LANGSUNG WHATSAPP (ANTI POPUP BLOCKER HP/iOS/IG) */}
       {waReadyOverlay && (
         <div
           className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
         >
-          <div className="relative max-w-md w-full bg-[#FDFBF7] rounded-3xl shadow-2xl border border-[#E8DDD6] p-5 sm:p-6 space-y-4 text-center animate-in zoom-in-95 duration-200">
+          <div className="relative max-w-md w-full max-h-[92vh] overflow-y-auto bg-[#FDFBF7] rounded-3xl shadow-2xl border border-[#E8DDD6] p-5 sm:p-6 space-y-4 text-center animate-in zoom-in-95 duration-200">
             <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl shadow-sm border ${waReadyOverlay.sheetSaved
               ? 'bg-[#EBF2EA] text-[#2D452B] border-[#CDE0CB]'
               : 'bg-amber-50 text-amber-800 border-amber-200'
@@ -7003,6 +7070,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
             </div>
 
             <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2E9E4] border border-[#E8DDD6] text-[10px] font-mono font-bold text-[#5C725A] tracking-wider uppercase">
+                E-INVOICE • {waReadyOverlay.invoiceData.invoiceNo}
+              </div>
               <h3 className="font-serif font-bold text-lg text-[#2A2A2A]">
                 {waReadyOverlay.sheetSaved
                   ? 'Jadwal Berhasil Tersimpan!'
@@ -7010,8 +7080,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               </h3>
               <p className="text-xs text-stone-600 font-century leading-relaxed">
                 {waReadyOverlay.sheetSaved
-                  ? 'Data reservasi Anda sudah masuk ke sistem jadwal Alviero Studio. Klik tombol di bawah untuk mengirim detail booking ke WhatsApp Admin.'
-                  : 'Koneksi sedang kurang stabil — data jadwal Anda otomatis antre kirim ulang di latar belakang. Silakan lanjut kirim konfirmasi ke WhatsApp Admin.'}
+                  ? 'Data reservasi Anda sudah masuk ke sistem jadwal Alviero Studio. Anda dapat mengunduh E-Invoice resmi atau langsung konfirmasi via WhatsApp Admin.'
+                  : 'Koneksi sedang kurang stabil — data jadwal Anda otomatis antre kirim ulang di latar belakang. Silakan unduh E-Invoice dan lanjut kirim konfirmasi ke WhatsApp Admin.'}
               </p>
             </div>
 
@@ -7031,6 +7101,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               <div className="flex justify-between gap-2">
                 <span className="text-stone-500">Studio:</span>
                 <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.studioName}</span>
+              </div>
+              <div className="pt-1.5 border-t border-stone-100 flex justify-between gap-2">
+                <span className="text-stone-500">Total Tagihan:</span>
+                <span className="font-bold text-[#2A2A2A] text-right">
+                  Rp {waReadyOverlay.invoiceData.grandTotal.toLocaleString('id-ID')}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-stone-500">
+                  {waReadyOverlay.invoiceData.paymentOption === 'dp' ? 'Nominal DP 50%:' : 'Dibayar (Lunas):'}
+                </span>
+                <span className="font-extrabold text-[#5C725A] text-right">
+                  Rp {waReadyOverlay.invoiceData.paidAmount.toLocaleString('id-ID')}
+                </span>
               </div>
               {waReadyOverlay.sheetSaved && (
                 <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
@@ -7053,6 +7137,43 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
             </div>
 
             <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                disabled={isDownloadingInvoice}
+                onClick={async () => {
+                  if (isDownloadingInvoice) return;
+                  setIsDownloadingInvoice(true);
+                  try {
+                    await downloadBookingInvoicePng(waReadyOverlay.invoiceData);
+                    setInvoiceDownloaded(true);
+                  } catch {
+                    alert('Gagal membuat file E-Invoice. Silakan coba lagi atau screenshot layar ini.');
+                  } finally {
+                    setIsDownloadingInvoice(false);
+                  }
+                }}
+                className={`w-full py-3 px-5 rounded-2xl font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer border ${invoiceDownloaded
+                  ? 'bg-[#EEF4EE] text-[#2D452B] border-[#A9BCA7] hover:bg-[#E2EDE1]'
+                  : 'bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border-[#3A3A3A]'
+                  } disabled:opacity-60`}
+              >
+                {isDownloadingInvoice ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin shrink-0" />
+                    <span>Menyiapkan E-Invoice...</span>
+                  </>
+                ) : invoiceDownloaded ? (
+                  <>
+                    <Check className="w-4.5 h-4.5 text-[#2D452B] shrink-0" />
+                    <span>E-Invoice Terunduh (Klik untuk Unduh Ulang)</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4.5 h-4.5 text-[#A9BCA7] shrink-0" />
+                    <span>Unduh E-Invoice Resmi (PNG)</span>
+                  </>
+                )}
+              </button>
               <a
                 href={waReadyOverlay.waUrl}
                 target="_blank"
