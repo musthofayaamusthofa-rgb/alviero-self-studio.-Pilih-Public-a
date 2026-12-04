@@ -313,6 +313,8 @@ function handleExtraBooking(params) {
       }
     }
 
+    var extraInvoiceNo = String(params.invoice_no || '').trim() || buildBackendInvoiceNo('INV-EXT', String(params.jadwal || ''), extraBookingId);
+
     var timestamp = new Date();
     extraSheet.appendRow([
       timestamp,
@@ -327,7 +329,8 @@ function handleExtraBooking(params) {
       params.opsiPembayaran || '-',
       params.metodePembayaran || '-',
       'Menunggu bukti bayar',
-      params.paymentProofFileName || '-'
+      params.paymentProofFileName || '-',
+      extraInvoiceNo
     ]);
 
     savedRow = extraSheet.getLastRow();
@@ -340,6 +343,7 @@ function handleExtraBooking(params) {
       extraSheet.getRange(savedRow, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
       extraSheet.getRange(savedRow, 4).setNumberFormat('@');
       extraSheet.getRange(savedRow, 9).setNumberFormat('#,##0');
+      extraSheet.getRange(savedRow, 14).setNumberFormat('@');
     } catch (fmtErr) {}
   } finally {
     try {
@@ -366,7 +370,8 @@ function handleExtraBooking(params) {
     message: 'Extra booking berhasil disimpan.',
     sheet: extraSheetName,
     row: savedRow,
-    proofUrl: extraProofUrl
+    proofUrl: extraProofUrl,
+    invoiceNo: extraInvoiceNo
   });
 }
 
@@ -546,7 +551,10 @@ function handleBookSlot(params) {
       });
     }
 
+    var invoiceNo = String(params.invoice_no || '').trim() || buildBackendInvoiceNo('INV-ALV', bookingDate, bookingId);
+
     var internalBookingNote = '[BOOKING_ID:' + bookingId + ']' +
+      ' [INVOICE_NO:' + invoiceNo + ']' +
       (outdoorTime ? ' [OUTDOOR_TIME:' + outdoorTime + ']' : '') +
       ' [OUTDOOR_DURATION:' + outdoorDuration + ']';
 
@@ -573,7 +581,8 @@ function handleBookSlot(params) {
       dp,                                     // 18 (R). DP Dibayar (Rp)
       paymentMethod,                          // 19 (S). Metode Pembayaran
       proofUrl,                               // 20 (T). Link Bukti Pembayaran (Drive)
-      status                                  // 21 (U). Status
+      status,                                 // 21 (U). Status
+      invoiceNo                               // 22 (V). No. Invoice
     ]);
 
     lastRow = sheet.getLastRow();
@@ -584,6 +593,7 @@ function handleBookSlot(params) {
       sheet.getRange(lastRow, 5).setNumberFormat('@');
       sheet.getRange(lastRow, 11).setNumberFormat('@');
       sheet.getRange(lastRow, 17, 1, 2).setNumberFormat('#,##0');
+      sheet.getRange(lastRow, 22).setNumberFormat('@');
     } catch (fmtErr) {}
   } finally {
     try {
@@ -610,7 +620,8 @@ function handleBookSlot(params) {
     sheet: sheetName,
     row: lastRow,
     proofUrl: proofUrl,
-    bookingId: bookingId
+    bookingId: bookingId,
+    invoiceNo: invoiceNo
   });
 }
 
@@ -745,7 +756,8 @@ function testInsertBooking() {
     190000,
     'DP 50% via BCA 0113324021',
     'https://drive.google.com/',
-    'PENDING'
+    'PENDING',
+    buildBackendInvoiceNo('INV-ALV', formatDate(now), 'TEST1')
   ]);
 
   var r = sheet2.getLastRow();
@@ -753,6 +765,7 @@ function testInsertBooking() {
   sheet2.getRange(r, 5).setNumberFormat('@');
   sheet2.getRange(r, 11).setNumberFormat('@');
   sheet2.getRange(r, 17, 1, 2).setNumberFormat('#,##0');
+  sheet2.getRange(r, 22).setNumberFormat('@');
 
   Logger.log('✅ Uji coba sukses! Baris baru masuk rapi ke Cabang 2 (baris ' + r + ').');
 }
@@ -1491,11 +1504,26 @@ function extractOutdoorTime(notes) {
   return match ? normalizeTime(match[1]) : '';
 }
 
+function buildBackendInvoiceNo(prefix, dateStr, seedId) {
+  var pref = String(prefix || 'INV-ALV').trim() || 'INV-ALV';
+  var compactDate = String(dateStr || '').replace(/[^0-9]/g, '').slice(0, 8);
+  if (compactDate.length < 8) {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = ('0' + (now.getMonth() + 1)).slice(-2);
+    var d = ('0' + now.getDate()).slice(-2);
+    compactDate = '' + y + m + d;
+  }
+  var cleanSeed = String(seedId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  var suffix = cleanSeed.length >= 5 ? cleanSeed.slice(-5) : String(Date.now()).slice(-5);
+  return pref + '-' + compactDate + '-' + suffix;
+}
+
 function setupExtraBookingHeaders(sheet) {
   var headers = [
     'Timestamp Submit', 'Jenis Pesanan', 'Nama Lengkap', 'WhatsApp',
     'Instagram', 'Jadwal', 'Lokasi', 'Rincian Item', 'Total Biaya (Rp)',
-    'Opsi Pembayaran', 'Metode Pembayaran', 'Link Bukti Bayar', 'Nama File Bukti'
+    'Opsi Pembayaran', 'Metode Pembayaran', 'Link Bukti Bayar', 'Nama File Bukti', 'No. Invoice'
   ];
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#EFEFEF');
@@ -1509,7 +1537,7 @@ function ensureExtraBookingHeaders(sheet) {
   var headers = [
     'Timestamp Submit', 'Jenis Pesanan', 'Nama Lengkap', 'WhatsApp',
     'Instagram', 'Jadwal', 'Lokasi', 'Rincian Item', 'Total Biaya (Rp)',
-    'Opsi Pembayaran', 'Metode Pembayaran', 'Link Bukti Bayar', 'Nama File Bukti'
+    'Opsi Pembayaran', 'Metode Pembayaran', 'Link Bukti Bayar', 'Nama File Bukti', 'No. Invoice'
   ];
   var existingHeaders = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
   for (var colIdx = 0; colIdx < headers.length; colIdx++) {
@@ -1519,7 +1547,7 @@ function ensureExtraBookingHeaders(sheet) {
   }
 }
 
-// Inisialisasi Header Kolom (21 Kolom Standar)
+// Inisialisasi Header Kolom (22 Kolom Standar termasuk No. Invoice di Kolom V)
 function setupSheetHeaders(sheet) {
   var headers = [
     'Timestamp Submit', 'Label Studio', 'Nama Klien', 'Instagram',
@@ -1527,7 +1555,7 @@ function setupSheetHeaders(sheet) {
     'Jam Outdoor', 'Lokasi Outdoor', 'No. WhatsApp', 'Paket Utama',
     'Izin Publikasi', 'Add-ons', 'Catatan khusus (opsional)',
     'Nama universitas / kampus', 'Total Biaya (Rp)', 'DP Dibayar (Rp)',
-    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status'
+    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status', 'No. Invoice'
   ];
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#EFEFEF');
@@ -1540,7 +1568,7 @@ function ensureSheetHeaders(sheet) {
     'Jam Outdoor', 'Lokasi Outdoor', 'No. WhatsApp', 'Paket Utama',
     'Izin Publikasi', 'Add-ons', 'Catatan khusus (opsional)',
     'Nama universitas / kampus', 'Total Biaya (Rp)', 'DP Dibayar (Rp)',
-    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status'
+    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status', 'No. Invoice'
   ];
 
   // Jika sheet benar-benar kosong, buat header baru
@@ -1613,7 +1641,8 @@ function ensureSheetHeaders(sheet) {
       oldRow[12] || 0,
       oldRow[13] || '-',
       oldRow[16] || '-',
-      oldRow[15] || '-'
+      oldRow[15] || '-',
+      '-'
     ]);
   }
 

@@ -3668,10 +3668,13 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       ? (getSlotEffectiveMaxCapacity(outdoorTimeSlot, studioConfig, selectedBranch, bookingDate) || 2)
       : 0;
 
+    const invoiceNo = generateInvoiceNumber(bookingId, bookingDate);
+
     // Payload Fase 1 (teks ringan ~1.5 KB agar pasti tersimpan dalam < 1 detik!)
     const lightBookingPayload = {
       action: 'book_slot',
       booking_id: bookingId,
+      invoice_no: invoiceNo,
       max_backdrops: maxBackdrops,
       outdoor_max_capacity: outdoorEffectiveCap,
       allow_rotation: activeRotationCfg.enabled ? 'true' : 'false',
@@ -3819,7 +3822,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     }).format(new Date()) + ' WIB';
 
     const frozenInvoiceData: BookingInvoiceData = {
-      invoiceNo: generateInvoiceNumber(bookingId, bookingDate),
+      invoiceNo,
       issuedAt: issuedTimestamp,
       customerName: customerName || 'Pelanggan',
       customerPhone: customerPhone || '-',

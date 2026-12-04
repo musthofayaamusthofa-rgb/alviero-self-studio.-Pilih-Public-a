@@ -336,11 +336,15 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     const extraBookingId = typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
       : `extra-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const compactDate = String(selectedDate || new Date().toISOString().slice(0, 10)).replace(/[^0-9]/g, '').slice(0, 8);
+    const extraSuffix = extraBookingId.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(-5) || String(Date.now()).slice(-5);
+    const extraInvoiceNo = `INV-EXT-${compactDate}-${extraSuffix}`;
 
     // Fase 1: Kirim data teks ringan (< 2 KB) terlebih dahulu agar pasti tersimpan sebelum WA dibuka
     const lightPayload = {
       action: 'extra_booking',
       booking_id: extraBookingId,
+      invoice_no: extraInvoiceNo,
       jenisPesanan: `EXTRA/MUA (${selectedStudio})`,
       namaLengkap: customerName,
       whatsapp: customerPhone,

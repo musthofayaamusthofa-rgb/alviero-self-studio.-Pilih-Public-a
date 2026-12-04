@@ -758,4 +758,11 @@ for (const [bgName, expectedKey] of studio1ParityCases) {
   );
 }
 
+// Kasus 13: Kolom No. Invoice di Spreadsheet (Apps Script)
+assert(
+  gasSandbox.buildBackendInvoiceNo('INV-ALV', '2026-12-06', 'abc12345') === 'INV-ALV-20261206-12345' &&
+  gasSource.includes("'No. Invoice'"),
+  'Apps Script mendukung kolom No. Invoice (Kolom V Cabang 1/2 & Kolom N Extra Booking) dengan format INV-ALV-YYYYMMDD-XXXXX'
+);
+
 console.log('Production booking logic tests passed.');
