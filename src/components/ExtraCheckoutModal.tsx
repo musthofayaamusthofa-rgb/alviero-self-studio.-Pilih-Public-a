@@ -312,31 +312,39 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       paymentProofFileName: paymentProofFileName || '',
     };
 
-    const tryPostLight = async (timeoutMs: number) => {
+    const hasInlineProof = Boolean(paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 480000);
+
+    const tryPostExtra = async (payloadObj: Record<string, any>, timeoutMs: number, useKeepalive: boolean) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(GOOGLE_APPS_SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(lightPayload),
+          body: JSON.stringify(payloadObj),
           signal: controller.signal,
-          keepalive: true,
+          ...(useKeepalive ? { keepalive: true } : {}),
         });
-        if (!res.ok) return { ok: false, row: 0 };
+        if (!res.ok) return { ok: false, row: 0, proofUrl: '' };
         const data = await res.json().catch(() => ({} as any));
-        return { ok: data?.status === 'SUCCESS', row: Number(data?.row) || 0 };
+        return { ok: data?.status === 'SUCCESS', row: Number(data?.row) || 0, proofUrl: String(data?.proofUrl || '') };
       } catch {
-        return { ok: false, row: 0 };
+        return { ok: false, row: 0, proofUrl: '' };
       } finally {
         clearTimeout(timer);
       }
     };
 
-    let saveRes = await tryPostLight(10000);
+    // Percobaan 1 (Hybrid Direct): Kirim langsung dengan bukti terkompresi agar link Drive langsung masuk Spreadsheet
+    const firstPayload = hasInlineProof
+      ? { ...lightPayload, paymentProofImage: paymentProofImage || '' }
+      : lightPayload;
+    let saveRes = await tryPostExtra(firstPayload, hasInlineProof ? 15000 : 10000, !hasInlineProof);
+
+    // Percobaan 2 (Fallback Ringan): Jika timeout/gangguan jaringan, simpan teks ringan dulu
     if (!saveRes.ok) {
-      await new Promise((r) => setTimeout(r, 800));
-      saveRes = await tryPostLight(12000);
+      await new Promise((r) => setTimeout(r, 700));
+      saveRes = await tryPostExtra(lightPayload, 12000, true);
     }
 
     if (!saveRes.ok) {
@@ -357,8 +365,9 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       } catch {}
     }
 
-    // Fase 2: Unggah foto bukti bayar secara terpisah di latar belakang agar tidak menahan simpan baris
-    if (paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 950000) {
+    // Fase 2 (Hanya jika Percobaan 1 belum menyertakan link Drive)
+    const alreadyUploadedProof = Boolean(saveRes.proofUrl && /^https?:\/\//i.test(saveRes.proofUrl));
+    if (!alreadyUploadedProof && paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 950000) {
       const proofPayload = {
         action: 'upload_proof',
         target_type: 'extra_booking',

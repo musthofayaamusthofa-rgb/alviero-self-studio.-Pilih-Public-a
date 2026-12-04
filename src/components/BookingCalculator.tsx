@@ -3624,14 +3624,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       image_name: paymentProofFileName || `bukti_${Date.now()}.jpg`
     };
 
-    // Simpan dulu ke antrean lokal (crash-proof jika browser HP langsung mati)
+    // Simpan dulu versi teks ringan ke antrean lokal (crash-proof jika browser HP langsung mati)
     enqueuePendingBooking(lightBookingPayload);
+
+    const proofSnapshot = paymentProofImage;
+    const proofNameSnapshot = paymentProofFileName || `bukti_${Date.now()}.jpg`;
+    const hasSafeProofForInline = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 480000);
+    const hasSafeProofToUpload = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 950000);
 
     let sheetSaved = false;
     let savedRowNumber = 0;
+    let proofUploadedInPhase1 = false;
     let serverRejectionMessage = '';
 
-    const attemptSavePhase1 = async (timeoutMs: number) => {
+    const attemptSaveBooking = async (payloadObj: Record<string, any>, timeoutMs: number, useKeepalive: boolean) => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
         controller.abort(new DOMException('Booking request timeout', 'TimeoutError'));
@@ -3640,37 +3646,45 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         const res = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(lightBookingPayload),
+          body: JSON.stringify(payloadObj),
           signal: controller.signal,
-          keepalive: true
+          ...(useKeepalive ? { keepalive: true } : {})
         });
-        if (!res.ok) return { ok: false, retryable: true };
+        if (!res.ok) return { ok: false, retryable: true, row: 0, proofUrl: '' };
         const data = await res.json().catch(() => ({} as any));
         if (data?.status === 'SUCCESS') {
-          return { ok: true, row: Number(data.row) || 0 };
+          return { ok: true, retryable: false, row: Number(data.row) || 0, proofUrl: String(data.proofUrl || '') };
         }
         if (data?.code === 'SERVER_BUSY') {
-          return { ok: false, retryable: true, message: data.message };
+          return { ok: false, retryable: true, row: 0, proofUrl: '', message: data.message };
         }
-        return { ok: false, retryable: false, message: data?.message || 'Slot / data reservasi tidak valid.' };
+        return { ok: false, retryable: false, row: 0, proofUrl: '', message: data?.message || 'Slot / data reservasi tidak valid.' };
       } catch {
-        return { ok: false, retryable: true };
+        return { ok: false, retryable: true, row: 0, proofUrl: '' };
       } finally {
         clearTimeout(timeoutId);
       }
     };
 
     try {
-      // Percobaan 1 (12 detik) & Auto-Retry 1x jika SERVER_BUSY / gangguan jaringan sesaat
-      let phase1Res = await attemptSavePhase1(12000);
+      // Percobaan 1 (Hybrid Direct): Kirim booking + foto terkompresi (< 480KB) agar link Drive LANGSUNG muncul di Spreadsheet
+      // (Catatan: keepalive dimatikan saat ada image_base64 karena batas keepalive browser 64KB!)
+      const firstPayload = hasSafeProofForInline && proofSnapshot
+        ? { ...lightBookingPayload, image_base64: proofSnapshot, image_name: proofNameSnapshot }
+        : lightBookingPayload;
+      let phase1Res = await attemptSaveBooking(firstPayload, hasSafeProofForInline ? 16000 : 12000, !hasSafeProofForInline);
+
+      // Percobaan 2 (Fallback Anti-Gagal Ringan): Jika jaringan lambat/timeout saat bawa foto, langsung simpan teks ringan (~1.5 KB)
+      // lalu susulkan foto bukti bayar lewat Fase 2 (upload_proof) agar booking TETAP 100% masuk Spreadsheet!
       if (!phase1Res.ok && phase1Res.retryable) {
-        await new Promise(resolve => setTimeout(resolve, 900));
-        phase1Res = await attemptSavePhase1(14000);
+        await new Promise(resolve => setTimeout(resolve, 700));
+        phase1Res = await attemptSaveBooking(lightBookingPayload, 14000, true);
       }
 
       if (phase1Res.ok) {
         sheetSaved = true;
         savedRowNumber = phase1Res.row || 0;
+        proofUploadedInPhase1 = Boolean(phase1Res.proofUrl && /^https?:\/\//i.test(phase1Res.proofUrl));
         dequeuePendingBooking(bookingId);
         bookingIdRef.current = null;
       } else if (!phase1Res.retryable && phase1Res.message) {
@@ -3707,24 +3721,22 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       return;
     }
 
-    const proofSnapshot = paymentProofImage;
-    const proofNameSnapshot = paymentProofFileName || `bukti_${Date.now()}.jpg`;
-    const hasSafeProofToUpload = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 950000);
+    const needsPhase2ProofUpload = sheetSaved && !proofUploadedInPhase1 && hasSafeProofToUpload && Boolean(proofSnapshot);
 
     // Tampilkan overlay konfirmasi dengan tombol langsung buka WA (anti popup blocker iOS/IG/TikTok!)
     setWaReadyOverlay({
       waUrl,
       sheetSaved,
-      proofUploading: sheetSaved && hasSafeProofToUpload,
-      proofUploaded: false,
+      proofUploading: needsPhase2ProofUpload,
+      proofUploaded: proofUploadedInPhase1,
       customerName: customerName || 'Pelanggan',
       packageName: currentPackage.name,
       scheduleText: `${formatIndonesianDate(bookingDate)} • ${formattedSessionTime} WIB`,
       studioName: currentBranchInfo.name
     });
 
-    // FASE 2 (Terisolasi di background): Unggah foto bukti bayar ke Google Drive & tautkan ke baris Spreadsheet
-    if (sheetSaved && hasSafeProofToUpload && proofSnapshot) {
+    // FASE 2 (Hanya berjalan jika Percobaan 1 memakai fallback ringan tanpa foto): Susulkan foto bukti ke Google Drive
+    if (needsPhase2ProofUpload && proofSnapshot) {
       const uploadProofPhase2 = async () => {
         const proofPayload = {
           action: 'upload_proof',
@@ -6926,15 +6938,21 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.studioName}</span>
             </div>
             {waReadyOverlay.sheetSaved && (
-              <div className="pt-1.5 border-t border-stone-100 flex items-center justify-between text-[11px]">
-                <span className="text-stone-500">Bukti Transfer:</span>
-                <span className={`font-bold ${waReadyOverlay.proofUploaded ? 'text-[#2D452B]' : 'text-amber-700'}`}>
-                  {waReadyOverlay.proofUploaded
-                    ? '✓ Terunggah ke Drive'
-                    : waReadyOverlay.proofUploading
-                      ? '⏳ Mengunggah di latar...'
-                      : '✓ Lampirkan di chat WA'}
-                </span>
+              <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-stone-500">Bukti Transfer:</span>
+                {waReadyOverlay.proofUploaded ? (
+                  <span className="text-xs sm:text-sm font-extrabold text-[#2D452B] bg-[#EEF4EE] border border-[#A9BCA7] px-2.5 py-1 rounded-lg">
+                    ✓ Terunggah ke Drive
+                  </span>
+                ) : waReadyOverlay.proofUploading ? (
+                  <span className="text-xs sm:text-sm font-bold text-amber-800">
+                    ⏳ Mengunggah di latar...
+                  </span>
+                ) : (
+                  <span className="text-sm sm:text-base font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl shadow-2xs tracking-tight">
+                    ✓ Lampirkan di chat WA
+                  </span>
+                )}
               </div>
             )}
           </div>
