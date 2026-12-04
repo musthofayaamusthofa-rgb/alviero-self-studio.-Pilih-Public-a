@@ -6,6 +6,7 @@ import {
   getActiveSelfStudioSubPackages,
   getActiveAddOns,
   parsePriceToNumber,
+  parsePackageBackdropCount,
   getActiveTimeSlots,
   getActiveTimeSlotObjects,
   getSlotExtraChargeInfo,
@@ -544,9 +545,18 @@ export const getPackagePastelTheme = (pkg?: { id?: string; category?: string; na
 /**
  * Menghitung batas maksimum background yang bisa dipilih berdasarkan jenis paket
  */
-export const getPackageMaxBackdrops = (pkg: { id: string; category: string; name: string; description?: string; highlights?: string[]; backdropCount?: number }): number => {
-  if (pkg.backdropCount !== undefined && pkg.backdropCount !== null) {
+export const getPackageMaxBackdrops = (pkg: { id: string; category: string; name: string; description?: string; highlights?: string[]; backdropCount?: number; rawConfig?: any }): number => {
+  // 1. Prioritas tertinggi: konfigurasi eksplisit / dinamis dari Dashboard (studioConfig.json)
+  if (pkg?.backdropCount !== undefined && pkg?.backdropCount !== null) {
     return pkg.backdropCount;
+  }
+  const fromRawConfig = parsePackageBackdropCount((pkg as any)?.rawConfig);
+  if (fromRawConfig !== undefined) {
+    return fromRawConfig;
+  }
+  const fromPkgObj = parsePackageBackdropCount(pkg);
+  if (fromPkgObj !== undefined) {
+    return fromPkgObj;
   }
   const fullPkg = PACKAGES.find(p => p.id === pkg.id);
   if (fullPkg && fullPkg.backdropCount !== undefined && fullPkg.backdropCount !== null) {
@@ -566,34 +576,81 @@ export const getPackageMaxBackdrops = (pkg: { id: string; category: string; name
     return 1;
   }
 
-  if (id.includes('self') || cat === 'self-studio' || cat === 'pass-foto' || id.includes('passfoto') || cat === 'sewa-studio' || cat === 'undangan') {
+  if (id.includes('self') || cat === 'self-studio' || cat === 'pass-foto' || id.includes('passfoto') || cat === 'undangan') {
     return 1;
   }
 
+  // 2. Cek teks resmi 1 background / 2 background pada description & highlights (cek "1 background" dulu agar tidak kalah oleh nama paket)
   const desc = (pkg?.description || '').toLowerCase();
   const highlights = (pkg?.highlights || []).map((h: any) => String(h || '').toLowerCase()).join(' ');
-  if (desc.includes('2 background') || highlights.includes('2 background') || desc.includes('2 latar') || highlights.includes('2 latar')) {
+  const combinedSpec = `${desc} ${highlights}`;
+  if (/\b2\s*(?:background|backdrop|latar|bg)\b/i.test(combinedSpec)) {
     return 2;
+  }
+  if (/\b1\s*(?:background|backdrop|latar|bg)\b/i.test(combinedSpec)) {
+    return 1;
+  }
+
+  // 3. Fallback heuristik khusus nama paket 2-background resmi (TIDAK termasuk paket 1-background seperti Signature Squad, Royal Ensemble, Imperial Union, Sweet Light)
+  if (
+    name.includes('signature squad') ||
+    name.includes('royal ensemble') ||
+    name.includes('imperial union') ||
+    name.includes('sweet light') ||
+    name.includes('sweet promise') ||
+    name.includes('prewed bundling 1') ||
+    name.includes('family group 1')
+  ) {
+    return 1;
   }
 
   const isPaket2OrHigher = (
-    name.includes(' 2') || name.includes(' 3') || name.includes(' 4') ||
-    name.includes('(birthday 2') || name.includes('(birthday 3') || name.includes('(birthday 4') ||
-    name.includes('(group 2') || name.includes('(group 3') || name.includes('(group 4') ||
+    name.includes('paket 2') || name.includes('paket 3') || name.includes('paket 4') ||
     name.includes('(family 2') || name.includes('(personal 2') || name.includes('(couple 2') ||
     name.includes('(graduation indoor 2') || name.includes('(graduation indoor 3') || name.includes('(graduation indoor 4') ||
     name.includes('(graduation 2') || name.includes('(graduation 3') || name.includes('(graduation 4') ||
-    name.includes('(grad outdoor 2') || name.includes('(maternity 2') ||
+    name.includes('(maternity 2') ||
     name.includes('(prewed 2') || name.includes('(prewed 3') || name.includes('(prewed 4') ||
-    id.includes('-2') || id.includes('-3') || id.includes('-4') ||
+    name.includes('bundling smart 2') || name.includes('prewed bundling 2') ||
+    name.includes('family group 2') || name.includes('hourly 2') ||
     name.includes('silver') || name.includes('gold') || name.includes('platinum') ||
-    name.includes('supreme') || name.includes('triumph') || name.includes('apex') ||
-    name.includes('happy nest') || name.includes('opulent shot') || name.includes('glow sweet') ||
-    name.includes('sweet light') || name.includes('ultimate') || name.includes('signature squad') ||
-    name.includes('royal ensemble') || name.includes('imperial union') || name.includes('romantic deluxe')
+    name.includes('supreme') || name.includes('infinity') || name.includes('triumph') || name.includes('apex') ||
+    name.includes('happy nest') || name.includes('opulent shot') || name.includes('golden motherhood') ||
+    name.includes('sweet memories') || name.includes('velvet romance') ||
+    name.includes('sweet luxe') || name.includes('glow sweet') ||
+    name.includes('ultimate') || name.includes('romantic deluxe')
   );
 
   return isPaket2OrHigher ? 2 : 1;
+};
+
+/**
+ * Menghitung jumlah slot waktu indoor 30-menit yang dibutuhkan (1 slot = 30 Menit, 2 slot = 60 Menit).
+ * Paket 2 Background ATAU paket 1 Background dengan durasi > 30 menit (misal 40-55 menit seperti Signature Squad, Royal Ensemble, Imperial Union, Family Group 1, Sweet Promise)
+ * mengalokasikan 2 slot berturut-turut (60 menit) agar jadwal studio tidak tumpang tindih.
+ */
+export const getPackageIndoorSlotsCount = (pkg: any): 1 | 2 => {
+  if (!pkg) return 1;
+  const id = String(pkg.id || '').toLowerCase();
+  const cat = String(pkg.category || '').toLowerCase();
+  const name = String(pkg.name || '').toLowerCase();
+
+  const isSelf = cat === 'self-studio' || cat === 'selfstudio' || id.includes('self') || name.includes('self');
+  if (isSelf) return 1;
+
+  const isPass = cat === 'pass-foto' || id.includes('passfoto') || name.includes('pass foto');
+  if (isPass) return 1;
+
+  const isOutdoor = cat === 'grad-outdoor' || cat === 'graduation-outdoor' || cat === 'wedding' || cat === 'event-dokumentasi';
+  if (isOutdoor) return 1;
+
+  const maxBg = getPackageMaxBackdrops(pkg);
+  if (maxBg > 1) return 2;
+
+  const durMin = Number(pkg.durationMinutes) || 0;
+  if (durMin > 30) return 2;
+
+  return 1;
 };
 
 /**
@@ -1248,6 +1305,7 @@ export const evaluateAlternatingBackdropAvailability = (params: {
   slotBackdrops: { [slot: string]: string[] };
   availableBackdrops: Array<{ id: string; name: string }>;
   maxBackdrops: number;
+  requiredSlotsCount?: number;
   selectedBackdropIds: string[];
   candidateBackdropId: string;
   rotationSettings?: Partial<BackdropRotationBranchSettings>;
@@ -1258,10 +1316,12 @@ export const evaluateAlternatingBackdropAvailability = (params: {
     slotBackdrops,
     availableBackdrops,
     maxBackdrops,
+    requiredSlotsCount,
     selectedBackdropIds,
     candidateBackdropId,
     rotationSettings
   } = params;
+  const effectiveSlotsCount = requiredSlotsCount || (maxBackdrops > 1 ? 2 : 1);
 
   const resolvedRotation = {
     ...getBackdropRotationSettings(undefined, String(branch)),
@@ -1351,7 +1411,7 @@ export const evaluateAlternatingBackdropAvailability = (params: {
   });
 
   // 2. Cek bentrok fisik panggung bersama lintas klien (Coklat <-> Cream di Studio 2, Limbo <-> Putih Tengah di Studio 1)
-  const relevantJobsForStage = maxBackdrops > 1
+  const relevantJobsForStage = (maxBackdrops > 1 || effectiveSlotsCount >= 2)
     ? existingJobs
     : existingJobs.filter(j => j.type === 'pair' || j.slot === 's1');
 
@@ -1428,6 +1488,26 @@ export const evaluateAlternatingBackdropAvailability = (params: {
 
   // 3. Cek kelayakan jadwal (backtracking eksak pada sub-slot 30 menit [s1, s2])
   if (maxBackdrops <= 1) {
+    // Paket 1 Background berdurasi > 30 menit (2 slot penuh [s1, s2], misal Signature Squad 45m / Royal Ensemble 55m):
+    // background harus kosong penuh di KEDUA sub-slot [s1, s2] tanpa tumpang tindih klien lain.
+    if (effectiveSlotsCount >= 2) {
+      const relevantExisting = existingJobs.filter(j => {
+        const keys = j.type === 'single' ? [j.key] : [j.keys[0], j.keys[1]];
+        return keys.includes(candidateKey);
+      });
+      const canFitFullHour = canScheduleAlternatingJobs([
+        ...relevantExisting,
+        { type: 'single', slot: 's1', key: candidateKey },
+        { type: 'single', slot: 's2', key: candidateKey }
+      ]);
+      if (!canFitFullHour) {
+        return {
+          isAvailable: false,
+          reason: `Sudah terpakai pada rentang ${s1} - ${calculateEndTime(s1, 60)} WIB`
+        };
+      }
+      return { isAvailable: true };
+    }
     if (!allowPaket1WithPaket2 && candidateExistingUsage > 0) {
       return {
         isAvailable: false,
@@ -1813,9 +1893,8 @@ export const checkTimeSlotAvailability = (
     ? { id: selectedPackage, name: selectedPackage, category: selectedPackage }
     : (selectedPackage || {});
 
-  const maxBackdrops = getPackageMaxBackdrops(pkgObj);
-  const isPaket2OrHigher = maxBackdrops > 1;
-  const requiredSlotsCount = isPaket2OrHigher ? 2 : 1;
+  const requiredSlotsCount = getPackageIndoorSlotsCount(pkgObj);
+  const isPaket2OrHigher = requiredSlotsCount >= 2;
   const durationMinutes = requiredSlotsCount * 30;
 
   const isSelfStudio = (
@@ -2430,20 +2509,21 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       : getProStudioTimeSlots(selectedBranch, studioConfig);
   }, [studioConfig, selectedBranch, isOutdoorOnly, isSelfStudio, currentPackage?.id, currentPackage?.category, bookingDate, isBookingDateClosed, activeDateOverride]);
 
-  // Durasi Self Studio mengikuti sub-paket, tetapi tetap memakai satu slot reguler.
+  // Durasi Self Studio mengikuti sub-paket (1 slot). Studio Foto 2 BG atau durasi > 30 menit (40-55m) dialokasikan 2 slot (60 menit).
+  const sessionSlotsCount: 1 | 2 = (isSelfStudio || isOutdoorOnly) ? 1 : getPackageIndoorSlotsCount(currentPackage);
+  const isTwoSlotIndoor = !isSelfStudio && !isOutdoorOnly && sessionSlotsCount === 2;
   const sessionDurationMinutes = isSelfStudio || isOutdoorOnly
     ? (currentPackage?.durationMinutes || (parseInt(String(currentPackage?.duration || '').replace(/[^0-9]/g, ''), 10) || 60))
-    : (maxBackdrops > 1 ? 60 : 30);
+    : (isTwoSlotIndoor ? 60 : 30);
   const outdoorSessionDurationMinutes = hasOutdoorSession
     ? (isOutdoorOnly ? (currentPackage?.durationMinutes || (parseInt(String(currentPackage?.duration || '').replace(/[^0-9]/g, ''), 10) || 60)) : 60)
     : 0;
-  const sessionSlotsCount = isSelfStudio ? 1 : (maxBackdrops > 1 ? 2 : 1);
   const isOutdoorOvertime = false;
   const outdoorOvertimeFee = 0;
 
-  // Jika Paket 2 ke atas (durasi 60 menit): Tampilkan jam kelipatan 1 jam (termasuk jam ekstra pagi 06:00, 07:00, reguler 08:00 s.d 20:00) plus slot overtime 20:30
-  // Jika Paket 1 (durasi 30 menit): Tampilkan seluruh slot (termasuk jam ekstra pagi 06:00 s.d 07:30 & reguler 08:00 s.d 20:30)
-  const activeTimeSlots = maxBackdrops > 1
+  // Jika durasi 60 menit (2 slot): Tampilkan jam kelipatan 1 jam (termasuk jam ekstra pagi 06:00, 07:00, reguler 08:00 s.d 20:00) plus slot overtime 20:30
+  // Jika durasi 30 menit (1 slot): Tampilkan seluruh slot (termasuk jam ekstra pagi 06:00 s.d 07:30 & reguler 08:00 s.d 20:30)
+  const activeTimeSlots = isTwoSlotIndoor
     ? baseTimeSlots.filter(s => s.endsWith(':00') || s === '20:30')
     : baseTimeSlots;
 
@@ -2471,8 +2551,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       }
     });
 
-    // Tambahkan info 20:30 untuk paket 2 background (durasi 60m) jika sesi melebihi jam tutup
-    if (maxBackdrops > 1 && activeSlots.some((s: any) => s.time === '20:30')) {
+    // Tambahkan info 20:30 untuk paket sesi 60 menit (2 slot) jika melebihi jam tutup 21:00
+    if (isTwoSlotIndoor && activeSlots.some((s: any) => s.time === '20:30')) {
       const has2030 = list.find(item => item.time === '20:30');
       if (!has2030) {
         const slot2030 = activeSlots.find((s: any) => s.time === '20:30');
@@ -2482,13 +2562,13 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           time: '20:30',
           fee: fee2030,
           shiftName: slot2030?.shiftName || 'Overtime Melebihi Jam Tutup (+Rp 35.000)',
-          label: '20:30 WIB (Paket 2 Bg)'
+          label: '20:30 WIB (Durasi 1 Jam)'
         });
       }
     }
 
     return list;
-  }, [studioConfig, selectedBranch, isSelfStudio, isOutdoorOnly, maxBackdrops]);
+  }, [studioConfig, selectedBranch, isSelfStudio, isOutdoorOnly, isTwoSlotIndoor, currentPackage?.id, currentPackage?.category, bookingDate, isBookingDateClosed]);
 
   // Filter paket berdasarkan tipe ruangan yang aktif (SelfStudio vs Studio Foto)
   const filteredPackages = useMemo(() => {
@@ -3008,10 +3088,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     }
 
     // 3. Validasi Cross-Stage Khusus Studio 1: Ivory Mediterania <-> Self Studio
-    if (selectedBranch === 'cabang-1' && bdIdLower === 'ivory-mediterania' && (selfStudioConflictSlots[normTime] || 0) > 0) {
+    const occupiedForIvory = getOccupiedSlotsForStart(normTime);
+    if (selectedBranch === 'cabang-1' && bdIdLower === 'ivory-mediterania' && occupiedForIvory.some(s => (selfStudioConflictSlots[s] || 0) > 0)) {
       return {
         isAvailable: false,
-        reason: `Area Ivory Mediterania sedang dipakai Self Studio pada jam ${normTime} WIB`
+        reason: `Area Ivory Mediterania sedang dipakai Self Studio pada rentang jam ${normTime} WIB`
       };
     }
 
@@ -3023,6 +3104,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       slotBackdrops,
       availableBackdrops,
       maxBackdrops,
+      requiredSlotsCount: sessionSlotsCount,
       selectedBackdropIds,
       candidateBackdropId: backdropId,
       rotationSettings
@@ -4394,15 +4476,17 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   </div>
                 ) : null}
 
-                {/* 60 Minutes Duration Badge Notice for 2 Background Packages (Hanya untuk Paket Studio Indoor non-Outdoor) */}
-                {!isOutdoorOnly && currentPackage.category !== 'graduation-outdoor' && currentPackage.category !== 'grad-outdoor' && maxBackdrops > 1 && (
+                {/* 60 Minutes Duration Badge Notice for 2-Slot Indoor Packages (2 Background atau Durasi > 30 Menit) */}
+                {!isOutdoorOnly && currentPackage.category !== 'graduation-outdoor' && currentPackage.category !== 'grad-outdoor' && isTwoSlotIndoor && (
                   <div className="p-3 bg-[#F2E9E4]/60 border border-[#E8DDD6] rounded-xl flex items-center justify-between gap-2 text-xs font-sans shadow-2xs">
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-md bg-[#3A3A3A] text-[#A9BCA7] text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
                         2x
                       </span>
                       <p className="text-[11px] text-[#3A3A3A] font-medium">
-                        Paket 2 Background: Durasi sesi foto dialokasikan <strong>60 Menit (2 Slot Berturut-turut)</strong>.
+                        {maxBackdrops > 1
+                          ? <>Paket 2 Background: Durasi sesi foto dialokasikan <strong>60 Menit (2 Slot Berturut-turut)</strong>.</>
+                          : <>Paket 1 Background ({currentPackage?.durationMinutes || 45} Menit): Alokasi jadwal studio <strong>60 Menit (2 Slot Berturut-turut)</strong>.</>}
                       </p>
                     </div>
                     <span className="text-[10.5px] font-mono font-bold bg-white border border-[#E8DDD6] px-2.5 py-0.5 rounded-full text-stone-800 shrink-0">
@@ -4416,7 +4500,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   <div className={`flex items-center justify-between mb-2 flex-wrap gap-1.5 ${isOutdoorOnly ? 'hidden' : ''}`}>
                     <label className="text-xs font-serif font-bold text-stone-700 uppercase tracking-wider flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#6E856C]" />
-                      PILIH JAM SLOT {isSelfStudio ? 'SELF STUDIO' : 'STUDIO FOTO'} ({activeTimeSlots.length} PILIHAN{maxBackdrops > 1 ? ' • KELIPATAN 1 JAM & 20:30' : ''}):
+                      PILIH JAM SLOT {isSelfStudio ? 'SELF STUDIO' : 'STUDIO FOTO'} ({activeTimeSlots.length} PILIHAN{isTwoSlotIndoor ? ' • KELIPATAN 1 JAM & 20:30' : ''}):
                     </label>
                     <span className="text-[10.5px] font-sans font-bold text-[#3A3A3A] bg-white px-3 py-1 rounded-full border border-[#E8DDD6] shadow-2xs">
                       Terpilih: {formattedSessionTime} WIB ({sessionDurationMinutes} Menit)
@@ -4438,7 +4522,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </div>
                   )}
 
-                  <div className={`grid gap-2 ${isOutdoorOnly ? 'hidden' : ''} ${maxBackdrops > 1 ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8' : 'grid-cols-3 sm:grid-cols-6 md:grid-cols-8'}`}>
+                  <div className={`grid gap-2 ${isOutdoorOnly ? 'hidden' : ''} ${isTwoSlotIndoor ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8' : 'grid-cols-3 sm:grid-cols-6 md:grid-cols-8'}`}>
                     {activeTimeSlots.map((slot) => {
                       const isStartSlot = timeSlot === slot;
                       const clientCount = getSlotClientCount(slot);

@@ -5,9 +5,12 @@ import {
   checkTimeSlotAvailability,
   evaluateAlternatingBackdropAvailability,
   generateOutdoorTimeSlots,
-  getPackageMaxBackdrops
+  getPackageMaxBackdrops,
+  getPackageIndoorSlotsCount
 } from '../src/components/BookingCalculator';
-import { validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
+import studioConfigData from '../src/data/studioConfig.json';
+import { PACKAGES } from '../src/data/pricelistData';
+import { getActivePackages, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
 
 const slots = ['10:00', '10:30', '11:00', '11:30'];
 const outdoorSlots = generateOutdoorTimeSlots();
@@ -670,6 +673,71 @@ assert(
     subtotal: 80000
   }).discountAmountCalculated === 15000,
   'Promo kategori Self Studio + khusus Studio 2 + minimal transaksi Rp 70.000 tervalidasi ketat'
+);
+
+// Kasus 11: Audit Paritas Menyeluruh Seluruh Paket (studioConfig.json <-> Frontend <-> Apps Script v5.3)
+const allActiveFromConfig = getActivePackages(studioConfigData, PACKAGES);
+const allCfgPkgs: any[] = (studioConfigData as any).studioPackages || [];
+let parityMismatches: string[] = [];
+for (const cp of allCfgPkgs) {
+  const cat = String(cp.category || '').toLowerCase();
+  if (cat === 'grad-outdoor' || cat === 'wedding' || cat === 'event-dokumentasi') continue;
+  const expectedBg = parsePackageBackdropCount(cp);
+  if (!expectedBg) continue;
+  const activePkg = allActiveFromConfig.find(p => p.id === cp.id);
+  const feBg = activePkg ? getPackageMaxBackdrops(activePkg) : -1;
+  const gasBg = gasSandbox.getBackendMaxBackdrops(cp.name);
+  if (feBg !== expectedBg || gasBg !== expectedBg) {
+    parityMismatches.push(`${cp.id} (${cp.name}): expected=${expectedBg}, FE=${feBg}, GAS=${gasBg}`);
+  }
+}
+assert(
+  parityMismatches.length === 0,
+  `Paritas maxBackdrops 100% cocok untuk seluruh paket indoor di studioConfig.json <-> Frontend <-> Apps Script (${parityMismatches.join('; ') || '0 mismatch'})`
+);
+
+const sigSquadPkg = allActiveFromConfig.find(p => p.id === 'group-signature-squad')!;
+const royalPkg = allActiveFromConfig.find(p => p.id === 'group-royal-ensemble')!;
+const imperialPkg = allActiveFromConfig.find(p => p.id === 'group-imperial-union')!;
+const sweetLightPkg = allActiveFromConfig.find(p => p.id === 'birthday-sweet-light')!;
+const bundling1Pkg = allActiveFromConfig.find(p => p.id === 'grad-bundling-ultimate-1')!;
+
+assert(
+  getPackageMaxBackdrops(sigSquadPkg) === 1 &&
+  getPackageMaxBackdrops(royalPkg) === 1 &&
+  getPackageMaxBackdrops(imperialPkg) === 1 &&
+  getPackageMaxBackdrops(sweetLightPkg) === 1 &&
+  gasSandbox.getBackendMaxBackdrops('Signature Squad') === 1 &&
+  gasSandbox.getBackendMaxBackdrops('Royal Ensemble') === 1 &&
+  gasSandbox.getBackendMaxBackdrops('Imperial Union') === 1 &&
+  gasSandbox.getBackendMaxBackdrops('Sweet Light') === 1,
+  'Signature Squad, Royal Ensemble, Imperial Union, dan Sweet Light seluruhnya konsisten 1 Background (Frontend & Apps Script)'
+);
+
+assert(
+  getPackageIndoorSlotsCount(sigSquadPkg) === 2 &&
+  getPackageIndoorSlotsCount(royalPkg) === 2 &&
+  getPackageIndoorSlotsCount(imperialPkg) === 2 &&
+  getPackageIndoorSlotsCount(sweetLightPkg) === 1 &&
+  getPackageIndoorSlotsCount(bundling1Pkg) === 1 &&
+  gasSandbox.getOccupiedSlotsForRow('10:00 - 11:00', 'Signature Squad', 'Classic White Window').length === 2 &&
+  gasSandbox.getOccupiedSlotsForRow('10:00 - 10:30', 'Sweet Light', 'Classic White Window').length === 1 &&
+  gasSandbox.getOccupiedSlotsForRow('10:00 - 10:30', 'Bundling Smart 1', 'Classic White Window').length === 1,
+  'Durasi slot akurat: Signature Squad/Royal/Imperial = 2 slot (60m) 1-BG; Sweet Light & Bundling Smart 1 = 1 slot (30m) 1-BG'
+);
+
+assert(
+  evaluateAlternatingBackdropAvailability({
+    branch: 'cabang-1',
+    startSlot: '10:00',
+    slotBackdrops: { '10:00': [], '10:30': ['Classic White Window'] },
+    availableBackdrops: [{ id: 'c1-putih-jendela', name: 'Classic White Window' }],
+    maxBackdrops: 1,
+    requiredSlotsCount: 2,
+    selectedBackdropIds: [],
+    candidateBackdropId: 'c1-putih-jendela'
+  }).isAvailable === false,
+  'Paket 1-BG durasi 45-55m (2 slot) menolak background yang sudah terpakai di sub-slot kedua (10:30)'
 );
 
 console.log('Production booking logic tests passed.');

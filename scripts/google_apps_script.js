@@ -1039,9 +1039,26 @@ function getBackendMaxBackdrops(packageName, explicitMaxBackdrops) {
     return explicitNum;
   }
   var pkgLower = String(packageName || '').toLowerCase();
+  // Daftar eksplisit paket 1-background (termasuk Group 2-4, Sweet Light, Prewed 1, Family Group 1, Bundling 1)
   if (
+    pkgLower.indexOf('1 background') !== -1 ||
     pkgLower.indexOf('ultimate scholar 1') !== -1 ||
-    pkgLower.indexOf('grad-bundling-ultimate-1') !== -1
+    pkgLower.indexOf('grad-bundling-ultimate-1') !== -1 ||
+    pkgLower.indexOf('bundling smart 1') !== -1 ||
+    pkgLower.indexOf('prewed bundling 1') !== -1 ||
+    pkgLower.indexOf('family group 1') !== -1 ||
+    pkgLower.indexOf('signature squad') !== -1 ||
+    pkgLower.indexOf('royal ensemble') !== -1 ||
+    pkgLower.indexOf('imperial union') !== -1 ||
+    pkgLower.indexOf('sweet light') !== -1 ||
+    pkgLower.indexOf('sweet promise') !== -1 ||
+    pkgLower.indexOf('sweet celebration') !== -1 ||
+    pkgLower.indexOf('friendly frame') !== -1 ||
+    pkgLower.indexOf('sweet together') !== -1 ||
+    pkgLower.indexOf('eternal love') !== -1 ||
+    pkgLower.indexOf('bold statement') !== -1 ||
+    pkgLower.indexOf('warm embrace') !== -1 ||
+    pkgLower.indexOf('paket lite') !== -1
   ) {
     return 1;
   }
@@ -1065,11 +1082,7 @@ function getBackendMaxBackdrops(packageName, explicitMaxBackdrops) {
     pkgLower.indexOf('sweet memories') !== -1 ||
     pkgLower.indexOf('sweet luxe') !== -1 ||
     pkgLower.indexOf('glow sweet') !== -1 ||
-    pkgLower.indexOf('sweet light') !== -1 ||
     pkgLower.indexOf('timeless') !== -1 ||
-    pkgLower.indexOf('signature') !== -1 ||
-    pkgLower.indexOf('royal') !== -1 ||
-    pkgLower.indexOf('imperial') !== -1 ||
     pkgLower.indexOf('velvet') !== -1
   ) {
     return 2;
@@ -1393,16 +1406,21 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
     }
 
     // Tambahkan booking yang sedang diminta & isolasi komponen terhubung agar konflik legacy/manual di background lain tidak memblokir background kosong
-    var candidateJob = requestedKeys.length >= 2
-      ? { type: 'pair', keys: [requestedKeys[0], requestedKeys[1]] }
-      : { type: 'single', slot: 's1', key: requestedKeys[0] };
+    var candidateJobs = requestedKeys.length >= 2
+      ? [{ type: 'pair', keys: [requestedKeys[0], requestedKeys[1]] }]
+      : (requestedSlots.length >= 2
+        ? [{ type: 'single', slot: 's1', key: requestedKeys[0] }, { type: 'single', slot: 's2', key: requestedKeys[0] }]
+        : [{ type: 'single', slot: 's1', key: requestedKeys[0] }]);
 
     var relatedKeysMap = {};
-    if (candidateJob.type === 'single') {
-      relatedKeysMap[candidateJob.key] = true;
-    } else {
-      relatedKeysMap[candidateJob.keys[0]] = true;
-      relatedKeysMap[candidateJob.keys[1]] = true;
+    for (var ckIdx = 0; ckIdx < candidateJobs.length; ckIdx++) {
+      var cj = candidateJobs[ckIdx];
+      if (cj.type === 'single') {
+        relatedKeysMap[cj.key] = true;
+      } else {
+        relatedKeysMap[cj.keys[0]] = true;
+        relatedKeysMap[cj.keys[1]] = true;
+      }
     }
     var expanded = true;
     while (expanded) {
@@ -1434,7 +1452,9 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
       }
       if (keep) relevantJobs.push(fj);
     }
-    relevantJobs.push(candidateJob);
+    for (var cjPush = 0; cjPush < candidateJobs.length; cjPush++) {
+      relevantJobs.push(candidateJobs[cjPush]);
+    }
 
     if (!canScheduleAlternatingJobsBackend(relevantJobs)) {
       return {
@@ -1744,11 +1764,13 @@ function getOccupiedSlotsForRow(rowSlotRaw, rowPackageRaw, rowBackdropRaw) {
 
       var pkgLower = String(rowPackageRaw || '').toLowerCase();
       var bdLower = String(rowBackdropRaw || '').toLowerCase();
-      var isUltimateScholar1 = (
+      var isOneSlotIndoor = (
         pkgLower.indexOf('grad-bundling-ultimate-1') !== -1 ||
-        pkgLower.indexOf('ultimate scholar 1') !== -1
+        pkgLower.indexOf('ultimate scholar 1') !== -1 ||
+        pkgLower.indexOf('bundling smart 1') !== -1 ||
+        pkgLower.indexOf('sweet light') !== -1
       );
-      var is2Slot = !isUltimateScholar1 && (
+      var is2Slot = !isOneSlotIndoor && (
         pkgLower.indexOf('paket 2') !== -1 ||
         pkgLower.indexOf('paket 3') !== -1 ||
         pkgLower.indexOf('paket 4') !== -1 ||
@@ -1764,17 +1786,23 @@ function getOccupiedSlotsForRow(rowSlotRaw, rowPackageRaw, rowBackdropRaw) {
         pkgLower.indexOf('sweet memories') !== -1 ||
         pkgLower.indexOf('sweet luxe') !== -1 ||
         pkgLower.indexOf('glow sweet') !== -1 ||
-        pkgLower.indexOf('sweet light') !== -1 ||
         pkgLower.indexOf('timeless') !== -1 ||
         pkgLower.indexOf('signature') !== -1 ||
         pkgLower.indexOf('royal') !== -1 ||
         pkgLower.indexOf('imperial') !== -1 ||
-        pkgLower.indexOf('velvet') !== -1 ||
-        pkgLower.indexOf('bundling') !== -1 ||
-        pkgLower.indexOf('hourly 2') !== -1 ||
+        pkgLower.indexOf('family group 1') !== -1 ||
         pkgLower.indexOf('family group 2') !== -1 ||
+        pkgLower.indexOf('sweet promise') !== -1 ||
+        pkgLower.indexOf('prewed bundling 1') !== -1 ||
+        pkgLower.indexOf('prewed bundling 2') !== -1 ||
+        pkgLower.indexOf('velvet') !== -1 ||
+        pkgLower.indexOf('bundling smart 2') !== -1 ||
+        pkgLower.indexOf('hourly 2') !== -1 ||
         pkgLower.indexOf('60 menit') !== -1 ||
+        pkgLower.indexOf('55 menit') !== -1 ||
         pkgLower.indexOf('50 menit') !== -1 ||
+        pkgLower.indexOf('45 menit') !== -1 ||
+        pkgLower.indexOf('40 menit') !== -1 ||
         bdLower.indexOf(',') !== -1 ||
         bdLower.indexOf('&') !== -1 ||
         (matches.length > 1 && timeToMinutes(normalizeTime(matches[1])) - timeToMinutes(startSlot) >= 60)

@@ -295,27 +295,78 @@ export function parsePriceToNumber(val: any, fallback = 0): number {
 }
 
 /**
- * Parsing durasi menit dari format teks (misal: "25 Menit Unlimited Foto", "60 Menit", "4 Jam", "12 Jam")
+ * Parsing durasi menit dari format teks (misal: "25 Menit Unlimited Foto", "60 Menit", "4 Jam", "12 Jam").
+ * Tidak mengekstrak angka liar dari teks non-durasi (misal: "Paket Nikah 2 Orang", "5 Gaya").
  */
 export function parseDurationMinutes(val: any, fallback = 30): number {
   if (typeof val === 'number') return isNaN(val) ? fallback : val;
   if (!val || typeof val !== 'string') return fallback;
-  const h = val.match(/(\d+(?:[.,]\d+)?)\s*jam/i);
+  const trimmed = val.trim();
+  if (!trimmed) return fallback;
+  const m = trimmed.match(/(\d+)\s*menit/i);
+  if (m) {
+    const parsed = parseInt(m[1], 10);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const h = trimmed.match(/(\d+(?:[.,]\d+)?)\s*jam\b/i);
   if (h) {
     const parsedHours = parseFloat(h[1].replace(',', '.'));
     if (!isNaN(parsedHours) && parsedHours > 0) return Math.round(parsedHours * 60);
   }
-  const m = val.match(/(\d+)\s*menit/i);
-  if (m) {
-    const parsed = parseInt(m[1], 10);
-    if (!isNaN(parsed)) return parsed;
-  }
-  const digits = val.replace(/[^\d]/g, '');
-  if (digits) {
-    const parsed = parseInt(digits, 10);
-    if (!isNaN(parsed)) return parsed;
+  if (/^\d+$/.test(trimmed)) {
+    const parsed = parseInt(trimmed, 10);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
   }
   return fallback;
+}
+
+/**
+ * Parsing jumlah background resmi paket dari konfigurasi Dashboard (studioConfig.studioPackages).
+ * Mengutamakan angka eksplisit (backdropCount/maxBackdrops) lalu teks resmi `background`, `facilities`, dan `duration`.
+ * Tidak salah menangkap angka dari teks non-background (misal "Unlimited Foto 2 Jam" atau "3 Warna").
+ */
+export function parsePackageBackdropCount(cp: any): number | undefined {
+  if (!cp || typeof cp !== 'object') return undefined;
+
+  const explicit = Number(cp.backdropCount ?? cp.maxBackdrops);
+  if (!isNaN(explicit) && explicit >= 1 && explicit <= 4) {
+    return Math.round(explicit);
+  }
+
+  const cat = String(cp.category || '').toLowerCase();
+  if (cat === 'self-studio' || cat === 'pass-foto') {
+    return 1;
+  }
+  if (cat === 'grad-outdoor' || cat === 'graduation-outdoor' || cat === 'wedding' || cat === 'event-dokumentasi') {
+    return 1;
+  }
+
+  const facilityBgTexts = Array.isArray(cp.facilities)
+    ? cp.facilities
+      .filter((f: any) => f && /background|backdrop|latar/i.test(String(f.label || '')))
+      .map((f: any) => String(f.text || ''))
+    : [];
+
+  const candidates = [
+    String(cp.background || ''),
+    ...facilityBgTexts,
+    String(cp.duration || '')
+  ];
+
+  for (const raw of candidates) {
+    const text = raw.toLowerCase();
+    if (!text) continue;
+    const numMatch = text.match(/\b([1-4])\s*(?:background|backdrop|latar|bg)\b/i);
+    if (numMatch) {
+      return Number(numMatch[1]);
+    }
+    if (/\bsatu\s+(?:background|backdrop|latar)\b/i.test(text)) return 1;
+    if (/\bdua\s+(?:background|backdrop|latar)\b/i.test(text)) return 2;
+    if (/\btiga\s+(?:background|backdrop|latar)\b/i.test(text)) return 3;
+    if (/\bempat\s+(?:background|backdrop|latar)\b/i.test(text)) return 4;
+  }
+
+  return undefined;
 }
 
 /**
@@ -366,6 +417,8 @@ export function getActivePackages(cfg?: any, basePackages: any[] = []): any[] {
     const dynamicPrice = parsePriceToNumber(cp.price, bp.price);
     const dynamicOrigPrice = cp.originalPrice ? parsePriceToNumber(cp.originalPrice, bp.originalPrice) : bp.originalPrice;
     const dynamicDuration = cp.duration ? parseDurationMinutes(cp.duration, bp.durationMinutes) : bp.durationMinutes;
+    const dynamicBackdropCount = parsePackageBackdropCount(cp);
+    const dynamicHighlights = [cp.duration, cp.background, cp.people, cp.edit, cp.print].filter(Boolean);
 
     return {
       ...bp,
@@ -374,6 +427,8 @@ export function getActivePackages(cfg?: any, basePackages: any[] = []): any[] {
       price: dynamicPrice,
       originalPrice: dynamicOrigPrice,
       durationMinutes: dynamicDuration,
+      backdropCount: dynamicBackdropCount !== undefined ? dynamicBackdropCount : bp.backdropCount,
+      highlights: dynamicHighlights.length > 0 ? dynamicHighlights : bp.highlights,
       includedPeople: cp.people ? (parseInt(String(cp.people).match(/\d+/)?.[0] || '', 10) || bp.includedPeople) : bp.includedPeople,
       includedPrints: cp.print || bp.includedPrints,
       description: cp.note || bp.description,
@@ -389,6 +444,7 @@ export function getActivePackages(cfg?: any, basePackages: any[] = []): any[] {
   const existingIds = new Set(basePackages.map((bp) => bp.id));
   configuredPackages.forEach((cp) => {
     if (cp && cp.id && !existingIds.has(cp.id)) {
+      const parsedBgCount = parsePackageBackdropCount(cp);
       merged.push({
         id: cp.id,
         name: cp.name || 'Paket Baru',
@@ -404,7 +460,7 @@ export function getActivePackages(cfg?: any, basePackages: any[] = []): any[] {
         description: cp.note || '',
         highlights: [cp.duration, cp.background, cp.people, cp.edit, cp.print].filter(Boolean),
         image: (Array.isArray(cp.imageUrls) && cp.imageUrls[0]) || cp.imageUrl || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80',
-        backdropCount: cp.background && (cp.background.includes('2') || cp.background.includes('dua')) ? 2 : 1,
+        backdropCount: parsedBgCount !== undefined ? parsedBgCount : 1,
         hasOutdoorSession: Boolean(cp.hasOutdoorSession || cp.category === 'wedding' || cp.category === 'event-dokumentasi' || cp.category === 'grad-outdoor' || cp.category === 'graduation-outdoor'),
         subCategory: cp.subCategory,
         facilities: cp.facilities || [],
