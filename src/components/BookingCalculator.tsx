@@ -2241,8 +2241,93 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [paymentProofFileName, setPaymentProofFileName] = useState<string>('');
   const [copiedNominal, setCopiedNominal] = useState<boolean>(false);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState<boolean>(false);
+  const [waReadyOverlay, setWaReadyOverlay] = useState<{
+    waUrl: string;
+    sheetSaved: boolean;
+    proofUploading: boolean;
+    proofUploaded: boolean;
+    customerName: string;
+    packageName: string;
+    scheduleText: string;
+    studioName: string;
+  } | null>(null);
   const bookingSubmissionInFlight = useRef(false);
   const bookingIdRef = useRef<string | null>(null);
+
+  const PENDING_BOOKINGS_STORAGE_KEY = 'alviero_pending_bookings_v1';
+
+  const readPendingBookingsQueue = (): any[] => {
+    try {
+      const raw = localStorage.getItem(PENDING_BOOKINGS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const writePendingBookingsQueue = (items: any[]) => {
+    try {
+      if (items.length === 0) {
+        localStorage.removeItem(PENDING_BOOKINGS_STORAGE_KEY);
+      } else {
+        localStorage.setItem(PENDING_BOOKINGS_STORAGE_KEY, JSON.stringify(items.slice(-10)));
+      }
+    } catch {}
+  };
+
+  const enqueuePendingBooking = (textPayload: any) => {
+    const queue = readPendingBookingsQueue().filter(item => item && item.booking_id !== textPayload.booking_id);
+    queue.push({ ...textPayload, _queuedAt: Date.now() });
+    writePendingBookingsQueue(queue);
+  };
+
+  const dequeuePendingBooking = (bookingId: string) => {
+    const queue = readPendingBookingsQueue().filter(item => item && item.booking_id !== bookingId);
+    writePendingBookingsQueue(queue);
+  };
+
+  // Auto-flush antrean booking tertunda (jika sebelumnya koneksi HP sempat putus) — aman dari duplikasi berkat booking_id idempoten
+  useEffect(() => {
+    let active = true;
+    const flushQueue = async () => {
+      const queue = readPendingBookingsQueue();
+      if (queue.length === 0) return;
+      const now = Date.now();
+      for (const item of queue) {
+        if (!active) break;
+        // Buang item yang sudah lebih dari 24 jam
+        if (item._queuedAt && now - item._queuedAt > 24 * 60 * 60 * 1000) {
+          dequeuePendingBooking(item.booking_id);
+          continue;
+        }
+        try {
+          const { _queuedAt, ...cleanPayload } = item;
+          const res = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(cleanPayload),
+            keepalive: true
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({} as any));
+            if (data?.status === 'SUCCESS' || data?.code === 'DUPLICATE' || data?.code === 'SLOT_UNAVAILABLE' || data?.code === 'INVALID_BOOKING_INPUT') {
+              dequeuePendingBooking(item.booking_id);
+            }
+          }
+        } catch {
+          // Tetap di antrean untuk dicoba lagi saat koneksi pulih
+        }
+      }
+    };
+
+    void flushQueue();
+    window.addEventListener('online', flushQueue);
+    return () => {
+      active = false;
+      window.removeEventListener('online', flushQueue);
+    };
+  }, []);
 
   const getBookingId = () => {
     if (!bookingIdRef.current) {
@@ -3344,116 +3429,225 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     const waUrl = `https://api.whatsapp.com/send?phone=${studioWaNumber}&text=${encodeURIComponent(message)}`;
     const bookingId = getBookingId();
 
-    // 1. LANGSUNG BUKA WHATSAPP SEKETIKA PADA KLIK USER!
-    // Langsung dieksekusi di context user gesture (tanpa menunggu async fetch) agar tidak pernah terhambat popup blocker
-    let waWindow: Window | null = null;
-    try {
-      waWindow = window.open(waUrl, '_blank', 'noopener,noreferrer');
-    } catch {
-      // Fallback
-    }
-    if (!waWindow || waWindow.closed || typeof waWindow.closed === 'undefined') {
-      window.location.href = waUrl;
-    }
-
-    // Jika background submission sedang berjalan, jangan kirim ulang payload ganda
+    // Jika submission sedang berjalan, cegah klik ganda
     if (bookingSubmissionInFlight.current) return;
     bookingSubmissionInFlight.current = true;
     setIsSubmittingBooking(true);
 
-    // 2. SINKRONISASI KE GOOGLE SPREADSHEET SECARA ASINKRON DI BACKGROUND
-    try {
-      const selectedAddOnsSummary = Object.entries(selectedAddOns)
-        .map(([id, qty]) => {
-          const a = activeAddOnsList.find(item => item.id === id) || ADD_ONS.find(item => item.id === id);
-          return a ? `${a.name} (${qty} ${a.unit})` : '';
-        })
-        .filter(Boolean)
-        .join(', ') || '-';
-      const muaCartSummaryText = muaCartDetails.length > 0
-        ? muaCartDetails.map(item => `${item.vendorName} - ${item.serviceName} (${item.quantity}x)`).join(', ')
-        : '-';
+    // =========================================================================
+    // ARSITEKTUR ANTI-GAGAL 2-FASE (SIMPAN SPREADSHEET DULU -> BUKA WA -> UPLOAD FOTO)
+    // =========================================================================
+    // Fase 1 mengirim payload teks super ringan (~1.5 KB, tanpa image_base64)
+    // SEBELUM berpindah ke WhatsApp, sehingga tab HP tidak akan membunuh fetch().
+    const selectedAddOnsSummary = Object.entries(selectedAddOns)
+      .map(([id, qty]) => {
+        const a = activeAddOnsList.find(item => item.id === id) || ADD_ONS.find(item => item.id === id);
+        return a ? `${a.name} (${qty} ${a.unit})` : '';
+      })
+      .filter(Boolean)
+      .join(', ') || '-';
+    const muaCartSummaryText = muaCartDetails.length > 0
+      ? muaCartDetails.map(item => `${item.vendorName} - ${item.serviceName} (${item.quantity}x)`).join(', ')
+      : '-';
 
-      const studioType = isSelfStudio ? 'selfstudio' : 'studio_foto';
-      const studioLabel = isSelfStudio
-        ? 'Self Studio'
-        : isWeddingPackage
-          ? 'Wedding & Prewedding'
-          : isEventDocPackage
-            ? 'Event Dokumentasi'
-            : 'Studio Foto Profesional';
+    const studioType = isSelfStudio ? 'selfstudio' : 'studio_foto';
+    const studioLabel = isSelfStudio
+      ? 'Self Studio'
+      : isWeddingPackage
+        ? 'Wedding & Prewedding'
+        : isEventDocPackage
+          ? 'Event Dokumentasi'
+          : 'Studio Foto Profesional';
 
-      const activeRotationCfg = getBackdropRotationSettings(studioConfig, selectedBranch);
-      const rotationExcludedKeys = (activeRotationCfg.excludedBackdropIds || [])
-        .map(id => getCanonicalBackdropKeyForBranch(id, selectedBranch, availableBackdrops))
-        .filter(Boolean);
+    const activeRotationCfg = getBackdropRotationSettings(studioConfig, selectedBranch);
+    const rotationExcludedKeys = (activeRotationCfg.excludedBackdropIds || [])
+      .map(id => getCanonicalBackdropKeyForBranch(id, selectedBranch, availableBackdrops))
+      .filter(Boolean);
 
-      const payload = {
-        action: 'book_slot',
-        booking_id: bookingId,
-        allow_rotation: activeRotationCfg.enabled ? 'true' : 'false',
-        allow_paket1_rotation: activeRotationCfg.allowPaket1WithPaket2 ? 'true' : 'false',
-        rotation_excluded_keys: rotationExcludedKeys.join(','),
-        date: bookingDate,
-        time: isOutdoorOnly ? outdoorTimeSlot : timeSlot,
-        indoor_time: isOutdoorOnly ? '' : formattedIndoorTime,
-        outdoor_time: hasOutdoorSession ? outdoorTimeSlot : '',
-        outdoor_duration: hasOutdoorSession ? outdoorSessionDurationMinutes : 0,
-        outdoor_location: hasOutdoorSession ? outdoorLocation.trim() : '',
-        instagram: socialUsername.trim().replace(/^@/, '') || (allowSocialUpload ? '' : '-'),
-        izin_publikasi: allowSocialUpload ? 'Ya' : 'Tidak',
-        universitas: isGraduationPackage ? universityName.trim() : '',
-        studio_type: studioType,
-        studio_label: studioLabel,
-        branch: selectedBranch,
-        branch_name: currentBranchInfo.name,
-        backdrop: isPassFoto ? `Pass Foto (Warna Cetak: ${passFotoColor || '-'})` : backdropDisplayName,
-        frame: isSelfStudio ? currentFrame.name : '-',
-        name: customerName || 'Pelanggan',
-        phone: customerPhone || '-',
-        package: currentPackage.name,
-        addons: selectedAddOnsSummary,
-        mua_cart: muaCartSummaryText,
-        print_size: hasFreePrint ? ukuranCetak : '',
-        print_grid: hasFreePrint ? gridCetak : '',
-        total: grandTotal,
-        dp: dpAmount,
-        paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? 'Transfer BCA 0113324021' : 'QRIS (Fee 1%)'}`,
-        notes: notes.trim(),
-        status: 'PENDING',
-        image_base64: paymentProofImage || '',
-        image_name: paymentProofFileName || `bukti_${Date.now()}.png`
-      };
+    const outdoorEffectiveCap = hasOutdoorSession
+      ? (getSlotEffectiveMaxCapacity(outdoorTimeSlot, studioConfig, selectedBranch, bookingDate) || 2)
+      : 0;
 
+    // Payload Fase 1 (teks ringan ~1.5 KB agar pasti tersimpan dalam < 1 detik!)
+    const lightBookingPayload = {
+      action: 'book_slot',
+      booking_id: bookingId,
+      max_backdrops: maxBackdrops,
+      outdoor_max_capacity: outdoorEffectiveCap,
+      allow_rotation: activeRotationCfg.enabled ? 'true' : 'false',
+      allow_paket1_rotation: activeRotationCfg.allowPaket1WithPaket2 ? 'true' : 'false',
+      rotation_excluded_keys: rotationExcludedKeys.join(','),
+      date: bookingDate,
+      time: isOutdoorOnly ? outdoorTimeSlot : timeSlot,
+      indoor_time: isOutdoorOnly ? '' : formattedIndoorTime,
+      outdoor_time: hasOutdoorSession ? outdoorTimeSlot : '',
+      outdoor_duration: hasOutdoorSession ? outdoorSessionDurationMinutes : 0,
+      outdoor_location: hasOutdoorSession ? outdoorLocation.trim() : '',
+      instagram: socialUsername.trim().replace(/^@/, '') || (allowSocialUpload ? '' : '-'),
+      izin_publikasi: allowSocialUpload ? 'Ya' : 'Tidak',
+      universitas: isGraduationPackage ? universityName.trim() : '',
+      studio_type: studioType,
+      studio_label: studioLabel,
+      branch: selectedBranch,
+      branch_name: currentBranchInfo.name,
+      backdrop: isPassFoto ? `Pass Foto (Warna Cetak: ${passFotoColor || '-'})` : backdropDisplayName,
+      frame: isSelfStudio ? currentFrame.name : '-',
+      name: customerName || 'Pelanggan',
+      phone: customerPhone || '-',
+      package: currentPackage.name,
+      addons: selectedAddOnsSummary,
+      mua_cart: muaCartSummaryText,
+      print_size: hasFreePrint ? ukuranCetak : '',
+      print_grid: hasFreePrint ? gridCetak : '',
+      total: grandTotal,
+      dp: dpAmount,
+      paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? 'Transfer BCA 0113324021' : 'QRIS (Fee 1%)'}`,
+      notes: notes.trim(),
+      status: 'PENDING',
+      image_base64: '',
+      image_name: paymentProofFileName || `bukti_${Date.now()}.jpg`
+    };
+
+    // Simpan dulu ke antrean lokal (crash-proof jika browser HP langsung mati)
+    enqueuePendingBooking(lightBookingPayload);
+
+    let sheetSaved = false;
+    let savedRowNumber = 0;
+    let serverRejectionMessage = '';
+
+    const attemptSavePhase1 = async (timeoutMs: number) => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => {
-        controller.abort(new DOMException('Booking request timeout after 30s', 'TimeoutError'));
-      }, 30000);
-
+        controller.abort(new DOMException('Booking request timeout', 'TimeoutError'));
+      }, timeoutMs);
       try {
-        const response = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+        const res = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
-          body: JSON.stringify(payload),
-          signal: controller.signal
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(lightBookingPayload),
+          signal: controller.signal,
+          keepalive: true
         });
-
-        if (response.ok) {
-          const result = await response.json() as { status?: string; message?: string };
-          if (result.status === 'SUCCESS') {
-            bookingIdRef.current = null;
-          }
+        if (!res.ok) return { ok: false, retryable: true };
+        const data = await res.json().catch(() => ({} as any));
+        if (data?.status === 'SUCCESS') {
+          return { ok: true, row: Number(data.row) || 0 };
         }
+        if (data?.code === 'SERVER_BUSY') {
+          return { ok: false, retryable: true, message: data.message };
+        }
+        return { ok: false, retryable: false, message: data?.message || 'Slot / data reservasi tidak valid.' };
+      } catch {
+        return { ok: false, retryable: true };
       } finally {
         clearTimeout(timeoutId);
       }
-    } catch (e) {
-      console.warn('Background GAS sync warning:', e);
+    };
+
+    try {
+      // Percobaan 1 (12 detik) & Auto-Retry 1x jika SERVER_BUSY / gangguan jaringan sesaat
+      let phase1Res = await attemptSavePhase1(12000);
+      if (!phase1Res.ok && phase1Res.retryable) {
+        await new Promise(resolve => setTimeout(resolve, 900));
+        phase1Res = await attemptSavePhase1(14000);
+      }
+
+      if (phase1Res.ok) {
+        sheetSaved = true;
+        savedRowNumber = phase1Res.row || 0;
+        dequeuePendingBooking(bookingId);
+        bookingIdRef.current = null;
+      } else if (!phase1Res.retryable && phase1Res.message) {
+        // Server menolak secara eksplisit (misal slot baru saja terisi detik ini) -> hentikan & beritahu user!
+        serverRejectionMessage = phase1Res.message;
+        dequeuePendingBooking(bookingId);
+      } else {
+        // Fallback darurat saat CORS/jaringan tersendat: kirim fire-and-forget via sendBeacon / no-cors keepalive
+        // sambil tetap membiarkan payload di localStorage retry queue!
+        try {
+          const blob = new Blob([JSON.stringify(lightBookingPayload)], { type: 'text/plain;charset=utf-8' });
+          if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+            navigator.sendBeacon(GOOGLE_SHEETS_SCRIPT_URL, blob);
+          } else {
+            void fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(lightBookingPayload),
+              keepalive: true
+            });
+          }
+        } catch {}
+      }
     } finally {
       bookingSubmissionInFlight.current = false;
       setIsSubmittingBooking(false);
+    }
+
+    // Jika ditolak eksplisit oleh validasi server, JANGAN buka WhatsApp!
+    if (serverRejectionMessage) {
+      alert(`⚠️ Maaf, reservasi tidak dapat diproses:\n\n${serverRejectionMessage}\n\nSilakan pilih slot jam atau background lain yang tersedia.`);
+      goToStep(1);
+      return;
+    }
+
+    const proofSnapshot = paymentProofImage;
+    const proofNameSnapshot = paymentProofFileName || `bukti_${Date.now()}.jpg`;
+    const hasSafeProofToUpload = Boolean(proofSnapshot && proofSnapshot.length > 50 && proofSnapshot.length < 950000);
+
+    // Tampilkan overlay konfirmasi dengan tombol langsung buka WA (anti popup blocker iOS/IG/TikTok!)
+    setWaReadyOverlay({
+      waUrl,
+      sheetSaved,
+      proofUploading: sheetSaved && hasSafeProofToUpload,
+      proofUploaded: false,
+      customerName: customerName || 'Pelanggan',
+      packageName: currentPackage.name,
+      scheduleText: `${formatIndonesianDate(bookingDate)} • ${formattedSessionTime} WIB`,
+      studioName: currentBranchInfo.name
+    });
+
+    // FASE 2 (Terisolasi di background): Unggah foto bukti bayar ke Google Drive & tautkan ke baris Spreadsheet
+    if (sheetSaved && hasSafeProofToUpload && proofSnapshot) {
+      const uploadProofPhase2 = async () => {
+        const proofPayload = {
+          action: 'upload_proof',
+          target_type: 'book_slot',
+          booking_id: bookingId,
+          branch: selectedBranch,
+          row: savedRowNumber,
+          name: customerName || 'Pelanggan',
+          time: isOutdoorOnly ? outdoorTimeSlot : timeSlot,
+          image_base64: proofSnapshot,
+          image_name: proofNameSnapshot
+        };
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const pRes = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(proofPayload)
+            });
+            if (pRes.ok) {
+              const pData = await pRes.json().catch(() => ({} as any));
+              if (pData?.status === 'SUCCESS') {
+                setWaReadyOverlay(prev => prev ? { ...prev, proofUploading: false, proofUploaded: true } : prev);
+                return;
+              }
+            }
+          } catch {}
+          if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
+        }
+        setWaReadyOverlay(prev => prev ? { ...prev, proofUploading: false } : prev);
+      };
+      void uploadProofPhase2();
+    }
+
+    // Coba buka WhatsApp secara otomatis di tab baru (tanpa window.location.href agar tab web & upload bukti tidak terputus!)
+    try {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch {
+      // Jika diblokir popup blocker iOS/IG, tombol hijau besar di waReadyOverlay langsung tersedia untuk 1 klik!
     }
   };
 
@@ -3466,14 +3660,25 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       }
       setPaymentProofFileName(file.name);
       try {
-        const compressedBase64 = await compressImage(file, 1200, 0.75);
+        let compressedBase64 = await compressImage(file, 960, 0.72);
+        // Jika hasil kompresi masih terlalu besar (> 450 KB), perkecil lagi agar upload HP selalu cepat & aman
+        if (compressedBase64.length > 450000) {
+          compressedBase64 = await compressImage(file, 720, 0.58);
+        }
         setPaymentProofImage(compressedBase64);
       } catch {
-        const reader = new FileReader();
-        reader.onload = () => {
-          setPaymentProofImage(reader.result as string);
-        };
-        reader.readAsDataURL(file);
+        // Jangan baca file mentah > 1.2 MB ke base64 agar tidak menyebabkan timeout POST
+        if (file.size <= 1200000) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            setPaymentProofImage(reader.result as string);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          alert('Format foto ini terlalu besar untuk dikompresi otomatis. Mohon unggah screenshot (JPG/PNG) bukti transfer Anda.');
+          setPaymentProofFileName('');
+          setPaymentProofImage(null);
+        }
       }
     }
   };
@@ -6520,6 +6725,85 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
       </div>
     </div>
+
+    {/* MODAL KONFIRMASI RESERVASI TERSIMPAN & TOMBOL LANGSUNG WHATSAPP (ANTI POPUP BLOCKER HP/iOS/IG) */}
+    {waReadyOverlay && (
+      <div
+        className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+      >
+        <div className="relative max-w-md w-full bg-[#FDFBF7] rounded-3xl shadow-2xl border border-[#E8DDD6] p-5 sm:p-6 space-y-4 text-center animate-in zoom-in-95 duration-200">
+          <div className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl shadow-sm border ${waReadyOverlay.sheetSaved
+            ? 'bg-[#EBF2EA] text-[#2D452B] border-[#CDE0CB]'
+            : 'bg-amber-50 text-amber-800 border-amber-200'
+            }`}>
+            {waReadyOverlay.sheetSaved ? '✅' : '⏳'}
+          </div>
+
+          <div className="space-y-1">
+            <h3 className="font-serif font-bold text-lg text-[#2A2A2A]">
+              {waReadyOverlay.sheetSaved
+                ? 'Jadwal Berhasil Tersimpan!'
+                : 'Melanjutkan Konfirmasi WhatsApp'}
+            </h3>
+            <p className="text-xs text-stone-600 font-century leading-relaxed">
+              {waReadyOverlay.sheetSaved
+                ? 'Data reservasi Anda sudah masuk ke sistem jadwal Alviero Studio. Klik tombol di bawah untuk mengirim detail booking ke WhatsApp Admin.'
+                : 'Koneksi sedang kurang stabil — data jadwal Anda otomatis antre kirim ulang di latar belakang. Silakan lanjut kirim konfirmasi ke WhatsApp Admin.'}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#E8DDD6] p-3.5 text-left text-xs space-y-1.5 font-century">
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Pemesan:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.customerName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Paket:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.packageName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Jadwal:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.scheduleText}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Studio:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{waReadyOverlay.studioName}</span>
+            </div>
+            {waReadyOverlay.sheetSaved && (
+              <div className="pt-1.5 border-t border-stone-100 flex items-center justify-between text-[11px]">
+                <span className="text-stone-500">Bukti Transfer:</span>
+                <span className={`font-bold ${waReadyOverlay.proofUploaded ? 'text-[#2D452B]' : 'text-amber-700'}`}>
+                  {waReadyOverlay.proofUploaded
+                    ? '✓ Terunggah ke Drive'
+                    : waReadyOverlay.proofUploading
+                      ? '⏳ Mengunggah di latar...'
+                      : '✓ Lampirkan di chat WA'}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <a
+              href={waReadyOverlay.waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
+            >
+              <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
+              <span>Buka WhatsApp Admin Sekarang →</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setWaReadyOverlay(null)}
+              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F2E9E4] text-stone-600 border border-[#E8DDD6] font-century font-bold text-xs cursor-pointer transition-colors"
+            >
+              Tutup Jendela Ini
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
 
     {/* MODAL LIGHTBOX CONTOH HASIL CETAK GRID SELF STUDIO */}
     {activeGridPreviewItem && (

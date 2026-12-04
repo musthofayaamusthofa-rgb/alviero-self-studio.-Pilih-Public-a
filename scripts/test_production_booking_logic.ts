@@ -471,4 +471,42 @@ assert(
   'Apps Script mengenali seluruh 5 nama Inggris Studio 2 (Black Noir, List White Panel, Misty Grey, Classic Brown Window, Cozy Cream Corner)'
 );
 
+// Kasus 9 (Audit Zero-Lost-Booking v5.2): 5 paket 2-background, kapasitas outdoor dinamis, slot 05:00/custom, & upload_proof
+const previouslyRejectedPackages = [
+  'Bundling Smart 2',
+  'Prewed Bundling 2',
+  'Sweet Luxe',
+  'Family Group 2',
+  'Sewa Studio Hourly 2'
+];
+for (const pkgName of previouslyRejectedPackages) {
+  assert(
+    gasSandbox.getBackendMaxBackdrops(pkgName) === 2,
+    `Apps Script v5.2 mengizinkan 2 background untuk paket "${pkgName}"`
+  );
+}
+
+assert(
+  gasSandbox.getBackendMaxBackdrops('Paket Custom Baru Dashboard', 2) === 2,
+  'Apps Script v5.2 menghormati explicit max_backdrops=2 untuk paket custom baru dari Dashboard'
+);
+
+assert(
+  gasSandbox.getOutdoorSlotCapacity('08:00', 3) === 3 && gasSandbox.getOutdoorSlotCapacity('08:00') === 2,
+  'Apps Script v5.2 menghormati kapasitas slot outdoor dinamis dari Dashboard'
+);
+
+assert(
+  gasSandbox.ALL_30M_SLOTS.includes('05:00') &&
+  gasSandbox.ALL_30M_SLOTS.includes('05:30') &&
+  gasSandbox.getOccupiedSlotsForRow('05:00 - 06:00', 'Sweet Luxe', 'Putih & Hitam').length === 2 &&
+  gasSandbox.getOccupiedSlotsForRow('07:15 - 08:15', 'Paket 2', 'Putih & Hitam').join(',') === '07:15,07:45',
+  'Apps Script v5.2 mendukung slot ekstra pagi 05:00, 05:30, dan jam custom Tanggal Tertentu'
+);
+
+assert(
+  typeof gasSandbox.handleUploadProof === 'function',
+  'Apps Script v5.2 menyediakan endpoint upload_proof untuk arsitektur 2-fase anti-gagal'
+);
+
 console.log('Production booking logic tests passed.');

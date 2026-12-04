@@ -289,8 +289,14 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       .map((item) => `- ${item.qty}x ${item.itemName}${item.vendor ? ` ${item.vendor}` : ''}`)
       .join('\n');
 
-    const payload = {
+    const extraBookingId = typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `extra-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+    // Fase 1: Kirim data teks ringan (< 2 KB) terlebih dahulu agar pasti tersimpan sebelum WA dibuka
+    const lightPayload = {
       action: 'extra_booking',
+      booking_id: extraBookingId,
       jenisPesanan: `EXTRA/MUA (${selectedStudio})`,
       namaLengkap: customerName,
       whatsapp: customerPhone,
@@ -302,24 +308,86 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       totalBiaya: totalWithFee,
       opsiPembayaran: paymentType === 'dp' ? 'DP 50%' : 'LUNAS',
       metodePembayaran: paymentMethod === 'qris' ? 'QRIS' : 'BCA',
-      paymentProofImage: paymentProofImage || '',
+      paymentProofImage: '',
       paymentProofFileName: paymentProofFileName || '',
     };
 
-    await fetch(GOOGLE_APPS_SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: JSON.stringify(payload),
-    });
+    const tryPostLight = async (timeoutMs: number) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(lightPayload),
+          signal: controller.signal,
+          keepalive: true,
+        });
+        if (!res.ok) return { ok: false, row: 0 };
+        const data = await res.json().catch(() => ({} as any));
+        return { ok: data?.status === 'SUCCESS', row: Number(data?.row) || 0 };
+      } catch {
+        return { ok: false, row: 0 };
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    let saveRes = await tryPostLight(10000);
+    if (!saveRes.ok) {
+      await new Promise((r) => setTimeout(r, 800));
+      saveRes = await tryPostLight(12000);
+    }
+
+    if (!saveRes.ok) {
+      // Fallback darurat via sendBeacon / no-cors keepalive
+      try {
+        const blob = new Blob([JSON.stringify(lightPayload)], { type: 'text/plain;charset=utf-8' });
+        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+          navigator.sendBeacon(GOOGLE_APPS_SCRIPT_URL, blob);
+        } else {
+          void fetch(GOOGLE_APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(lightPayload),
+            keepalive: true,
+          });
+        }
+      } catch {}
+    }
+
+    // Fase 2: Unggah foto bukti bayar secara terpisah di latar belakang agar tidak menahan simpan baris
+    if (paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 950000) {
+      const proofPayload = {
+        action: 'upload_proof',
+        target_type: 'extra_booking',
+        booking_id: extraBookingId,
+        row: saveRes.row || 0,
+        name: customerName || 'Extra',
+        time: selectedTime || 'extra',
+        image_base64: paymentProofImage,
+        image_name: paymentProofFileName || `bukti_extra_${Date.now()}.jpg`,
+      };
+      void fetch(GOOGLE_APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(proofPayload),
+      }).catch(() => {});
+    }
   };
 
   const handleSubmit = async () => {
     if (!canSubmit || isSubmitting) return;
 
     setIsSubmitting(true);
+
+    // 1. SIMPAN KE GOOGLE SPREADSHEET TERLEBIH DAHULU (Fase 1 ringan ~1.5 KB) sebelum membuka WhatsApp
+    try {
+      await submitExtraBookingToSheets();
+    } catch (error) {
+      console.error('Gagal menyimpan extra booking ke Google Sheets:', error);
+    }
 
     const checkoutPayload = {
       items,
@@ -341,8 +409,14 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     const whatsappUrl = onSubmit(checkoutPayload);
     setIsSubmitting(false);
     if (whatsappUrl) {
-      // Open the final WhatsApp URL directly from the tap, keeping the booking tab intact.
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      try {
+        const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        if (!opened || opened.closed) {
+          window.location.href = whatsappUrl;
+        }
+      } catch {
+        window.location.href = whatsappUrl;
+      }
     }
     // Clear local storage after successful checkout
     try {
@@ -350,10 +424,6 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       localStorage.removeItem('alviero_extra_cart');
       localStorage.removeItem('alviero_extra_checkout_open');
     } catch {}
-
-    void submitExtraBookingToSheets().catch((error) => {
-      console.error('Gagal menyimpan extra booking ke Google Sheets:', error);
-    });
   };
 
   const handleCopyBankAccount = async () => {
