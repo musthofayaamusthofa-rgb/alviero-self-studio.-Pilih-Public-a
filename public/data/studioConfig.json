@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-04T06:33:55.180Z",
+  "lastUpdated": "2026-12-04T13:00:19.366Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -12279,7 +12279,103 @@
     "/images/packages/sewa_studio_hourly_foto1_1796004676612.jpg",
     "/images/packages/sewa_studio_hourly_2_foto1_1796004942943.jpg"
   ],
-  "dateScheduleOverrides": [],
+  "dateScheduleOverrides": [
+    {
+      "id": "date-ov-2026-12-14-cabang-1-1796389165661",
+      "date": "2026-12-14",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "Hanya 1 FG",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 1
+        },
+        "13:00": {
+          "maxCapacity": 1
+        },
+        "13:30": {
+          "maxCapacity": 1
+        },
+        "14:00": {
+          "maxCapacity": 1
+        },
+        "14:30": {
+          "maxCapacity": 1
+        },
+        "15:00": {
+          "maxCapacity": 1
+        },
+        "15:30": {
+          "maxCapacity": 1
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    }
+  ],
   "backdropRotationConfig": {
     "enabled": true,
     "cabang-1": {
