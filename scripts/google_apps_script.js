@@ -129,7 +129,7 @@ function extractRequestParams(e) {
   if (params && params.payload && typeof params.payload === 'string') {
     try {
       params = JSON.parse(params.payload);
-    } catch (pErr) {}
+    } catch (pErr) { }
   }
 
   return params || {};
@@ -337,18 +337,18 @@ function handleExtraBooking(params) {
     if (extraBookingId) {
       try {
         extraSheet.getRange(savedRow, 13).setNote('[EXTRA_ID:' + extraBookingId + ']');
-      } catch (noteErr) {}
+      } catch (noteErr) { }
     }
     try {
       extraSheet.getRange(savedRow, 1).setNumberFormat('dd/MM/yyyy HH:mm:ss');
       extraSheet.getRange(savedRow, 4).setNumberFormat('@');
       extraSheet.getRange(savedRow, 9).setNumberFormat('#,##0');
       extraSheet.getRange(savedRow, 14).setNumberFormat('@');
-    } catch (fmtErr) {}
+    } catch (fmtErr) { }
   } finally {
     try {
       lock.releaseLock();
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // Upload bukti pembayaran di luar ScriptLock agar tidak menahan antrean booking lain
@@ -362,7 +362,7 @@ function handleExtraBooking(params) {
     );
     try {
       extraSheet.getRange(savedRow, 12).setValue(extraProofUrl);
-    } catch (updErr) {}
+    } catch (updErr) { }
   }
 
   return jsonResponse({
@@ -394,7 +394,7 @@ function handleBookSlot(params) {
   var studioType = String(params.studio_type || 'studio_foto').toLowerCase();
   var rawBranch = String(params.branch || 'cabang-1').toLowerCase();
 
-  var isValidTimeFormat = function(t) {
+  var isValidTimeFormat = function (t) {
     return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || '').trim());
   };
   var outdoorSlotsAllowed = generateOutdoorTimeSlots();
@@ -521,7 +521,7 @@ function handleBookSlot(params) {
       allowPaket1Rotation: String(params.allow_paket1_rotation || 'true').toLowerCase() !== 'false',
       excludedKeys: String(params.rotation_excluded_keys || '')
         .split(',')
-        .map(function(k) { return String(k || '').trim().toLowerCase(); })
+        .map(function (k) { return String(k || '').trim().toLowerCase(); })
         .filter(Boolean),
       explicitMaxBackdrops: Number(params.max_backdrops) || 0,
       explicitOutdoorMaxCapacity: Number(params.outdoor_max_capacity) || 0
@@ -599,11 +599,11 @@ function handleBookSlot(params) {
       sheet.getRange(lastRow, 11).setNumberFormat('@');
       sheet.getRange(lastRow, 17, 1, 2).setNumberFormat('#,##0');
       sheet.getRange(lastRow, 22).setNumberFormat('@');
-    } catch (fmtErr) {}
+    } catch (fmtErr) { }
   } finally {
     try {
       lock.releaseLock();
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // LANGKAH 2 (TERISOLASI DI LUAR LOCK): Upload foto bukti bayar ke Google Drive lalu update Kolom T (20)
@@ -616,7 +616,7 @@ function handleBookSlot(params) {
     );
     try {
       sheet.getRange(lastRow, 20).setValue(proofUrl);
-    } catch (updErr) {}
+    } catch (updErr) { }
   }
 
   return jsonResponse({
@@ -676,7 +676,7 @@ function handleUploadProof(params) {
       if (hintNote.indexOf(marker) !== -1) {
         targetRow = hintRow;
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   if (!targetRow && lastRow > 1) {
@@ -979,7 +979,7 @@ function getBookingAvailability(
       // Aturan Studio 2: Self Studio hanya boleh jika Putih, Abu-abu, Cream, Coklat = 0 (Hitam tetap boleh!)
       if (isStudio2) {
         var usedAtSlot = allBranchBackdropsBySlot[requestedSlot] || [];
-        var blockingBackdrop = usedAtSlot.some(function(name) {
+        var blockingBackdrop = usedAtSlot.some(function (name) {
           return (
             hasBackdropKeyword(name, ['putih', 'white']) ||
             hasBackdropKeyword(name, ['abu', 'grey', 'gray', 'misty']) ||
@@ -1171,8 +1171,8 @@ function splitBackdropNames(backdrop) {
     .replace(/background\s*\d+\s*:/gi, '');
   return cleaned
     .split(/\s*(?:&|,|\+|\|)\s*/)
-    .map(function(item) { return item.trim().toLowerCase(); })
-    .filter(function(item) { return Boolean(item) && item !== '-'; });
+    .map(function (item) { return item.trim().toLowerCase(); })
+    .filter(function (item) { return Boolean(item) && item !== '-'; });
 }
 
 function hasBackdropKeyword(backdrop, keywords) {
@@ -1237,7 +1237,7 @@ function add30MinutesToSlotBackend(slotStr) {
 function canScheduleAlternatingJobsBackend(jobs) {
   var usedS1 = {};
   var usedS2 = {};
-  var ordered = jobs.slice().sort(function(a, b) {
+  var ordered = jobs.slice().sort(function (a, b) {
     var ra = a.type === 'single' ? 0 : (a.type === 'half' ? 1 : 2);
     var rb = b.type === 'single' ? 0 : (b.type === 'half' ? 1 : 2);
     return ra - rb;
@@ -1369,8 +1369,8 @@ function validateRequestedBackdrops(slotBackdrops, requestedSlots, backdrop, stu
 
       if (sheetName === 'Cabang 2') {
         var combined = existing.concat(requested);
-        var hasCoklat = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'coklat'; });
-        var hasCream = combined.some(function(name) { return getCanonicalBackdropKey(name, sheetName) === 'cream'; });
+        var hasCoklat = combined.some(function (name) { return getCanonicalBackdropKey(name, sheetName) === 'coklat'; });
+        var hasCream = combined.some(function (name) { return getCanonicalBackdropKey(name, sheetName) === 'cream'; });
         if (hasCoklat && hasCream) {
           return {
             available: false,
@@ -1620,7 +1620,7 @@ function ensureSheetHeaders(sheet) {
   var migratedRows = [headers];
   for (var rowIndex = 1; rowIndex < oldRows.length; rowIndex++) {
     var oldRow = oldRows[rowIndex];
-    if (!oldRow || oldRow.every(function(value) { return value === ''; })) continue;
+    if (!oldRow || oldRow.every(function (value) { return value === ''; })) continue;
 
     var oldNotes = String(oldRow[14] || '');
     var oldClientNotes = extractClientNotes(oldNotes);

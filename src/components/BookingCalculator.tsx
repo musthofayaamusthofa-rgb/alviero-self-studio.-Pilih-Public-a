@@ -2267,6 +2267,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [showBackdropDimGuides, setShowBackdropDimGuides] = useState<boolean>(true);
   const [passFotoBgOption, setPassFotoBgOption] = useState<'Biru' | 'Merah' | 'Putih' | 'custom'>('Biru');
   const [passFotoCustomColor, setPassFotoCustomColor] = useState<string>('');
+  const [passFotoPrintSize, setPassFotoPrintSize] = useState<'2x3' | '3x3' | '3x4' | '4x6' | '6x9'>('3x4');
+  const [passFotoPaperType, setPassFotoPaperType] = useState<'Silky Glossy' | 'Kulit Jeruk'>('Silky Glossy');
 
   // Data Seri Layout Grid Cetak Self Studio (100% Dinamis dari Dashboard studioConfig.selfStudioPrintLayouts)
   const selfStudioPrintLayouts = useMemo(() => {
@@ -2504,7 +2506,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   );
   const passFotoColor = passFotoBgOption === 'custom' ? passFotoCustomColor.trim() : passFotoBgOption;
   const isPassFotoValid = !isPassFoto || (
-    passFotoBgOption !== 'custom' ? Boolean(passFotoBgOption) : passFotoCustomColor.trim().length > 0
+    (passFotoBgOption !== 'custom' ? Boolean(passFotoBgOption) : passFotoCustomColor.trim().length > 0) &&
+    Boolean(passFotoPrintSize) &&
+    Boolean(passFotoPaperType)
   );
   const branches: any[] = (studioConfig?.branches && Array.isArray(studioConfig.branches)) ? studioConfig.branches : STUDIO_BRANCHES;
   const currentBranchInfo = branches.find((b: any) => b.id === selectedBranch) || branches[0];
@@ -3249,7 +3253,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     .filter(Boolean);
 
   const backdropDisplayName = isPassFoto
-    ? `Background Cetak: ${passFotoColor || 'Belum Dipilih'}`
+    ? `Background Cetak: ${passFotoColor || 'Belum Dipilih'} • Ukuran: ${passFotoPrintSize} • Kertas: ${passFotoPaperType}`
     : selectedBackdropObjects.length > 1
       ? `Background 1: ${selectedBackdropObjects[0]?.name} & Background 2: ${selectedBackdropObjects[1]?.name}`
       : (isOutdoorOnly ? '-' : (selectedBackdropObjects[0]?.name || availableBackdrops[0]?.name || 'Background Standar'));
@@ -3479,6 +3483,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     lines.push(`• Paket Utama: *${currentPackage.name}* (Rp ${currentPackage.price.toLocaleString('id-ID')})`);
     if (isPassFoto) {
       lines.push(`• Warna Background Cetak: *${passFotoColor || '-'}*`);
+      lines.push(`• Ukuran Cetak Pass Foto: *${passFotoPrintSize}*`);
+      lines.push(`• Jenis Kertas Cetak: *${passFotoPaperType}*`);
     } else if (!isWeddingPackage && !isEventDocPackage) {
       lines.push(`• Pencahayaan / Background: ${backdropDisplayName}`);
     }
@@ -3697,14 +3703,16 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       studio_label: studioLabel,
       branch: selectedBranch,
       branch_name: currentBranchInfo.name,
-      backdrop: isPassFoto ? `Pass Foto (Warna Cetak: ${passFotoColor || '-'})` : backdropDisplayName,
+      backdrop: isPassFoto
+        ? `Pass Foto (Warna: ${passFotoColor || '-'} | Ukuran: ${passFotoPrintSize} | Kertas: ${passFotoPaperType})`
+        : backdropDisplayName,
       frame: isSelfStudio ? currentFrame.name : '-',
       name: customerName || 'Pelanggan',
       phone: customerPhone || '-',
       package: currentPackage.name,
       addons: selectedAddOnsSummary,
       mua_cart: muaCartSummaryText,
-      print_size: hasFreePrint ? ukuranCetak : '',
+      print_size: isPassFoto ? `${passFotoPrintSize} (${passFotoPaperType})` : (hasFreePrint ? ukuranCetak : ''),
       print_grid: hasFreePrint ? gridCetak : '',
       total: grandTotal,
       dp: dpAmount,
@@ -3844,7 +3852,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         : undefined,
       outdoorLocation: hasOutdoorSession ? outdoorLocation.trim() : undefined,
       backdropText: isPassFoto
-        ? `Pass Foto (Warna Cetak: ${passFotoColor || '-'})`
+        ? `Pass Foto (Warna: ${passFotoColor || '-'} • Ukuran: ${passFotoPrintSize} • Kertas: ${passFotoPaperType})`
         : (isOutdoorOnly ? 'Sesi Outdoor' : backdropDisplayName),
       frameText: isSelfStudio ? currentFrame.name : undefined,
       addonsSummary: selectedAddOnsSummary,
@@ -5063,17 +5071,136 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         </div>
                       )}
 
-                      {/* Notice konfirmasi warna terpilih */}
-                      <div className="mt-2.5 p-3 bg-white border border-[#E8DDD6] rounded-2xl text-xs font-sans flex items-center justify-between gap-2 shadow-2xs">
-                        <span className="flex items-center gap-2 text-stone-700">
-                          <Check className="w-4 h-4 text-[#6E856C] stroke-[2.5]" />
+                      {/* Pilihan 1 Ukuran Cetak Pass Foto */}
+                      <div className="mt-4 pt-3.5 border-t border-[#E8DDD6]">
+                        <div className="flex items-center justify-between mb-2 flex-wrap gap-1.5">
+                          <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
+                            PILIH 1 UKURAN CETAK PASS FOTO:
+                          </label>
+                          <span className="text-[10.5px] bg-white text-stone-600 border border-[#E8DDD6] font-medium px-3 py-1 rounded-full shadow-2xs">
+                            Ukuran: {passFotoPrintSize} cm
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                          {([
+                            { value: '2x3', label: '2x3', desc: '2 × 3 cm' },
+                            { value: '3x3', label: '3x3', desc: '3 × 3 cm' },
+                            { value: '3x4', label: '3x4', desc: '3 × 4 cm' },
+                            { value: '4x6', label: '4x6', desc: '4 × 6 cm' },
+                            { value: '6x9', label: '6x9', desc: '6 × 9 cm' }
+                          ] as const).map((opt) => {
+                            const isSelected = passFotoPrintSize === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => setPassFotoPrintSize(opt.value)}
+                                className={`min-h-[56px] p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all relative cursor-pointer active:scale-98 ${isSelected
+                                  ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                                  : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                                  }`}
+                              >
+                                <div className={`w-7 h-7 rounded-xl border shrink-0 flex items-center justify-center transition-colors ${isSelected
+                                  ? 'bg-[#3A3A3A] border-[#3A3A3A] text-white'
+                                  : 'bg-[#F2E9E4]/70 border-[#DFCFC5] text-[#6E856C]'
+                                  }`}>
+                                  {isSelected ? (
+                                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                  ) : (
+                                    <span className="text-[10px] font-bold">📏</span>
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="font-serif font-bold text-xs text-[#3A3A3A] leading-tight">
+                                    {opt.label}
+                                  </div>
+                                  <div className="text-[10px] text-stone-500 truncate mt-0.5">
+                                    {opt.desc}
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Pilihan Jenis Kertas Cetak Pass Foto */}
+                      <div className="mt-4 pt-3.5 border-t border-[#E8DDD6]">
+                        <div className="flex items-center justify-between mb-2 flex-wrap gap-1.5">
+                          <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider">
+                            PILIH JENIS KERTAS CETAK:
+                          </label>
+                          <span className="text-[10.5px] bg-white text-stone-600 border border-[#E8DDD6] font-medium px-3 py-1 rounded-full shadow-2xs">
+                            Kertas: {passFotoPaperType}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {([
+                            {
+                              value: 'Silky Glossy',
+                              title: 'Silky Glossy',
+                              desc: 'Permukaan halus mengkilap elegan'
+                            },
+                            {
+                              value: 'Kulit Jeruk',
+                              title: 'Kulit Jeruk',
+                              desc: 'Tekstur doff lembut anti-sidik jari'
+                            }
+                          ] as const).map((paper) => {
+                            const isSelected = passFotoPaperType === paper.value;
+                            return (
+                              <button
+                                key={paper.value}
+                                type="button"
+                                onClick={() => setPassFotoPaperType(paper.value)}
+                                className={`min-h-[58px] p-3 rounded-2xl border text-left flex items-center gap-3 transition-all relative cursor-pointer active:scale-98 ${isSelected
+                                  ? 'border-[#3A3A3A] bg-white ring-2 ring-[#3A3A3A] shadow-sm'
+                                  : 'border-[#E8DDD6] bg-white hover:bg-[#FDFBF7] shadow-2xs'
+                                  }`}
+                              >
+                                <div className={`w-8 h-8 rounded-xl border shrink-0 flex items-center justify-center transition-colors ${isSelected
+                                  ? 'bg-[#6E856C] border-[#5C725A] text-white'
+                                  : 'bg-[#F2E9E4]/70 border-[#DFCFC5] text-[#6E856C]'
+                                  }`}>
+                                  {isSelected ? (
+                                    <Check className="w-4 h-4 stroke-[3]" />
+                                  ) : (
+                                    <span className="text-xs">📄</span>
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="font-serif font-bold text-xs text-[#3A3A3A]">
+                                    {paper.title}
+                                  </div>
+                                  <div className="text-[10px] text-stone-500 truncate mt-0.5">
+                                    {paper.desc}
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Notice konfirmasi warna, ukuran & kertas terpilih */}
+                      <div className="mt-3 p-3 bg-white border border-[#E8DDD6] rounded-2xl text-xs font-sans flex items-center justify-between flex-wrap gap-2 shadow-2xs">
+                        <span className="flex items-center gap-2 text-stone-700 flex-wrap">
+                          <Check className="w-4 h-4 text-[#6E856C] stroke-[2.5] shrink-0" />
                           <span>
-                            <strong>Warna Background Cetak:</strong>{' '}
+                            <strong>Warna:</strong>{' '}
                             <span className="font-serif font-bold text-[#3A3A3A]">
                               {passFotoBgOption === 'custom'
                                 ? (passFotoCustomColor.trim() ? passFotoCustomColor.trim() : '(Belum diisi)')
                                 : passFotoBgOption}
                             </span>
+                            <span className="mx-1.5 text-stone-300">•</span>
+                            <strong>Ukuran Cetak:</strong>{' '}
+                            <span className="font-serif font-bold text-[#3A3A3A]">{passFotoPrintSize}</span>
+                            <span className="mx-1.5 text-stone-300">•</span>
+                            <strong>Kertas:</strong>{' '}
+                            <span className="font-serif font-bold text-[#3A3A3A]">{passFotoPaperType}</span>
                           </span>
                         </span>
                         {passFotoBgOption === 'custom' && !passFotoCustomColor.trim() && (
@@ -6565,10 +6692,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                     </div>
 
                     {isPassFoto && (
-                      <div className="flex justify-between text-stone-300">
-                        <span>Warna Background Cetak</span>
-                        <span className="text-[#A9BCA7] font-serif font-bold">{passFotoColor || '-'}</span>
-                      </div>
+                      <>
+                        <div className="flex justify-between text-stone-300">
+                          <span>Warna Background Cetak</span>
+                          <span className="text-[#A9BCA7] font-serif font-bold">{passFotoColor || '-'}</span>
+                        </div>
+                        <div className="flex justify-between text-stone-300">
+                          <span>Ukuran Cetak Pass Foto</span>
+                          <span className="text-[#A9BCA7] font-serif font-bold">{passFotoPrintSize}</span>
+                        </div>
+                        <div className="flex justify-between text-stone-300">
+                          <span>Jenis Kertas Cetak</span>
+                          <span className="text-[#A9BCA7] font-serif font-bold">{passFotoPaperType}</span>
+                        </div>
+                      </>
                     )}
 
                     {addOnsTotalPrice > 0 && (
@@ -6901,10 +7038,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   </div>
 
                   {isPassFoto && (
-                    <div className="flex justify-between text-stone-300">
-                      <span>Warna Background Cetak</span>
-                      <span className="text-[#A9BCA7] font-serif font-bold">{passFotoColor || '-'}</span>
-                    </div>
+                    <>
+                      <div className="flex justify-between text-stone-300">
+                        <span>Warna Background Cetak</span>
+                        <span className="text-[#A9BCA7] font-serif font-bold">{passFotoColor || '-'}</span>
+                      </div>
+                      <div className="flex justify-between text-stone-300">
+                        <span>Ukuran Cetak Pass Foto</span>
+                        <span className="text-[#A9BCA7] font-serif font-bold">{passFotoPrintSize}</span>
+                      </div>
+                      <div className="flex justify-between text-stone-300">
+                        <span>Jenis Kertas Cetak</span>
+                        <span className="text-[#A9BCA7] font-serif font-bold">{passFotoPaperType}</span>
+                      </div>
+                    </>
                   )}
 
                   {addOnsTotalPrice > 0 && (
