@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-04T13:27:30.258Z",
+  "lastUpdated": "2026-12-04T13:27:55.370Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4430,31 +4430,66 @@
       "originalPrice": "",
       "price": "Hubungi Admin",
       "priceUnit": "per sesi (Paket Request Konsepan untuk harga bisa langsung whatsapp admin)",
-      "duration": "",
-      "background": "",
-      "people": "",
-      "edit": "",
-      "print": "",
-      "fileDelivery": "",
-      "facilities": [],
-      "note": "Untuk harga & konsep sesuai kebutuhan, silakan hubungi Admin melalui WhatsApp.",
-      "imageUrl": "",
-      "imageUrls": [],
-      "_origIndex": 39,
+      "duration": "25 Menit Unlimited Foto",
+      "background": "1 Background Studio",
+      "people": "1 Wisudawan + Maks 10 Org",
+      "edit": "Edit 6 Foto High-Res",
+      "print": "Cetak 2 Uk 10Rs / 3 Uk 4R",
+      "fileDelivery": "All File via Google Drive",
+      "facilities": [
+        {
+          "icon": "⏰",
+          "label": "Durasi Foto",
+          "text": "25 Menit Unlimited Foto"
+        },
+        {
+          "icon": "✨",
+          "label": "Background Studio",
+          "text": "1 Background Studio"
+        },
+        {
+          "icon": "👥",
+          "label": "Kapasitas Orang",
+          "text": "1 Wisudawan + Maks 10 Org"
+        },
+        {
+          "icon": "✏️",
+          "label": "Jatah Edit Foto",
+          "text": "Edit 6 Foto High-Res"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Jatah Cetak Foto",
+          "text": "Cetak 2 Uk 10Rs / 3 Uk 4R"
+        },
+        {
+          "icon": "📁",
+          "label": "Pengiriman Softfile",
+          "text": "All File via Google Drive"
+        }
+      ],
       "specificAddOnIds": [
         "birthday-extra-bg",
-        "birthday-kostum",
-        "birthday-edit",
-        "birthday-extra-person",
-        "birthday-makeup",
-        "birthday-extra-time",
-        "birthday-balon-latex",
-        "birthday-balon-hewan",
         "birthday-balon-angka",
+        "birthday-balon-hewan",
+        "birthday-balon-latex",
+        "birthday-color-spotlight",
+        "birthday-extra-time",
+        "birthday-edit",
+        "birthday-kostum",
+        "birthday-makeup",
         "birthday-petasan-kertas",
         "birthday-spotlight",
-        "birthday-color-spotlight"
-      ]
+        "birthday-extra-person"
+      ],
+      "note": "Untuk harga & konsep sesuai kebutuhan, silakan hubungi Admin melalui WhatsApp.",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/packages/sweet_exclusive_foto1_1796390870872.jpg",
+      "imageUrls": [
+        "/images/packages/sweet_exclusive_foto1_1796390870872.jpg"
+      ],
+      "_origIndex": 39
     },
     {
       "id": "sewa-studio-hourly-1",
@@ -7565,6 +7600,24 @@
       "title": "Sweet Luxe (Birthday 3) — Foto 2",
       "subtitle": "Sesi Birthday • Foto Pemotretan Asli Klien",
       "caption": "Sweet Luxe (Birthday 3) — Foto 2",
+      "tag": "HASIL FOTO BIRTHDAY",
+      "badge": "HASIL FOTO BIRTHDAY",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-birthday-sweet-exclusive-1",
+      "packageId": "birthday-sweet-exclusive",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Sweet Exclusive",
+      "branchId": "all",
+      "src": "/images/packages/sweet_exclusive_foto1_1796390870872.jpg",
+      "imageUrl": "/images/packages/sweet_exclusive_foto1_1796390870872.jpg",
+      "image": "/images/packages/sweet_exclusive_foto1_1796390870872.jpg",
+      "title": "Sweet Exclusive (Birthday 4)",
+      "subtitle": "Sesi Birthday • Foto Pemotretan Asli Klien",
+      "caption": "Sweet Exclusive (Birthday 4)",
       "tag": "HASIL FOTO BIRTHDAY",
       "badge": "HASIL FOTO BIRTHDAY",
       "active": true,
