@@ -241,66 +241,63 @@ export const formatDurationLabel = (mins?: number): string => {
 /**
  * Mendapatkan info kategori paket untuk filtering add-on & catatan khusus
  */
-export const getPackageCategoryInfo = (pkg: { id?: string; category?: string; name?: string } | any) => {
+export const getPackageCategoryInfo = (pkg: { id?: string; category?: string; name?: string; note?: string; rawConfig?: any } | any) => {
   const id = (pkg?.id || '').toLowerCase();
   const cat = (pkg?.category || '').toLowerCase();
 
+  // Catatan kotak info ℹ️ pada Form Booking kini 100% dinamis mengikuti kolom "Catatan Kaki & Info Form Booking" (note) di Admin Dashboard.
+  // Jika admin mengosongkan kolom note pada paket di Dashboard, kotak info ℹ️ otomatis tidak tampil.
+  const rawNote = (pkg?.rawConfig && typeof pkg.rawConfig === 'object' && 'note' in pkg.rawConfig)
+    ? String(pkg.rawConfig.note || '')
+    : (typeof pkg?.note === 'string' ? pkg.note : '');
+  const dynamicNote = rawNote.trim().replace(/^\*+\s*/, '');
+
   if (cat === 'wedding' || id.startsWith('wedding-')) {
-    return {
-      key: 'wedding',
-      label: 'Wedding & Prewedding',
-      badge: 'Wedding Suite',
-      note: 'Tersedia layanan tambahan Drone (500K) & Photo Booth (150K/jam) pada tahap Add-Ons.'
-    };
+    return { key: 'wedding', label: 'Wedding & Prewedding', badge: 'Wedding Suite', note: dynamicNote };
   }
   if (cat === 'event-dokumentasi' || id.startsWith('event-')) {
-    return {
-      key: 'event-dokumentasi',
-      label: 'Event Dokumentasi',
-      badge: 'Event Suite',
-      note: 'Dokumentasi Event Outdoor, Seminar, Group Outdoor, hingga Travel & Trip (All File Google Drive). Tersedia Add-On Drone & Photo Booth.'
-    };
+    return { key: 'event-dokumentasi', label: 'Event Dokumentasi', badge: 'Event Suite', note: dynamicNote };
   }
   if (id.includes('outdoor') || cat.includes('outdoor')) {
-    return { key: 'grad-outdoor', label: 'Wisuda Outdoor', badge: 'Wisuda Outdoor', note: '' };
+    return { key: 'grad-outdoor', label: 'Wisuda Outdoor', badge: 'Wisuda Outdoor', note: dynamicNote };
   }
   if (id.includes('grad') || id.includes('wisuda') || cat === 'graduation') {
-    return { key: 'grad-indoor', label: 'Wisuda Indoor', badge: 'Wisuda Indoor', note: '' };
+    return { key: 'grad-indoor', label: 'Wisuda Indoor', badge: 'Wisuda Indoor', note: dynamicNote };
   }
   if (id.includes('passfoto') || cat === 'pass-foto' || cat === 'passfoto') {
-    return { key: 'pass-foto', label: 'Pass Foto', badge: 'Pass Foto', note: '' };
+    return { key: 'pass-foto', label: 'Pass Foto', badge: 'Pass Foto', note: dynamicNote };
   }
   if (id.includes('self-') || id.includes('selfstudio') || cat === 'self-studio' || cat === 'selfstudio') {
-    return { key: 'self-studio', label: 'Self Studio', badge: 'Self Studio', note: '' };
+    return { key: 'self-studio', label: 'Self Studio', badge: 'Self Studio', note: dynamicNote };
   }
   if (cat === 'group' || id.includes('group')) {
-    return { key: 'group', label: 'Paket Group', badge: 'Group Studio', note: '' };
+    return { key: 'group', label: 'Paket Group', badge: 'Group Studio', note: dynamicNote };
   }
   if (cat === 'family' || id.includes('family')) {
-    return { key: 'family', label: 'Paket Family', badge: 'Family Studio', note: 'Khusus paket Family, tersedia diskon potongan Rp 50.000 jika sesi hanya beranggotakan 3 orang keluarga.' };
+    return { key: 'family', label: 'Paket Family', badge: 'Family Studio', note: dynamicNote };
   }
   if (cat === 'birthday' || id.includes('birthday')) {
-    return { key: 'birthday', label: 'Paket Birthday', badge: 'Birthday Studio', note: 'Bisa request konsep / tema ulang tahun custom (silakan konfirmasi konsep ke admin WhatsApp).' };
+    return { key: 'birthday', label: 'Paket Birthday', badge: 'Birthday Studio', note: dynamicNote };
   }
   if (cat === 'maternity' || id.includes('maternity')) {
-    return { key: 'maternity', label: 'Paket Maternity', badge: 'Maternity Studio', note: '' };
+    return { key: 'maternity', label: 'Paket Maternity', badge: 'Maternity Studio', note: dynamicNote };
   }
   if (cat === 'personal' || id.includes('personal')) {
-    return { key: 'personal', label: 'Paket Personal', badge: 'Personal Studio', note: '' };
+    return { key: 'personal', label: 'Paket Personal', badge: 'Personal Studio', note: dynamicNote };
   }
   if (cat === 'couple' || id.includes('couple')) {
-    return { key: 'couple', label: 'Paket Couple', badge: 'Couple Studio', note: '' };
+    return { key: 'couple', label: 'Paket Couple', badge: 'Couple Studio', note: dynamicNote };
   }
   if (cat === 'prewedding' || cat === 'prewed' || id.includes('prewed')) {
-    return { key: 'prewedding', label: 'Paket Prewedding', badge: 'Prewedding Suite', note: '' };
+    return { key: 'prewedding', label: 'Paket Prewedding', badge: 'Prewedding Suite', note: dynamicNote };
   }
   if (cat === 'undangan' || id.includes('undangan')) {
-    return { key: 'undangan', label: 'Paket Undangan', badge: 'Undangan Digital', note: '' };
+    return { key: 'undangan', label: 'Paket Undangan', badge: 'Undangan Digital', note: dynamicNote };
   }
   if (cat === 'sewa-studio' || id.includes('sewa')) {
-    return { key: 'sewa-studio', label: 'Paket Sewa Studio', badge: 'Sewa Studio', note: '' };
+    return { key: 'sewa-studio', label: 'Paket Sewa Studio', badge: 'Sewa Studio', note: dynamicNote };
   }
-  return { key: cat, label: pkg.name, badge: 'Studio Foto', note: '' };
+  return { key: cat, label: pkg.name, badge: 'Studio Foto', note: dynamicNote };
 };
 
 export interface PackagePastelTheme {

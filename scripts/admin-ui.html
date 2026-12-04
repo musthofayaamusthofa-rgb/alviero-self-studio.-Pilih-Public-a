@@ -5995,9 +5995,12 @@
         </div>
 
         <div class="form-group" style="margin-bottom: 0;">
-          <label class="form-label">Catatan Kaki (Footnote / Syarat Khusus)</label>
+          <label class="form-label">Catatan Kaki &amp; Kotak Info Form Booking (ℹ️)</label>
           <input type="text" id="indoorNoteInput" class="form-control"
-            placeholder="Contoh: *Maksimal 1 kostum wisuda (disediakan oleh klien)">
+            placeholder="Contoh: *Maksimal 1 kostum wisuda (kosongkan jika tidak ingin menampilkan kotak info ℹ️)">
+          <div style="font-size: 0.72rem; color: #78716C; margin-top: 0.3rem;">
+            Tampil di kartu Pricelist dan di kotak info <strong>ℹ️</strong> pada tahap Add-Ons Form Booking. Kosongkan untuk menyembunyikan kotak info tersebut.
+          </div>
         </div>
 
         <!-- MANAJEMEN SYARAT & KETENTUAN (S&K) PAKET -->
@@ -8491,7 +8494,6 @@
         if (!print.value) print.value = 'Cetak Foto 10R + Frame';
         if (!del.value) del.value = 'All File via Google Drive';
         if (!unit.value) unit.value = 'per sesi foto';
-        if (!note.value) note.value = '*Potongan Rp 50.000 jika hanya 3 orang keluarga';
       } else if (val === 'group') {
         if (!sub.value) sub.value = 'Group Squad';
         if (!dur.value) dur.value = '30-40 Menit Sesi Foto';
