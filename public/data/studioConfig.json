@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-04T06:24:54.481Z",
+  "lastUpdated": "2026-12-04T06:32:47.014Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3114,7 +3114,7 @@
       "price": "435K",
       "priceUnit": "per sesi",
       "duration": "45 Menit Sesi Foto",
-      "background": "1 Background Studio",
+      "background": "2 Background Studio",
       "people": "Max. 11 - 15 Orang (16-20 People Additional 20K/org)",
       "edit": "Edit 6 Foto Pilihan",
       "print": "Cetak 4R Per Orang",
@@ -3133,7 +3133,7 @@
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "1 Background Studio"
+          "text": "2 Background Studio"
         },
         {
           "icon": "✏️",
@@ -3156,20 +3156,22 @@
           "text": "Maksimal 2 Kostum"
         }
       ],
+      "specificAddOnIds": [
+        "group-extra-bg",
+        "group-edit",
+        "group-foto-sendiri",
+        "group-kostum",
+        "group-extra-person"
+      ],
       "note": "*Cocok untuk foto perpisahan kelas, organisasi, atau geng sahabat",
+      "terms": "",
+      "hasTerms": false,
       "imageUrl": "/images/packages/signature_squad_foto1_1794142049116.jpg",
       "imageUrls": [
         "/images/packages/signature_squad_foto1_1794142049116.jpg",
         "/images/packages/signature_squad_foto2_1794142094010.jpg"
       ],
-      "_origIndex": 20,
-      "specificAddOnIds": [
-        "group-extra-bg",
-        "group-kostum",
-        "group-edit",
-        "group-extra-person",
-        "group-foto-sendiri"
-      ]
+      "_origIndex": 20
     },
     {
       "id": "group-royal-ensemble",
@@ -3182,7 +3184,7 @@
       "price": "593K",
       "priceUnit": "per sesi",
       "duration": "55Menit Sesi Foto",
-      "background": "1 Background Studio",
+      "background": "2 Background Studio",
       "people": "Max. 21 - 30 Orang (31-35 People Additional 20K/org)",
       "edit": "Edit 6 Foto Pilihan",
       "print": "Cetak 4R Per Orang",
@@ -3201,7 +3203,7 @@
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "1 Background Studio"
+          "text": "2 Background Studio"
         },
         {
           "icon": "✏️",
@@ -3224,20 +3226,22 @@
           "text": "Maksimal 2 Kostum"
         }
       ],
+      "specificAddOnIds": [
+        "group-extra-bg",
+        "group-edit",
+        "group-foto-sendiri",
+        "group-kostum",
+        "group-extra-person"
+      ],
       "note": "*Termasuk sesi foto gabungan dan foto per sub-kelompok",
+      "terms": "",
+      "hasTerms": false,
       "imageUrl": "/images/packages/royal_ensemble_foto1_1794142193621.jpg",
       "imageUrls": [
         "/images/packages/royal_ensemble_foto1_1794142193621.jpg",
         "/images/packages/royal_ensemble_foto2_1794142212428.jpg"
       ],
-      "_origIndex": 21,
-      "specificAddOnIds": [
-        "group-extra-bg",
-        "group-kostum",
-        "group-edit",
-        "group-extra-person",
-        "group-foto-sendiri"
-      ]
+      "_origIndex": 21
     },
     {
       "id": "group-imperial-union",
@@ -3250,7 +3254,7 @@
       "price": "735K",
       "priceUnit": "per sesi",
       "duration": "55 Menit Sesi Foto",
-      "background": "1 Background Studio",
+      "background": "2 Background Studio",
       "people": "Max. 36 - 40 Orang (41-75 People Additional 20K/org)",
       "edit": "Edit 6 Foto Pilihan",
       "print": "Cetak 4R Per Orang",
@@ -3269,7 +3273,7 @@
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "1 Background Studio"
+          "text": "2 Background Studio"
         },
         {
           "icon": "✏️",
@@ -3292,17 +3296,19 @@
           "text": "Maksimal 2 Kostum"
         }
       ],
-      "note": "*Kapasitas besar dengan arahan fotografer profesional",
-      "imageUrl": "",
-      "imageUrls": [],
-      "_origIndex": 22,
       "specificAddOnIds": [
         "group-extra-bg",
-        "group-kostum",
         "group-edit",
-        "group-extra-person",
-        "group-foto-sendiri"
-      ]
+        "group-foto-sendiri",
+        "group-kostum",
+        "group-extra-person"
+      ],
+      "note": "*Kapasitas besar dengan arahan fotografer profesional",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "",
+      "imageUrls": [],
+      "_origIndex": 22
     },
     {
       "id": "grad-outdoor-group-2",
