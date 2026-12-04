@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-04T13:23:48.960Z",
+  "lastUpdated": "2026-12-04T13:27:30.258Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -4909,8 +4909,10 @@
       "note": "*Durasi lebih lega 3 jam untuk Lamaran / Akad + Cetak 10Rs & Bingkai.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_2___lamaran___akad_foto1_1796390698549.jpg",
+      "imageUrls": [
+        "/images/packages/paket_2___lamaran___akad_foto1_1796390698549.jpg"
+      ],
       "_origIndex": 47
     },
     {
@@ -4964,8 +4966,10 @@
       "note": "*Termasuk 40 foto cetak 4R + Album Magnetik & Cetak 12Rs + Bingkai.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_3___lamaran___akad_foto1_1796390727418.jpg",
+      "imageUrls": [
+        "/images/packages/paket_3___lamaran___akad_foto1_1796390727418.jpg"
+      ],
       "_origIndex": 48
     },
     {
@@ -5146,8 +5150,10 @@
       "note": "*Termasuk Video Teaser 30–60 Detik & Video Cinematic 3–5 Menit + Free Flashdisk.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_2___resepsi__foto___video__foto1_1796390738483.jpg",
+      "imageUrls": [
+        "/images/packages/paket_2___resepsi__foto___video__foto1_1796390738483.jpg"
+      ],
       "_origIndex": 51
     },
     {
@@ -5268,8 +5274,10 @@
       "note": "*Paket terlengkap: Video Teaser + Cinematic, Album Magazine 10 Sheet & Cetak 16Rs + Frame.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_2___akad___resepsi__foto___video__foto1_1796390786463.jpg",
+      "imageUrls": [
+        "/images/packages/paket_2___akad___resepsi__foto___video__foto1_1796390786463.jpg"
+      ],
       "_origIndex": 53
     },
     {
@@ -5380,8 +5388,11 @@
       "note": "*Sudah termasuk Free Foto Studio, 40 Foto Edit & Free Flashdisk.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_2___prewedding_outdoor_foto1_1796390808334.jpg",
+      "imageUrls": [
+        "/images/packages/paket_2___prewedding_outdoor_foto1_1796390808334.jpg",
+        "/images/packages/paket_2___prewedding_outdoor_foto2_1796390816107.jpg"
+      ],
       "_origIndex": 55
     },
     {
@@ -5445,8 +5456,11 @@
       "note": "*Lengkap dengan Video Cinematic 3–5 Menit, Free Foto Studio, 40 Foto Edit & Free Flashdisk.",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/paket_3___prewedding_outdoor__foto___video__foto1_1796390824976.jpg",
+      "imageUrls": [
+        "/images/packages/paket_3___prewedding_outdoor__foto___video__foto1_1796390824976.jpg",
+        "/images/packages/paket_3___prewedding_outdoor__foto___video__foto2_1796390844829.jpg"
+      ],
       "_origIndex": 56
     },
     {
@@ -7611,6 +7625,42 @@
       "_userCustomized": false
     },
     {
+      "id": "showcase-pkg-wedding-akad-2-1",
+      "packageId": "wedding-akad-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Lamaran / Akad",
+      "branchId": "all",
+      "src": "/images/packages/paket_2___lamaran___akad_foto1_1796390698549.jpg",
+      "imageUrl": "/images/packages/paket_2___lamaran___akad_foto1_1796390698549.jpg",
+      "image": "/images/packages/paket_2___lamaran___akad_foto1_1796390698549.jpg",
+      "title": "Paket 2 — Lamaran / Akad (Lamaran / Akad)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Lamaran / Akad (Lamaran / Akad)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-akad-3-1",
+      "packageId": "wedding-akad-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 3 — Lamaran / Akad",
+      "branchId": "all",
+      "src": "/images/packages/paket_3___lamaran___akad_foto1_1796390727418.jpg",
+      "imageUrl": "/images/packages/paket_3___lamaran___akad_foto1_1796390727418.jpg",
+      "image": "/images/packages/paket_3___lamaran___akad_foto1_1796390727418.jpg",
+      "title": "Paket 3 — Lamaran / Akad (Lamaran / Akad)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Lamaran / Akad (Lamaran / Akad)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
       "id": "showcase-pkg-wedding-resepsi-1-1",
       "packageId": "wedding-resepsi-1",
       "photoIndex": 0,
@@ -7623,6 +7673,24 @@
       "title": "Paket 1 — Resepsi (Resepsi)",
       "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
       "caption": "Paket 1 — Resepsi (Resepsi)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-resepsi-2-1",
+      "packageId": "wedding-resepsi-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Resepsi (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/packages/paket_2___resepsi__foto___video__foto1_1796390738483.jpg",
+      "imageUrl": "/images/packages/paket_2___resepsi__foto___video__foto1_1796390738483.jpg",
+      "image": "/images/packages/paket_2___resepsi__foto___video__foto1_1796390738483.jpg",
+      "title": "Paket 2 — Resepsi (Foto + Video) (Resepsi • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Resepsi (Foto + Video) (Resepsi • Foto + Video)",
       "tag": "HASIL FOTO STUDIO",
       "badge": "HASIL FOTO STUDIO",
       "active": true,
@@ -7647,6 +7715,24 @@
       "_userCustomized": false
     },
     {
+      "id": "showcase-pkg-wedding-akad-resepsi-2-1",
+      "packageId": "wedding-akad-resepsi-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Akad & Resepsi (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/packages/paket_2___akad___resepsi__foto___video__foto1_1796390786463.jpg",
+      "imageUrl": "/images/packages/paket_2___akad___resepsi__foto___video__foto1_1796390786463.jpg",
+      "image": "/images/packages/paket_2___akad___resepsi__foto___video__foto1_1796390786463.jpg",
+      "title": "Paket 2 — Akad & Resepsi (Foto + Video) (Akad & Resepsi • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Akad & Resepsi (Foto + Video) (Akad & Resepsi • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
       "id": "showcase-pkg-wedding-prewed-outdoor-1-1",
       "packageId": "wedding-prewed-outdoor-1",
       "photoIndex": 0,
@@ -7659,6 +7745,78 @@
       "title": "Paket 1 — Prewedding Outdoor (Prewedding Outdoor)",
       "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
       "caption": "Paket 1 — Prewedding Outdoor (Prewedding Outdoor)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-2-1",
+      "packageId": "wedding-prewed-outdoor-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 2 — Prewedding Outdoor",
+      "branchId": "all",
+      "src": "/images/packages/paket_2___prewedding_outdoor_foto1_1796390808334.jpg",
+      "imageUrl": "/images/packages/paket_2___prewedding_outdoor_foto1_1796390808334.jpg",
+      "image": "/images/packages/paket_2___prewedding_outdoor_foto1_1796390808334.jpg",
+      "title": "Paket 2 — Prewedding Outdoor (Prewedding Outdoor)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Prewedding Outdoor (Prewedding Outdoor)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-2-2",
+      "packageId": "wedding-prewed-outdoor-2",
+      "photoIndex": 1,
+      "source": "package",
+      "packageName": "Paket 2 — Prewedding Outdoor",
+      "branchId": "all",
+      "src": "/images/packages/paket_2___prewedding_outdoor_foto2_1796390816107.jpg",
+      "imageUrl": "/images/packages/paket_2___prewedding_outdoor_foto2_1796390816107.jpg",
+      "image": "/images/packages/paket_2___prewedding_outdoor_foto2_1796390816107.jpg",
+      "title": "Paket 2 — Prewedding Outdoor (Prewedding Outdoor) — Foto 2",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 2 — Prewedding Outdoor (Prewedding Outdoor) — Foto 2",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-3-1",
+      "packageId": "wedding-prewed-outdoor-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Paket 3 — Prewedding Outdoor (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/packages/paket_3___prewedding_outdoor__foto___video__foto1_1796390824976.jpg",
+      "imageUrl": "/images/packages/paket_3___prewedding_outdoor__foto___video__foto1_1796390824976.jpg",
+      "image": "/images/packages/paket_3___prewedding_outdoor__foto___video__foto1_1796390824976.jpg",
+      "title": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video)",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video)",
+      "tag": "HASIL FOTO STUDIO",
+      "badge": "HASIL FOTO STUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-wedding-prewed-outdoor-3-2",
+      "packageId": "wedding-prewed-outdoor-3",
+      "photoIndex": 1,
+      "source": "package",
+      "packageName": "Paket 3 — Prewedding Outdoor (Foto + Video)",
+      "branchId": "all",
+      "src": "/images/packages/paket_3___prewedding_outdoor__foto___video__foto2_1796390844829.jpg",
+      "imageUrl": "/images/packages/paket_3___prewedding_outdoor__foto___video__foto2_1796390844829.jpg",
+      "image": "/images/packages/paket_3___prewedding_outdoor__foto___video__foto2_1796390844829.jpg",
+      "title": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video) — Foto 2",
+      "subtitle": "Sesi Studio • Foto Pemotretan Asli Klien",
+      "caption": "Paket 3 — Prewedding Outdoor (Foto + Video) (Prewedding Outdoor • Foto + Video) — Foto 2",
       "tag": "HASIL FOTO STUDIO",
       "badge": "HASIL FOTO STUDIO",
       "active": true,
