@@ -8,6 +8,7 @@ import { PACKAGES } from './data/pricelistData';
 import { useAutoHideScrollbar } from './hooks/useAutoHideScrollbar';
 import { useMobileBackButton } from './hooks/useMobileBackButton';
 import { useStudioConfig, getActivePhotoStripConfig, getActiveDisclaimer } from './utils/studioConfigManager';
+import { readClientInvoiceHistory, CLIENT_INVOICES_UPDATED_EVENT } from './utils/downloadBookingInvoice';
 
 // Helper React.lazy dengan proteksi auto-retry jika chunk lama 404 setelah redeploy Vercel
 function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -47,6 +48,7 @@ const BookingCalculator = lazyWithRetry(loadBookingCalculator, 'booking');
 const DisclaimerModal = lazyWithRetry(() => import('./components/DisclaimerModal').then(m => ({ default: m.DisclaimerModal })), 'disclaimer');
 const MUAPricelistModal = lazyWithRetry(() => import('./components/MUAPricelistModal').then(m => ({ default: m.MUAPricelistModal })), 'mua');
 const ExtraCheckoutModal = lazyWithRetry(() => import('./components/ExtraCheckoutModal').then(m => ({ default: m.ExtraCheckoutModal })), 'extra');
+const ClientInvoiceHistoryModal = lazyWithRetry(() => import('./components/ClientInvoiceHistoryModal').then(m => ({ default: m.ClientInvoiceHistoryModal })), 'client-invoice');
 
 // Nomor WhatsApp Admin Studio 1 dalam format internasional tanpa tanda plus.
 const ADMIN_STUDIO_1_WA = '6287777538164';
@@ -66,6 +68,18 @@ export default function App() {
     }
   }, [activeTab, stripConfig.active]);
   const [isBookingOpen, setIsBookingOpen] = useState<boolean>(false);
+  const [isInvoiceHistoryOpen, setIsInvoiceHistoryOpen] = useState<boolean>(false);
+  const [savedInvoiceCount, setSavedInvoiceCount] = useState<number>(() => readClientInvoiceHistory().length);
+
+  useEffect(() => {
+    const syncInvoiceCount = () => setSavedInvoiceCount(readClientInvoiceHistory().length);
+    window.addEventListener(CLIENT_INVOICES_UPDATED_EVENT, syncInvoiceCount);
+    window.addEventListener('storage', syncInvoiceCount);
+    return () => {
+      window.removeEventListener(CLIENT_INVOICES_UPDATED_EVENT, syncInvoiceCount);
+      window.removeEventListener('storage', syncInvoiceCount);
+    };
+  }, []);
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState<boolean>(false);
   const [pendingBookingPackageId, setPendingBookingPackageId] = useState<string | undefined>();
   const [preselectedPackageId, setPreselectedPackageId] = useState<string | undefined>();
@@ -556,6 +570,32 @@ export default function App() {
             onSubmit={handleExtraCheckoutSubmit}
           />
         </Suspense>
+      )}
+
+      {isInvoiceHistoryOpen && (
+        <Suspense fallback={null}>
+          <ClientInvoiceHistoryModal
+            isOpen={isInvoiceHistoryOpen}
+            onClose={() => setIsInvoiceHistoryOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* Tombol Akses Cepat E-Invoice Tersimpan (otomatis muncul jika perangkat memiliki riwayat booking, tahan refresh) */}
+      {savedInvoiceCount > 0 && !isBookingOpen && !isInvoiceHistoryOpen && (
+        <button
+          type="button"
+          onClick={() => setIsInvoiceHistoryOpen(true)}
+          className="fixed bottom-[76px] left-3 md:bottom-5 md:left-5 z-[84] inline-flex items-center gap-2 rounded-full bg-[#2A2A2A] hover:bg-[#1E1E1E] text-white border border-[#A9BCA7]/50 px-3.5 py-2.5 shadow-[0_14px_32px_rgba(0,0,0,0.28)] transition-all active:scale-95 cursor-pointer"
+          aria-label="Lihat E-Invoice Booking Saya"
+        >
+          <span className="w-6 h-6 rounded-full bg-[#A9BCA7]/20 text-[#A9BCA7] flex items-center justify-center text-xs shrink-0">
+            🧾
+          </span>
+          <span className="text-[11px] font-serif font-bold tracking-wide whitespace-nowrap">
+            E-Invoice Saya ({savedInvoiceCount})
+          </span>
+        </button>
       )}
 
       {extraCart.length > 0 && (

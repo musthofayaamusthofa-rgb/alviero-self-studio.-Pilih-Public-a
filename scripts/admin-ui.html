@@ -2772,6 +2772,9 @@
       <button class="tab-btn" onclick="switchTab('tab-branches', this)">
         🏢 Kontak & Info Studio
       </button>
+      <button class="tab-btn" onclick="switchTab('tab-invoice', this)">
+        🧾 Buat E-Invoice
+      </button>
       <button class="tab-btn" onclick="switchTab('tab-sync', this)">
         🚀 Panduan & Sinkronisasi Internet
       </button>
@@ -4695,6 +4698,258 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- TAB: BUAT E-INVOICE MANUAL -->
+    <section id="tab-invoice" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🧾 Pembuat E-Invoice Resmi (Manual)</h2>
+            <p class="card-desc">Buat E-Invoice resmi Alviero Studio secara manual untuk klien walk-in, booking lewat WhatsApp, atau penyesuaian paket khusus — langsung pratinjau &amp; unduh format PNG siap kirim.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-preview" onclick="resetAdminInvoiceForm()">🔄 Reset Form</button>
+            <button type="button" class="btn btn-save-local" onclick="downloadAdminManualInvoice()">⬇️ Unduh E-Invoice (PNG)</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; align-items: start;">
+          <!-- KOLOM KIRI: FORM INPUT -->
+          <div style="background: #FAF8F5; border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.9rem;">
+            <div style="font-size: 0.88rem; font-weight: 800; color: var(--charcoal); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+              1. Identitas Invoice &amp; Pemesan
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">No. Invoice *</label>
+                <div style="display: flex; gap: 0.4rem;">
+                  <input type="text" id="invNoInput" class="form-control" style="font-family: monospace; font-weight: 700;" oninput="renderAdminInvoicePreview()">
+                  <button type="button" class="btn btn-preview" style="white-space: nowrap; padding: 0.4rem 0.7rem; font-size: 0.76rem;" onclick="regenerateAdminInvoiceNo()">↻ Acak</button>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Lokasi Studio *</label>
+                <select id="invBranchSelect" class="form-control" onchange="renderAdminInvoicePreview()">
+                  <option value="cabang-1">Alviero Studio — Studio 1 (Junrejo)</option>
+                  <option value="cabang-2">Alviero Studio — Studio 2 (Dinoyo)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Nama Pemesan *</label>
+                <input type="text" id="invCustomerNameInput" class="form-control" placeholder="Contoh: Anisa Putri" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">No. WhatsApp Klien *</label>
+                <input type="text" id="invCustomerPhoneInput" class="form-control" placeholder="Contoh: 081234567890" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Akun Instagram (Opsional)</label>
+              <input type="text" id="invCustomerIgInput" class="form-control" placeholder="Contoh: @anisaputri" oninput="renderAdminInvoicePreview()">
+            </div>
+
+            <div style="font-size: 0.88rem; font-weight: 800; color: var(--charcoal); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-top: 0.35rem;">
+              2. Detail Paket &amp; Jadwal Sesi
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Isi Cepat dari Katalog Paket (Opsional)</label>
+              <select id="invPackagePresetSelect" class="form-control" onchange="applyAdminInvoicePackagePreset(this.value)">
+                <option value="">— Pilih Paket dari Katalog untuk Auto-Isi Harga —</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Nama Paket *</label>
+                <input type="text" id="invPackageNameInput" class="form-control" placeholder="Contoh: Supreme Scholar" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Harga Paket (Rp) *</label>
+                <input type="number" id="invPackagePriceInput" class="form-control" min="0" step="5000" value="0" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Tanggal Sesi *</label>
+                <input type="date" id="invDateInput" class="form-control" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Jam Sesi *</label>
+                <input type="text" id="invTimeInput" class="form-control" placeholder="Contoh: 14:00 - 15:00 WIB" value="10:00 - 11:00 WIB" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Durasi Sesi</label>
+                <input type="text" id="invDurationInput" class="form-control" placeholder="Contoh: 60 Menit" value="60 Menit" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Background / Warna</label>
+                <input type="text" id="invBackdropInput" class="form-control" placeholder="Contoh: List White Panel &amp; Classic Brown Window" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Jadwal Outdoor (Opsional)</label>
+                <input type="text" id="invOutdoorTimeInput" class="form-control" placeholder="Contoh: 08:00 - 09:00 WIB" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Lokasi Outdoor (Opsional)</label>
+                <input type="text" id="invOutdoorLocInput" class="form-control" placeholder="Contoh: Universitas Brawijaya" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div style="font-size: 0.88rem; font-weight: 800; color: var(--charcoal); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-top: 0.35rem;">
+              3. Tambahan, Diskon &amp; Pembayaran
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Keterangan Add-Ons (Opsional)</label>
+                <input type="text" id="invAddonsSummaryInput" class="form-control" placeholder="Contoh: Extra Orang (2x), Cetak 10R" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Total Add-Ons (Rp)</label>
+                <input type="number" id="invAddonsTotalInput" class="form-control" min="0" step="5000" value="0" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Keterangan MUA (Opsional)</label>
+                <input type="text" id="invMuaSummaryInput" class="form-control" placeholder="Contoh: Make Up Wisuda (1x)" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Total MUA (Rp)</label>
+                <input type="number" id="invMuaTotalInput" class="form-control" min="0" step="5000" value="0" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Biaya Tambahan / Overtime (Rp)</label>
+                <input type="number" id="invOvertimeFeeInput" class="form-control" min="0" step="5000" value="0" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Keterangan Overtime</label>
+                <input type="text" id="invOvertimeLabelInput" class="form-control" placeholder="Contoh: Overtime Jam Malam / Ekstra Pagi" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Kode Promo (Opsional)</label>
+                <input type="text" id="invPromoCodeInput" class="form-control" placeholder="Contoh: PROMO10" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Potongan Diskon (Rp)</label>
+                <input type="number" id="invDiscountInput" class="form-control" min="0" step="1000" value="0" oninput="renderAdminInvoicePreview()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Opsi Pembayaran</label>
+                <select id="invPaymentOptionSelect" class="form-control" onchange="handleAdminInvoicePaymentOptionChange()">
+                  <option value="dp">DP 50% (Otomatis)</option>
+                  <option value="full">Bayar Lunas (100%)</option>
+                  <option value="custom_dp">DP Nominal Custom (Rp)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Metode Pembayaran</label>
+                <select id="invPaymentMethodSelect" class="form-control" onchange="renderAdminInvoicePreview()">
+                  <option value="Transfer BCA 0113324021">Transfer BCA 0113324021</option>
+                  <option value="QRIS Alviero (Fee 1%)">QRIS Alviero (Fee 1%)</option>
+                  <option value="Tunai / Cash di Studio">Tunai / Cash di Studio</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row" id="invCustomDpRow" style="display: none;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Nominal DP Dibayar (Rp)</label>
+                <input type="number" id="invCustomDpInput" class="form-control" min="0" step="5000" value="0" oninput="renderAdminInvoicePreview()">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Status Pembayaran / Bukti</label>
+                <select id="invStatusSelect" class="form-control" onchange="renderAdminInvoicePreview()">
+                  <option value="DP Terverifikasi Admin ✓">✓ DP Terverifikasi Admin</option>
+                  <option value="LUNAS — Terverifikasi ✓">✓ LUNAS — Terverifikasi</option>
+                  <option value="Bukti Bayar Terunggah ✓">✓ Bukti Bayar Terunggah</option>
+                  <option value="Menunggu Pembayaran">⏳ Menunggu Pembayaran</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end; padding-bottom: 0.45rem;">
+                <label class="checkbox-item" style="font-size: 0.8rem; font-weight: 700; color: var(--charcoal);">
+                  <input type="checkbox" id="invIncludeQrisFeeCheckbox" onchange="renderAdminInvoicePreview()">
+                  <span>Tambahkan Biaya QRIS 1%</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label">Catatan Klien (Opsional)</label>
+              <textarea id="invNotesInput" class="form-control" rows="2" placeholder="Catatan khusus sesi foto..." oninput="renderAdminInvoicePreview()"></textarea>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN: LIVE PREVIEW CANVAS & AKSI -->
+          <div style="display: flex; flex-direction: column; gap: 0.85rem; position: sticky; top: 1rem;">
+            <div style="background: #FFFFFF; border: 1.5px solid #A9BCA7; border-radius: 16px; padding: 1rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.4rem;">
+                <span style="font-size: 0.82rem; font-weight: 800; color: #2D452B;">👁️ Pratinjau Langsung E-Invoice (Siap Unduh PNG)</span>
+                <span id="invLiveTotalBadge" style="font-size: 0.76rem; font-weight: 800; color: #2D452B; background: #EEF4EE; border: 1px solid #A9BCA7; padding: 0.2rem 0.65rem; border-radius: 999px;">
+                  Total: Rp 0
+                </span>
+              </div>
+              <div style="background: #F4EFE9; border-radius: 12px; padding: 0.5rem; border: 1px solid var(--border); max-height: 620px; overflow-y: auto;">
+                <canvas id="adminInvoicePreviewCanvas" style="width: 100%; height: auto; display: block; border-radius: 8px;"></canvas>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
+              <button type="button" class="btn btn-save-local" style="justify-content: center; padding: 0.75rem;" onclick="downloadAdminManualInvoice()">
+                ⬇️ Unduh PNG
+              </button>
+              <button type="button" class="btn btn-add" style="justify-content: center; padding: 0.75rem; background: #25D366; border-color: #25D366;" onclick="sendAdminInvoiceToWhatsApp()">
+                💬 Kirim ke WA Klien
+              </button>
+            </div>
+            <button type="button" class="btn btn-preview" style="justify-content: center; width: 100%;" onclick="saveAdminInvoiceToHistory()">
+              💾 Simpan ke Riwayat E-Invoice Manual
+            </button>
+          </div>
+        </div>
+
+        <!-- RIWAYAT E-INVOICE MANUAL -->
+        <div style="margin-top: 1.75rem; border-top: 1.5px dashed var(--border); padding-top: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              <h3 style="font-size: 0.96rem; font-weight: 800; color: var(--charcoal); margin: 0;">🗂️ Riwayat E-Invoice Manual (Tersimpan di Browser Admin)</h3>
+              <p style="font-size: 0.75rem; color: #78716C; margin: 0.2rem 0 0 0;">Klik "Muat" untuk mengedit ulang atau "Unduh PNG" untuk langsung mengunduh arsip invoice sebelumnya.</p>
+            </div>
+            <span id="adminInvoiceHistoryCountBadge" style="font-size: 0.74rem; font-weight: 700; color: #5C725A; background: #EEF4EE; border: 1px solid #C6D8C4; padding: 0.2rem 0.6rem; border-radius: 999px;">0 tersimpan</span>
+          </div>
+          <div id="adminInvoiceHistoryList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0.75rem;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
       </div>
     </section>
 
@@ -12758,6 +13013,9 @@
       if (tabId === 'tab-addons') {
         if (typeof syncLabAndFrameToAddOns === 'function') syncLabAndFrameToAddOns(appConfig);
         if (typeof renderAddOns === 'function') renderAddOns();
+      }
+      if (tabId === 'tab-invoice') {
+        if (typeof initAdminInvoiceMaker === 'function') initAdminInvoiceMaker();
       }
 
       try {
@@ -20837,6 +21095,701 @@
       renderSelfStudioPrintLayoutsEditor();
       saveConfigLocally(false);
       showToast('Seluruh desain grid cetak telah dikembalikan ke standar awal.', '🔄');
+    }
+
+    // =========================================================================
+    // PEMBUAT E-INVOICE RESMI MANUAL (ADMIN DASHBOARD)
+    // =========================================================================
+    const ADMIN_INVOICE_HISTORY_KEY = 'alviero_admin_manual_invoices_v1';
+    let adminInvoiceInitialized = false;
+    let adminInvoiceLogoImg = null;
+    let adminInvoiceLogoLoading = false;
+
+    function ensureAdminInvoiceLogo(cb) {
+      if (adminInvoiceLogoImg) { if (cb) cb(adminInvoiceLogoImg); return; }
+      if (adminInvoiceLogoLoading) return;
+      adminInvoiceLogoLoading = true;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        adminInvoiceLogoImg = img;
+        adminInvoiceLogoLoading = false;
+        if (cb) cb(img);
+      };
+      img.onerror = function () {
+        adminInvoiceLogoLoading = false;
+        if (cb) cb(null);
+      };
+      img.src = '/images/alviero-logo-official.png';
+    }
+
+    function generateAdminManualInvoiceNo() {
+      const dateInput = document.getElementById('invDateInput')?.value || new Date().toISOString().slice(0, 10);
+      const compact = dateInput.replace(/[^0-9]/g, '').slice(0, 8) || new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
+      return 'INV-ALV-' + compact + '-' + rand;
+    }
+
+    function regenerateAdminInvoiceNo() {
+      const el = document.getElementById('invNoInput');
+      if (el) el.value = generateAdminManualInvoiceNo();
+      renderAdminInvoicePreview();
+    }
+
+    function parseAdminPriceString(raw) {
+      if (typeof raw === 'number') return raw;
+      const s = String(raw || '').trim().toUpperCase();
+      if (!s) return 0;
+      const kMatch = s.match(/([\d.,]+)\s*K\b/);
+      if (kMatch) {
+        const cleaned = kMatch[1].replace(/\./g, '').replace(',', '.');
+        return Math.round(parseFloat(cleaned) * 1000) || 0;
+      }
+      const digits = s.replace(/[^\d]/g, '');
+      return parseInt(digits, 10) || 0;
+    }
+
+    function populateAdminInvoicePackagePresets() {
+      const sel = document.getElementById('invPackagePresetSelect');
+      if (!sel) return;
+      const pkgs = (appConfig && Array.isArray(appConfig.studioPackages)) ? appConfig.studioPackages : [];
+      sel.innerHTML = '<option value="">— Pilih Paket dari Katalog untuk Auto-Isi Harga —</option>';
+      const grouped = {};
+      pkgs.forEach(p => {
+        if (!p || !p.id) return;
+        const cat = p.category || 'lainnya';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(p);
+      });
+      Object.keys(grouped).forEach(cat => {
+        const og = document.createElement('optgroup');
+        og.label = (typeof PROMO_CATEGORY_LABELS_MAP !== 'undefined' && PROMO_CATEGORY_LABELS_MAP[cat]) ? PROMO_CATEGORY_LABELS_MAP[cat] : cat;
+        grouped[cat].forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.name || p.id}${p.price ? ' (' + p.price + ')' : ''}`;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+    }
+
+    function applyAdminInvoicePackagePreset(pkgId) {
+      if (!pkgId || !appConfig || !Array.isArray(appConfig.studioPackages)) return;
+      const pkg = appConfig.studioPackages.find(p => p && p.id === pkgId);
+      if (!pkg) return;
+      const nameEl = document.getElementById('invPackageNameInput');
+      const priceEl = document.getElementById('invPackagePriceInput');
+      const durEl = document.getElementById('invDurationInput');
+      const bgEl = document.getElementById('invBackdropInput');
+      if (nameEl) nameEl.value = pkg.name || '';
+      if (priceEl) priceEl.value = String(parseAdminPriceString(pkg.price));
+      if (durEl && pkg.duration) durEl.value = pkg.duration;
+      if (bgEl && pkg.background && !bgEl.value.trim()) bgEl.value = pkg.background;
+      renderAdminInvoicePreview();
+    }
+
+    function handleAdminInvoicePaymentOptionChange() {
+      const opt = document.getElementById('invPaymentOptionSelect')?.value || 'dp';
+      const customRow = document.getElementById('invCustomDpRow');
+      if (customRow) customRow.style.display = opt === 'custom_dp' ? 'grid' : 'none';
+      renderAdminInvoicePreview();
+    }
+
+    function formatAdminDateIndo(ymd) {
+      if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || '-';
+      try {
+        const d = new Date(ymd + 'T00:00:00');
+        return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+      } catch (e) {
+        return ymd;
+      }
+    }
+
+    function collectAdminInvoiceData() {
+      const branch = document.getElementById('invBranchSelect')?.value || 'cabang-1';
+      const isStudio2 = branch === 'cabang-2';
+      const packagePrice = Math.max(0, Number(document.getElementById('invPackagePriceInput')?.value || 0));
+      const addonsTotal = Math.max(0, Number(document.getElementById('invAddonsTotalInput')?.value || 0));
+      const muaTotal = Math.max(0, Number(document.getElementById('invMuaTotalInput')?.value || 0));
+      const overtimeFee = Math.max(0, Number(document.getElementById('invOvertimeFeeInput')?.value || 0));
+      const discountValue = Math.max(0, Number(document.getElementById('invDiscountInput')?.value || 0));
+      const subtotal = packagePrice + addonsTotal + muaTotal + overtimeFee;
+      const baseTotal = Math.max(0, subtotal - discountValue);
+      const includeQris = Boolean(document.getElementById('invIncludeQrisFeeCheckbox')?.checked);
+      const qrisFee = includeQris ? Math.round(baseTotal * 0.01) : 0;
+      const grandTotal = baseTotal + qrisFee;
+
+      const paymentOption = document.getElementById('invPaymentOptionSelect')?.value || 'dp';
+      let paidAmount = grandTotal;
+      if (paymentOption === 'dp') {
+        paidAmount = Math.round(grandTotal * 0.5);
+      } else if (paymentOption === 'custom_dp') {
+        paidAmount = Math.min(grandTotal, Math.max(0, Number(document.getElementById('invCustomDpInput')?.value || 0)));
+      }
+      const remainingAmount = Math.max(0, grandTotal - paidAmount);
+
+      const dateYmd = document.getElementById('invDateInput')?.value || new Date().toISOString().slice(0, 10);
+      const timeStr = (document.getElementById('invTimeInput')?.value || '').trim();
+      const scheduleText = `${formatAdminDateIndo(dateYmd)}${timeStr ? ' • ' + timeStr : ''}`;
+      const issuedAt = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date()) + ' WIB';
+
+      return {
+        invoiceNo: (document.getElementById('invNoInput')?.value || '').trim() || generateAdminManualInvoiceNo(),
+        issuedAt,
+        branch,
+        studioName: isStudio2 ? 'Alviero Studio — Studio 2 (Dinoyo)' : 'Alviero Studio — Studio 1 (Junrejo)',
+        studioAddress: isStudio2
+          ? 'Ruko Gajayana, Jl. Simpang Gajayana No.Kav.P, Dinoyo, Kec. Lowokwaru, Kota Malang'
+          : 'Ruko Hijau, Jl. Ir. Soekarno No.2, Dadaprejo, Kec. Junrejo, Kota Batu',
+        studioWhatsappDisplay: isStudio2 ? '0851-6887-9214' : '0877-7753-8164',
+        customerName: (document.getElementById('invCustomerNameInput')?.value || '').trim() || 'Nama Pemesan',
+        customerPhone: (document.getElementById('invCustomerPhoneInput')?.value || '').trim() || '-',
+        instagram: (document.getElementById('invCustomerIgInput')?.value || '').trim().replace(/^@/, ''),
+        packageName: (document.getElementById('invPackageNameInput')?.value || '').trim() || 'Paket Foto Studio',
+        dateYmd,
+        timeStr,
+        scheduleText,
+        durationLabel: (document.getElementById('invDurationInput')?.value || '').trim(),
+        backdropText: (document.getElementById('invBackdropInput')?.value || '').trim() || '-',
+        outdoorScheduleText: (document.getElementById('invOutdoorTimeInput')?.value || '').trim(),
+        outdoorLocation: (document.getElementById('invOutdoorLocInput')?.value || '').trim(),
+        addonsSummary: (document.getElementById('invAddonsSummaryInput')?.value || '').trim(),
+        muaSummary: (document.getElementById('invMuaSummaryInput')?.value || '').trim(),
+        notes: (document.getElementById('invNotesInput')?.value || '').trim(),
+        packagePrice,
+        addonsTotal,
+        muaTotal,
+        overtimeFee,
+        overtimeLabel: (document.getElementById('invOvertimeLabelInput')?.value || '').trim() || 'Biaya Tambahan / Overtime',
+        promoCode: (document.getElementById('invPromoCodeInput')?.value || '').trim().toUpperCase(),
+        discountValue,
+        includeQris,
+        qrisFee,
+        grandTotal,
+        paymentOption,
+        paidAmount,
+        remainingAmount,
+        paymentMethodLabel: document.getElementById('invPaymentMethodSelect')?.value || 'Transfer BCA 0113324021',
+        statusText: document.getElementById('invStatusSelect')?.value || 'DP Terverifikasi Admin ✓'
+      };
+    }
+
+    function drawAdminInvRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function wrapAdminInvText(ctx, text, maxW) {
+      const clean = String(text || '').trim();
+      if (!clean) return ['-'];
+      const words = clean.split(/\s+/);
+      const lines = [];
+      let cur = '';
+      words.forEach(w => {
+        const test = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(test).width <= maxW) {
+          cur = test;
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      });
+      if (cur) lines.push(cur);
+      return lines.length ? lines : ['-'];
+    }
+
+    function fmtRpAdmin(n) {
+      return 'Rp ' + Math.max(0, Math.round(Number(n) || 0)).toLocaleString('id-ID');
+    }
+
+    function renderAdminInvoicePreview() {
+      const canvas = document.getElementById('adminInvoicePreviewCanvas');
+      if (!canvas) return;
+      const data = collectAdminInvoiceData();
+
+      const totalBadge = document.getElementById('invLiveTotalBadge');
+      if (totalBadge) totalBadge.textContent = 'Total: ' + fmtRpAdmin(data.grandTotal);
+
+      const W = 1080;
+      const PAD = 56;
+      const INNER_W = W - PAD * 2;
+      const SERIF = '"Book Antiqua", Georgia, serif';
+      const SANS = '"Century Gothic", "Segoe UI", Arial, sans-serif';
+
+      const mCanvas = document.createElement('canvas');
+      mCanvas.width = W;
+      mCanvas.height = 100;
+      const mCtx = mCanvas.getContext('2d');
+
+      const sessionRows = [
+        { label: 'Paket Foto', value: data.packageName },
+        { label: 'Jadwal Sesi', value: data.durationLabel ? `${data.scheduleText} (${data.durationLabel})` : data.scheduleText }
+      ];
+      if (data.backdropText && data.backdropText !== '-') sessionRows.push({ label: 'Background / Warna', value: data.backdropText });
+      if (data.outdoorScheduleText) sessionRows.push({ label: 'Jadwal Outdoor', value: data.outdoorScheduleText });
+      if (data.outdoorLocation) sessionRows.push({ label: 'Lokasi Outdoor', value: data.outdoorLocation });
+      if (data.addonsSummary) sessionRows.push({ label: 'Tambahan (Add-Ons)', value: data.addonsSummary });
+      if (data.muaSummary) sessionRows.push({ label: 'Layanan MUA', value: data.muaSummary });
+      if (data.notes) sessionRows.push({ label: 'Catatan Klien', value: data.notes });
+
+      const billingRows = [
+        { label: `Harga Paket (${data.packageName})`, amountText: fmtRpAdmin(data.packagePrice), highlight: 'normal' }
+      ];
+      if (data.addonsTotal > 0) billingRows.push({ label: 'Tambahan Add-Ons', amountText: fmtRpAdmin(data.addonsTotal), highlight: 'normal' });
+      if (data.muaTotal > 0) billingRows.push({ label: 'Layanan Make Up (MUA)', amountText: fmtRpAdmin(data.muaTotal), highlight: 'normal' });
+      if (data.overtimeFee > 0) billingRows.push({ label: data.overtimeLabel, amountText: fmtRpAdmin(data.overtimeFee), highlight: 'fee' });
+      if (data.discountValue > 0) billingRows.push({ label: data.promoCode ? `Diskon Kode Promo (${data.promoCode})` : 'Diskon Promo', amountText: '- ' + fmtRpAdmin(data.discountValue), highlight: 'discount' });
+      if (data.qrisFee > 0) billingRows.push({ label: 'Biaya Layanan QRIS (1%)', amountText: fmtRpAdmin(data.qrisFee), highlight: 'fee' });
+
+      mCtx.font = `400 18px ${SANS}`;
+      const addrLines = wrapAdminInvText(mCtx, data.studioAddress, (INNER_W - 80) / 2);
+
+      const HEADER_H = 228;
+      const STATUS_BAR_H = 74;
+      const INFO_CARD_H = Math.max(198, 128 + addrLines.length * 28);
+
+      mCtx.font = `700 21px ${SANS}`;
+      const sessionLayouts = sessionRows.map(r => {
+        const lines = wrapAdminInvText(mCtx, r.value, INNER_W - 320);
+        return { label: r.label, lines, rowH: Math.max(40, lines.length * 30 + 14) };
+      });
+      const SESSION_CARD_H = 84 + sessionLayouts.reduce((s, r) => s + r.rowH, 0) + 18;
+      const hasRemaining = data.remainingAmount > 0;
+      const PAYMENT_SUMMARY_H = hasRemaining ? 196 : 148;
+      const BILLING_CARD_H = 84 + billingRows.length * 44 + 24 + PAYMENT_SUMMARY_H + 24;
+      const FOOTER_H = 156;
+      const TOTAL_H = HEADER_H + 28 + STATUS_BAR_H + 24 + INFO_CARD_H + 24 + SESSION_CARD_H + 24 + BILLING_CARD_H + 28 + FOOTER_H + 40;
+
+      canvas.width = W;
+      canvas.height = TOTAL_H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FDFBF7';
+      ctx.fillRect(0, 0, W, TOTAL_H);
+
+      drawAdminInvRoundRect(ctx, 22, 22, W - 44, TOTAL_H - 44, 34);
+      ctx.strokeStyle = '#E8DDD6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      drawAdminInvRoundRect(ctx, 22, 22, W - 44, HEADER_H - 22, 34);
+      ctx.clip();
+      ctx.fillStyle = '#2A2A2A';
+      ctx.fillRect(22, 22, W - 44, HEADER_H - 22);
+      ctx.fillStyle = '#A9BCA7';
+      ctx.fillRect(22, HEADER_H - 8, W - 44, 8);
+      ctx.restore();
+
+      if (adminInvoiceLogoImg) {
+        const lb = 104, lx = PAD + 14, ly = 64;
+        drawAdminInvRoundRect(ctx, lx, ly, lb, lb, 22);
+        ctx.fillStyle = '#FDFBF7';
+        ctx.fill();
+        const sc = Math.min((lb - 18) / adminInvoiceLogoImg.width, (lb - 18) / adminInvoiceLogoImg.height);
+        const dw = adminInvoiceLogoImg.width * sc, dh = adminInvoiceLogoImg.height * sc;
+        ctx.drawImage(adminInvoiceLogoImg, lx + (lb - dw) / 2, ly + (lb - dh) / 2, dw, dh);
+      }
+
+      const tx = adminInvoiceLogoImg ? PAD + 140 : PAD + 14;
+      ctx.fillStyle = '#A9BCA7';
+      ctx.font = `700 18px ${SANS}`;
+      ctx.fillText('E-INVOICE & BUKTI RESERVASI RESMI', tx, 94);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 38px ${SERIF}`;
+      ctx.fillText('ALVIERO STUDIO', tx, 140);
+      ctx.fillStyle = '#D6D3D1';
+      ctx.font = `400 19px ${SANS}`;
+      ctx.fillText('No. Invoice: ' + data.invoiceNo, tx, 174);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#A9BCA7';
+      ctx.font = `700 16px ${SANS}`;
+      ctx.fillText('TANGGAL TERBIT', W - PAD - 12, 102);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 20px ${SANS}`;
+      ctx.fillText(data.issuedAt, W - PAD - 12, 132);
+      ctx.fillStyle = '#E8DDD6';
+      ctx.font = `400 17px ${SANS}`;
+      ctx.fillText(data.paymentOption === 'full' ? 'Opsi: Bayar Lunas' : (data.paymentOption === 'custom_dp' ? 'Opsi: DP Custom' : 'Opsi: DP 50%'), W - PAD - 12, 162);
+      ctx.textAlign = 'left';
+
+      let y = HEADER_H + 28;
+      drawAdminInvRoundRect(ctx, PAD, y, INNER_W, STATUS_BAR_H, 20);
+      ctx.fillStyle = '#EEF4EE';
+      ctx.fill();
+      ctx.strokeStyle = '#A9BCA7';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#2D452B';
+      ctx.font = `700 22px ${SANS}`;
+      ctx.fillText('✓  JADWAL TERDAFTAR DI SISTEM STUDIO', PAD + 26, y + 45);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = data.statusText.includes('Menunggu') ? '#92400E' : '#2D452B';
+      ctx.font = `700 19px ${SANS}`;
+      ctx.fillText(data.statusText, W - PAD - 26, y + 45);
+      ctx.textAlign = 'left';
+
+      y += STATUS_BAR_H + 24;
+      drawAdminInvRoundRect(ctx, PAD, y, INNER_W, INFO_CARD_H, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#E8DDD6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const colW = (INNER_W - 72) / 2;
+      const col1X = PAD + 28, col2X = PAD + 44 + colW;
+      ctx.beginPath();
+      ctx.moveTo(PAD + INNER_W / 2, y + 24);
+      ctx.lineTo(PAD + INNER_W / 2, y + INFO_CARD_H - 24);
+      ctx.strokeStyle = '#F2E9E4';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6E856C';
+      ctx.font = `700 16px ${SANS}`;
+      ctx.fillText('DATA PEMESAN', col1X, y + 40);
+      ctx.fillStyle = '#2A2A2A';
+      ctx.font = `700 26px ${SERIF}`;
+      ctx.fillText(data.customerName, col1X, y + 78);
+      ctx.fillStyle = '#57534E';
+      ctx.font = `600 20px ${SANS}`;
+      ctx.fillText('WhatsApp: ' + data.customerPhone, col1X, y + 112);
+      if (data.instagram) {
+        ctx.font = `400 19px ${SANS}`;
+        ctx.fillText('Instagram: @' + data.instagram, col1X, y + 144);
+      }
+      ctx.fillStyle = '#5C725A';
+      ctx.font = `700 17px ${SANS}`;
+      ctx.fillText('Metode: ' + data.paymentMethodLabel, col1X, y + INFO_CARD_H - 24);
+
+      ctx.fillStyle = '#6E856C';
+      ctx.font = `700 16px ${SANS}`;
+      ctx.fillText('LOKASI STUDIO', col2X, y + 40);
+      ctx.fillStyle = '#2A2A2A';
+      ctx.font = `700 24px ${SERIF}`;
+      ctx.fillText(data.studioName, col2X, y + 76);
+      ctx.fillStyle = '#57534E';
+      ctx.font = `400 18px ${SANS}`;
+      addrLines.forEach((ln, idx) => ctx.fillText(ln, col2X, y + 108 + idx * 26));
+      ctx.fillStyle = '#5C725A';
+      ctx.font = `700 17px ${SANS}`;
+      ctx.fillText('WA Admin: ' + data.studioWhatsappDisplay, col2X, y + INFO_CARD_H - 24);
+
+      y += INFO_CARD_H + 24;
+      drawAdminInvRoundRect(ctx, PAD, y, INNER_W, SESSION_CARD_H, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#E8DDD6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6E856C';
+      ctx.font = `700 17px ${SANS}`;
+      ctx.fillText('DETAIL RESERVASI SESI FOTO', PAD + 28, y + 42);
+      ctx.beginPath();
+      ctx.moveTo(PAD + 28, y + 58);
+      ctx.lineTo(W - PAD - 28, y + 58);
+      ctx.strokeStyle = '#F2E9E4';
+      ctx.stroke();
+
+      let ry = y + 90;
+      sessionLayouts.forEach(r => {
+        ctx.fillStyle = '#78716C';
+        ctx.font = `600 20px ${SANS}`;
+        ctx.fillText(r.label, PAD + 28, ry);
+        ctx.fillStyle = '#2A2A2A';
+        ctx.font = `700 21px ${SANS}`;
+        ctx.textAlign = 'right';
+        r.lines.forEach((ln, i) => ctx.fillText(ln, W - PAD - 28, ry + i * 29));
+        ctx.textAlign = 'left';
+        ry += r.rowH;
+      });
+
+      y += SESSION_CARD_H + 24;
+      drawAdminInvRoundRect(ctx, PAD, y, INNER_W, BILLING_CARD_H, 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#E8DDD6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6E856C';
+      ctx.font = `700 17px ${SANS}`;
+      ctx.fillText('RINCIAN BIAYA & PEMBAYARAN', PAD + 28, y + 42);
+      ctx.beginPath();
+      ctx.moveTo(PAD + 28, y + 58);
+      ctx.lineTo(W - PAD - 28, y + 58);
+      ctx.strokeStyle = '#F2E9E4';
+      ctx.stroke();
+
+      let by = y + 94;
+      billingRows.forEach(item => {
+        ctx.fillStyle = item.highlight === 'discount' ? '#2D452B' : '#57534E';
+        ctx.font = `${item.highlight === 'discount' ? '700' : '400'} 21px ${SANS}`;
+        ctx.fillText(item.label, PAD + 28, by);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = item.highlight === 'discount' ? '#166534' : '#2A2A2A';
+        ctx.font = `700 21px ${SANS}`;
+        ctx.fillText(item.amountText, W - PAD - 28, by);
+        ctx.textAlign = 'left';
+        by += 44;
+      });
+
+      const sy = by + 8;
+      drawAdminInvRoundRect(ctx, PAD + 24, sy, INNER_W - 48, PAYMENT_SUMMARY_H, 20);
+      ctx.fillStyle = '#2A2A2A';
+      ctx.fill();
+
+      ctx.fillStyle = '#D6D3D1';
+      ctx.font = `600 20px ${SANS}`;
+      ctx.fillText('TOTAL TAGIHAN', PAD + 50, sy + 48);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 28px ${SERIF}`;
+      ctx.fillText(fmtRpAdmin(data.grandTotal), W - PAD - 50, sy + 50);
+      ctx.textAlign = 'left';
+
+      ctx.beginPath();
+      ctx.moveTo(PAD + 50, sy + 72);
+      ctx.lineTo(W - PAD - 50, sy + 72);
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#A9BCA7';
+      ctx.font = `700 21px ${SANS}`;
+      ctx.fillText(hasRemaining ? 'NOMINAL DP (DIBAYAR SEKARANG)' : 'NOMINAL PELUNASAN (LUNAS)', PAD + 50, sy + 114);
+      ctx.textAlign = 'right';
+      ctx.font = `700 32px ${SERIF}`;
+      ctx.fillText(fmtRpAdmin(data.paidAmount), W - PAD - 50, sy + 116);
+      ctx.textAlign = 'left';
+
+      if (hasRemaining) {
+        ctx.fillStyle = '#F2E9E4';
+        ctx.font = `600 19px ${SANS}`;
+        ctx.fillText('SISA PELUNASAN DI STUDIO', PAD + 50, sy + 162);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = `700 24px ${SANS}`;
+        ctx.fillText(fmtRpAdmin(data.remainingAmount), W - PAD - 50, sy + 162);
+        ctx.textAlign = 'left';
+      }
+
+      y += BILLING_CARD_H + 28;
+      drawAdminInvRoundRect(ctx, PAD, y, INNER_W, FOOTER_H, 20);
+      ctx.fillStyle = '#F2E9E4';
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#3A3A3A';
+      ctx.font = `700 20px ${SERIF}`;
+      ctx.fillText('Terima kasih telah mempercayakan momen berharga Anda bersama Alviero Studio', W / 2, y + 46);
+      ctx.fillStyle = '#57534E';
+      ctx.font = `400 18px ${SANS}`;
+      ctx.fillText('Tunjukkan E-Invoice ini & konfirmasi via WhatsApp Admin saat kedatangan di studio.', W / 2, y + 80);
+      ctx.fillText('Disarankan hadir 10 menit sebelum jadwal sesi dimulai • Buka Setiap Hari 08:00 - 21:00 WIB', W / 2, y + 108);
+      ctx.fillStyle = '#5C725A';
+      ctx.font = `700 17px ${SANS}`;
+      ctx.fillText('Alviero Studio & SelfStudio • Junrejo (Batu) & Dinoyo (Malang)', W / 2, y + 138);
+      ctx.textAlign = 'left';
+    }
+
+    function downloadAdminManualInvoice() {
+      renderAdminInvoicePreview();
+      const canvas = document.getElementById('adminInvoicePreviewCanvas');
+      if (!canvas) return;
+      const data = collectAdminInvoiceData();
+      const safeName = String(data.customerName || 'Klien').replace(/[^a-zA-Z0-9]/g, '_').slice(0, 24) || 'Klien';
+      const fileName = `E-Invoice-Alviero-${safeName}-${data.invoiceNo}.png`;
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      saveAdminInvoiceToHistory(true);
+      showToast('E-Invoice PNG berhasil diunduh!', '🧾');
+    }
+
+    function sendAdminInvoiceToWhatsApp() {
+      const data = collectAdminInvoiceData();
+      let rawPhone = String(data.customerPhone || '').replace(/[^\d]/g, '');
+      if (rawPhone.startsWith('0')) rawPhone = '62' + rawPhone.slice(1);
+      if (!rawPhone || rawPhone.length < 9) {
+        alert('Mohon isi No. WhatsApp Klien yang valid terlebih dahulu.');
+        return;
+      }
+      const lines = [
+        '*E-INVOICE RESMI ALVIERO STUDIO*',
+        `No. Invoice: *${data.invoiceNo}*`,
+        `Studio: ${data.studioName}`,
+        '',
+        `*Pemesan:* ${data.customerName}`,
+        `*Paket:* ${data.packageName}`,
+        `*Jadwal:* ${data.scheduleText}`,
+        data.backdropText && data.backdropText !== '-' ? `*Background:* ${data.backdropText}` : '',
+        data.addonsSummary ? `*Add-Ons:* ${data.addonsSummary}` : '',
+        '',
+        `*Total Tagihan:* ${fmtRpAdmin(data.grandTotal)}`,
+        `*Dibayar (${data.paymentOption === 'full' ? 'LUNAS' : 'DP'}):* ${fmtRpAdmin(data.paidAmount)}`,
+        data.remainingAmount > 0 ? `*Sisa Pelunasan di Studio:* ${fmtRpAdmin(data.remainingAmount)}` : '',
+        `*Status:* ${data.statusText}`,
+        '',
+        'Terima kasih telah reservasi di Alviero Studio! Mohon hadir 10 menit sebelum sesi dimulai.'
+      ].filter(Boolean);
+      window.open(`https://api.whatsapp.com/send?phone=${rawPhone}&text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function readAdminInvoiceHistory() {
+      try {
+        const raw = localStorage.getItem(ADMIN_INVOICE_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAdminInvoiceToHistory(silent) {
+      const data = collectAdminInvoiceData();
+      const list = readAdminInvoiceHistory().filter(item => item && item.invoiceNo !== data.invoiceNo);
+      list.unshift(data);
+      try {
+        localStorage.setItem(ADMIN_INVOICE_HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
+      } catch (e) {}
+      renderAdminInvoiceHistoryList();
+      if (!silent) showToast(`E-Invoice ${data.invoiceNo} disimpan ke riwayat admin!`, '💾');
+    }
+
+    function loadAdminInvoiceFromHistory(idx) {
+      const list = readAdminInvoiceHistory();
+      const d = list[idx];
+      if (!d) return;
+      document.getElementById('invNoInput').value = d.invoiceNo || '';
+      document.getElementById('invBranchSelect').value = d.branch || 'cabang-1';
+      document.getElementById('invCustomerNameInput').value = d.customerName || '';
+      document.getElementById('invCustomerPhoneInput').value = d.customerPhone || '';
+      document.getElementById('invCustomerIgInput').value = d.instagram || '';
+      document.getElementById('invPackageNameInput').value = d.packageName || '';
+      document.getElementById('invPackagePriceInput').value = String(d.packagePrice || 0);
+      document.getElementById('invDateInput').value = d.dateYmd || '';
+      document.getElementById('invTimeInput').value = d.timeStr || '';
+      document.getElementById('invDurationInput').value = d.durationLabel || '';
+      document.getElementById('invBackdropInput').value = d.backdropText === '-' ? '' : (d.backdropText || '');
+      document.getElementById('invOutdoorTimeInput').value = d.outdoorScheduleText || '';
+      document.getElementById('invOutdoorLocInput').value = d.outdoorLocation || '';
+      document.getElementById('invAddonsSummaryInput').value = d.addonsSummary || '';
+      document.getElementById('invAddonsTotalInput').value = String(d.addonsTotal || 0);
+      document.getElementById('invMuaSummaryInput').value = d.muaSummary || '';
+      document.getElementById('invMuaTotalInput').value = String(d.muaTotal || 0);
+      document.getElementById('invOvertimeFeeInput').value = String(d.overtimeFee || 0);
+      document.getElementById('invOvertimeLabelInput').value = d.overtimeLabel || '';
+      document.getElementById('invPromoCodeInput').value = d.promoCode || '';
+      document.getElementById('invDiscountInput').value = String(d.discountValue || 0);
+      document.getElementById('invIncludeQrisFeeCheckbox').checked = Boolean(d.includeQris);
+      document.getElementById('invPaymentOptionSelect').value = d.paymentOption || 'dp';
+      document.getElementById('invCustomDpInput').value = String(d.paidAmount || 0);
+      document.getElementById('invPaymentMethodSelect').value = d.paymentMethodLabel || 'Transfer BCA 0113324021';
+      document.getElementById('invStatusSelect').value = d.statusText || 'DP Terverifikasi Admin ✓';
+      document.getElementById('invNotesInput').value = d.notes || '';
+      handleAdminInvoicePaymentOptionChange();
+      renderAdminInvoicePreview();
+      showToast(`Invoice ${d.invoiceNo} dimuat ke form!`, '📋');
+    }
+
+    function deleteAdminInvoiceFromHistory(idx) {
+      const list = readAdminInvoiceHistory();
+      if (!list[idx]) return;
+      if (!confirm(`Hapus arsip ${list[idx].invoiceNo} dari riwayat?`)) return;
+      list.splice(idx, 1);
+      try { localStorage.setItem(ADMIN_INVOICE_HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+      renderAdminInvoiceHistoryList();
+    }
+
+    function renderAdminInvoiceHistoryList() {
+      const container = document.getElementById('adminInvoiceHistoryList');
+      const badge = document.getElementById('adminInvoiceHistoryCountBadge');
+      if (!container) return;
+      const list = readAdminInvoiceHistory();
+      if (badge) badge.textContent = `${list.length} tersimpan`;
+      if (list.length === 0) {
+        container.innerHTML = '<div style="grid-column: 1 / -1; padding: 1.5rem; text-align: center; background: #FAF8F5; border: 1px dashed var(--border); border-radius: 12px; font-size: 0.8rem; color: #78716C;">Belum ada riwayat E-Invoice manual. Klik <strong>Unduh PNG</strong> atau <strong>Simpan ke Riwayat</strong> untuk menyimpan arsip.</div>';
+        return;
+      }
+      container.innerHTML = list.map((item, idx) => `
+        <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.45rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+            <span style="font-family: monospace; font-size: 0.72rem; font-weight: 800; color: #5C725A; background: #EEF4EE; border: 1px solid #C6D8C4; padding: 0.12rem 0.45rem; border-radius: 999px;">${escapeHtml(item.invoiceNo)}</span>
+            <span style="font-size: 0.72rem; font-weight: 700; color: var(--charcoal);">${fmtRpAdmin(item.grandTotal)}</span>
+          </div>
+          <div style="font-size: 0.84rem; font-weight: 800; color: var(--charcoal);">${escapeHtml(item.customerName)} — ${escapeHtml(item.packageName)}</div>
+          <div style="font-size: 0.73rem; color: #78716C;">${escapeHtml(item.scheduleText || '-')}</div>
+          <div style="display: flex; gap: 0.4rem; margin-top: 0.2rem;">
+            <button type="button" class="btn btn-preview" style="flex: 1; padding: 0.35rem 0.5rem; font-size: 0.72rem; justify-content: center;" onclick="loadAdminInvoiceFromHistory(${idx})">✏️ Muat</button>
+            <button type="button" class="btn btn-save-local" style="flex: 1; padding: 0.35rem 0.5rem; font-size: 0.72rem; justify-content: center;" onclick="loadAdminInvoiceFromHistory(${idx}); setTimeout(downloadAdminManualInvoice, 80);">⬇️ PNG</button>
+            <button type="button" class="btn-icon-sm delete" onclick="deleteAdminInvoiceFromHistory(${idx})" title="Hapus">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetAdminInvoiceForm() {
+      const today = new Date().toISOString().slice(0, 10);
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('invDateInput', today);
+      setVal('invNoInput', generateAdminManualInvoiceNo());
+      setVal('invBranchSelect', 'cabang-1');
+      setVal('invCustomerNameInput', '');
+      setVal('invCustomerPhoneInput', '');
+      setVal('invCustomerIgInput', '');
+      setVal('invPackagePresetSelect', '');
+      setVal('invPackageNameInput', '');
+      setVal('invPackagePriceInput', '0');
+      setVal('invTimeInput', '10:00 - 11:00 WIB');
+      setVal('invDurationInput', '60 Menit');
+      setVal('invBackdropInput', '');
+      setVal('invOutdoorTimeInput', '');
+      setVal('invOutdoorLocInput', '');
+      setVal('invAddonsSummaryInput', '');
+      setVal('invAddonsTotalInput', '0');
+      setVal('invMuaSummaryInput', '');
+      setVal('invMuaTotalInput', '0');
+      setVal('invOvertimeFeeInput', '0');
+      setVal('invOvertimeLabelInput', '');
+      setVal('invPromoCodeInput', '');
+      setVal('invDiscountInput', '0');
+      setVal('invPaymentOptionSelect', 'dp');
+      setVal('invCustomDpInput', '0');
+      setVal('invPaymentMethodSelect', 'Transfer BCA 0113324021');
+      setVal('invStatusSelect', 'DP Terverifikasi Admin ✓');
+      setVal('invNotesInput', '');
+      const qrisCb = document.getElementById('invIncludeQrisFeeCheckbox');
+      if (qrisCb) qrisCb.checked = false;
+      handleAdminInvoicePaymentOptionChange();
+      renderAdminInvoicePreview();
+    }
+
+    function initAdminInvoiceMaker() {
+      populateAdminInvoicePackagePresets();
+      if (!adminInvoiceInitialized) {
+        adminInvoiceInitialized = true;
+        resetAdminInvoiceForm();
+      } else {
+        renderAdminInvoicePreview();
+      }
+      renderAdminInvoiceHistoryList();
+      ensureAdminInvoiceLogo(function () {
+        renderAdminInvoicePreview();
+      });
     }
 
   </script>

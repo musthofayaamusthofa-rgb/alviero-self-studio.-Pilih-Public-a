@@ -73,7 +73,8 @@ import { DimensionPhotoOverlay, DimensionSpecCard } from './BackgroundDimensionV
 import {
   BookingInvoiceData,
   downloadBookingInvoicePng,
-  generateInvoiceNumber
+  generateInvoiceNumber,
+  saveClientInvoiceToHistory
 } from '../utils/downloadBookingInvoice';
 
 interface BookingCalculatorProps {
@@ -3439,6 +3440,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
     lines.push('*HALO ADMIN ALVIERO STUDIO FOTO!*');
     lines.push('Saya mau reservasi/booking sesi foto dengan rincian berikut:');
+    lines.push(`• No. E-Invoice: *${generateInvoiceNumber(getBookingId(), bookingDate)}*`);
     lines.push('');
     lines.push('*DATA PEMESAN:*');
     lines.push(`• Nama: ${customerName || '-'}`);
@@ -3859,6 +3861,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
     setInvoiceDownloaded(false);
 
+    // Simpan E-Invoice otomatis ke perangkat klien (localStorage) agar tetap bisa dilihat & diunduh meski lupa klik download / web di-refresh!
+    saveClientInvoiceToHistory(frozenInvoiceData, waUrl);
+
     // Tampilkan overlay konfirmasi E-Invoice dengan tombol unduh PNG & tombol langsung buka WA (anti popup blocker iOS/IG/TikTok!)
     setWaReadyOverlay({
       waUrl,
@@ -3901,11 +3906,13 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
             if (pRes.ok) {
               const pData = await pRes.json().catch(() => ({} as any));
               if (pData?.status === 'SUCCESS') {
+                const updatedInvoice = { ...frozenInvoiceData, proofUploaded: true };
+                saveClientInvoiceToHistory(updatedInvoice, waUrl);
                 setWaReadyOverlay(prev => prev ? {
                   ...prev,
                   proofUploading: false,
                   proofUploaded: true,
-                  invoiceData: { ...prev.invoiceData, proofUploaded: true }
+                  invoiceData: updatedInvoice
                 } : prev);
                 return;
               }
@@ -7180,6 +7187,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                 <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
                 <span>Buka WhatsApp Admin Sekarang →</span>
               </a>
+              <p className="text-[11px] font-century font-semibold text-[#5C725A] bg-[#EEF4EE] border border-[#CDE0CB] rounded-xl px-3 py-2 leading-snug">
+                ✓ E-Invoice otomatis tersimpan di HP ini. Anda tetap bisa membukanya kembali kapan saja lewat tombol <strong>🧾 E-Invoice Saya</strong> meski halaman di-refresh.
+              </p>
               <button
                 type="button"
                 onClick={() => setWaReadyOverlay(null)}

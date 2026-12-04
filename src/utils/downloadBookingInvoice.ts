@@ -564,3 +564,66 @@ export async function downloadBookingInvoicePng(data: BookingInvoiceData): Promi
 
   return dataUrl;
 }
+
+// =========================================================================
+// PENYIMPANAN OTOMATIS E-INVOICE DI PERANGKAT KLIEN (TAHAN REFRESH / TUTUP TAB)
+// =========================================================================
+
+export interface SavedClientInvoice {
+  invoiceNo: string;
+  savedAt: string;
+  waUrl: string;
+  invoiceData: BookingInvoiceData;
+}
+
+export const CLIENT_INVOICES_STORAGE_KEY = 'alviero_client_invoices_v1';
+export const CLIENT_INVOICES_UPDATED_EVENT = 'alviero:invoices-updated';
+
+export function readClientInvoiceHistory(): SavedClientInvoice[] {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(CLIENT_INVOICES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item: any) => item && item.invoiceNo && item.invoiceData);
+  } catch {
+    return [];
+  }
+}
+
+export function saveClientInvoiceToHistory(
+  invoiceData: BookingInvoiceData,
+  waUrl: string
+): SavedClientInvoice[] {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const existing = readClientInvoiceHistory();
+    const entry: SavedClientInvoice = {
+      invoiceNo: invoiceData.invoiceNo,
+      savedAt: new Date().toISOString(),
+      waUrl,
+      invoiceData
+    };
+    const filtered = existing.filter(item => item.invoiceNo !== invoiceData.invoiceNo);
+    const updated = [entry, ...filtered].slice(0, 20);
+    window.localStorage.setItem(CLIENT_INVOICES_STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent(CLIENT_INVOICES_UPDATED_EVENT, { detail: { count: updated.length } }));
+    return updated;
+  } catch {
+    return [];
+  }
+}
+
+export function deleteClientInvoiceFromHistory(invoiceNo: string): SavedClientInvoice[] {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const updated = readClientInvoiceHistory().filter(item => item.invoiceNo !== invoiceNo);
+    window.localStorage.setItem(CLIENT_INVOICES_STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent(CLIENT_INVOICES_UPDATED_EVENT, { detail: { count: updated.length } }));
+    return updated;
+  } catch {
+    return [];
+  }
+}
+
