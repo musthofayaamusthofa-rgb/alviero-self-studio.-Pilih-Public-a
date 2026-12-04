@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-04T06:32:47.014Z",
+  "lastUpdated": "2026-12-04T06:33:55.180Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -3114,7 +3114,7 @@
       "price": "435K",
       "priceUnit": "per sesi",
       "duration": "45 Menit Sesi Foto",
-      "background": "2 Background Studio",
+      "background": "1 Background Studio",
       "people": "Max. 11 - 15 Orang (16-20 People Additional 20K/org)",
       "edit": "Edit 6 Foto Pilihan",
       "print": "Cetak 4R Per Orang",
@@ -3133,7 +3133,7 @@
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "2 Background Studio"
+          "text": "1 Background Studio"
         },
         {
           "icon": "✏️",
@@ -3184,7 +3184,7 @@
       "price": "593K",
       "priceUnit": "per sesi",
       "duration": "55Menit Sesi Foto",
-      "background": "2 Background Studio",
+      "background": "1 Background Studio",
       "people": "Max. 21 - 30 Orang (31-35 People Additional 20K/org)",
       "edit": "Edit 6 Foto Pilihan",
       "print": "Cetak 4R Per Orang",
@@ -3203,7 +3203,7 @@
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "2 Background Studio"
+          "text": "1 Background Studio"
         },
         {
           "icon": "✏️",
@@ -3254,7 +3254,7 @@
       "price": "735K",
       "priceUnit": "per sesi",
       "duration": "55 Menit Sesi Foto",
-      "background": "2 Background Studio",
+      "background": "1 Background Studio",
       "people": "Max. 36 - 40 Orang (41-75 People Additional 20K/org)",
       "edit": "Edit 6 Foto Pilihan",
       "print": "Cetak 4R Per Orang",
@@ -3273,7 +3273,7 @@
         {
           "icon": "✨",
           "label": "Background Studio",
-          "text": "2 Background Studio"
+          "text": "1 Background Studio"
         },
         {
           "icon": "✏️",
