@@ -178,13 +178,18 @@ if (typeof window !== 'undefined') {
     }
   };
 
-  // Run once on mount, and on window focus only after 5-minute cooldown
+  // Run once on mount, on window focus, and when tab becomes visible again
   if (document.readyState === 'complete') {
     fetchLatestConfig(true);
   } else {
     window.addEventListener('load', () => fetchLatestConfig(true));
   }
   window.addEventListener('focus', () => fetchLatestConfig(false));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      fetchLatestConfig(false);
+    }
+  });
 }
 
 /**

@@ -48,7 +48,7 @@ export default async function handler(req, res) {
       // Fast path: GitHub Contents API with raw payload
       try {
         const ghUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/src/data/studioConfig.json?ref=${GITHUB_BRANCH}`;
-        const ghRes = await fetch(ghUrl, { headers: ghHeaders });
+        const ghRes = await fetch(ghUrl, { headers: ghHeaders, cache: 'no-store' });
         if (ghRes.ok) {
           const data = await ghRes.json();
           return res.status(200).json({ success: true, data });
@@ -56,8 +56,8 @@ export default async function handler(req, res) {
       } catch {}
 
       // Fallback: raw.githubusercontent.com
-      const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/src/data/studioConfig.json${isAdminFresh ? '?t=' + Date.now() : ''}`;
-      const configRes = await fetch(rawUrl);
+      const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/src/data/studioConfig.json?t=${Date.now()}`;
+      const configRes = await fetch(rawUrl, { cache: 'no-store' });
       if (configRes.ok) {
         const data = await configRes.json();
         return res.status(200).json({ success: true, data });

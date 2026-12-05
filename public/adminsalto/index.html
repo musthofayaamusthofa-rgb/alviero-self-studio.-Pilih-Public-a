@@ -6837,9 +6837,11 @@
             <div style="flex: 1; min-width: 220px;">
               <input type="text" id="muaActiveCategoryNameInput" class="form-control"
                 style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.35rem;"
-                placeholder="Nama Kategori (contoh: Pass Foto)">
+                placeholder="Nama Kategori (contoh: Pass Foto)"
+                oninput="saveCurrentCategoryInputs()">
               <input type="text" id="muaActiveCategoryDescInput" class="form-control" style="font-size: 0.78rem;"
-                placeholder="Deskripsi singkat kategori layanan...">
+                placeholder="Deskripsi singkat kategori layanan..."
+                oninput="saveCurrentCategoryInputs()">
             </div>
             <button type="button" class="btn-action delete" style="padding: 0.45rem 0.85rem; height: fit-content;"
               onclick="deleteCurrentMuaCategory()">
@@ -13073,6 +13075,34 @@
           appConfig.disclaimer.title = discTitleEl.value.trim();
           if (discSubEl) appConfig.disclaimer.subtitle = discSubEl.value.trim();
         }
+        // 5. Layanan Cepat Halaman Depan (landingQuickServices termasuk kartu MUA)
+        const qsToggle = document.getElementById('quickServicesActiveToggle');
+        const qsTitleEl = document.getElementById('quickServicesTitleInput');
+        const qsSubEl = document.getElementById('quickServicesSubtitleInput');
+        const qsBadgeEl = document.getElementById('quickServicesBadgeInput');
+        if (qsToggle && qsTitleEl) {
+          appConfig.landingQuickServices = appConfig.landingQuickServices || {};
+          appConfig.landingQuickServices.active = qsToggle.checked;
+          appConfig.landingQuickServices.title = qsTitleEl.value.trim() || appConfig.landingQuickServices.title || 'Siap Berekspresi? Jelajahi Pricelist & Booking!';
+          if (qsSubEl) appConfig.landingQuickServices.subtitle = qsSubEl.value.trim() || appConfig.landingQuickServices.subtitle || 'Pilih layanan di bawah untuk melihat rincian paket, tema foto & estimasi biaya:';
+          if (qsBadgeEl) appConfig.landingQuickServices.badgeText = qsBadgeEl.value.trim() || appConfig.landingQuickServices.badgeText || 'RESERVASI JADWAL ONLINE';
+          appConfig.landingQuickServices.visibleCards = {
+            studioFoto: document.getElementById('qsCardStudioFoto') ? document.getElementById('qsCardStudioFoto').checked : true,
+            selfStudio: document.getElementById('qsCardSelfStudio') ? document.getElementById('qsCardSelfStudio').checked : true,
+            cetakBingkai: document.getElementById('qsCardCetakBingkai') ? document.getElementById('qsCardCetakBingkai').checked : true,
+            wedding: document.getElementById('qsCardWedding') ? document.getElementById('qsCardWedding').checked : true,
+            event: document.getElementById('qsCardEvent') ? document.getElementById('qsCardEvent').checked : true,
+            mua: document.getElementById('qsCardMua') ? document.getElementById('qsCardMua').checked : true
+          };
+        }
+        // 6. Jika modal editor paket MUA sedang terbuka, sinkronkan nilai input DOM terkini
+        const muaPkgModal = document.getElementById('muaPackageEditorModal');
+        if (muaPkgModal && muaPkgModal.classList.contains('active') && typeof readAllMuaPkgEditorDomInputs === 'function') {
+          readAllMuaPkgEditorDomInputs();
+          if (editingVendorPackagesOrigIdx >= 0 && appConfig.muaVendors && appConfig.muaVendors[editingVendorPackagesOrigIdx] && editingVendorPackagesClone) {
+            appConfig.muaVendors[editingVendorPackagesOrigIdx] = JSON.parse(JSON.stringify(editingVendorPackagesClone));
+          }
+        }
       } catch (syncErr) {
         console.warn('Inline tab sync skipped:', syncErr);
       }
@@ -13174,6 +13204,7 @@
 
         try {
           let pushedOk = false;
+          let syncedLastUpdated = null;
           try {
             const res = await fetch('/api/sync-github', {
               method: 'POST',
@@ -13187,6 +13218,7 @@
             const data = await safeParseJsonResponse(res);
             if (res.ok && data && data.success) {
               pushedOk = true;
+              if (data.lastUpdated) syncedLastUpdated = data.lastUpdated;
             }
           } catch (e) {
             console.warn('Fallback sync-github via direct GitHub client:', e);
@@ -13196,12 +13228,13 @@
             if (typeof saveConfigDirectToGitHubClient === 'function') {
               await saveConfigDirectToGitHubClient(ghToken);
               pushedOk = true;
+              syncedLastUpdated = appConfig.lastUpdated;
             } else {
               throw new Error('Gagal mengirim konfigurasi ke server GitHub.');
             }
           }
 
-          appConfig.lastUpdated = new Date().toISOString();
+          appConfig.lastUpdated = syncedLastUpdated || appConfig.lastUpdated || new Date().toISOString();
           try {
             localStorage.setItem('alviero_studio_config_active', JSON.stringify(appConfig));
             localStorage.removeItem('alviero_studio_config_draft');
@@ -15116,21 +15149,35 @@
             </button>
           </div>
           <div style="display: flex; gap: 0.4rem;">
-            <input type="text" class="form-control" style="font-size: 0.8rem;" value="${escapeHtml(url || '')}" placeholder="/images/mua/... atau https://..." oninput="editingVendorPortfolio[${idx}] = this.value; document.getElementById('portPreviewImg_${idx}').src = this.value;">
+            <input type="text" class="form-control" style="font-size: 0.8rem;" value="${escapeHtml(url || '')}" placeholder="/images/mua/... atau https://..." oninput="updateVendorPortfolioSlotUrl(${idx}, this.value)">
             <input type="file" id="portFile_${idx}" accept="image/*" style="display:none;" onchange="handleVendorPortfolioUpload(this, ${idx})">
             <button type="button" class="btn btn-preview" style="white-space:nowrap; padding: 0.4rem 0.75rem; font-size: 0.76rem;" onclick="document.getElementById('portFile_${idx}').click()">
               📁 Upload
             </button>
           </div>
           <div id="portStatus_${idx}" style="display:none; font-size: 0.72rem; color: #5C725A; font-weight: 600;"></div>
-          ${url ? `
-            <div style="height: 90px; border-radius: 8px; overflow: hidden; background: #F4F4F5; border: 1px solid #E4E4E7;">
-              <img id="portPreviewImg_${idx}" src="${url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
-            </div>
-          ` : ''}
+          <div id="portPreviewWrap_${idx}" style="height: 90px; border-radius: 8px; overflow: hidden; background: #F4F4F5; border: 1px solid #E4E4E7; display: ${url ? 'block' : 'none'};">
+            <img id="portPreviewImg_${idx}" src="${escapeHtml(url || '')}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'">
+          </div>
         `;
         container.appendChild(slot);
       });
+    }
+
+    function updateVendorPortfolioSlotUrl(idx, val) {
+      editingVendorPortfolio[idx] = val;
+      const clean = (val || '').trim();
+      const wrap = document.getElementById(`portPreviewWrap_${idx}`);
+      const img = document.getElementById(`portPreviewImg_${idx}`);
+      if (wrap && img) {
+        if (clean) {
+          img.src = clean;
+          img.style.display = 'block';
+          wrap.style.display = 'block';
+        } else {
+          wrap.style.display = 'none';
+        }
+      }
     }
 
     function addVendorPortfolioSlot(initialUrl = '') {
@@ -15355,8 +15402,13 @@
 
       closeModal('muaVendorModal');
       renderMuaSection();
-      saveConfigLocally();
-      showToast(`Vendor '${name}' berhasil disimpan!`);
+      saveConfigLocally(true);
+      showToast(
+        isCloudStaticMode
+          ? `Vendor '${name}' tersimpan di draft! Klik "🚀 Publikasikan ke Web Internet" agar tampil di web live.`
+          : `Vendor '${name}' berhasil disimpan!`,
+        isCloudStaticMode ? '💾' : '✅'
+      );
     }
 
     function deleteMuaVendor(idx) {
@@ -15365,8 +15417,13 @@
       if (confirm(`Yakin ingin menghapus vendor '${v.name}' beserta seluruh paketnya?`)) {
         appConfig.muaVendors.splice(idx, 1);
         renderMuaSection();
-        saveConfigLocally();
-        showToast(`Vendor '${v.name}' telah dihapus.`, '🗑️');
+        saveConfigLocally(true);
+        showToast(
+          isCloudStaticMode
+            ? `Vendor '${v.name}' dihapus dari draft. Klik "🚀 Publikasikan ke Web Internet" untuk memperbarui web live.`
+            : `Vendor '${v.name}' telah dihapus.`,
+          '🗑️'
+        );
       }
     }
 
@@ -15637,16 +15694,61 @@
       renderActiveCategoryPhotos();
     }
 
-    function saveCurrentCategoryInputs() {
+    function updateMuaPkgField(catIdx, pkgIdx, field, val) {
+      if (!editingVendorPackagesClone || !editingVendorPackagesClone.categories) return;
+      const cat = editingVendorPackagesClone.categories[catIdx];
+      if (!cat || !cat.subPackages || !cat.subPackages[pkgIdx]) return;
+      if (field === 'price') {
+        const cleaned = String(val || '').replace(/[^\d]/g, '');
+        cat.subPackages[pkgIdx].price = cleaned ? parseInt(cleaned, 10) : 0;
+      } else {
+        cat.subPackages[pkgIdx][field] = val;
+      }
+    }
+
+    function updateMuaPkgFeatures(catIdx, pkgIdx, rawText) {
+      if (!editingVendorPackagesClone || !editingVendorPackagesClone.categories) return;
+      const cat = editingVendorPackagesClone.categories[catIdx];
+      if (!cat || !cat.subPackages || !cat.subPackages[pkgIdx]) return;
+      cat.subPackages[pkgIdx].features = String(rawText || '')
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    function readAllMuaPkgEditorDomInputs() {
       if (!editingVendorPackagesClone || !editingVendorPackagesClone.categories) return;
       const cats = editingVendorPackagesClone.categories;
-      if (cats[activePkgEditorCatIdx]) {
-        cats[activePkgEditorCatIdx].name = document.getElementById('muaActiveCategoryNameInput').value.trim() || 'Kategori';
-        cats[activePkgEditorCatIdx].description = document.getElementById('muaActiveCategoryDescInput').value.trim() || '';
-        const clean = (cats[activePkgEditorCatIdx].portfolioImages || []).map(u => (u || '').trim()).filter(Boolean);
-        cats[activePkgEditorCatIdx].portfolioImages = clean;
-        cats[activePkgEditorCatIdx].portfolioImage = clean[0] || '';
+      const activeCat = cats[activePkgEditorCatIdx];
+      if (!activeCat) return;
+
+      const nameEl = document.getElementById('muaActiveCategoryNameInput');
+      const descEl = document.getElementById('muaActiveCategoryDescInput');
+      if (nameEl) activeCat.name = nameEl.value.trim() || 'Kategori';
+      if (descEl) activeCat.description = descEl.value.trim() || '';
+
+      const clean = (activeCat.portfolioImages || []).map(u => (u || '').trim()).filter(Boolean);
+      activeCat.portfolioImages = clean;
+      activeCat.portfolioImage = clean[0] || '';
+
+      const container = document.getElementById('muaCategoryPackagesContainer');
+      if (container && Array.isArray(activeCat.subPackages)) {
+        container.querySelectorAll('[data-mua-pkg-field]').forEach((el) => {
+          const cIdx = parseInt(el.getAttribute('data-cat-idx'), 10);
+          const pIdx = parseInt(el.getAttribute('data-pkg-idx'), 10);
+          const field = el.getAttribute('data-mua-pkg-field');
+          if (isNaN(cIdx) || isNaN(pIdx) || !field) return;
+          if (field === 'features') {
+            updateMuaPkgFeatures(cIdx, pIdx, el.value);
+          } else {
+            updateMuaPkgField(cIdx, pIdx, field, el.value);
+          }
+        });
       }
+    }
+
+    function saveCurrentCategoryInputs() {
+      readAllMuaPkgEditorDomInputs();
     }
 
     function togglePkgColorsEnabled(catIdx, pkgIdx, isEnabled) {
@@ -15756,7 +15858,7 @@
               <span style="font-size: 0.76rem; font-weight: 800; background: #FAF8F5; border: 1px solid #E8DDD6; padding: 0.15rem 0.5rem; border-radius: 6px; color: var(--charcoal); white-space: nowrap;">
                 Paket #${pIdx + 1}
               </span>
-              <input type="text" class="form-control" style="font-weight: 700; font-size: 0.9rem;" value="${escapeHtml(pkg.name || '')}" placeholder="Nama Paket (contoh: Paket 1 — Basic Touch Look)" oninput="editingVendorPackagesClone.categories[${activePkgEditorCatIdx}].subPackages[${pIdx}].name = this.value">
+              <input type="text" class="form-control" style="font-weight: 700; font-size: 0.9rem;" data-cat-idx="${activePkgEditorCatIdx}" data-pkg-idx="${pIdx}" data-mua-pkg-field="name" value="${escapeHtml(pkg.name || '')}" placeholder="Nama Paket (contoh: Paket 1 — Basic Touch Look)" oninput="updateMuaPkgField(${activePkgEditorCatIdx}, ${pIdx}, 'name', this.value)">
             </div>
             <button type="button" class="btn-action delete" style="padding: 0.25rem 0.6rem; font-size: 0.76rem; margin-left: 0.5rem;" onclick="deleteMuaPackageFromActiveCategory(${pIdx})">
               🗑️ Hapus Paket
@@ -15766,21 +15868,21 @@
           <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 0.65rem; margin-bottom: 0.75rem;">
             <div>
               <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Harga (Rp) *</label>
-              <input type="number" class="form-control" style="font-size: 0.85rem;" value="${pkg.price || 0}" placeholder="75000" oninput="editingVendorPackagesClone.categories[${activePkgEditorCatIdx}].subPackages[${pIdx}].price = parseInt(this.value) || 0">
+              <input type="number" class="form-control" style="font-size: 0.85rem;" data-cat-idx="${activePkgEditorCatIdx}" data-pkg-idx="${pIdx}" data-mua-pkg-field="price" value="${pkg.price || 0}" placeholder="75000" oninput="updateMuaPkgField(${activePkgEditorCatIdx}, ${pIdx}, 'price', this.value)">
             </div>
             <div>
               <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Estimasi Durasi</label>
-              <input type="text" class="form-control" style="font-size: 0.85rem;" value="${escapeHtml(pkg.duration || '')}" placeholder="30 Menit" oninput="editingVendorPackagesClone.categories[${activePkgEditorCatIdx}].subPackages[${pIdx}].duration = this.value">
+              <input type="text" class="form-control" style="font-size: 0.85rem;" data-cat-idx="${activePkgEditorCatIdx}" data-pkg-idx="${pIdx}" data-mua-pkg-field="duration" value="${escapeHtml(pkg.duration || '')}" placeholder="30 Menit" oninput="updateMuaPkgField(${activePkgEditorCatIdx}, ${pIdx}, 'duration', this.value)">
             </div>
             <div>
               <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Badge / Label</label>
-              <input type="text" class="form-control" style="font-size: 0.85rem;" value="${escapeHtml(pkg.badge || '')}" placeholder="Ready to Wear" oninput="editingVendorPackagesClone.categories[${activePkgEditorCatIdx}].subPackages[${pIdx}].badge = this.value">
+              <input type="text" class="form-control" style="font-size: 0.85rem;" data-cat-idx="${activePkgEditorCatIdx}" data-pkg-idx="${pIdx}" data-mua-pkg-field="badge" value="${escapeHtml(pkg.badge || '')}" placeholder="Ready to Wear" oninput="updateMuaPkgField(${activePkgEditorCatIdx}, ${pIdx}, 'badge', this.value)">
             </div>
           </div>
 
           <div style="margin-bottom: 0.75rem;">
             <label class="form-label" style="font-size: 0.72rem; margin-bottom: 0.25rem;">Rincian Fasilitas / Fitur (1 Baris per Poin)</label>
-            <textarea class="form-control" rows="2" style="font-size: 0.8rem;" placeholder="Complexion Natural Flawless&#10;Rapikan Alis & Natural Blush On&#10;Styling Rambut" oninput="editingVendorPackagesClone.categories[${activePkgEditorCatIdx}].subPackages[${pIdx}].features = this.value.split('\n').map(s => s.trim()).filter(s => s.length > 0)">${(pkg.features || []).join('\n')}</textarea>
+            <textarea class="form-control" rows="3" style="font-size: 0.8rem;" data-cat-idx="${activePkgEditorCatIdx}" data-pkg-idx="${pIdx}" data-mua-pkg-field="features" placeholder="Complexion Natural Flawless&#10;Rapikan Alis & Natural Blush On&#10;Styling Rambut" oninput="updateMuaPkgFeatures(${activePkgEditorCatIdx}, ${pIdx}, this.value)">${escapeHtml((pkg.features || []).join('\n'))}</textarea>
           </div>
 
           <!-- Pengaturan Pilihan Warna & Ukuran Kebaya Sesuai Permintaan Foto 2 -->
@@ -15828,7 +15930,7 @@
               return `
                       <div style="display: flex; align-items: center; gap: 0.45rem; background: ${isChecked ? '#F4F7F4' : '#FAFAFA'}; border: 1.5px solid ${isChecked ? '#5C725A' : '#E5E7EB'}; padding: 0.35rem 0.5rem; border-radius: 8px; transition: all 0.15s; position: relative;">
                         <label style="display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; margin: 0;">
-                          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="togglePkgColorItem(${activePkgEditorCatIdx}, ${pIdx}, '${escapeHtml(item.name)}', this.checked)">
+                          <input type="checkbox" ${isChecked ? 'checked' : ''} data-color-name="${escapeHtml(item.name)}" onchange="togglePkgColorItem(${activePkgEditorCatIdx}, ${pIdx}, this.dataset.colorName, this.checked)">
                           <span style="width: 12px; height: 12px; border-radius: 50%; background: ${item.hex || '#ccc'}; display: inline-block; border: 1px solid #D1D5DB; box-shadow: 0 1px 2px rgba(0,0,0,0.1);"></span>
                         </label>
 
@@ -15960,6 +16062,7 @@
     }
 
     function deleteMuaPackageFromActiveCategory(pkgIdx) {
+      saveCurrentCategoryInputs();
       const activeCat = editingVendorPackagesClone.categories[activePkgEditorCatIdx];
       activeCat.subPackages.splice(pkgIdx, 1);
       renderMuaPkgEditorCategories();
@@ -15980,8 +16083,13 @@
         appConfig.muaVendors[editingVendorPackagesOrigIdx] = JSON.parse(JSON.stringify(editingVendorPackagesClone));
         closeModal('muaPackageEditorModal');
         renderMuaSection();
-        saveConfigLocally();
-        showToast(`Paket layanan '${editingVendorPackagesClone.name}' berhasil diperbarui!`);
+        saveConfigLocally(true);
+        showToast(
+          isCloudStaticMode
+            ? `Paket layanan '${editingVendorPackagesClone.name}' tersimpan di draft! Klik "🚀 Publikasikan ke Web Internet" agar tampil di web live.`
+            : `Paket layanan '${editingVendorPackagesClone.name}' berhasil diperbarui!`,
+          isCloudStaticMode ? '💾' : '✅'
+        );
       }
     }
 
@@ -16366,11 +16474,14 @@
         totalStock
       };
 
+      let renamedOldName = null;
       if (editId) {
         if (origVendorId && origVendorId !== targetVendorId) {
           // Pindah kepemilikan antar vendor
           const origVendor = appConfig.muaVendors.find(v => v.id === origVendorId);
           if (origVendor && origVendor.kebayas) {
+            const oldItem = origVendor.kebayas.find(k => k.id === editId);
+            if (oldItem && oldItem.name && oldItem.name !== name) renamedOldName = oldItem.name;
             origVendor.kebayas = origVendor.kebayas.filter(k => k.id !== editId);
           }
           targetVendor.kebayas.push(kebayaItemData);
@@ -16378,6 +16489,8 @@
           // Perbarui di vendor yang sama
           const idx = targetVendor.kebayas.findIndex(k => k.id === editId);
           if (idx !== -1) {
+            const oldItem = targetVendor.kebayas[idx];
+            if (oldItem && oldItem.name && oldItem.name !== name) renamedOldName = oldItem.name;
             targetVendor.kebayas[idx] = kebayaItemData;
           } else {
             targetVendor.kebayas.push(kebayaItemData);
@@ -16385,6 +16498,17 @@
         }
       } else {
         targetVendor.kebayas.push(kebayaItemData);
+      }
+
+      // Jika nama kebaya diubah, perbarui referensi nama warna pada seluruh sub-paket vendor terkait
+      if (renamedOldName && Array.isArray(targetVendor.categories)) {
+        targetVendor.categories.forEach(cat => {
+          (cat.subPackages || []).forEach(pkg => {
+            if (Array.isArray(pkg.colors)) {
+              pkg.colors = pkg.colors.map(c => (c === renamedOldName ? name : c));
+            }
+          });
+        });
       }
 
       // Sinkronisasi dengan editingVendorPackagesClone jika editor paket sedang aktif
@@ -16395,6 +16519,15 @@
           editingVendorPackagesClone.kebayas[cloneIdx] = JSON.parse(JSON.stringify(kebayaItemData));
         } else {
           editingVendorPackagesClone.kebayas.push(JSON.parse(JSON.stringify(kebayaItemData)));
+        }
+        if (renamedOldName && Array.isArray(editingVendorPackagesClone.categories)) {
+          editingVendorPackagesClone.categories.forEach(cat => {
+            (cat.subPackages || []).forEach(pkg => {
+              if (Array.isArray(pkg.colors)) {
+                pkg.colors = pkg.colors.map(c => (c === renamedOldName ? name : c));
+              }
+            });
+          });
         }
 
         // Jika dipanggil dari editor paket untuk paket tertentu, otomatis centang kebaya baru ini
@@ -16428,8 +16561,13 @@
       selectedKebayaVendorId = targetVendorId;
       closeModal('kebayaColorModal');
       renderMuaSection();
-      saveConfigLocally();
-      showToast(`Kebaya '${name}' milik ${targetVendor.name} (${totalStock} pcs) berhasil disimpan!`);
+      saveConfigLocally(true);
+      showToast(
+        isCloudStaticMode
+          ? `Kebaya '${name}' (${totalStock} pcs) tersimpan di draft! Klik "🚀 Publikasikan ke Web Internet" agar live.`
+          : `Kebaya '${name}' milik ${targetVendor.name} (${totalStock} pcs) berhasil disimpan!`,
+        isCloudStaticMode ? '💾' : '✅'
+      );
     }
 
 
@@ -16609,8 +16747,13 @@
       };
 
       closeModal('kebayaSizeChartModal');
-      saveConfigLocally();
-      showToast('✅ Tabel Panduan Ukuran Kebaya berhasil disimpan!', '📏');
+      saveConfigLocally(true);
+      showToast(
+        isCloudStaticMode
+          ? '💾 Tabel Panduan Ukuran tersimpan di draft! Klik "🚀 Publikasikan ke Web Internet" agar live.'
+          : '✅ Tabel Panduan Ukuran Kebaya berhasil disimpan!',
+        '📏'
+      );
     }
 
     function resetKebayaSizeChartToDefault() {

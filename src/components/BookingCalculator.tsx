@@ -3290,7 +3290,32 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
-  const muaVendorOptions = MUA_VENDOR_OPTIONS;
+  const muaVendorOptions = useMemo(() => {
+    const cfgVendors = (studioConfig as any)?.muaVendors;
+    if (Array.isArray(cfgVendors) && cfgVendors.length > 0) {
+      return cfgVendors.map((v: any) => {
+        const services = (v.categories || []).flatMap((cat: any) =>
+          (cat.subPackages || []).map((pkg: any) => ({
+            id: pkg.id || `${v.id}-${cat.id}-${pkg.name}`,
+            name: `${cat.name ? cat.name + ' — ' : ''}${pkg.name || 'Paket MUA'}`,
+            price: Number(pkg.price) || 0,
+            duration: pkg.duration || '45 menit',
+            description: Array.isArray(pkg.features) ? pkg.features.join(', ') : (cat.description || '')
+          }))
+        );
+        const prices = services.map((s: any) => s.price).filter((p: number) => p > 0);
+        return {
+          id: v.id || v.name,
+          name: v.name || 'Vendor MUA',
+          specialty: v.tagline || 'Makeup & Styling Studio',
+          location: 'Alviero Studio',
+          priceStart: prices.length > 0 ? Math.min(...prices) : 0,
+          services
+        };
+      });
+    }
+    return MUA_VENDOR_OPTIONS;
+  }, [studioConfig]);
   const selectedMuaVendor = muaVendorOptions.find(v => v.id === selectedMuaVendorId) || muaVendorOptions[0];
   const muaCartTotal = muaCart.reduce((sum, item) => {
     const vendor = muaVendorOptions.find(v => v.id === item.vendorId);

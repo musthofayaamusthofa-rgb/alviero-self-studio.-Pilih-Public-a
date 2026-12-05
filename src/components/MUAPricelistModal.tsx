@@ -1004,15 +1004,19 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
   onOpenExtraCheckout,
 }) => {
   const studioConfig = useStudioConfig();
-  const activeVendorsData = ((studioConfig as any)?.muaVendors as MuaVendorDefinition[]) || MUA_VENDORS;
+  const activeVendorsData = Array.isArray((studioConfig as any)?.muaVendors)
+    ? ((studioConfig as any).muaVendors as MuaVendorDefinition[])
+    : MUA_VENDORS;
   const activeKebayaCatalogData = ((studioConfig as any)?.kebayaColorCatalog as Record<string, KebayaColorInfo>) || KEBAYA_COLOR_CATALOG;
-  // Step 1: Active Popup Vendor (when user clicks a vendor button in grid, e.g. "BY NOVITA")
+  // Step 1: Active Popup Vendor (store vendor id or name so live renames keep popup open)
   const [activePopupVendor, setActivePopupVendor] = useState<string | null>(null);
 
-  // Active vendor object based on activePopupVendor
+  // Active vendor object based on activePopupVendor (match by id first, fallback to name)
   const currentPopupVendor =
     activeVendorsData.find(
-      (v) => v.name.toLowerCase() === (activePopupVendor || "").toLowerCase()
+      (v) =>
+        (v.id && v.id === activePopupVendor) ||
+        (v.name || '').toLowerCase() === (activePopupVendor || '').toLowerCase()
     ) || null;
 
   // Step 2 & 3: Accordion state for category (e.g. "novita-pass-foto")
@@ -1090,8 +1094,8 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
   };
 
   // Handler klik vendor dari grid
-  const handleOpenVendorPopup = (vendorName: string) => {
-    setActivePopupVendor(vendorName);
+  const handleOpenVendorPopup = (vendorKey: string) => {
+    setActivePopupVendor(vendorKey);
     // Semua kategori berstatus tertutup di awal, hanya terbuka ketika ditekan oleh pengguna
     setExpandedCategoryId(null);
     setIsVendorTaglineExpanded(false);
@@ -1248,7 +1252,7 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                 <button
                   key={vendor.id}
                   type="button"
-                  onClick={() => handleOpenVendorPopup(vendor.name)}
+                  onClick={() => handleOpenVendorPopup(vendor.id || vendor.name)}
                   className="group relative min-w-[200px] sm:min-w-[230px] snap-start overflow-hidden rounded-[20px] border border-[#E2D9D3] bg-white shadow-xs text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-md"
                 >
                   <div className="relative h-[260px] sm:h-[300px] overflow-hidden">
@@ -1295,14 +1299,14 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                   <button
                     key={vendor.id}
                     type="button"
-                    onClick={() => handleOpenVendorPopup(vendor.name)}
+                    onClick={() => handleOpenVendorPopup(vendor.id || vendor.name)}
                     className="group flex min-h-24 sm:min-h-28 flex-col items-center justify-center rounded-xl border border-[#D8CEC7] bg-[#F7F4F1] p-3 text-center shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#5C725A] hover:bg-white hover:shadow-md sm:rounded-2xl sm:p-6 active:scale-[0.98]"
                   >
                     <div className="font-serif text-lg sm:text-xl font-black uppercase leading-tight tracking-wide text-[#2E2E2E] group-hover:text-[#1d1d1d]">
                       {vendor.name}
                     </div>
                     <span className="text-[10px] font-mono font-semibold text-[#6E856C] mt-1">
-                      {vendor.categories.length} Kategori Layanan
+                      {(vendor.categories || []).length} Kategori Layanan
                     </span>
                   </button>
                 ))}
@@ -1347,7 +1351,7 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                 {/* Portofolio Carousel Vendor & Detail Profil di Atas */}
                 <div className="pr-10">
                 <div className="mb-3.5 h-36 sm:h-44 flex snap-x gap-2.5 overflow-x-auto pb-2 no-scrollbar">
-                  {currentPopupVendor.portfolioImages.map((image, index) => (
+                  {(currentPopupVendor.portfolioImages || []).map((image, index) => (
                     <button
                       key={`${currentPopupVendor.id}-portfolio-${index}`}
                       type="button"
@@ -1411,7 +1415,7 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                 {/* Contoh: PASS FOTO di-klik -> muncul Paket 1, Paket 2, Paket 3 */}
                 {/* ===================================================================== */}
                 <div className="mt-4 space-y-2.5">
-                  {currentPopupVendor.categories.map((category) => {
+                  {(currentPopupVendor.categories || []).map((category) => {
                     const isExpanded = expandedCategoryId === category.id;
 
                     return (
@@ -1446,7 +1450,7 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                               {category.name}
                             </span>
                             <span className="text-[10px] font-mono text-stone-500">
-                              {category.subPackages.length} Pilihan Sub-Paket
+                              {(category.subPackages || []).length} Pilihan Sub-Paket
                             </span>
                           </div>
                         </div>
@@ -1561,7 +1565,7 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                               Daftar Sub-Paket {category.name}
                             </p>
 
-                            {category.subPackages.map((pkg) => {
+                            {(category.subPackages || []).map((pkg) => {
                               const isAdded = addedPackageId === pkg.id;
                               const selectedColor = getSelectedColor(pkg);
                               const selectedSize = getSelectedSize(pkg);
@@ -1629,7 +1633,7 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                                           Rp
                                         </span>
                                         <span className="font-mono text-sm sm:text-base font-black text-[#2E2E2E]">
-                                          {pkg.price.toLocaleString('id-ID')}
+                                          {(Number(pkg.price) || 0).toLocaleString('id-ID')}
                                         </span>
                                       </div>
                                     </div>
@@ -1637,7 +1641,7 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
 
                                   {/* Detail Fasilitas / Item yang didapatkan */}
                                   <div className="mt-2 space-y-1 border-t border-[#F2ECE7] pt-2">
-                                    {pkg.features.map((feature, fIdx) => (
+                                    {(pkg.features || []).map((feature, fIdx) => (
                                       <div
                                         key={fIdx}
                                         className="flex items-start gap-1.5 text-[11px] font-sans text-stone-700 leading-tight"
@@ -2139,8 +2143,9 @@ export const MUAPricelistModal: React.FC<MUAPricelistModalProps> = ({
                       <div className="flex flex-wrap gap-2">
                         {previewKebayaModal.availableColors.map((colorName) => {
                           const isActive = colorName === activeColor;
-                          const itemInfo = activeKebayaCatalogData[colorName] || KEBAYA_COLOR_CATALOG[colorName];
-                          const itemImg = itemInfo?.image || KEBAYA_PREVIEWS[colorName];
+                          const vendorKebayaMatch = currentPopupVendor?.kebayas?.find((k) => k.name.toLowerCase() === colorName.toLowerCase());
+                          const itemInfo = vendorKebayaMatch || activeKebayaCatalogData[colorName] || KEBAYA_COLOR_CATALOG[colorName];
+                          const itemImg = itemInfo?.image || (vendorKebayaMatch?.images && vendorKebayaMatch.images[0]) || KEBAYA_PREVIEWS[colorName];
 
                           return (
                             <button

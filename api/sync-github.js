@@ -44,7 +44,8 @@ export default async function handler(req, res) {
         success: true,
         message: 'Perubahan telah disimpan dan dikirim ke GitHub repository! Vercel otomatis melakukan deployment pembaruan website dalam ~30-60 detik.',
         branch: GITHUB_BRANCH,
-        lastCommit: commitMsg
+        lastCommit: commitMsg,
+        lastUpdated: configObj.lastUpdated
       });
     }
 
