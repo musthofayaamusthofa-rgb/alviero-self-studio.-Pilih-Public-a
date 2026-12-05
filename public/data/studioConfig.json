@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-05T10:32:26.699Z",
+  "lastUpdated": "2026-12-05T10:36:04.472Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -8904,26 +8904,15 @@
           "subPackages": [
             {
               "id": "masaya-gi-1",
-              "name": "Paket 1 — Velvet Matte Wisuda",
-              "price": 185000,
-              "duration": "45 Menit",
-              "features": [
-                "Velvet Matte Complexion Khusus Tipe Kulit Berminyak",
-                "Bulu Mata Natural Wisuda 1 Layer",
-                "Hairdo / Hijabdo Standar Wisuda Rapi"
-              ]
-            },
-            {
-              "id": "masaya-gi-2",
-              "name": "Paket 2 — Bold Glamour Wisuda",
-              "price": 260000,
+              "name": "Paket 1 — I'm a Queen Wisuda",
+              "price": 100000,
               "duration": "60 Menit",
-              "badge": "Favorite",
               "features": [
-                "High Coverage Sculpted Contour & Bold Eyelook",
-                "Double Eyelashes Dramatic Fluffy Look",
-                "Hijabdo Kreasi Editorial / Sanggul Modern Berkelas"
-              ]
+                "Tampilan wajah lebih segar",
+                "Makeup natural",
+                "Free Basic Hijabdo"
+              ],
+              "badge": ""
             }
           ],
           "portfolioImage": "/images/mua/makeup_graduation__4__1792255489781.jpg",
@@ -8935,26 +8924,6 @@
             "/images/mua/makeup_graduation__3__1792255490409.jpg",
             "/images/mua/makeup_graduation_1792255492362.jpg"
           ]
-        },
-        {
-          "id": "masaya-grad-outdoor",
-          "name": "Graduation Outdoor",
-          "iconType": "outdoor",
-          "description": "Riasan tebal berkarakter yang tidak mudah pudar oleh keringat luar ruangan.",
-          "subPackages": [
-            {
-              "id": "masaya-go-1",
-              "name": "Paket 1 — Outdoor High Glam",
-              "price": 220000,
-              "duration": "50 Menit",
-              "features": [
-                "Heavy Duty Base Anti-Keringat",
-                "Bold Eyelashes Tahan Angin"
-              ]
-            }
-          ],
-          "portfolioImage": "",
-          "portfolioImages": []
         },
         {
           "id": "masaya-kebaya",
@@ -8982,7 +8951,9 @@
               "features": [
                 "Pilihan Warna: Maroon, Black, Gold, Navy",
                 "Lengkap dengan Jarik & Manset"
-              ]
+              ],
+              "duration": "",
+              "badge": ""
             }
           ],
           "portfolioImage": "",
@@ -8996,13 +8967,14 @@
           "subPackages": [
             {
               "id": "masaya-hj-1",
-              "name": "Paket 1 — Bold Modern Hijabdo",
-              "price": 60000,
-              "duration": "25 Menit",
+              "name": "Paket 1 — Basic Hijabdo",
+              "price": 50000,
+              "duration": "30 Menit",
               "features": [
                 "Gaya Turban / Silang Bersudut Tajam",
                 "Free Pins & Hold Spray"
-              ]
+              ],
+              "badge": ""
             }
           ],
           "portfolioImage": "",
