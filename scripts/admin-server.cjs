@@ -352,6 +352,7 @@ function runCmd(cmd) {
 
 // 1. API: Get Current Config
 app.get('/api/config', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   try {
     if (!fs.existsSync(CONFIG_PATH)) {
       return res.status(404).json({ error: 'Config file not found' });

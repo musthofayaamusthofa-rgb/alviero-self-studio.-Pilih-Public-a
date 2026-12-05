@@ -96,16 +96,19 @@ if (typeof window !== 'undefined') {
     }
   });
 
-  // Background fetch dengan cooldown 5 menit & dukungan Vercel Edge CDN cache
-  // (Mencegah spam request saat pengguna bolak-balik tab WA/IG dan melindungi limit GitHub API)
-  const CONFIG_REFETCH_COOLDOWN_MS = 5 * 60 * 1000;
+  // Background fetch dengan cooldown cerdas & dukungan Vercel Edge CDN cache
+  // (Di localhost selalu no-store & instan; di publik cooldown 60 detik & anti-overwrite data lebih baru)
+  const isLocalDevHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  const CONFIG_REFETCH_COOLDOWN_MS = isLocalDevHost ? 0 : 60 * 1000;
   let lastConfigFetchAt = 0;
   let configFetchInFlight = false;
 
   const fetchLatestConfig = async (force = false) => {
     const now = Date.now();
     if (configFetchInFlight) return;
-    if (!force && lastConfigFetchAt > 0 && now - lastConfigFetchAt < CONFIG_REFETCH_COOLDOWN_MS) {
+    if (!force && CONFIG_REFETCH_COOLDOWN_MS > 0 && lastConfigFetchAt > 0 && now - lastConfigFetchAt < CONFIG_REFETCH_COOLDOWN_MS) {
       return;
     }
 
@@ -115,13 +118,16 @@ if (typeof window !== 'undefined') {
     try {
       let latest: any = null;
       const isAdminPath = typeof window !== 'undefined' && window.location.pathname.includes('/adminsalto');
+      const bypassCache = isAdminPath || isLocalDevHost;
 
-      // 1. Ambil dari /api/config (ter-cache 60 detik di Vercel Edge CDN untuk publik; fresh untuk admin)
+      // 1. Ambil dari /api/config (ter-cache 15 detik di Vercel Edge CDN untuk publik; fresh untuk admin & localhost)
       try {
-        const apiUrl = isAdminPath ? `/api/config?fresh=1&t=${now}` : '/api/config';
+        const apiUrl = bypassCache ? `/api/config?fresh=1&t=${now}` : '/api/config';
         const apiRes = await fetch(
           apiUrl,
-          isAdminPath ? { cache: 'no-store', headers: { 'x-admin-fresh': '1' } } : undefined
+          bypassCache
+            ? { cache: 'no-store', headers: { 'x-admin-fresh': '1' } }
+            : { cache: 'no-cache' }
         );
         if (apiRes.ok) {
           const apiData = await apiRes.json();
@@ -135,7 +141,9 @@ if (typeof window !== 'undefined') {
 
       // 2. Fallback ke static CDN /data/studioConfig.json
       if (!latest) {
-        const res = await fetch('/data/studioConfig.json');
+        const res = await fetch(bypassCache ? `/data/studioConfig.json?t=${now}` : '/data/studioConfig.json', {
+          cache: 'no-cache'
+        });
         if (res.ok) {
           const data = await res.json();
           if (data && data.backgrounds) {
@@ -145,12 +153,12 @@ if (typeof window !== 'undefined') {
       }
 
       if (latest && latest.backgrounds) {
-        const isNotAdminPage = !isAdminPath;
         const currentUpdated = currentConfig?.lastUpdated ? new Date(currentConfig.lastUpdated).getTime() : 0;
         const newUpdated = latest.lastUpdated ? new Date(latest.lastUpdated).getTime() : 0;
 
-        // Terapkan jika di halaman publik atau timestamp konfigurasi baru lebih baru
-        if (isNotAdminPage || newUpdated >= currentUpdated || !currentUpdated) {
+        // Jangan pernah menimpa konfigurasi baru (misal baru dipublikasikan dari Dashboard) dengan respons CDN lama!
+        // Di localhost selalu terima data terbaru dari disk; di publik terima jika >= timestamp saat ini.
+        if (isLocalDevHost || !currentUpdated || !newUpdated || newUpdated >= currentUpdated) {
           currentConfig = { ...bundledConfig, ...latest };
           if (typeof window !== 'undefined') {
             try {

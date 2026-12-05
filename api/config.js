@@ -24,9 +24,9 @@ export default async function handler(req, res) {
       if (isAdminFresh) {
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       } else {
-        // Cache di Vercel Edge CDN 60 detik + serve stale up to 5 menit saat revalidasi
-        // Melindungi GitHub API dari rate-limit & memangkas bandwidth saat promo ramai
-        res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+        // Browser selalu revalidasi (max-age=0); Edge CDN cache 15 detik + SWR 30 detik
+        // Cepat menampilkan perubahan admin (~15 detik) sekaligus melindungi limit GitHub API saat promo ramai
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
       }
 
       const token =
