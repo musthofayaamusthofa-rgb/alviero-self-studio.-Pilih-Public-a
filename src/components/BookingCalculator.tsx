@@ -2373,6 +2373,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [allowSocialUpload, setAllowSocialUpload] = useState<boolean | null>(null);
   const [socialUsername, setSocialUsername] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
+  const [kritikSaran, setKritikSaran] = useState<string>('');
 
   // Promo Code & Payment Option (100% Dinamis dari studioConfig & tervalidasi sesuai paket)
   const [promoCodeInput, setPromoCodeInput] = useState<string>('');
@@ -3530,6 +3531,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       lines.push(`*Catatan Khusus:* ${notes.trim()}`);
     }
 
+    if (kritikSaran.trim()) {
+      lines.push('');
+      lines.push(`*Kritik & Saran:* ${kritikSaran.trim()}`);
+    }
+
     const paymentMethodLabel = paymentMethod === 'bca'
       ? 'Transfer Bank BCA (No. Rek 0113324021 a.n Muhammad Azzam Fakhri)'
       : 'QRIS Resmi Alviero Studio';
@@ -3718,6 +3724,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       dp: dpAmount,
       paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? 'Transfer BCA 0113324021' : 'QRIS (Fee 1%)'}`,
       notes: notes.trim(),
+      kritik_saran: kritikSaran.trim(),
       status: 'PENDING',
       image_base64: '',
       image_name: paymentProofFileName || `bukti_${Date.now()}.jpg`
@@ -6472,6 +6479,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       className="w-full min-h-[44px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs"
+                    />
+                  </div>
+
+                  {/* 4. Kritik & Saran (Opsional) */}
+                  <div className="space-y-1.5 pt-1">
+                    <label className="block text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wide">
+                      KRITIK &amp; SARAN (OPSIONAL):
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Sampaikan kritik, masukan, atau saran untuk pelayanan & website Alviero Studio..."
+                      value={kritikSaran}
+                      onChange={(e) => setKritikSaran(e.target.value)}
+                      className="w-full min-h-[52px] p-3 rounded-xl border border-[#E8DDD6] text-xs text-[#3A3A3A] focus:outline-none focus:border-[#3A3A3A] bg-white shadow-2xs resize-y"
                     />
                   </div>
                 </div>

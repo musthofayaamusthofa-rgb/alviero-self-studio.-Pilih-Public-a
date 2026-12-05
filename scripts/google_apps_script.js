@@ -1,10 +1,14 @@
 /**
  * =========================================================================
  * ALVIERO STUDIO — GOOGLE APPS SCRIPT FOR GOOGLE SHEETS
- * Versi: 5.2 (Zero-Lost-Booking Edition — 2-Phase Save + upload_proof,
+ * Versi: 5.3 (Zero-Lost-Booking Edition — Kolom W Kritik & Saran, 2-Phase Save + upload_proof,
  *             Dynamic max_backdrops & outdoor_max_capacity, 05:00-23:30 & Custom Slots,
  *             Alternating 2-Background Rotation, Studio 1 & 2 English/ID Names)
  * =========================================================================
+ *
+ * FITUR & PERBAIKAN UTAMA v5.3:
+ * - Menambahkan kolom baru Kolom W (23): `Kritik & Saran` untuk menyimpan
+ *   masukan klien dari formulir booking secara otomatis tanpa menggeser kolom A-V.
  *
  * FITUR & PERBAIKAN UTAMA v5.2:
  * - Endpoint baru `upload_proof`: Memungkinkan penyimpanan baris booking teks
@@ -103,7 +107,7 @@ function handleRequest(e) {
 
     return jsonResponse({
       status: 'OK',
-      version: '5.2',
+      version: '5.3',
       message: 'Server Alviero Studio aktif'
     });
   } catch (error) {
@@ -463,6 +467,7 @@ function handleBookSlot(params) {
   var dp = Number(params.dp) || 0;
   var paymentMethod = String(params.paymentMethod || 'DP 50%').trim();
   var notes = String(params.notes || '').trim();
+  var kritikSaran = String(params.kritik_saran || params.kritikSaran || params.feedback || '').trim();
   var status = 'PENDING';
   var proofUrl = 'Menunggu bukti bayar';
 
@@ -587,7 +592,8 @@ function handleBookSlot(params) {
       paymentMethod,                          // 19 (S). Metode Pembayaran
       proofUrl,                               // 20 (T). Link Bukti Pembayaran (Drive)
       status,                                 // 21 (U). Status
-      invoiceNo                               // 22 (V). No. Invoice
+      invoiceNo,                              // 22 (V). No. Invoice
+      kritikSaran || '-'                      // 23 (W). Kritik & Saran (opsional)
     ]);
 
     lastRow = sheet.getLastRow();
@@ -762,7 +768,8 @@ function testInsertBooking() {
     'DP 50% via BCA 0113324021',
     'https://drive.google.com/',
     'PENDING',
-    buildBackendInvoiceNo('INV-ALV', formatDate(now), 'TEST1')
+    buildBackendInvoiceNo('INV-ALV', formatDate(now), 'TEST1'),
+    'Pelayanan ramah dan studio nyaman (uji coba)'
   ]);
 
   var r = sheet2.getLastRow();
@@ -1552,7 +1559,7 @@ function ensureExtraBookingHeaders(sheet) {
   }
 }
 
-// Inisialisasi Header Kolom (22 Kolom Standar termasuk No. Invoice di Kolom V)
+// Inisialisasi Header Kolom (23 Kolom Standar termasuk No. Invoice di Kolom V & Kritik & Saran di Kolom W)
 function setupSheetHeaders(sheet) {
   var headers = [
     'Timestamp Submit', 'Label Studio', 'Nama Klien', 'Instagram',
@@ -1560,8 +1567,12 @@ function setupSheetHeaders(sheet) {
     'Jam Outdoor', 'Lokasi Outdoor', 'No. WhatsApp', 'Paket Utama',
     'Izin Publikasi', 'Add-ons', 'Catatan khusus (opsional)',
     'Nama universitas / kampus', 'Total Biaya (Rp)', 'DP Dibayar (Rp)',
-    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status', 'No. Invoice'
+    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status', 'No. Invoice',
+    'Kritik & Saran'
   ];
+  if (sheet.getMaxColumns() < headers.length) {
+    sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
+  }
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#EFEFEF');
 }
@@ -1573,13 +1584,18 @@ function ensureSheetHeaders(sheet) {
     'Jam Outdoor', 'Lokasi Outdoor', 'No. WhatsApp', 'Paket Utama',
     'Izin Publikasi', 'Add-ons', 'Catatan khusus (opsional)',
     'Nama universitas / kampus', 'Total Biaya (Rp)', 'DP Dibayar (Rp)',
-    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status', 'No. Invoice'
+    'Metode Pembayaran', 'Link Bukti Pembayaran (Drive)', 'Status', 'No. Invoice',
+    'Kritik & Saran'
   ];
 
   // Jika sheet benar-benar kosong, buat header baru
   if (sheet.getLastRow() === 0) {
     setupSheetHeaders(sheet);
     return;
+  }
+
+  if (sheet.getMaxColumns() < headers.length) {
+    sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
   }
 
   var maxCols = Math.max(sheet.getLastColumn(), headers.length);
@@ -1647,6 +1663,7 @@ function ensureSheetHeaders(sheet) {
       oldRow[13] || '-',
       oldRow[16] || '-',
       oldRow[15] || '-',
+      '-',
       '-'
     ]);
   }
