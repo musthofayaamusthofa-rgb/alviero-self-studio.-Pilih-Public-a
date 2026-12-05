@@ -2671,10 +2671,10 @@
             title="Hubungkan & Sinkronkan otomatis seluruh foto yang ada di setiap paket ke Galeri Hasil Foto Studio">
             ⚡ Hubungkan Seluruh Foto Paket (Otomatis)
           </button>
-          <button class="btn btn-preview" onclick="openLiveLocal()" title="Buka tampilan web di komputer Anda">
+          <button class="btn btn-preview" id="btnPreviewWebHeader" onclick="openLiveLocal()" title="Buka tampilan web Alviero Studio">
           💻 Pratinjau Web (3000)
         </button>
-        <button class="btn btn-save-local" onclick="saveConfigLocally()" title="Simpan konfigurasi">
+        <button class="btn btn-save-local" id="btnSaveConfigHeader" onclick="handleHeaderSaveConfig()" title="Simpan konfigurasi (otomatis sinkron ke Web Live saat Cloud Aktif)">
           💾 Simpan Konfigurasi
         </button>
         <button class="btn btn-publish" onclick="saveAndSyncToInternet()"
@@ -11119,6 +11119,11 @@
         if (isCloudStaticMode) {
           const cloudBanner = document.getElementById('cloudModeBanner');
           if (cloudBanner) cloudBanner.style.display = 'block';
+          const prevBtn = document.getElementById('btnPreviewWebHeader');
+          if (prevBtn) {
+            prevBtn.textContent = '🌐 Buka Web Live';
+            prevBtn.title = 'Buka website publik live dengan data terbaru';
+          }
 
           const hasLocalToken = await testGitHubTokenConnection(true);
           if (!hasLocalToken) {
@@ -11405,7 +11410,8 @@
       if (!appConfig.backgrounds[origIdx]) return;
       appConfig.backgrounds[origIdx].active = isActive;
       renderBackgrounds();
-      showToast(`Background '${appConfig.backgrounds[origIdx].name}' ${isActive ? 'diaktifkan' : 'disembunyikan'}. Klik 'Simpan' untuk menerapkan.`);
+      saveConfigLocally(true);
+      showToast(`Background '${appConfig.backgrounds[origIdx].name}' ${isActive ? 'diaktifkan' : 'disembunyikan'}.`);
     }
 
     function filterBackgrounds(branch, btn) {
@@ -11739,6 +11745,7 @@
       if (confirm(`Yakin ingin menghapus background '${item.name}'?`)) {
         appConfig.backgrounds.splice(origIdx, 1);
         renderBackgrounds();
+        saveConfigLocally(true);
         showToast(`Background '${item.name}' telah dihapus.`);
       }
     }
@@ -13027,8 +13034,66 @@
       );
     }
 
+    function syncAllInlineTabInputsToConfig() {
+      if (!appConfig) return;
+      try {
+        // 1. Jam operasional
+        const ophEl = document.getElementById('operationalHoursInput');
+        if (ophEl && ophEl.value && ophEl.value.trim()) {
+          const val = ophEl.value.trim();
+          if (!appConfig.operationalHoursByBranch) {
+            appConfig.operationalHoursByBranch = { 'cabang-1': val, 'cabang-2': val };
+          }
+          if (typeof currentSlotBranchFilter !== 'undefined' && currentSlotBranchFilter === 'cabang-1') {
+            appConfig.operationalHoursByBranch['cabang-1'] = val;
+          } else if (typeof currentSlotBranchFilter !== 'undefined' && currentSlotBranchFilter === 'cabang-2') {
+            appConfig.operationalHoursByBranch['cabang-2'] = val;
+          } else {
+            appConfig.operationalHours = val;
+          }
+        }
+        // 2. Pengumuman header
+        const annInput = document.getElementById('announcementTextInput');
+        const annToggle = document.getElementById('announcementActiveToggle');
+        if (annInput && annToggle) {
+          appConfig.announcement = annToggle.checked ? annInput.value.trim() : '';
+        }
+        // 3. Judul & subjudul Promo Section
+        const promoTitleEl = document.getElementById('promoSectionTitleInput');
+        const promoSubEl = document.getElementById('promoSectionSubInput');
+        if (promoTitleEl && promoTitleEl.value.trim()) {
+          appConfig.promoSection = appConfig.promoSection || {};
+          appConfig.promoSection.title = promoTitleEl.value.trim();
+          if (promoSubEl) appConfig.promoSection.subtitle = promoSubEl.value.trim();
+        }
+        // 4. Judul & subjudul Disclaimer
+        const discTitleEl = document.getElementById('disclaimerTitleInput');
+        const discSubEl = document.getElementById('disclaimerSubtitleInput');
+        if (discTitleEl && discTitleEl.value.trim() && appConfig.disclaimer) {
+          appConfig.disclaimer.title = discTitleEl.value.trim();
+          if (discSubEl) appConfig.disclaimer.subtitle = discSubEl.value.trim();
+        }
+      } catch (syncErr) {
+        console.warn('Inline tab sync skipped:', syncErr);
+      }
+    }
+
+    async function handleHeaderSaveConfig() {
+      syncAllInlineTabInputsToConfig();
+      if (isCloudStaticMode) {
+        const ghToken = (localStorage.getItem('alviero_github_token') || '').trim();
+        if (ghToken) {
+          // Di Dashboard Online dengan Cloud Aktif: tombol Simpan langsung mempublikasikan ke Web Live!
+          await saveAndSyncToInternet(true);
+          return;
+        }
+      }
+      await saveConfigLocally(false);
+    }
+
     async function saveConfigLocally(silent = false) {
       if (!appConfig) return;
+      syncAllInlineTabInputsToConfig();
       appConfig.lastUpdated = new Date().toISOString();
 
       // Selalu simpan salinan draft & active di localStorage browser dan broadcast cross-tab
@@ -13082,7 +13147,8 @@
       }
     }
 
-    async function saveAndSyncToInternet() {
+    async function saveAndSyncToInternet(skipConfirm = false) {
+      syncAllInlineTabInputsToConfig();
       // 1. JIKA DI CLOUD VERCEL:
       if (isCloudStaticMode) {
         const ghToken = (localStorage.getItem('alviero_github_token') || '').trim();
@@ -13092,7 +13158,7 @@
           return;
         }
 
-        if (!confirm('Publikasikan seluruh perubahan konfigurasi ini ke GitHub repository (main branch) & Live Vercel?')) {
+        if (!skipConfirm && !confirm('Publikasikan seluruh perubahan konfigurasi ini ke GitHub repository (main branch) & Live Vercel?')) {
           return;
         }
 
@@ -13139,8 +13205,15 @@
           try {
             localStorage.setItem('alviero_studio_config_active', JSON.stringify(appConfig));
             localStorage.removeItem('alviero_studio_config_draft');
+            if ('BroadcastChannel' in window) {
+              const bc = new BroadcastChannel('alviero_config_sync');
+              bc.postMessage({ type: 'CONFIG_UPDATED', config: appConfig });
+              bc.close();
+            }
           } catch { }
           localStorage.removeItem('alviero_has_unpushed_changes');
+          // Warm-ping /api/config?fresh=1 agar data terbaru langsung siap dibaca
+          try { fetch('/api/config?fresh=1&t=' + Date.now(), { headers: { 'x-admin-fresh': '1' }, cache: 'no-store' }); } catch { }
           const badge = document.getElementById('gitStatusBadge');
           if (badge) {
             badge.textContent = '✅ Sinkron dengan Web Internet';
@@ -13503,7 +13576,13 @@
       setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
-    function openLiveLocal() { window.open('http://localhost:3000', '_blank'); }
+    function openLiveLocal() {
+      if (isCloudStaticMode) {
+        window.open(window.location.origin + '/?refresh=' + Date.now(), '_blank');
+      } else {
+        window.open('http://localhost:3000/?refresh=' + Date.now(), '_blank');
+      }
+    }
 
     // =========================================================================
     // SECTION PHOTO & GALLERY MANAGEMENT LOGIC

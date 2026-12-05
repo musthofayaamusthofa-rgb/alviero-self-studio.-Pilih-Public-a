@@ -19,14 +19,16 @@ export default async function handler(req, res) {
     try {
       const isAdminFresh =
         req.query?.fresh === '1' ||
+        Boolean(req.query?.refresh) ||
         String(req.headers?.['x-admin-fresh'] || '') === '1';
 
       if (isAdminFresh) {
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       } else {
-        // Browser selalu revalidasi (max-age=0); Edge CDN cache 15 detik + SWR 30 detik
-        // Cepat menampilkan perubahan admin (~15 detik) sekaligus melindungi limit GitHub API saat promo ramai
-        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
+        // Browser selalu revalidasi (max-age=0); Edge CDN cache singkat 5 detik + SWR 10 detik
+        // Perubahan dari Dashboard langsung tampil di seluruh HP/laptop klien dalam ~5 detik
+        // sekaligus tetap melindungi limit GitHub API saat promo ramai
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5, stale-while-revalidate=10');
       }
 
       const token =

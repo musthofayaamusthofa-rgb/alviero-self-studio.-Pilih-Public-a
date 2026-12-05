@@ -97,11 +97,14 @@ if (typeof window !== 'undefined') {
   });
 
   // Background fetch dengan cooldown cerdas & dukungan Vercel Edge CDN cache
-  // (Di localhost selalu no-store & instan; di publik cooldown 60 detik & anti-overwrite data lebih baru)
+  // (Di localhost / parameter ?refresh= selalu no-store & instan; di publik cooldown 15 detik & anti-downgrade)
   const isLocalDevHost =
     typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  const CONFIG_REFETCH_COOLDOWN_MS = isLocalDevHost ? 0 : 60 * 1000;
+  const hasExplicitRefreshParam =
+    typeof window !== 'undefined' &&
+    /(?:\?|&)(?:refresh|fresh)=/i.test(window.location.search || '');
+  const CONFIG_REFETCH_COOLDOWN_MS = isLocalDevHost ? 0 : 15 * 1000;
   let lastConfigFetchAt = 0;
   let configFetchInFlight = false;
 
@@ -118,9 +121,9 @@ if (typeof window !== 'undefined') {
     try {
       let latest: any = null;
       const isAdminPath = typeof window !== 'undefined' && window.location.pathname.includes('/adminsalto');
-      const bypassCache = isAdminPath || isLocalDevHost;
+      const bypassCache = isAdminPath || isLocalDevHost || hasExplicitRefreshParam;
 
-      // 1. Ambil dari /api/config (ter-cache 15 detik di Vercel Edge CDN untuk publik; fresh untuk admin & localhost)
+      // 1. Ambil dari /api/config (Edge CDN 5 detik untuk publik; instan no-store untuk admin, localhost & ?refresh=)
       try {
         const apiUrl = bypassCache ? `/api/config?fresh=1&t=${now}` : '/api/config';
         const apiRes = await fetch(
