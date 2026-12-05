@@ -1,11 +1,17 @@
-const GITHUB_REPO_OWNER = 'musthofayaamusthofa-rgb';
-const GITHUB_REPO_NAME = 'alviero-self-studio.-Pilih-Public-a';
-const GITHUB_BRANCH = 'main';
+import {
+  GITHUB_REPO_OWNER,
+  GITHUB_REPO_NAME,
+  GITHUB_BRANCH,
+  applyCors,
+  resolveWriteGitHubToken,
+  sanitizeUploadFolder
+} from './_auth.js';
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB max
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-github-token');
+  applyCors(req, res, 'POST, OPTIONS');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -16,18 +22,16 @@ export default async function handler(req, res) {
   }
 
   try {
-    const token = req.headers['x-github-token'] || 
-                  (req.headers.authorization && req.headers.authorization.replace(/^Bearer\s+/i, '')) || 
-                  process.env.GITHUB_TOKEN;
+    const token = resolveWriteGitHubToken(req);
 
     if (!token) {
       return res.status(401).json({
-        error: 'Token GitHub belum dikonfigurasi. Silakan masukkan Personal Access Token di pengaturan Cloud Dashboard atau di Environment Variables Vercel (GITHUB_TOKEN).'
+        error: 'Akses ditolak. Silakan masukkan Personal Access Token GitHub Admin yang valid di pengaturan Cloud Dashboard.'
       });
     }
 
     const { dataUrl, fileName, folder } = req.body || {};
-    if (!dataUrl) {
+    if (!dataUrl || typeof dataUrl !== 'string') {
       return res.status(400).json({ error: 'dataUrl wajib disertakan.' });
     }
 
@@ -39,14 +43,38 @@ export default async function handler(req, res) {
     const headerPart = dataUrl.slice(0, commaIdx);
     const base64Content = dataUrl.slice(commaIdx + 1).replace(/\s/g, '');
     const mimeMatch = headerPart.match(/^data:image\/([a-zA-Z0-9+.-]+)/);
-    const rawExt = mimeMatch ? mimeMatch[1].toLowerCase() : 'jpeg';
-    const ext = rawExt === 'jpeg' ? 'jpg' : rawExt.includes('svg') ? 'svg' : rawExt === 'png' ? 'png' : rawExt === 'webp' ? 'webp' : 'jpg';
+    const rawExt = mimeMatch ? mimeMatch[1].toLowerCase() : '';
 
-    const targetSubfolder = folder || 'packages';
-    const cleanBaseName = (fileName || 'foto')
+    // Tolak SVG untuk mencegah Stored XSS; izinkan hanya raster image aman
+    let ext = '';
+    if (rawExt === 'jpeg' || rawExt === 'jpg') ext = 'jpg';
+    else if (rawExt === 'png') ext = 'png';
+    else if (rawExt === 'webp') ext = 'webp';
+    else {
+      return res.status(400).json({
+        error: 'Format gambar tidak didukung. Gunakan format JPG, PNG, atau WebP.'
+      });
+    }
+
+    const approxBytes = Math.ceil((base64Content.length * 3) / 4);
+    if (approxBytes <= 0 || approxBytes > MAX_UPLOAD_BYTES) {
+      return res.status(413).json({
+        error: 'Ukuran file terlalu besar (maksimal 5 MB setelah kompresi).'
+      });
+    }
+
+    const targetSubfolder = sanitizeUploadFolder(folder);
+    if (!targetSubfolder) {
+      return res.status(400).json({
+        error: 'Folder tujuan upload tidak valid atau tidak diizinkan.'
+      });
+    }
+
+    const cleanBaseName = String(fileName || 'foto')
       .replace(/\.[^/.]+$/, '')
       .replace(/[^a-zA-Z0-9_-]/g, '_')
-      .toLowerCase();
+      .toLowerCase()
+      .slice(0, 80) || 'foto';
 
     const finalFileName = `${cleanBaseName}_${Date.now()}.${ext}`;
     const filePath = `public/images/${targetSubfolder}/${finalFileName}`;
@@ -56,8 +84,8 @@ export default async function handler(req, res) {
     const ghRes = await fetch(ghUrl, {
       method: 'PUT',
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json',
         'User-Agent': 'AlvieroStudio-VercelAdmin'
       },
@@ -73,11 +101,14 @@ export default async function handler(req, res) {
     if (cType.includes('application/json')) {
       try {
         ghData = await ghRes.json();
-      } catch (e) {}
+      } catch {}
     }
 
     if (!ghRes.ok) {
-      const errorMsg = ghData.message || (await ghRes.text().catch(() => '')) || 'Gagal menyimpan foto ke GitHub.';
+      const errorMsg =
+        ghData.message ||
+        (await ghRes.text().catch(() => '')) ||
+        'Gagal menyimpan foto ke GitHub.';
       return res.status(ghRes.status || 500).json({
         error: errorMsg,
         details: ghData

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /adminsalto
+Disallow: /adminsalto/
+Disallow: /api/

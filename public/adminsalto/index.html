@@ -11050,6 +11050,22 @@
               }
             }
           } catch (e) { }
+        } else {
+          try {
+            const ghToken = (localStorage.getItem('alviero_github_token') || '').trim();
+            const reqHeaders = { 'x-admin-fresh': '1' };
+            if (ghToken) reqHeaders['x-github-token'] = ghToken;
+            const resCloud = await fetch('/api/config?fresh=1&t=' + Date.now(), { headers: reqHeaders, cache: 'no-store' });
+            if (resCloud.ok) {
+              const data = await resCloud.json();
+              if (data.success && data.data && data.data.backgrounds) {
+                appConfig = data.data;
+                loaded = true;
+                renderAll();
+                showToast('Konfigurasi terbaru langsung dari GitHub berhasil dimuat!', '✨');
+              }
+            }
+          } catch (e) { }
         }
 
         if (!loaded) {

@@ -1,19 +1,21 @@
-const GITHUB_REPO_OWNER = 'musthofayaamusthofa-rgb';
-const GITHUB_REPO_NAME = 'alviero-self-studio.-Pilih-Public-a';
-const GITHUB_BRANCH = 'main';
+import {
+  GITHUB_REPO_OWNER,
+  GITHUB_REPO_NAME,
+  GITHUB_BRANCH,
+  applyCors,
+  resolveWriteGitHubToken
+} from './_auth.js';
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-github-token');
+  applyCors(req, res, 'GET, OPTIONS');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
-  const token = req.headers['x-github-token'] || 
-                (req.headers.authorization && req.headers.authorization.replace(/^Bearer\s+/i, '')) || 
-                process.env.GITHUB_TOKEN;
+  // Hanya verifikasi token yang dikirim klien (atau admin secret valid) — jangan bocorkan token/username server ke publik!
+  const token = resolveWriteGitHubToken(req);
 
   let isConnected = false;
   let username = null;
@@ -23,8 +25,8 @@ export default async function handler(req, res) {
     try {
       const userRes = await fetch('https://api.github.com/user', {
         headers: {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/vnd.github+json',
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
           'User-Agent': 'AlvieroStudio-VercelAdmin'
         }
       });
@@ -42,7 +44,6 @@ export default async function handler(req, res) {
     platform: 'vercel',
     repo: `${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}`,
     branch: GITHUB_BRANCH,
-    hasServerToken: Boolean(process.env.GITHUB_TOKEN),
     isConnected,
     username,
     repoWriteAccess

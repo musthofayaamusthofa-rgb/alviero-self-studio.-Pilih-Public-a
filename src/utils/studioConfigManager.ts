@@ -96,14 +96,33 @@ if (typeof window !== 'undefined') {
     }
   });
 
-  // Background fetch to ensure latest configuration from Cloud / GitHub / Server is applied
-  const fetchLatestConfig = async () => {
+  // Background fetch dengan cooldown 5 menit & dukungan Vercel Edge CDN cache
+  // (Mencegah spam request saat pengguna bolak-balik tab WA/IG dan melindungi limit GitHub API)
+  const CONFIG_REFETCH_COOLDOWN_MS = 5 * 60 * 1000;
+  let lastConfigFetchAt = 0;
+  let configFetchInFlight = false;
+
+  const fetchLatestConfig = async (force = false) => {
+    const now = Date.now();
+    if (configFetchInFlight) return;
+    if (!force && lastConfigFetchAt > 0 && now - lastConfigFetchAt < CONFIG_REFETCH_COOLDOWN_MS) {
+      return;
+    }
+
+    configFetchInFlight = true;
+    lastConfigFetchAt = now;
+
     try {
       let latest: any = null;
+      const isAdminPath = typeof window !== 'undefined' && window.location.pathname.includes('/adminsalto');
 
-      // 1. Coba ambil real-time dari /api/config (langsung dari GitHub Cloud tanpa delay build Vercel)
+      // 1. Ambil dari /api/config (ter-cache 60 detik di Vercel Edge CDN untuk publik; fresh untuk admin)
       try {
-        const apiRes = await fetch('/api/config', { cache: 'no-store' });
+        const apiUrl = isAdminPath ? `/api/config?fresh=1&t=${now}` : '/api/config';
+        const apiRes = await fetch(
+          apiUrl,
+          isAdminPath ? { cache: 'no-store', headers: { 'x-admin-fresh': '1' } } : undefined
+        );
         if (apiRes.ok) {
           const apiData = await apiRes.json();
           if (apiData && apiData.data && apiData.data.backgrounds) {
@@ -114,9 +133,9 @@ if (typeof window !== 'undefined') {
         // Abaikan jika offline / lokal dev biasa
       }
 
-      // 2. Fallback ke /data/studioConfig.json
+      // 2. Fallback ke static CDN /data/studioConfig.json
       if (!latest) {
-        const res = await fetch(`/data/studioConfig.json?t=${Date.now()}`);
+        const res = await fetch('/data/studioConfig.json');
         if (res.ok) {
           const data = await res.json();
           if (data && data.backgrounds) {
@@ -126,7 +145,7 @@ if (typeof window !== 'undefined') {
       }
 
       if (latest && latest.backgrounds) {
-        const isNotAdminPage = typeof window !== 'undefined' && !window.location.pathname.includes('/adminsalto');
+        const isNotAdminPage = !isAdminPath;
         const currentUpdated = currentConfig?.lastUpdated ? new Date(currentConfig.lastUpdated).getTime() : 0;
         const newUpdated = latest.lastUpdated ? new Date(latest.lastUpdated).getTime() : 0;
 
@@ -143,16 +162,18 @@ if (typeof window !== 'undefined') {
       }
     } catch {
       // Offline or network error - keep using currentConfig
+    } finally {
+      configFetchInFlight = false;
     }
   };
 
-  // Run on mount and on window focus
+  // Run once on mount, and on window focus only after 5-minute cooldown
   if (document.readyState === 'complete') {
-    fetchLatestConfig();
+    fetchLatestConfig(true);
   } else {
-    window.addEventListener('load', fetchLatestConfig);
+    window.addEventListener('load', () => fetchLatestConfig(true));
   }
-  window.addEventListener('focus', fetchLatestConfig);
+  window.addEventListener('focus', () => fetchLatestConfig(false));
 }
 
 /**
