@@ -36,7 +36,8 @@ export default async function handler(req, res) {
 
       const ghHeaders = {
         Accept: 'application/vnd.github.raw+json',
-        'User-Agent': 'AlvieroStudio-VercelAdmin'
+        'User-Agent': 'AlvieroStudio-VercelAdmin',
+        ...(isAdminFresh ? { 'Cache-Control': 'no-cache', Pragma: 'no-cache' } : {})
       };
       if (token) {
         ghHeaders.Authorization = `Bearer ${token}`;

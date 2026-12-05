@@ -7867,7 +7867,7 @@
         };
         if (sha) body.sha = sha;
 
-        await fetch(`https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${path}`, {
+        const putRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${path}`, {
           method: 'PUT',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -7876,6 +7876,10 @@
           },
           body: JSON.stringify(body)
         });
+        const putData = await safeParseJsonResponse(putRes);
+        if (!putRes.ok) {
+          throw new Error(putData?.message || `Gagal menyimpan ${path} ke GitHub (HTTP ${putRes.status})`);
+        }
       }
     }
 
@@ -11078,6 +11082,39 @@
           }
         }
 
+        // Di Cloud Mode (Vercel): pulihkan draft lokal yang belum dipublikasikan ATAU perubahan yang baru dipublikasikan (< 5 menit) agar refresh tidak menghapus editan!
+        if (isCloudStaticMode && loaded) {
+          try {
+            const hasUnpushed = localStorage.getItem('alviero_has_unpushed_changes') === 'true';
+            const draftRaw = localStorage.getItem('alviero_studio_config_draft');
+            const activeRaw = localStorage.getItem('alviero_studio_config_active');
+            const remoteTs = appConfig?.lastUpdated ? new Date(appConfig.lastUpdated).getTime() : 0;
+
+            if (hasUnpushed && draftRaw) {
+              const draftObj = JSON.parse(draftRaw);
+              if (draftObj && Array.isArray(draftObj.backgrounds)) {
+                appConfig = draftObj;
+                renderAll();
+                const badge = document.getElementById('gitStatusBadge');
+                if (badge) {
+                  badge.textContent = '⚡ Ada Perubahan Baru (Belum Dipublikasikan)';
+                  badge.className = 'status-badge changed';
+                }
+                showToast('💾 Draft perubahan lokal Anda dipulihkan! Klik "🚀 Publikasikan ke Web Internet" untuk mengunggah ke web.', '💾');
+              }
+            } else if (activeRaw) {
+              const activeObj = JSON.parse(activeRaw);
+              const activeTs = activeObj?.lastUpdated ? new Date(activeObj.lastUpdated).getTime() : 0;
+              if (activeObj && Array.isArray(activeObj.backgrounds) && activeTs > remoteTs && (Date.now() - activeTs) < 5 * 60 * 1000) {
+                appConfig = activeObj;
+                renderAll();
+              }
+            }
+          } catch (draftErr) {
+            console.warn('Draft restore skipped:', draftErr);
+          }
+        }
+
         // Inisialisasi status Cloud Vercel & Token GitHub
         if (isCloudStaticMode) {
           const cloudBanner = document.getElementById('cloudModeBanner');
@@ -12992,6 +13029,7 @@
 
     async function saveConfigLocally(silent = false) {
       if (!appConfig) return;
+      appConfig.lastUpdated = new Date().toISOString();
 
       // Selalu simpan salinan draft & active di localStorage browser dan broadcast cross-tab
       try {
@@ -13091,9 +13129,17 @@
           if (!pushedOk) {
             if (typeof saveConfigDirectToGitHubClient === 'function') {
               await saveConfigDirectToGitHubClient(ghToken);
+              pushedOk = true;
+            } else {
+              throw new Error('Gagal mengirim konfigurasi ke server GitHub.');
             }
           }
 
+          appConfig.lastUpdated = new Date().toISOString();
+          try {
+            localStorage.setItem('alviero_studio_config_active', JSON.stringify(appConfig));
+            localStorage.removeItem('alviero_studio_config_draft');
+          } catch { }
           localStorage.removeItem('alviero_has_unpushed_changes');
           const badge = document.getElementById('gitStatusBadge');
           if (badge) {
