@@ -109,7 +109,8 @@ export const WhatsAppIcon: React.FC<{ className?: string; size?: number; fill?: 
 import {
   GOOGLE_SHEETS_SCRIPT_URL,
   getBookingApiUrl,
-  fetchBookingApi
+  fetchBookingApi,
+  getTodayJakartaYmd
 } from '../utils/bookingApi';
 
 // Helper kompresi gambar mobile-first agar foto HP (Android/iPhone hingga 15MB) selalu ringan (< 180KB) & cepat terunggah ke Drive
@@ -2353,7 +2354,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [muaCart, setMuaCart] = useState<Array<{ vendorId: string; serviceId: string; quantity: number }>>([]);
   const [selectedMuaVendorId, setSelectedMuaVendorId] = useState<string>(MUA_VENDOR_OPTIONS[0]?.id || '');
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = getTodayJakartaYmd();
   const [bookingDate, setBookingDate] = useState<string>(today);
   const [timeSlot, setTimeSlot] = useState<string>('14:00');
   const [outdoorTimeSlot, setOutdoorTimeSlot] = useState<string>('12:00');
@@ -2373,6 +2374,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   // Customer Data & Notes
   const [customerName, setCustomerName] = useState<string>('');
   const [customerPhone, setCustomerPhone] = useState<string>('');
+  const [honeypotWebsite, setHoneypotWebsite] = useState<string>('');
   const [universityName, setUniversityName] = useState<string>('');
   const [allowSocialUpload, setAllowSocialUpload] = useState<boolean | null>(null);
   const [socialUsername, setSocialUsername] = useState<string>('');
@@ -3566,7 +3568,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     }
 
     const paymentMethodLabel = paymentMethod === 'bca'
-      ? 'Transfer Bank BCA (No. Rek 0113324021 a.n Muhammad Azzam Fakhri)'
+      ? `Transfer ${paymentConfig.bcaBankName || 'Bank BCA'} (No. Rek ${paymentConfig.bcaAccountNumber || '0113324021'} a.n ${paymentConfig.bcaAccountName || 'Muhammad Azzam Fakhri'})`
       : 'QRIS Resmi Alviero Studio';
 
     lines.push('');
@@ -3754,6 +3756,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? `Transfer BCA ${paymentConfig.bcaAccountNumber || '0113324021'}` : 'QRIS (Fee 1%)'}`,
       notes: notes.trim(),
       kritik_saran: kritikSaran.trim(),
+      _hp: honeypotWebsite,
       status: 'PENDING',
       image_base64: '',
       image_name: paymentProofFileName || `bukti_${Date.now()}.jpg`
@@ -3911,7 +3914,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       paymentOption,
       paidAmount: paidNowAmount,
       remainingAmount: remainingDueAmount,
-      paymentMethodLabel: paymentMethod === 'bca' ? 'Transfer BCA 0113324021' : 'QRIS Alviero (Fee 1%)',
+      paymentMethodLabel: paymentMethod === 'bca' ? `Transfer BCA ${paymentConfig.bcaAccountNumber || '0113324021'}` : 'QRIS Alviero (Fee 1%)',
       proofUploaded: proofUploadedInPhase1
     };
 
@@ -6360,6 +6363,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   >
                     Ubah
                   </button>
+                </div>
+
+                {/* Honeypot anti-bot field (tersembunyi dari pengguna nyata) */}
+                <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+                  <label htmlFor="alviero_company_web">Website</label>
+                  <input
+                    id="alviero_company_web"
+                    type="text"
+                    name="website_url"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypotWebsite}
+                    onChange={(e) => setHoneypotWebsite(e.target.value)}
+                  />
                 </div>
 
                 {/* Data Pemesan: Nama & WhatsApp */}

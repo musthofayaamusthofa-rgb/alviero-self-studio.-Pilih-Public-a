@@ -7840,21 +7840,85 @@
       };
     }
 
-    // Direct Save Config ke GitHub REST API (Client-Side)
-    async function saveConfigDirectToGitHubClient(token) {
+    // Direct Save Config ke GitHub REST API (Client-Side — 1 Atomic Commit via Git Data API)
+    async function saveConfigDirectToGitHubClient(token, customCommitMessage) {
       if (!appConfig) return;
       appConfig.lastUpdated = new Date().toISOString();
       const contentStr = JSON.stringify(appConfig, null, 2);
       const base64Content = btoa(unescape(encodeURIComponent(contentStr)));
+      const commitMsg = String(
+        customCommitMessage ||
+          `Update studio config via Alviero Cloud Dashboard [${new Date().toLocaleTimeString('id-ID')}]`
+      ).slice(0, 200);
+      const baseUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}`;
+      const ghHeaders = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
 
+      // Jalur Utama: 1 Atomic Commit (mencegah 2x build Vercel & mencegah desinkronisasi file)
+      try {
+        const refRes = await fetch(`${baseUrl}/git/ref/heads/${GITHUB_BRANCH}`, { headers: ghHeaders, cache: 'no-store' });
+        if (!refRes.ok) throw new Error('ref fetch failed');
+        const refData = await refRes.json();
+        const headCommitSha = refData?.object?.sha;
+        if (!headCommitSha) throw new Error('missing head sha');
+
+        const commitRes = await fetch(`${baseUrl}/git/commits/${headCommitSha}`, { headers: ghHeaders, cache: 'no-store' });
+        if (!commitRes.ok) throw new Error('commit fetch failed');
+        const commitData = await commitRes.json();
+        const baseTreeSha = commitData?.tree?.sha;
+        if (!baseTreeSha) throw new Error('missing base tree sha');
+
+        // 1 blob dipakai bersama untuk kedua path karena isinya identik
+        const blobRes = await fetch(`${baseUrl}/git/blobs`, {
+          method: 'POST',
+          headers: ghHeaders,
+          body: JSON.stringify({ content: base64Content, encoding: 'base64' })
+        });
+        if (!blobRes.ok) throw new Error('blob create failed');
+        const blobData = await blobRes.json();
+
+        const treeRes = await fetch(`${baseUrl}/git/trees`, {
+          method: 'POST',
+          headers: ghHeaders,
+          body: JSON.stringify({
+            base_tree: baseTreeSha,
+            tree: [
+              { path: 'src/data/studioConfig.json', mode: '100644', type: 'blob', sha: blobData.sha },
+              { path: 'public/data/studioConfig.json', mode: '100644', type: 'blob', sha: blobData.sha }
+            ]
+          })
+        });
+        if (!treeRes.ok) throw new Error('tree create failed');
+        const treeData = await treeRes.json();
+
+        const newCommitRes = await fetch(`${baseUrl}/git/commits`, {
+          method: 'POST',
+          headers: ghHeaders,
+          body: JSON.stringify({ message: commitMsg, tree: treeData.sha, parents: [headCommitSha] })
+        });
+        if (!newCommitRes.ok) throw new Error('commit create failed');
+        const newCommitData = await newCommitRes.json();
+
+        const patchRes = await fetch(`${baseUrl}/git/refs/heads/${GITHUB_BRANCH}`, {
+          method: 'PATCH',
+          headers: ghHeaders,
+          body: JSON.stringify({ sha: newCommitData.sha, force: false })
+        });
+        if (!patchRes.ok) throw new Error('ref patch failed');
+        return;
+      } catch (atomicErr) {
+        console.warn('Atomic Git Data API fallback to Contents API:', atomicErr);
+      }
+
+      // Fallback Aman: Contents API jika terjadi race condition pada Git ref
       for (const path of ['src/data/studioConfig.json', 'public/data/studioConfig.json']) {
         let sha = null;
         try {
-          const getRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${path}?ref=${GITHUB_BRANCH}`, {
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Accept': 'application/vnd.github+json'
-            }
+          const getRes = await fetch(`${baseUrl}/contents/${path}?ref=${GITHUB_BRANCH}`, {
+            headers: ghHeaders
           });
           if (getRes.ok) {
             const getData = await getRes.json();
@@ -7863,19 +7927,15 @@
         } catch { }
 
         const body = {
-          message: `Update ${path} via Alviero Cloud Dashboard [${new Date().toLocaleTimeString('id-ID')}]`,
+          message: commitMsg,
           content: base64Content,
           branch: GITHUB_BRANCH
         };
         if (sha) body.sha = sha;
 
-        const putRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${path}`, {
+        const putRes = await fetch(`${baseUrl}/contents/${path}`, {
           method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
+          headers: ghHeaders,
           body: JSON.stringify(body)
         });
         const putData = await safeParseJsonResponse(putRes);
@@ -13226,7 +13286,7 @@
 
           if (!pushedOk) {
             if (typeof saveConfigDirectToGitHubClient === 'function') {
-              await saveConfigDirectToGitHubClient(ghToken);
+              await saveConfigDirectToGitHubClient(ghToken, commitMsg);
               pushedOk = true;
               syncedLastUpdated = appConfig.lastUpdated;
             } else {

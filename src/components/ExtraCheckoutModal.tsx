@@ -151,6 +151,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
   const [copiedAccount, setCopiedAccount] = useState<boolean>(false);
   const [paymentProofImage, setPaymentProofImage] = useState<string | null>(null);
   const [paymentProofFileName, setPaymentProofFileName] = useState<string>('');
+  const [honeypotWebsite, setHoneypotWebsite] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Sync studio if selectedMuaStudio changes and no local choice was explicitly made
@@ -341,7 +342,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     const extraBookingId = typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
       : `extra-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    const compactDate = String(selectedDate || new Date().toISOString().slice(0, 10)).replace(/[^0-9]/g, '').slice(0, 8);
+    const compactDate = String(selectedDate || getTodayJakartaYmd()).replace(/[^0-9]/g, '').slice(0, 8);
     const extraSuffix = extraBookingId.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(-5) || String(Date.now()).slice(-5);
     const extraInvoiceNo = `INV-EXT-${compactDate}-${extraSuffix}`;
 
@@ -360,7 +361,8 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       rincianItem,
       totalBiaya: totalWithFee,
       opsiPembayaran: paymentType === 'dp' ? 'DP 50%' : 'LUNAS',
-      metodePembayaran: paymentMethod === 'qris' ? 'QRIS' : 'BCA',
+      metodePembayaran: paymentMethod === 'qris' ? 'QRIS' : `Transfer BCA ${paymentConfig.accountNumber || paymentConfig.bcaAccountNumber || '0113324021'}`,
+      _hp: honeypotWebsite,
       paymentProofImage: '',
       paymentProofFileName: paymentProofFileName || '',
     };
@@ -921,6 +923,20 @@ Apakah slot dan layanan di atas tersedia?`
                   <h4 className="font-serif text-xs font-bold uppercase tracking-wider">
                     Data Pemesan
                   </h4>
+                </div>
+
+                {/* Honeypot anti-bot field */}
+                <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+                  <label htmlFor="alviero_extra_web">Website</label>
+                  <input
+                    id="alviero_extra_web"
+                    type="text"
+                    name="website_url"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypotWebsite}
+                    onChange={(e) => setHoneypotWebsite(e.target.value)}
+                  />
                 </div>
 
                 <div className="grid gap-2 sm:grid-cols-2">

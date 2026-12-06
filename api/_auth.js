@@ -31,6 +31,12 @@ const ALLOWED_ORIGIN_PATTERNS = [
   /^http:\/\/127\.0\.0\.1(?::\d+)?$/i
 ];
 
+export function isAllowedOrigin(req) {
+  const origin = String(req.headers?.origin || '').trim();
+  if (!origin) return true; // Same-origin GET / sendBeacon / non-CORS
+  return ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(origin));
+}
+
 export function applyCors(req, res, methods = 'GET, POST, OPTIONS') {
   const origin = String(req.headers?.origin || '').trim();
   if (origin && ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(origin))) {
@@ -43,8 +49,9 @@ export function applyCors(req, res, methods = 'GET, POST, OPTIONS') {
   res.setHeader('Access-Control-Allow-Methods', methods);
   res.setHeader(
     'Access-Control-Allow-Headers',
-    'Content-Type, Authorization, x-github-token, x-admin-secret, x-admin-fresh'
+    'Content-Type, Authorization, If-None-Match, x-github-token, x-admin-secret, x-admin-fresh'
   );
+  res.setHeader('Access-Control-Expose-Headers', 'ETag');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 }
 

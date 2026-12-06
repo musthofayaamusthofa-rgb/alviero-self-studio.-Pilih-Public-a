@@ -108,6 +108,17 @@ if (typeof window !== 'undefined') {
   let lastConfigFetchAt = 0;
   let configFetchInFlight = false;
 
+  const buildClientConfigEtag = (stamp?: string): string => {
+    const clean = String(stamp || '').trim();
+    if (!clean || typeof btoa !== 'function') return '';
+    try {
+      const b64 = btoa(clean).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return `W/"cfg-${b64}"`;
+    } catch {
+      return '';
+    }
+  };
+
   const fetchLatestConfig = async (force = false) => {
     const now = Date.now();
     if (configFetchInFlight) return;
@@ -122,16 +133,24 @@ if (typeof window !== 'undefined') {
       let latest: any = null;
       const isAdminPath = typeof window !== 'undefined' && window.location.pathname.includes('/adminsalto');
       const bypassCache = isAdminPath || isLocalDevHost || hasExplicitRefreshParam;
+      const clientEtag = !bypassCache ? buildClientConfigEtag(currentConfig?.lastUpdated) : '';
 
-      // 1. Ambil dari /api/config (Edge CDN 5 detik untuk publik; instan no-store untuk admin, localhost & ?refresh=)
+      // 1. Ambil dari /api/config (Edge CDN 5 detik + ETag 304 hemat 411KB untuk publik; instan no-store untuk admin/localhost/?refresh=)
       try {
         const apiUrl = bypassCache ? `/api/config?fresh=1&t=${now}` : '/api/config';
-        const apiRes = await fetch(
-          apiUrl,
-          bypassCache
-            ? { cache: 'no-store', headers: { 'x-admin-fresh': '1' } }
-            : { cache: 'no-cache' }
-        );
+        const reqHeaders: Record<string, string> = bypassCache
+          ? { 'x-admin-fresh': '1' }
+          : clientEtag
+            ? { 'If-None-Match': clientEtag }
+            : {};
+        const apiRes = await fetch(apiUrl, {
+          cache: bypassCache ? 'no-store' : 'no-cache',
+          headers: reqHeaders
+        });
+        if (apiRes.status === 304) {
+          // Konfigurasi server identik dengan memori/bundle saat ini — hemat 411 KB!
+          return;
+        }
         if (apiRes.ok) {
           const apiData = await apiRes.json();
           if (apiData && apiData.data && apiData.data.backgrounds) {
@@ -178,11 +197,24 @@ if (typeof window !== 'undefined') {
     }
   };
 
-  // Run once on mount, on window focus, and when tab becomes visible again
+  // Jalankan sinkronisasi awal tanpa menghambat LCP (prioritaskan gambar utama & font di mobile publik)
+  const scheduleInitialConfigCheck = () => {
+    const isAdminPath = typeof window !== 'undefined' && window.location.pathname.includes('/adminsalto');
+    if (isAdminPath || isLocalDevHost || hasExplicitRefreshParam) {
+      void fetchLatestConfig(true);
+      return;
+    }
+    if (typeof (window as any).requestIdleCallback === 'function') {
+      (window as any).requestIdleCallback(() => void fetchLatestConfig(true), { timeout: 1500 });
+    } else {
+      setTimeout(() => void fetchLatestConfig(true), 800);
+    }
+  };
+
   if (document.readyState === 'complete') {
-    fetchLatestConfig(true);
+    scheduleInitialConfigCheck();
   } else {
-    window.addEventListener('load', () => fetchLatestConfig(true));
+    window.addEventListener('load', scheduleInitialConfigCheck);
   }
   window.addEventListener('focus', () => fetchLatestConfig(false));
   document.addEventListener('visibilitychange', () => {

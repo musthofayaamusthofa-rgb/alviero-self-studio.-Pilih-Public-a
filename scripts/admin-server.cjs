@@ -545,6 +545,39 @@ app.post('/api/sync-github', async (req, res) => {
   }
 });
 
+// 4B. API: Local Dev Booking Proxy (/api/book -> Google Apps Script)
+const LOCAL_GAS_URL =
+  process.env.GOOGLE_SHEETS_SCRIPT_URL ||
+  'https://script.google.com/macros/s/AKfycbx_RuTLV0Q0pMe3LRKvqGFELu4lV5j4cVx7YPuBdO6ux8ZWBmVONRs3g_qnN_5QXlL7-w/exec';
+
+app.all('/api/book', express.text({ type: '*/*', limit: '4mb' }), async (req, res) => {
+  try {
+    if (req.method === 'GET') {
+      const qs = new URLSearchParams(req.query || {}).toString();
+      const r = await fetch(`${LOCAL_GAS_URL}${qs ? '?' + qs : ''}`, { redirect: 'follow' });
+      const txt = await r.text();
+      return res.status(r.ok ? 200 : r.status).type('application/json').send(txt);
+    }
+    if (req.method === 'POST') {
+      const bodyObj = typeof req.body === 'object' && req.body !== null ? req.body : JSON.parse(String(req.body || '{}'));
+      if (bodyObj._hp || bodyObj.website_url) {
+        return res.status(400).json({ status: 'ERROR', code: 'SPAM_REJECTED', message: 'Permintaan tidak valid.' });
+      }
+      const r = await fetch(LOCAL_GAS_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(bodyObj)
+      });
+      const txt = await r.text();
+      return res.status(r.ok ? 200 : r.status).type('application/json').send(txt);
+    }
+    return res.status(405).json({ status: 'ERROR', message: 'Method not allowed' });
+  } catch (err) {
+    return res.status(502).json({ status: 'ERROR', message: err.message });
+  }
+});
+
 // 5. Serve Admin UI HTML
 app.get('*', (req, res) => {
   const htmlPath = path.join(__dirname, 'admin-ui.html');

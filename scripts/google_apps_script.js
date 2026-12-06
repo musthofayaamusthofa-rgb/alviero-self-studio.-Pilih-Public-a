@@ -72,11 +72,59 @@ function doPost(e) {
   return handleRequest(e);
 }
 
+function isProxyAuthorized(params) {
+  try {
+    var expected = PropertiesService.getScriptProperties().getProperty('BOOKING_PROXY_SECRET');
+    if (!expected) return true; // Opsional: jika belum diset di Script Properties, izinkan kompatibilitas langsung
+    return String(params.proxy_secret || '') === String(expected);
+  } catch (e) {
+    return true;
+  }
+}
+
+function checkPhoneBurstGuard(rawPhone, bookingId) {
+  try {
+    var digits = String(rawPhone || '').replace(/\D/g, '');
+    if (!digits || digits.length < 6) return { allowed: true };
+    var cache = CacheService.getScriptCache();
+    if (!cache) return { allowed: true };
+    var key = 'alv_rl_' + digits.slice(-12);
+    var raw = cache.get(key);
+    var ids = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(ids)) ids = [];
+    var bid = String(bookingId || 'anon-' + new Date().getTime());
+    // Retry idempoten dengan booking_id yang sama selalu diizinkan
+    if (arrayContains(ids, bid)) {
+      return { allowed: true };
+    }
+    if (ids.length >= 6) {
+      return {
+        allowed: false,
+        message: 'Terlalu banyak percobaan booking dalam waktu singkat. Mohon tunggu 3 menit sebelum mencoba lagi.'
+      };
+    }
+    ids.push(bid);
+    cache.put(key, JSON.stringify(ids), 180); // Jendela 3 menit
+    return { allowed: true };
+  } catch (e) {
+    return { allowed: true };
+  }
+}
+
 function handleRequest(e) {
   var params = extractRequestParams(e);
   var action = String(params.action || '').trim();
 
   try {
+    // Anti-Bot Honeypot Guard (sebelum menyentuh LockService / Spreadsheet / Drive)
+    if (params._hp || params.website_url) {
+      return jsonResponse({
+        status: 'ERROR',
+        code: 'SPAM_REJECTED',
+        message: 'Permintaan tidak valid.'
+      });
+    }
+
     // =========================================================================
     // 1. ACTION: CHECK SLOTS (Read-Only, Tanpa ScriptLock agar anti SERVER_BUSY)
     // =========================================================================
@@ -84,10 +132,26 @@ function handleRequest(e) {
       return handleCheckSlots(params);
     }
 
+    // Proteksi opsional BOOKING_PROXY_SECRET untuk seluruh endpoint tulis
+    if (
+      (action === 'book_slot' || action === 'upload_proof' || action === 'extra_booking' || String(params.jenisPesanan || '').indexOf('EXTRA/MUA') !== -1) &&
+      !isProxyAuthorized(params)
+    ) {
+      return jsonResponse({
+        status: 'ERROR',
+        code: 'UNAUTHORIZED_PROXY',
+        message: 'Akses langsung ke endpoint tidak diizinkan.'
+      });
+    }
+
     // =========================================================================
     // 1B. ACTION: EXTRA BOOKING (MUA / KEBAYA / LAYANAN TAMBAHAN)
     // =========================================================================
     if (action === 'extra_booking' || String(params.jenisPesanan || '').indexOf('EXTRA/MUA') !== -1) {
+      var extraBurst = checkPhoneBurstGuard(params.whatsapp || params.phone, params.booking_id);
+      if (!extraBurst.allowed) {
+        return jsonResponse({ status: 'ERROR', code: 'RATE_LIMITED', message: extraBurst.message });
+      }
       return handleExtraBooking(params);
     }
 
@@ -95,6 +159,10 @@ function handleRequest(e) {
     // 2. ACTION: BOOK SLOT (Simpan Reservasi di dalam Lock, Upload Drive di luar Lock)
     // =========================================================================
     if (action === 'book_slot') {
+      var bookBurst = checkPhoneBurstGuard(params.phone, params.booking_id);
+      if (!bookBurst.allowed) {
+        return jsonResponse({ status: 'ERROR', code: 'RATE_LIMITED', message: bookBurst.message });
+      }
       return handleBookSlot(params);
     }
 

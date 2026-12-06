@@ -1,3 +1,5 @@
+import fs from 'fs/promises';
+import path from 'path';
 import {
   GITHUB_REPO_OWNER,
   GITHUB_REPO_NAME,
@@ -6,6 +8,39 @@ import {
   resolveWriteGitHubToken,
   updateMultipleFilesOnGitHub
 } from './_auth.js';
+
+function makeWeakEtag(configObj) {
+  const stamp = String(configObj?.lastUpdated || '').trim();
+  if (!stamp) return '';
+  return `W/"cfg-${Buffer.from(stamp, 'utf8').toString('base64url')}"`;
+}
+
+async function readLocalBundledConfig() {
+  const candidates = [
+    path.join(process.cwd(), 'src', 'data', 'studioConfig.json'),
+    path.join(process.cwd(), 'public', 'data', 'studioConfig.json')
+  ];
+  for (const p of candidates) {
+    try {
+      const raw = await fs.readFile(p, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.backgrounds)) return parsed;
+    } catch {}
+  }
+  return null;
+}
+
+function sendConfigWithEtag(req, res, data, isAdminFresh) {
+  const etag = makeWeakEtag(data);
+  if (etag) {
+    res.setHeader('ETag', etag);
+    const inm = String(req.headers?.['if-none-match'] || '').trim();
+    if (!isAdminFresh && inm && inm === etag) {
+      return res.status(304).end();
+    }
+  }
+  return res.status(200).json({ success: true, data });
+}
 
 export default async function handler(req, res) {
   applyCors(req, res, 'GET, POST, OPTIONS');
@@ -45,22 +80,32 @@ export default async function handler(req, res) {
         ghHeaders.Authorization = `Bearer ${token}`;
       }
 
-      // Fast path: GitHub Contents API with raw payload
+      // 1A. Jika GITHUB_TOKEN tersedia (kuota 5.000 req/jam) atau mode admin fresh: gunakan GitHub Contents API
+      if (token || isAdminFresh) {
+        try {
+          const ghUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/src/data/studioConfig.json?ref=${GITHUB_BRANCH}`;
+          const ghRes = await fetch(ghUrl, { headers: ghHeaders, cache: 'no-store' });
+          if (ghRes.ok) {
+            const data = await ghRes.json();
+            return sendConfigWithEtag(req, res, data, isAdminFresh);
+          }
+        } catch {}
+      }
+
+      // 1B. Tanpa token: langsung ke raw.githubusercontent.com agar TIDAK membakar limit 60 req/jam IP bersama Vercel
       try {
-        const ghUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/src/data/studioConfig.json?ref=${GITHUB_BRANCH}`;
-        const ghRes = await fetch(ghUrl, { headers: ghHeaders, cache: 'no-store' });
-        if (ghRes.ok) {
-          const data = await ghRes.json();
-          return res.status(200).json({ success: true, data });
+        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/src/data/studioConfig.json${isAdminFresh ? `?t=${Date.now()}` : ''}`;
+        const configRes = await fetch(rawUrl, { cache: 'no-store' });
+        if (configRes.ok) {
+          const data = await configRes.json();
+          return sendConfigWithEtag(req, res, data, isAdminFresh);
         }
       } catch {}
 
-      // Fallback: raw.githubusercontent.com
-      const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/src/data/studioConfig.json?t=${Date.now()}`;
-      const configRes = await fetch(rawUrl, { cache: 'no-store' });
-      if (configRes.ok) {
-        const data = await configRes.json();
-        return res.status(200).json({ success: true, data });
+      // 1C. Fallback terakhir anti-500: baca file lokal terbundel di deployment Vercel
+      const localData = await readLocalBundledConfig();
+      if (localData) {
+        return sendConfigWithEtag(req, res, localData, isAdminFresh);
       }
       return res.status(500).json({ error: 'Gagal memuat konfigurasi dari GitHub.' });
     } catch (err) {

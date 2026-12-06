@@ -11,6 +11,8 @@ export interface BookingInvoiceLineItem {
   highlight?: 'discount' | 'fee' | 'normal';
 }
 
+import { getTodayJakartaYmd } from './bookingApi';
+
 export interface BookingInvoiceData {
   invoiceNo: string;
   issuedAt: string;
@@ -126,7 +128,7 @@ const loadImageSafe = (src: string): Promise<HTMLImageElement | null> => {
 
 export function generateInvoiceNumber(bookingId: string, bookingDate: string): string {
   const dateCompact = String(bookingDate || '').replace(/[^0-9]/g, '').slice(0, 8) ||
-    new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    getTodayJakartaYmd().replace(/-/g, '');
   const suffixRaw = String(bookingId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
   const suffix = suffixRaw.slice(-5) || String(Date.now()).slice(-5);
   return `INV-ALV-${dateCompact}-${suffix}`;
