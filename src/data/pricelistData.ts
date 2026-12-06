@@ -984,7 +984,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
       "Cetak 1 Ukuran Pass Foto (Bisa Langsung Jadi)"
     ],
     "popular": true,
-    "image": "/images/poster-passfoto.png"
+    "image": "/images/categories/personal.jpg"
   },
   {
     "id": "passfoto-2",
@@ -1008,7 +1008,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
       "Cetak 1 Ukuran Pass Foto"
     ],
     "popular": false,
-    "image": "/images/poster-passfoto.png"
+    "image": "/images/categories/personal.jpg"
   },
   {
     "id": "passfoto-3",
@@ -1031,7 +1031,7 @@ const DEFAULT_PACKAGES: PackageItem[] = [
       "Masing-masing Cetak 1 Ukuran Pass Foto"
     ],
     "popular": true,
-    "image": "/images/poster-passfoto.png"
+    "image": "/images/categories/personal.jpg"
   },
   {
     "id": "sewa-studio-hourly",
@@ -3215,9 +3215,9 @@ export const PRICELIST_SHEETS: PricelistSheet[] = [
     title: 'Pricelist Selfstudio',
     subtitle: 'Feel Free To Express Your Style',
     category: 'Pricelist Selfstudio',
-    imageUrl: '/images/poster-1-cover.png',
+    imageUrl: '/images/categories/selfphoto.jpg',
     galleryImages: [
-      '/images/poster-1-cover.png',
+      '/images/categories/selfphoto.jpg',
       '/images/selfstudio/sample-1.jpg',
       '/images/selfstudio/sample-2.jpg',
       '/images/selfstudio/sample-3.jpg',
@@ -3242,7 +3242,7 @@ export const PRICELIST_SHEETS: PricelistSheet[] = [
     title: 'Pricelist Pass Foto',
     subtitle: 'Katalog Paket Pass Foto (Paket 1, Paket 2, Paket 3 Nikah)',
     category: 'Paket Pass Foto',
-    imageUrl: '/images/poster-passfoto.png',
+    imageUrl: '/images/categories/personal.jpg',
     aspectRatio: '3:4',
     description: 'Rincian paket Pass Foto 1 (50K Setengah Badan), Pass Foto 2 (85K Setengah & Full Badan), dan Pass Foto 3 (95K Paket Nikah 2 Orang) dengan 3 pilihan warna background edit.',
     relatedPackageIds: [

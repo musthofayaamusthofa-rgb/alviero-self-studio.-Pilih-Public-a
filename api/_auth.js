@@ -153,3 +153,100 @@ export async function updateFileOnGitHub(filePath, contentStr, message, token) {
   }
   return data;
 }
+
+/**
+ * Commit multiple files into a single atomic commit via GitHub Git Data API
+ * so Vercel only triggers 1 deployment and src/public configs never desync.
+ * Falls back cleanly to sequential updateFileOnGitHub if Git Data API fails.
+ */
+export async function updateMultipleFilesOnGitHub(files, message, token) {
+  const baseUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+    'User-Agent': 'AlvieroStudio-VercelAdmin'
+  };
+
+  try {
+    // 1. Get latest commit SHA of target branch
+    const refRes = await fetch(`${baseUrl}/git/ref/heads/${GITHUB_BRANCH}`, { headers, cache: 'no-store' });
+    if (!refRes.ok) throw new Error('ref fetch failed');
+    const refData = await refRes.json();
+    const headCommitSha = refData?.object?.sha;
+    if (!headCommitSha) throw new Error('missing head sha');
+
+    // 2. Get base tree SHA of head commit
+    const commitRes = await fetch(`${baseUrl}/git/commits/${headCommitSha}`, { headers, cache: 'no-store' });
+    if (!commitRes.ok) throw new Error('commit fetch failed');
+    const commitData = await commitRes.json();
+    const baseTreeSha = commitData?.tree?.sha;
+    if (!baseTreeSha) throw new Error('missing base tree sha');
+
+    // 3. Create blob(s) — deduplicate identical content to save API calls
+    const contentBlobCache = new Map();
+    const treeItems = [];
+    for (const f of files) {
+      let blobSha = contentBlobCache.get(f.content);
+      if (!blobSha) {
+        const blobRes = await fetch(`${baseUrl}/git/blobs`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            content: Buffer.from(f.content, 'utf-8').toString('base64'),
+            encoding: 'base64'
+          })
+        });
+        if (!blobRes.ok) throw new Error('blob create failed');
+        const blobData = await blobRes.json();
+        blobSha = blobData.sha;
+        contentBlobCache.set(f.content, blobSha);
+      }
+      treeItems.push({
+        path: f.path,
+        mode: '100644',
+        type: 'blob',
+        sha: blobSha
+      });
+    }
+
+    // 4. Create new tree
+    const treeRes = await fetch(`${baseUrl}/git/trees`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ base_tree: baseTreeSha, tree: treeItems })
+    });
+    if (!treeRes.ok) throw new Error('tree create failed');
+    const treeData = await treeRes.json();
+
+    // 5. Create single atomic commit
+    const newCommitRes = await fetch(`${baseUrl}/git/commits`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        message,
+        tree: treeData.sha,
+        parents: [headCommitSha]
+      })
+    });
+    if (!newCommitRes.ok) throw new Error('commit create failed');
+    const newCommitData = await newCommitRes.json();
+
+    // 6. Fast-forward branch ref
+    const patchRes = await fetch(`${baseUrl}/git/refs/heads/${GITHUB_BRANCH}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ sha: newCommitData.sha, force: false })
+    });
+    if (!patchRes.ok) throw new Error('ref patch failed');
+
+    return { sha: newCommitData.sha, atomic: true };
+  } catch {
+    // Fallback aman ke update sequential jika terjadi konflik/race condition
+    let lastData = null;
+    for (const f of files) {
+      lastData = await updateFileOnGitHub(f.path, f.content, message, token);
+    }
+    return { sha: lastData?.commit?.sha || '', atomic: false };
+  }
+}

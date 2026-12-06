@@ -106,7 +106,11 @@ export const WhatsAppIcon: React.FC<{ className?: string; size?: number; fill?: 
   </svg>
 );
 
-const GOOGLE_SHEETS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_RuTLV0Q0pMe3LRKvqGFELu4lV5j4cVx7YPuBdO6ux8ZWBmVONRs3g_qnN_5QXlL7-w/exec';
+import {
+  GOOGLE_SHEETS_SCRIPT_URL,
+  getBookingApiUrl,
+  fetchBookingApi
+} from '../utils/bookingApi';
 
 // Helper kompresi gambar mobile-first agar foto HP (Android/iPhone hingga 15MB) selalu ringan (< 180KB) & cepat terunggah ke Drive
 const drawSourceToCompressedJpeg = (
@@ -2457,7 +2461,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         }
         try {
           const { _queuedAt, ...cleanPayload } = item;
-          const res = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+          const res = await fetchBookingApi('', {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(cleanPayload),
@@ -2746,7 +2750,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
     const typeKey = selectedBranch === 'cabang-2' ? 'all' : (isSelfStudio ? 'selfstudio' : 'studio_foto');
 
-    fetch(`${GOOGLE_SHEETS_SCRIPT_URL}?action=check_slots&date=${encodeURIComponent(bookingDate)}&studio_type=${encodeURIComponent(typeKey)}&branch=${encodeURIComponent(selectedBranch)}`)
+    fetchBookingApi(`action=check_slots&date=${encodeURIComponent(bookingDate)}&studio_type=${encodeURIComponent(typeKey)}&branch=${encodeURIComponent(selectedBranch)}`)
       .then(res => res.json())
       .then(data => {
         if (isMounted && data) {
@@ -3747,7 +3751,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       print_grid: hasFreePrint ? gridCetak : '',
       total: grandTotal,
       dp: dpAmount,
-      paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? 'Transfer BCA 0113324021' : 'QRIS (Fee 1%)'}`,
+      paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? `Transfer BCA ${paymentConfig.bcaAccountNumber || '0113324021'}` : 'QRIS (Fee 1%)'}`,
       notes: notes.trim(),
       kritik_saran: kritikSaran.trim(),
       status: 'PENDING',
@@ -3774,13 +3778,17 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         controller.abort(new DOMException('Booking request timeout', 'TimeoutError'));
       }, timeoutMs);
       try {
-        const res = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+        const res = await fetchBookingApi('', {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payloadObj),
           signal: controller.signal,
           ...(useKeepalive ? { keepalive: true } : {})
         });
+        if (res.status === 429) {
+          const rlData = await res.json().catch(() => ({} as any));
+          return { ok: false, retryable: false, row: 0, proofUrl: '', message: rlData?.message || 'Terlalu banyak percobaan booking. Mohon tunggu sebentar.' };
+        }
         if (!res.ok) return { ok: false, retryable: true, row: 0, proofUrl: '' };
         const data = await res.json().catch(() => ({} as any));
         if (data?.status === 'SUCCESS') {
@@ -3828,8 +3836,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         // sambil tetap membiarkan payload di localStorage retry queue!
         try {
           const blob = new Blob([JSON.stringify(lightBookingPayload)], { type: 'text/plain;charset=utf-8' });
+          const beaconUrl = getBookingApiUrl();
           if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-            navigator.sendBeacon(GOOGLE_SHEETS_SCRIPT_URL, blob);
+            navigator.sendBeacon(beaconUrl, blob);
           } else {
             void fetch(GOOGLE_SHEETS_SCRIPT_URL, {
               method: 'POST',
@@ -3944,7 +3953,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 12000);
           try {
-            const pRes = await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+            const pRes = await fetchBookingApi('', {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify(proofPayload),

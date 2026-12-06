@@ -3,3 +3,5 @@ Allow: /
 Disallow: /adminsalto
 Disallow: /adminsalto/
 Disallow: /api/
+
+Sitemap: https://alviero-studio-foto.vercel.app/sitemap.xml

@@ -1,0 +1,24 @@
+{
+  "name": "Alviero Studio Foto & Selfstudio",
+  "short_name": "Alviero Studio",
+  "description": "Studio foto & selfstudio profesional di Malang & Batu dengan tema background estetik, pencahayaan studio pro, dan reservasi online cepat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FDFBF7",
+  "theme_color": "#FDFBF7",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/images/alviero-logo-official.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/alviero-logo-official.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

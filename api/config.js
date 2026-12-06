@@ -4,7 +4,7 @@ import {
   GITHUB_BRANCH,
   applyCors,
   resolveWriteGitHubToken,
-  updateFileOnGitHub
+  updateMultipleFilesOnGitHub
 } from './_auth.js';
 
 export default async function handler(req, res) {
@@ -89,8 +89,14 @@ export default async function handler(req, res) {
       const contentStr = JSON.stringify(newConfig, null, 2);
       const commitMsg = `Update studioConfig.json via Alviero Cloud Dashboard [${new Date().toLocaleTimeString('id-ID')}]`;
 
-      await updateFileOnGitHub('src/data/studioConfig.json', contentStr, commitMsg, token);
-      await updateFileOnGitHub('public/data/studioConfig.json', contentStr, commitMsg, token);
+      await updateMultipleFilesOnGitHub(
+        [
+          { path: 'src/data/studioConfig.json', content: contentStr },
+          { path: 'public/data/studioConfig.json', content: contentStr }
+        ],
+        commitMsg,
+        token
+      );
 
       return res.status(200).json({
         success: true,

@@ -23,6 +23,12 @@ import {
   X,
 } from 'lucide-react';
 import { useStudioConfig, getPaymentConfig } from '../utils/studioConfigManager';
+import {
+  GOOGLE_SHEETS_SCRIPT_URL as GOOGLE_APPS_SCRIPT_URL,
+  getBookingApiUrl,
+  fetchBookingApi,
+  getTodayJakartaYmd,
+} from '../utils/bookingApi';
 
 export type ExtraCartCategory = 'MUA' | 'CETAK' | 'BINGKAI';
 
@@ -35,7 +41,6 @@ export interface ExtraCartItem {
   qty: number;
 }
 
-const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_RuTLV0Q0pMe3LRKvqGFELu4lV5j4cVx7YPuBdO6ux8ZWBmVONRs3g_qnN_5QXlL7-w/exec';
 const ADMIN_STUDIO_1_WA = '6287777538164';
 const ADMIN_STUDIO_2_WA = '6285168879214';
 
@@ -112,7 +117,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     return savedData.selectedStudio || selectedMuaStudio || 'Studio 1';
   });
   const [selectedDate, setSelectedDate] = useState<string>(() => {
-    return savedData.selectedDate || new Date().toISOString().slice(0, 10);
+    return savedData.selectedDate || getTodayJakartaYmd();
   });
   const [selectedTime, setSelectedTime] = useState<string>(() => {
     return savedData.selectedTime || '10:00';
@@ -366,7 +371,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+        const res = await fetchBookingApi('', {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payloadObj),
@@ -400,7 +405,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       try {
         const blob = new Blob([JSON.stringify(lightPayload)], { type: 'text/plain;charset=utf-8' });
         if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-          navigator.sendBeacon(GOOGLE_APPS_SCRIPT_URL, blob);
+          navigator.sendBeacon(getBookingApiUrl(), blob);
         } else {
           void fetch(GOOGLE_APPS_SCRIPT_URL, {
             method: 'POST',
@@ -429,7 +434,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        await fetch(GOOGLE_APPS_SCRIPT_URL, {
+        await fetchBookingApi('', {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(proofPayload),
