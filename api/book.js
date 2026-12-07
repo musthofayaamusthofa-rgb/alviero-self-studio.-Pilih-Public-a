@@ -14,10 +14,10 @@ const SLOT_MICRO_CACHE_TTL_MS = 2000; // 2s micro-cache protects 30-concurrent A
 let lastPruneAt = 0;
 
 const RATE_LIMITS = {
-  check_slots: { max: 90, windowMs: 60 * 1000 },
-  book_slot: { max: 12, windowMs: 5 * 60 * 1000 },
-  extra_booking: { max: 12, windowMs: 5 * 60 * 1000 },
-  upload_proof: { max: 24, windowMs: 5 * 60 * 1000 }
+  check_slots: { max: 120, windowMs: 60 * 1000 },
+  book_slot: { max: 35, windowMs: 5 * 60 * 1000 },
+  extra_booking: { max: 35, windowMs: 5 * 60 * 1000 },
+  upload_proof: { max: 50, windowMs: 5 * 60 * 1000 }
 };
 
 function getClientIp(req) {
@@ -52,7 +52,12 @@ function checkRateLimit(ip, action) {
 }
 
 async function parseIncomingBody(req) {
-  let raw = req.body;
+  let raw;
+  try {
+    raw = req.body;
+  } catch {
+    raw = undefined;
+  }
   if (raw === undefined || raw === null) {
     const chunks = [];
     let total = 0;
@@ -243,27 +248,18 @@ export default async function handler(req, res) {
         }
       }
 
-      // Validasi struktur ketat sebelum memakan kuota 30 eksekusi Google Apps Script
+      // Validasi struktur dasar sebelum memanggil Google Apps Script (jangan tolak nomor telepon pendek saat testing admin)
       if (action === 'book_slot') {
         const dateStr = String(payload.date || '').trim();
-        const phoneDigits = String(payload.phone || '').replace(/\D/g, '');
-        if (!payload.booking_id || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || !payload.time) {
+        if (!payload.booking_id || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || (!payload.time && !payload.outdoor_time)) {
           return res.status(400).json({
             status: 'ERROR',
             code: 'INVALID_BOOKING_INPUT',
             message: 'Booking ID, format tanggal (YYYY-MM-DD), dan jam wajib diisi.'
           });
         }
-        if (phoneDigits.length < 8 || phoneDigits.length > 18) {
-          return res.status(400).json({
-            status: 'ERROR',
-            code: 'INVALID_PHONE',
-            message: 'Nomor WhatsApp tidak valid.'
-          });
-        }
       } else if (action === 'extra_booking') {
-        const phoneDigits = String(payload.whatsapp || '').replace(/\D/g, '');
-        if (!payload.namaLengkap || phoneDigits.length < 8 || phoneDigits.length > 18) {
+        if (!payload.namaLengkap && !payload.whatsapp) {
           return res.status(400).json({
             status: 'ERROR',
             code: 'INVALID_EXTRA_INPUT',

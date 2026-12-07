@@ -21,11 +21,30 @@ export function getBookingApiUrl(): string {
   return isLocalDevHostname() ? GOOGLE_SHEETS_SCRIPT_URL : '/api/book';
 }
 
+function buildDirectGasInit(init?: RequestInit): RequestInit | undefined {
+  if (!init) return init;
+  if (!init.method || init.method.toUpperCase() === 'GET') return init;
+  // Google Apps Script membutuhkan text/plain agar tidak terkena blokir CORS preflight OPTIONS
+  const nextHeaders = new Headers(init.headers || {});
+  nextHeaders.set('Content-Type', 'text/plain;charset=utf-8');
+  return { ...init, headers: nextHeaders };
+}
+
+function buildProxyInit(init?: RequestInit): RequestInit | undefined {
+  if (!init) return init;
+  if (!init.method || init.method.toUpperCase() === 'GET') return init;
+  // Same-origin Vercel /api/book paling stabil menggunakan application/json native parser
+  const nextHeaders = new Headers(init.headers || {});
+  nextHeaders.set('Content-Type', 'application/json');
+  return { ...init, headers: nextHeaders };
+}
+
 /**
- * Helper fetch dengan failover otomatis:
- * Jika `/api/book` tidak tersedia (404/502/503/504 atau gagal jaringan di preview non-Vercel),
- * otomatis fallback ke GOOGLE_SHEETS_SCRIPT_URL agar tidak ada booking klien yang gagal.
- * Respons 429 (rate-limit) & 400 (validasi) tetap dihormati tanpa bypass.
+ * Helper fetch dengan failover otomatis anti-gagal:
+ * 1. Mencoba melalui `/api/book` (rate-limit + micro-cache + anti-spam).
+ * 2. Jika `/api/book` mengembalikan status non-200 selain 429 (rate-limit) — misalnya kendala proxy,
+ *    domain alias, body parser, atau timeout serverless — OTOMATIS failover langsung ke GOOGLE_SHEETS_SCRIPT_URL
+ *    sehingga tidak ada 1 pun data booking klien yang gagal masuk ke Google Spreadsheet!
  */
 export async function fetchBookingApi(
   queryOrPath: string,
@@ -33,22 +52,24 @@ export async function fetchBookingApi(
 ): Promise<Response> {
   const primaryBase = getBookingApiUrl();
   const suffix = queryOrPath ? (queryOrPath.startsWith('?') ? queryOrPath : `?${queryOrPath}`) : '';
+  const directInit = buildDirectGasInit(init);
 
   if (primaryBase === GOOGLE_SHEETS_SCRIPT_URL) {
-    return fetch(`${GOOGLE_SHEETS_SCRIPT_URL}${suffix}`, init);
+    return fetch(`${GOOGLE_SHEETS_SCRIPT_URL}${suffix}`, directInit);
   }
 
   try {
-    const res = await fetch(`${primaryBase}${suffix}`, init);
-    if (res.status === 404 || res.status === 405 || res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
-      return fetch(`${GOOGLE_SHEETS_SCRIPT_URL}${suffix}`, init);
+    const res = await fetch(`${primaryBase}${suffix}`, buildProxyInit(init));
+    // Hormati 429 (Rate Limit anti-flood); selain itu jika proxy gagal (!res.ok), langsung failover ke Apps Script langsung!
+    if (!res.ok && res.status !== 429) {
+      return fetch(`${GOOGLE_SHEETS_SCRIPT_URL}${suffix}`, directInit);
     }
     return res;
   } catch (err: any) {
     if (err && err.name === 'AbortError') {
       throw err;
     }
-    return fetch(`${GOOGLE_SHEETS_SCRIPT_URL}${suffix}`, init);
+    return fetch(`${GOOGLE_SHEETS_SCRIPT_URL}${suffix}`, directInit);
   }
 }
 

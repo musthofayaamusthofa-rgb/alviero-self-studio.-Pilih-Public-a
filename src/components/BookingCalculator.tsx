@@ -2463,7 +2463,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           continue;
         }
         try {
-          const { _queuedAt, ...cleanPayload } = item;
+          const { _queuedAt, _hp, website_url, ...cleanPayload } = item;
           const res = await fetchBookingApi('', {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3793,8 +3793,13 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           const rlData = await res.json().catch(() => ({} as any));
           return { ok: false, retryable: false, row: 0, proofUrl: '', message: rlData?.message || 'Terlalu banyak percobaan booking. Mohon tunggu sebentar.' };
         }
-        if (!res.ok) return { ok: false, retryable: true, row: 0, proofUrl: '' };
-        const data = await res.json().catch(() => ({} as any));
+        const data = await res.json().catch(() => null as any);
+        if (!res.ok) {
+          if (data && data.code && ['SLOT_UNAVAILABLE', 'INVALID_BOOKING_INPUT', 'MISSING_PUBLICATION_DATA', 'MISSING_INSTAGRAM_ACCOUNT', 'MISSING_OUTDOOR_LOCATION'].includes(String(data.code))) {
+            return { ok: false, retryable: false, row: 0, proofUrl: '', message: data.message || 'Data reservasi belum lengkap.' };
+          }
+          return { ok: false, retryable: true, row: 0, proofUrl: '' };
+        }
         if (data?.status === 'SUCCESS') {
           return { ok: true, retryable: false, row: Number(data.row) || 0, proofUrl: String(data.proofUrl || '') };
         }
@@ -3836,13 +3841,12 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         serverRejectionMessage = phase1Res.message;
         dequeuePendingBooking(bookingId);
       } else {
-        // Fallback darurat saat CORS/jaringan tersendat: kirim fire-and-forget via sendBeacon / no-cors keepalive
+        // Fallback darurat saat jaringan tersendat: kirim langsung ke Google Apps Script (no-cors keepalive)
         // sambil tetap membiarkan payload di localStorage retry queue!
         try {
           const blob = new Blob([JSON.stringify(lightBookingPayload)], { type: 'text/plain;charset=utf-8' });
-          const beaconUrl = getBookingApiUrl();
           if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-            navigator.sendBeacon(beaconUrl, blob);
+            navigator.sendBeacon(GOOGLE_SHEETS_SCRIPT_URL, blob);
           } else {
             void fetch(GOOGLE_SHEETS_SCRIPT_URL, {
               method: 'POST',
@@ -6359,17 +6363,22 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   </button>
                 </div>
 
-                {/* Honeypot anti-bot field (tersembunyi dari pengguna nyata) */}
+                {/* Honeypot anti-bot field (aman dari false-positive Chrome Autofill) */}
                 <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
-                  <label htmlFor="alviero_company_web">Website</label>
                   <input
-                    id="alviero_company_web"
+                    id="alviero_internal_fax_token"
                     type="text"
-                    name="website_url"
+                    name="alv_internal_fax_token_9x"
                     tabIndex={-1}
-                    autoComplete="off"
+                    autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
                     value={honeypotWebsite}
-                    onChange={(e) => setHoneypotWebsite(e.target.value)}
+                    onChange={(e) => {
+                      // Abaikan perubahan otomatis autofill browser; catat hanya jika bot mengisi nilai non-autofill
+                      if ((e.nativeEvent as any)?.inputType === 'insertReplacementText') return;
+                      setHoneypotWebsite(e.target.value);
+                    }}
                   />
                 </div>
 

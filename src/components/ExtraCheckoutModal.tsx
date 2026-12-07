@@ -403,11 +403,11 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     }
 
     if (!saveRes.ok) {
-      // Fallback darurat via sendBeacon / no-cors keepalive
+      // Fallback darurat langsung ke Google Apps Script via sendBeacon / no-cors keepalive
       try {
         const blob = new Blob([JSON.stringify(lightPayload)], { type: 'text/plain;charset=utf-8' });
         if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-          navigator.sendBeacon(getBookingApiUrl(), blob);
+          navigator.sendBeacon(GOOGLE_APPS_SCRIPT_URL, blob);
         } else {
           void fetch(GOOGLE_APPS_SCRIPT_URL, {
             method: 'POST',
@@ -925,17 +925,21 @@ Apakah slot dan layanan di atas tersedia?`
                   </h4>
                 </div>
 
-                {/* Honeypot anti-bot field */}
+                {/* Honeypot anti-bot field (aman dari false-positive Chrome Autofill) */}
                 <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
-                  <label htmlFor="alviero_extra_web">Website</label>
                   <input
-                    id="alviero_extra_web"
+                    id="alviero_extra_fax_token"
                     type="text"
-                    name="website_url"
+                    name="alv_extra_fax_token_9x"
                     tabIndex={-1}
-                    autoComplete="off"
+                    autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
                     value={honeypotWebsite}
-                    onChange={(e) => setHoneypotWebsite(e.target.value)}
+                    onChange={(e) => {
+                      if ((e.nativeEvent as any)?.inputType === 'insertReplacementText') return;
+                      setHoneypotWebsite(e.target.value);
+                    }}
                   />
                 </div>
 

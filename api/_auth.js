@@ -25,15 +25,26 @@ const ALLOWED_UPLOAD_FOLDERS = new Set([
 
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/alviero-studio-foto\.vercel\.app$/i,
-  /^https:\/\/alviero-[a-z0-9-]+\.vercel\.app$/i,
-  /^https:\/\/(www\.)?alvierostudio\.[a-z.]+$/i,
+  /^https:\/\/[a-z0-9.-]*alviero[a-z0-9.-]*\.vercel\.app$/i,
+  /^https:\/\/(www\.)?alviero[a-z0-9-]*\.[a-z.]+$/i,
   /^http:\/\/localhost(?::\d+)?$/i,
   /^http:\/\/127\.0\.0\.1(?::\d+)?$/i
 ];
 
 export function isAllowedOrigin(req) {
   const origin = String(req.headers?.origin || '').trim();
-  if (!origin) return true; // Same-origin GET / sendBeacon / non-CORS
+  if (!origin || origin === 'null') return true; // Same-origin / sendBeacon / privacy browser
+  // 1. Jika host Origin sama persis dengan Host server yang sedang diakses, pasti 100% Same-Origin sah!
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const reqHost = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+    if (originHost && reqHost && originHost === reqHost) {
+      return true;
+    }
+  } catch {}
   return ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(origin));
 }
 
