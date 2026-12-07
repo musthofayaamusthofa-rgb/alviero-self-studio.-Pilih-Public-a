@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T10:06:26.453Z",
+  "lastUpdated": "2026-12-07T10:37:29.486Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2818,22 +2818,24 @@
           "text": "Maksimal 1 Outfit Formal / Bebas"
         }
       ],
-      "note": "",
-      "imageUrl": "",
-      "imageUrls": [],
-      "_origIndex": 15,
       "specificAddOnIds": [
-        "passfoto-print-3x3",
         "passfoto-print-2x3",
+        "passfoto-print-3x3",
         "passfoto-print-3x4",
         "passfoto-print-4x6",
-        "passfoto-kostum-klien",
-        "passfoto-edit",
         "passfoto-print-6x9",
+        "passfoto-edit",
         "passfoto-gandeng-1warna",
-        "passfoto-makeup",
-        "passfoto-bulumata"
-      ]
+        "passfoto-kostum-klien"
+      ],
+      "note": "",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "/images/packages/pass_foto_1_foto1_1796639839894.jpg",
+      "imageUrls": [
+        "/images/packages/pass_foto_1_foto1_1796639839894.jpg"
+      ],
+      "_origIndex": 15
     },
     {
       "id": "passfoto-2",
@@ -7064,6 +7066,24 @@
       "caption": "Spesial Super Narsis (Kategori Spesial Hemat)",
       "tag": "HASIL FOTO SELFSTUDIO",
       "badge": "HASIL FOTO SELFSTUDIO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-passfoto-1-1",
+      "packageId": "passfoto-1",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Pass Foto 1",
+      "branchId": "all",
+      "src": "/images/packages/pass_foto_1_foto1_1796639839894.jpg",
+      "imageUrl": "/images/packages/pass_foto_1_foto1_1796639839894.jpg",
+      "image": "/images/packages/pass_foto_1_foto1_1796639839894.jpg",
+      "title": "Pass Foto 1 (Pass Foto 1)",
+      "subtitle": "Sesi Pas foto • Foto Pemotretan Asli Klien",
+      "caption": "Pass Foto 1 (Pass Foto 1)",
+      "tag": "HASIL FOTO PAS FOTO",
+      "badge": "HASIL FOTO PAS FOTO",
       "active": true,
       "_userCustomized": false
     },
