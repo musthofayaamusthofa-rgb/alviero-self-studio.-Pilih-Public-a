@@ -40,7 +40,7 @@ export async function fetchBookingApi(
 
   try {
     const res = await fetch(`${primaryBase}${suffix}`, init);
-    if (res.status === 404 || res.status === 405 || res.status === 502 || res.status === 503 || res.status === 504) {
+    if (res.status === 404 || res.status === 405 || res.status === 500 || res.status === 502 || res.status === 503 || res.status === 504) {
       return fetch(`${GOOGLE_SHEETS_SCRIPT_URL}${suffix}`, init);
     }
     return res;
