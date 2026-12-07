@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T06:50:16.261Z",
+  "lastUpdated": "2026-12-07T06:54:27.768Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -13073,6 +13073,197 @@
         },
         "16:00": {
           "maxCapacity": 2
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-07-cabang-1-1796626314519",
+      "date": "2026-12-07",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "FG Libur",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-09-cabang-1-cabang-2-1796626357011",
+      "date": "2026-12-09",
+      "branches": [
+        "cabang-1",
+        "cabang-2"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
         },
         "16:30": {
           "maxCapacity": 1
