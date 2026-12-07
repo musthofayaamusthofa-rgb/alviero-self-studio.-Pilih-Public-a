@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T10:37:38.302Z",
+  "lastUpdated": "2026-12-07T11:06:49.481Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -8352,42 +8352,23 @@
             {
               "id": "novita-pf-1",
               "name": "Paket 1 — Basic Touch Look",
-              "price": 75000,
+              "price": 125000,
               "duration": "30 Menit",
               "features": [
-                "Complexion Natural Flawless & Matte Finish",
-                "Rapikan Alis & Natural Blush On",
-                "Penataan Rambut Simple / Rapikan Hijab Segiempat",
-                "Free Bedak Touch-Up sebelum masuk sesi foto"
-              ]
+                "Maku Up simple untuk Pass Foto"
+              ],
+              "badge": "",
+              "colors": []
             },
             {
-              "id": "novita-pf-2",
-              "name": "Paket 2 — Studio Pro HD Look",
-              "price": 125000,
+              "id": "subpkg-1796640708533",
+              "name": "Paket 2 —Basic Touch Look dengan Bulu Mata",
+              "price": 150000,
               "duration": "45 Menit",
-              "badge": "Best Seller",
               "features": [
-                "High Definition (HD) Foundation Anti-Flashback Lampu Studio",
-                "Bulu Mata Natural 1 Layer Lembut & Nyaman",
-                "Styling Rambut Formal / Hijab Tegak Paripurna",
-                "Shading & Contour Wajah Proporsional Kamera",
-                "Free Setting Spray Khusus Tahan Kilas Studio"
-              ]
-            },
-            {
-              "id": "novita-pf-3",
-              "name": "Paket 3 — Executive VIP Look",
-              "price": 175000,
-              "duration": "60 Menit",
-              "badge": "Exclusive",
-              "features": [
-                "Full Luxury High-End Complexion (Waterproof & Sweatproof)",
-                "Eyelash Custom 2 Layer + Soft Eyeliner Khusus",
-                "Styling Rambut / Hijab Silk Formal Rapi Presisi",
-                "Face Prep & Serum Glowing Premium sebelum makeup",
-                "Free Retouch di Studio selama sesi foto berlangsung"
-              ]
+                "Maku Up simple + Bulu Mata untuk Pass Foto"
+              ],
+              "badge": ""
             }
           ],
           "portfolioImage": "",
@@ -8402,40 +8383,41 @@
             {
               "id": "novita-wd-1",
               "name": "Paket 1 — Akad / Simple Wedding Look",
-              "price": 450000,
+              "price": 1025000,
               "duration": "90 Menit",
               "features": [
-                "Full Airbrush Complexion Waterproof Tahan 16 Jam",
-                "Bulu Mata 3D Fluffy + Softlens Normal Studio",
-                "Hijabdo / Sanggul Modern Pengantin Elegan",
-                "Pemasangan Melati Sintetis / Fresh & Ronce"
-              ]
+                "Only Makup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus"
+              ],
+              "badge": ""
             },
             {
               "id": "novita-wd-2",
-              "name": "Paket 2 — Glamour Wedding Resepsi",
-              "price": 750000,
+              "name": "Paket 2 — Akad / Simple Wedding Look + Baju",
+              "price": 1525003,
               "duration": "120 Menit",
               "badge": "Favorit Pengantin",
               "features": [
-                "High-End Luxury Complexion Anti-Luntur & Anti-Retak",
-                "2x Pergantian Lip Look & Retouch Khusus",
-                "Hairdo Paes / Sanggul Pengantin Adat / Hijabdo Glamour",
-                "Free Touch-Up Kit Pribadi & Serum Pengantin",
-                "Pemasangan Mahkota / Sigar / Aksesoris Adat"
-              ]
-            },
-            {
-              "id": "novita-wd-3",
-              "name": "Paket 3 — Royal Bride All-Inclusive",
-              "price": 1200000,
-              "duration": "150 Menit",
-              "badge": "VIP All-In",
-              "features": [
-                "Rias Pengantin Wanita & Groom Touch-Up Pengantin Pria",
-                "Full High-End Cosmetics (Dior / Chanel Look)",
-                "Standby Retouch Penuh selama sesi pemotretan studio",
-                "Free Peminjaman Tiara, Bros Dada & Aksesoris Mewah"
+                "Makeup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus",
+                "1 Set Baju  Pasangan"
+              ],
+              "colors": [
+                "Sage",
+                "Nude",
+                "Black",
+                "Maroon"
+              ],
+              "sizes": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
               ]
             }
           ],
@@ -8460,42 +8442,28 @@
           "subPackages": [
             {
               "id": "novita-gi-1",
-              "name": "Paket 1 — Soft Wisuda Fresh",
-              "price": 180000,
+              "name": "Paket 1 — Soft Wisuda Fresh Indoor",
+              "price": 225000,
               "duration": "45 Menit",
               "features": [
-                "Makeup Soft Glam Fresh & Tahan Lama Seharian",
-                "Bulu Mata Wisuda Natural 1 Layer Fluffy",
-                "Hijabdo Simpel / Hairdo Blow Natural Wave",
-                "Free Softlens Normal (jika diperlukan)"
-              ]
+                "Makeup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus"
+              ],
+              "badge": ""
             },
             {
               "id": "novita-gi-2",
-              "name": "Paket 2 — Glamour Wisuda Paripurna",
-              "price": 250000,
+              "name": "Paket 2 — Glamour Wisuda Paripurna Outdoor",
+              "price": 225000,
               "duration": "60 Menit",
               "badge": "Favorit Wisudawati",
               "features": [
-                "Airbrush Complexion Water-Resistant Tahan Panas & Keringat",
-                "Bulu Mata Double Layer 3D Super Lentik",
-                "Hijabdo Kreasi Wisuda / Hairdo Updo Modern Berkelas",
-                "Free Bulu Mata Cadangan & Mini Lip Cream Touch-up",
-                "Pemasangan Toga, Gordon & Selempang Rapih di Tempat"
-              ]
-            },
-            {
-              "id": "novita-gi-3",
-              "name": "Paket 3 — Royal Graduation + Free Hijab",
-              "price": 320000,
-              "duration": "75 Menit",
-              "badge": "All-in Package",
-              "features": [
-                "Full High-End Makeup Look (Dior / MAC / Make Over Pro)",
-                "Hairdo / Hijabdo Style Eksklusif + Aksesoris Mutiara/Hairpin",
-                "Free Jilbab Paris Segiempat Premium / Pasmina Silk",
-                "Face Prep Ampoule Glowing & Eye Treatment Mask",
-                "Free Pemasangan Toga & Pendampingan Foto Studio"
+                "Makeup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus"
               ]
             }
           ],
@@ -8516,26 +8484,27 @@
             {
               "id": "novita-pwi-1",
               "name": "Paket 1 — Indoor Concept Natural",
-              "price": 300000,
+              "price": 225000,
               "duration": "60 Menit",
               "features": [
-                "Makeup Flawless Kalibrasi Pencahayaan Studio Foto",
-                "Ganti 1x Lip Look (Nude tone ke Romantic Bold)",
-                "Hairdo Modern / Hijabdo Sesuai Tema Busana Foto",
-                "Free Bulu Mata Premium & Softlens Studio"
-              ]
+                "Makeup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus"
+              ],
+              "badge": ""
             },
             {
               "id": "novita-pwi-2",
-              "name": "Paket 2 — Luxury Concept + Standby Retouch",
-              "price": 450000,
+              "name": "Paket 2 — Outdoor Concept Natural",
+              "price": 225000,
               "duration": "90 Menit",
               "badge": "Recommended",
               "features": [
-                "High Coverage Complexion Super Flawless Anti-Minyak",
-                "Standby Pendampingan Retouch Selama Sesi Foto Studio",
-                "2x Pergantian Hairdo / Hijabdo Mengikuti Ganti Gaun",
-                "Free Peminjaman Headpiece / Hairpin Elegan"
+                "Makeup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus"
               ]
             }
           ],
@@ -8621,25 +8590,14 @@
             {
               "id": "novita-hj-1",
               "name": "Paket 1 — Simple Hijab Styling",
-              "price": 50000,
+              "price": 75000,
               "duration": "20 Menit",
               "features": [
                 "Rapikan Pasmina / Segiempat Tegak Sempurna",
                 "Bentuk Wajah Proporsional & Rapi di Kamera",
                 "Free Jarum Pentul Premium & Bobby Pins"
-              ]
-            },
-            {
-              "id": "novita-hj-2",
-              "name": "Paket 2 — Creative Modern Hijabdo",
-              "price": 85000,
-              "duration": "35 Menit",
-              "badge": "Favorit",
-              "features": [
-                "Kreasi Hijab Turban / Wisuda Layering Modern",
-                "Pemasangan Aksesoris Mahkota / Bros Mewah",
-                "Garansi Bentuk Hijab Tidak Berubah Selama Sesi Foto"
-              ]
+              ],
+              "badge": ""
             }
           ],
           "portfolioImage": "",
@@ -8653,12 +8611,15 @@
             {
               "id": "pkg-1792772217326",
               "name": "Paket 1 — Birthday",
-              "price": 100000,
+              "price": 225000,
               "duration": "45 Menit",
               "features": [
-                "Fasilitas rias lengkap",
-                "Softfile dokumentasi"
-              ]
+                "Makeup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus"
+              ],
+              "badge": ""
             }
           ],
           "portfolioImages": [
@@ -8669,31 +8630,26 @@
           "portfolioImage": "/images/mua/img_3322_jpg_1792772225624.jpg"
         },
         {
-          "id": "cat-1792772232305",
-          "name": "Personal",
-          "description": "Layanan Personal Alviero Studio",
+          "id": "cat-1796640912753",
+          "name": "Engagement",
+          "description": "Layanan Engagement Alviero Studio",
           "subPackages": [
             {
-              "id": "pkg-1792772232305",
-              "name": "Paket 1 — Personal",
-              "price": 100000,
-              "duration": "45 Menit",
+              "id": "pkg-1796640912753",
+              "name": "Paket 1 — Engagement",
+              "price": 250000,
+              "duration": "60 Menit",
               "features": [
-                "Fasilitas rias lengkap",
-                "Softfile dokumentasi"
-              ]
+                "Makeup tahan lama",
+                "No longsor",
+                "Menyesuaikan bentuk wajah",
+                "Product bagus"
+              ],
+              "badge": ""
             }
           ],
-          "portfolioImages": [
-            "/images/mua/img_1916_1792772258828.jpg",
-            "/images/mua/img_3441_1792772259016.jpg",
-            "/images/mua/img_3443_1792772259198.jpg",
-            "/images/mua/img_3445_1792772259394.jpg",
-            "/images/mua/img_3446_1792772259608.jpg",
-            "/images/mua/img_3447_1792772259813.jpg",
-            "/images/mua/img_3448_1792772259996.jpg"
-          ],
-          "portfolioImage": "/images/mua/img_1916_1792772258828.jpg"
+          "portfolioImages": [],
+          "portfolioImage": ""
         }
       ],
       "kebayas": [
