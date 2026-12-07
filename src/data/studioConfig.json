@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T05:50:05.331Z",
+  "lastUpdated": "2026-12-07T06:16:37.644Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -12697,40 +12697,16 @@
       "active": true
     },
     {
-      "id": "date-ov-2026-12-08-cabang-2-1796622571046",
+      "id": "date-ov-2026-12-08-cabang-2-1796623705595",
       "date": "2026-12-08",
       "branches": [
         "cabang-2"
       ],
       "mode": "custom_slots",
-      "note": "Fg cuman 2",
+      "note": "2 fg aja",
       "closedSlots": [],
       "openedSlots": [],
       "slotOverrides": {
-        "08:00": {
-          "maxCapacity": 2
-        },
-        "08:30": {
-          "maxCapacity": 2
-        },
-        "09:00": {
-          "maxCapacity": 2
-        },
-        "09:30": {
-          "maxCapacity": 2
-        },
-        "10:00": {
-          "maxCapacity": 2
-        },
-        "10:30": {
-          "maxCapacity": 2
-        },
-        "11:00": {
-          "maxCapacity": 2
-        },
-        "11:30": {
-          "maxCapacity": 2
-        },
         "12:00": {
           "maxCapacity": 2
         },
@@ -12757,36 +12733,50 @@
         },
         "16:00": {
           "maxCapacity": 2
-        },
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-08-cabang-1-cabang-2-1796624154903",
+      "date": "2026-12-08",
+      "branches": [
+        "cabang-2"
+      ],
+      "mode": "custom_slots",
+      "note": "fg 1 aja",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
         "16:30": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "17:00": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "17:30": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "18:00": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "18:30": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "19:00": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "19:30": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "20:00": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "20:30": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         },
         "21:00": {
-          "maxCapacity": 2
+          "maxCapacity": 1
         }
       },
       "active": true
