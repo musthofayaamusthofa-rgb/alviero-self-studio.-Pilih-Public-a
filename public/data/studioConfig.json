@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T06:54:37.799Z",
+  "lastUpdated": "2026-12-07T07:29:15.235Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -10653,10 +10653,11 @@
     {
       "id": "passfoto-print-3x3",
       "name": "Cetak 3x3 6 Foto",
-      "price": 8000,
+      "price": 9000,
       "unit": "paket (6 foto)",
       "description": "Cetak pas foto ukuran 3×3 cm sebanyak 6 lembar.",
       "category": "pass-foto",
+      "isSelfStudioOnly": false,
       "applicableCategories": [
         "pass-foto"
       ],
@@ -10668,10 +10669,11 @@
     {
       "id": "passfoto-print-2x3",
       "name": "Cetak 2x3 6 Foto",
-      "price": 8000,
+      "price": 9000,
       "unit": "paket (6 foto)",
       "description": "Cetak pas foto ukuran 2×3 cm sebanyak 6 lembar.",
       "category": "pass-foto",
+      "isSelfStudioOnly": false,
       "applicableCategories": [
         "pass-foto"
       ],
@@ -10683,10 +10685,11 @@
     {
       "id": "passfoto-print-3x4",
       "name": "Cetak 3x4 6 Foto",
-      "price": 8000,
+      "price": 9000,
       "unit": "paket (6 foto)",
       "description": "Cetak pas foto ukuran 3×4 cm sebanyak 6 lembar.",
       "category": "pass-foto",
+      "isSelfStudioOnly": false,
       "applicableCategories": [
         "pass-foto"
       ],
@@ -10702,6 +10705,7 @@
       "unit": "paket (4 foto)",
       "description": "Cetak pas foto ukuran 4×6 cm sebanyak 4 lembar.",
       "category": "pass-foto",
+      "isSelfStudioOnly": false,
       "applicableCategories": [
         "pass-foto"
       ],
@@ -11624,24 +11628,24 @@
     {
       "code": "Pass 2x3",
       "size": "Paket 6 foto",
-      "price": 8000,
-      "priceDisplay": "8K",
+      "price": 9000,
+      "priceDisplay": "9K",
       "note": "",
       "active": true
     },
     {
       "code": "Pass 3x3",
       "size": "Paket 6 foto",
-      "price": 8000,
-      "priceDisplay": "8K",
+      "price": 9000,
+      "priceDisplay": "9K",
       "note": "",
       "active": true
     },
     {
       "code": "Pass 3x4",
       "size": "Paket 6 foto",
-      "price": 8000,
-      "priceDisplay": "8K",
+      "price": 9000,
+      "priceDisplay": "9K",
       "note": "",
       "active": true
     },
