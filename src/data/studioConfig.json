@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T07:29:20.621Z",
+  "lastUpdated": "2026-12-07T07:30:32.099Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -10701,7 +10701,7 @@
     {
       "id": "passfoto-print-4x6",
       "name": "Cetak 4x6 4 Foto",
-      "price": 8000,
+      "price": 9000,
       "unit": "paket (4 foto)",
       "description": "Cetak pas foto ukuran 4×6 cm sebanyak 4 lembar.",
       "category": "pass-foto",
@@ -11652,8 +11652,8 @@
     {
       "code": "Pass 4x6",
       "size": "Paket 4 foto",
-      "price": 8000,
-      "priceDisplay": "8K",
+      "price": 9000,
+      "priceDisplay": "9K",
       "note": "",
       "active": true
     }
