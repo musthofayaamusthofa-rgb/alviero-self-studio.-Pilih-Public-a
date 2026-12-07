@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T12:14:37.613Z",
+  "lastUpdated": "2026-12-07T14:05:34.893Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2888,8 +2888,10 @@
       "note": "*Hasil foto halus natural",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/pass_foto_2_foto1_1796652325073.jpg",
+      "imageUrls": [
+        "/images/packages/pass_foto_2_foto1_1796652325073.jpg"
+      ],
       "_origIndex": 16
     },
     {
@@ -2948,8 +2950,10 @@
       "note": "",
       "terms": "",
       "hasTerms": false,
-      "imageUrl": "",
-      "imageUrls": [],
+      "imageUrl": "/images/packages/pass_foto_3_foto1_1796652331512.jpg",
+      "imageUrls": [
+        "/images/packages/pass_foto_3_foto1_1796652331512.jpg"
+      ],
       "_origIndex": 17
     },
     {
@@ -7067,6 +7071,42 @@
       "title": "Pass Foto 1 (Pass Foto 1)",
       "subtitle": "Sesi Pas foto • Foto Pemotretan Asli Klien",
       "caption": "Pass Foto 1 (Pass Foto 1)",
+      "tag": "HASIL FOTO PAS FOTO",
+      "badge": "HASIL FOTO PAS FOTO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-passfoto-2-1",
+      "packageId": "passfoto-2",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Pass Foto 2",
+      "branchId": "all",
+      "src": "/images/packages/pass_foto_2_foto1_1796652325073.jpg",
+      "imageUrl": "/images/packages/pass_foto_2_foto1_1796652325073.jpg",
+      "image": "/images/packages/pass_foto_2_foto1_1796652325073.jpg",
+      "title": "Pass Foto 2 (Pass Foto 2)",
+      "subtitle": "Sesi Pas foto • Foto Pemotretan Asli Klien",
+      "caption": "Pass Foto 2 (Pass Foto 2)",
+      "tag": "HASIL FOTO PAS FOTO",
+      "badge": "HASIL FOTO PAS FOTO",
+      "active": true,
+      "_userCustomized": false
+    },
+    {
+      "id": "showcase-pkg-passfoto-3-1",
+      "packageId": "passfoto-3",
+      "photoIndex": 0,
+      "source": "package",
+      "packageName": "Pass Foto 3",
+      "branchId": "all",
+      "src": "/images/packages/pass_foto_3_foto1_1796652331512.jpg",
+      "imageUrl": "/images/packages/pass_foto_3_foto1_1796652331512.jpg",
+      "image": "/images/packages/pass_foto_3_foto1_1796652331512.jpg",
+      "title": "Pass Foto 3 (Pass Foto 3)",
+      "subtitle": "Sesi Pas foto • Foto Pemotretan Asli Klien",
+      "caption": "Pass Foto 3 (Pass Foto 3)",
       "tag": "HASIL FOTO PAS FOTO",
       "badge": "HASIL FOTO PAS FOTO",
       "active": true,
