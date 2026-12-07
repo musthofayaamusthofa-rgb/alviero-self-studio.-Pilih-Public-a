@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T11:14:29.102Z",
+  "lastUpdated": "2026-12-07T12:14:29.042Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -933,7 +933,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -952,7 +952,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -971,7 +971,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -990,7 +990,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -1009,7 +1009,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -1028,7 +1028,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -1047,7 +1047,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -1066,7 +1066,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -1085,7 +1085,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
@@ -1104,7 +1104,7 @@
         "indoor",
         "outdoor"
       ],
-      "shiftName": "Shift Gabungan (Maks. 3 Klien)",
+      "shiftName": "Shift Siang (Maks. 2 Klien)",
       "earlyCharge": 0,
       "active": true,
       "applicableBranches": [
