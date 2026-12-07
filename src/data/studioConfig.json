@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T07:30:38.366Z",
+  "lastUpdated": "2026-12-07T10:06:04.047Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -10765,36 +10765,6 @@
       "price": 25000,
       "unit": "file",
       "description": "Edit pas foto gandeng (buku nikah / resmi) 1 warna background.",
-      "category": "pass-foto",
-      "applicableCategories": [
-        "pass-foto"
-      ],
-      "applicableBranches": [
-        "all"
-      ],
-      "active": true
-    },
-    {
-      "id": "passfoto-makeup",
-      "name": "Make Up Pass Foto",
-      "price": 100000,
-      "unit": "orang",
-      "description": "Tata rias wajah natural khusus pas foto resmi.",
-      "category": "pass-foto",
-      "applicableCategories": [
-        "pass-foto"
-      ],
-      "applicableBranches": [
-        "all"
-      ],
-      "active": true
-    },
-    {
-      "id": "passfoto-bulumata",
-      "name": "Pasang Bulu Mata",
-      "price": 25000,
-      "unit": "orang",
-      "description": "Pemasangan bulu mata lentik natural untuk pas foto.",
       "category": "pass-foto",
       "applicableCategories": [
         "pass-foto"
