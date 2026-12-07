@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T11:10:04.725Z",
+  "lastUpdated": "2026-12-07T11:12:34.152Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -2781,9 +2781,9 @@
       "price": "50K",
       "priceUnit": "per orang",
       "duration": "Setengah Badan",
-      "background": "Merah / Biru / Hitam Putih (3 Warna)",
+      "background": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)",
       "people": "Setengah Badan",
-      "edit": "1 Edit Foto (Basic Retouch Wajah)",
+      "edit": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)",
       "print": "Cetak 1 Ukuran Paket",
       "fileDelivery": "Kirim File Edit via WhatsApp Dokumen",
       "facilities": [
@@ -2793,14 +2793,9 @@
           "text": "Setengah Badan"
         },
         {
-          "icon": "✨",
-          "label": "Pilihan Warna",
-          "text": "Merah / Biru / Hitam Putih (3 Warna)"
-        },
-        {
           "icon": "✏️",
           "label": "Edit & Retouch",
-          "text": "1 Edit Foto (Basic Retouch Wajah)"
+          "text": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)"
         },
         {
           "icon": "🖼️",
@@ -2815,7 +2810,7 @@
         {
           "icon": "👔",
           "label": "Ketentuan Outfit",
-          "text": "Maksimal 1 Outfit Formal / Bebas"
+          "text": "Maksimal 1 Outfit Formal / Bebas (Free Jas, Dasi, dan Kemeja Putih)"
         }
       ],
       "specificAddOnIds": [
@@ -2848,9 +2843,9 @@
       "price": "90K",
       "priceUnit": "per orang",
       "duration": "Setengah Badan & Full Badan",
-      "background": "Merah / Biru / Hitam Putih (3 Warna)",
+      "background": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)",
       "people": "Setengah Badan & Full Badan",
-      "edit": "1 Edit photo Setengah Badan & Full Badan",
+      "edit": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)",
       "print": "Cetak 1 Ukuran Paket",
       "fileDelivery": "Kirim File Edit via WhatsApp Dokumen",
       "facilities": [
@@ -2860,14 +2855,9 @@
           "text": "Setengah Badan & Full Badan"
         },
         {
-          "icon": "✨",
-          "label": "Pilihan Warna",
-          "text": "Merah / Biru / Hitam Putih (3 Warna)"
-        },
-        {
           "icon": "✏️",
           "label": "Edit",
-          "text": "1 Edit photo Setengah Badan & Full Badan"
+          "text": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)"
         },
         {
           "icon": "🖼️",
@@ -2882,25 +2872,25 @@
         {
           "icon": "👔",
           "label": "Ketentuan Outfit",
-          "text": "Maksimal 1 Outfit"
+          "text": "Maksimal 1 Outfit Formal / Bebas (Free Jas, Dasi, dan Kemeja Putih)"
         }
       ],
-      "note": "*Hasil foto halus natural",
-      "imageUrl": "",
-      "imageUrls": [],
-      "_origIndex": 16,
       "specificAddOnIds": [
-        "passfoto-print-3x3",
         "passfoto-print-2x3",
+        "passfoto-print-3x3",
         "passfoto-print-3x4",
         "passfoto-print-4x6",
-        "passfoto-kostum-klien",
-        "passfoto-edit",
         "passfoto-print-6x9",
+        "passfoto-edit",
         "passfoto-gandeng-1warna",
-        "passfoto-makeup",
-        "passfoto-bulumata"
-      ]
+        "passfoto-kostum-klien"
+      ],
+      "note": "*Hasil foto halus natural",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "",
+      "imageUrls": [],
+      "_origIndex": 16
     },
     {
       "id": "passfoto-3",
@@ -2913,9 +2903,9 @@
       "price": "98K",
       "priceUnit": "per orang",
       "duration": "Paket Nikah 2 Orang",
-      "background": "Merah / Biru / Hitam Putih (3 Warna)",
+      "background": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)",
       "people": "Paket Nikah 2 Orang",
-      "edit": "1 Edit photo",
+      "edit": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)",
       "print": "Cetak 1 Ukuran Paket",
       "fileDelivery": "Kirim File Resolusi Tinggi via WA",
       "facilities": [
@@ -2925,14 +2915,9 @@
           "text": "Paket Nikah 2 Orang"
         },
         {
-          "icon": "✨",
-          "label": "Pilihan Warna",
-          "text": "Merah / Biru / Hitam Putih (3 Warna)"
-        },
-        {
           "icon": "✏️",
           "label": "Edit",
-          "text": "1 Edit photo"
+          "text": "1 Edit Foto (Basic Retouch Wajah) dengan edit warna background (Merah / Biru / Hitam Putih)"
         },
         {
           "icon": "🖼️",
@@ -2947,25 +2932,25 @@
         {
           "icon": "👔",
           "label": "Ketentuan Outfit",
-          "text": "1 Costume (dari client)"
+          "text": "Maksimal 1 Outfit Formal / Bebas (Free Jas, Dasi, dan Kemeja Putih)"
         }
       ],
-      "note": "",
-      "imageUrl": "",
-      "imageUrls": [],
-      "_origIndex": 17,
       "specificAddOnIds": [
-        "passfoto-print-3x3",
         "passfoto-print-2x3",
+        "passfoto-print-3x3",
         "passfoto-print-3x4",
         "passfoto-print-4x6",
-        "passfoto-kostum-klien",
-        "passfoto-edit",
         "passfoto-print-6x9",
+        "passfoto-edit",
         "passfoto-gandeng-1warna",
-        "passfoto-makeup",
-        "passfoto-bulumata"
-      ]
+        "passfoto-kostum-klien"
+      ],
+      "note": "",
+      "terms": "",
+      "hasTerms": false,
+      "imageUrl": "",
+      "imageUrls": [],
+      "_origIndex": 17
     },
     {
       "id": "family-sweet-together",
