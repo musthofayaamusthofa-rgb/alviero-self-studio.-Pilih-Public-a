@@ -51,19 +51,44 @@ function checkRateLimit(ip, action) {
   return { allowed: true, retryAfterSec: 0 };
 }
 
-function parseIncomingBody(req) {
-  if (!req.body) return {};
-  if (typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') {
-    if (Buffer.byteLength(req.body, 'utf8') > MAX_BODY_BYTES) {
+async function parseIncomingBody(req) {
+  let raw = req.body;
+  if (raw === undefined || raw === null) {
+    const chunks = [];
+    let total = 0;
+    try {
+      for await (const chunk of req) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+        total += buf.length;
+        if (total > MAX_BODY_BYTES) return { __oversized: true };
+        chunks.push(buf);
+      }
+      if (chunks.length > 0) {
+        raw = Buffer.concat(chunks).toString('utf8');
+      }
+    } catch {}
+  }
+  if (!raw) return {};
+  if (Buffer.isBuffer(raw)) {
+    if (raw.length > MAX_BODY_BYTES) return { __oversized: true };
+    raw = raw.toString('utf8');
+  } else if (raw instanceof Uint8Array) {
+    if (raw.byteLength > MAX_BODY_BYTES) return { __oversized: true };
+    raw = Buffer.from(raw).toString('utf8');
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return {};
+    if (Buffer.byteLength(trimmed, 'utf8') > MAX_BODY_BYTES) {
       return { __oversized: true };
     }
     try {
-      return JSON.parse(req.body);
+      return JSON.parse(trimmed);
     } catch {
       return {};
     }
   }
+  if (typeof raw === 'object') return raw;
   return {};
 }
 
@@ -182,7 +207,7 @@ export default async function handler(req, res) {
         return res.status(403).json({ status: 'ERROR', code: 'FORBIDDEN_ORIGIN', message: 'Origin permintaan tidak diizinkan.' });
       }
 
-      const payload = parseIncomingBody(req);
+      const payload = await parseIncomingBody(req);
       if (payload.__oversized) {
         return res.status(413).json({ status: 'ERROR', code: 'PAYLOAD_TOO_LARGE', message: 'Ukuran data terlalu besar.' });
       }

@@ -66,7 +66,8 @@ import {
   Trees,
   ChevronDown,
   Search,
-  Ruler
+  Ruler,
+  Lock
 } from 'lucide-react';
 import { useMobileBackButton } from '../hooks/useMobileBackButton';
 import { DimensionPhotoOverlay, DimensionSpecCard } from './BackgroundDimensionVisual';
@@ -3937,8 +3938,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     });
 
     // FASE 2 (Hanya berjalan jika Percobaan 1 memakai fallback ringan tanpa foto):
-    // TUNGGU selesai terlebih dahulu (maks 12 detik) SEBELUM memicu window.open(waUrl) agar di HP Android/iOS
-    // perpindahan ke aplikasi WhatsApp tidak memutus/membekukan proses upload foto bukti bayar!
+    // Berjalan di latar selagi klien mengunduh E-Invoice di pop-up konfirmasi sebelum membuka WhatsApp.
     if (needsPhase2ProofUpload && proofSnapshot) {
       const uploadProofPhase2 = async () => {
         const proofPayload = {
@@ -3983,15 +3983,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         }
         setWaReadyOverlay(prev => prev ? { ...prev, proofUploading: false } : prev);
       };
-      await uploadProofPhase2();
+      void uploadProofPhase2();
     }
-
-    // Coba buka WhatsApp secara otomatis di tab baru setelah seluruh data & bukti tersimpan
-    try {
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-    } catch {
-      // Jika diblokir popup blocker iOS/IG, tombol hijau besar di waReadyOverlay langsung tersedia untuk 1 klik!
-    }
+    // WhatsApp TIDAK dibuka otomatis: klien wajib menekan tombol "Unduh E-Invoice Resmi (PNG)" di pop-up terlebih dahulu baru tombol "Buka WhatsApp Admin Sekarang" terbuka.
   };
 
   const handleProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -7310,8 +7304,8 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
               </h3>
               <p className="text-xs text-stone-600 font-century leading-relaxed">
                 {waReadyOverlay.sheetSaved
-                  ? 'Data reservasi Anda sudah masuk ke sistem jadwal Alviero Studio. Anda dapat mengunduh E-Invoice resmi atau langsung konfirmasi via WhatsApp Admin.'
-                  : 'Koneksi sedang kurang stabil — data jadwal Anda otomatis antre kirim ulang di latar belakang. Silakan unduh E-Invoice dan lanjut kirim konfirmasi ke WhatsApp Admin.'}
+                  ? 'Data reservasi Anda sudah masuk ke sistem jadwal Alviero Studio. Wajib unduh E-Invoice resmi terlebih dahulu untuk membuka tombol konfirmasi WhatsApp Admin.'
+                  : 'Koneksi sedang kurang stabil — data jadwal Anda otomatis antre kirim ulang di latar belakang. Wajib unduh E-Invoice terlebih dahulu untuk membuka tombol WhatsApp Admin.'}
               </p>
             </div>
 
@@ -7404,15 +7398,33 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                   </>
                 )}
               </button>
-              <a
-                href={waReadyOverlay.waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
-              >
-                <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
-                <span>Buka WhatsApp Admin Sekarang →</span>
-              </a>
+              {invoiceDownloaded ? (
+                <a
+                  href={waReadyOverlay.waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 animate-in fade-in duration-200"
+                >
+                  <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
+                  <span>Buka WhatsApp Admin Sekarang →</span>
+                </a>
+              ) : (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    title="Unduh E-Invoice terlebih dahulu untuk membuka WhatsApp"
+                    className="w-full py-3.5 px-5 rounded-2xl bg-stone-200 text-stone-400 border border-stone-300 font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-not-allowed select-none"
+                  >
+                    <Lock className="w-4 h-4 shrink-0" />
+                    <span>Buka WhatsApp Admin Sekarang →</span>
+                  </button>
+                  <p className="text-[11px] font-century font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 leading-snug">
+                    🔒 Silakan tekan tombol <strong>Unduh E-Invoice Resmi (PNG)</strong> di atas terlebih dahulu agar tombol WhatsApp terbuka.
+                  </p>
+                </div>
+              )}
               <p className="text-[11px] font-century font-semibold text-[#5C725A] bg-[#EEF4EE] border border-[#CDE0CB] rounded-xl px-3 py-2 leading-snug">
                 ✓ E-Invoice otomatis tersimpan di HP ini. Anda tetap bisa membukanya kembali kapan saja lewat tombol <strong>🧾 E-Invoice Saya</strong> meski halaman di-refresh.
               </p>
