@@ -8,8 +8,10 @@ import {
   Clock3,
   Copy,
   CreditCard,
+  Download,
   Instagram,
   LoaderCircle,
+  Lock,
   MapPin,
   Minus,
   Plus,
@@ -25,10 +27,50 @@ import {
 import { useStudioConfig, getPaymentConfig } from '../utils/studioConfigManager';
 import {
   GOOGLE_SHEETS_SCRIPT_URL as GOOGLE_APPS_SCRIPT_URL,
-  getBookingApiUrl,
   fetchBookingApi,
   getTodayJakartaYmd,
 } from '../utils/bookingApi';
+import {
+  BookingInvoiceData,
+  downloadBookingInvoicePng,
+  saveClientInvoiceToHistory,
+} from '../utils/downloadBookingInvoice';
+
+const EXTRA_PENDING_QUEUE_KEY = 'alviero_pending_extra_bookings_v1';
+
+function formatIndonesianExtraDate(ymd: string): string {
+  try {
+    const [y, m, d] = String(ymd || '').split('-').map(Number);
+    if (!y || !m || !d) return ymd;
+    const dt = new Date(y, m - 1, d);
+    return new Intl.DateTimeFormat('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(dt);
+  } catch {
+    return ymd;
+  }
+}
+
+function readPendingExtraQueue(): any[] {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(EXTRA_PENDING_QUEUE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingExtraQueue(items: any[]) {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(EXTRA_PENDING_QUEUE_KEY, JSON.stringify(items.slice(-15)));
+  } catch {}
+}
 
 export type ExtraCartCategory = 'MUA' | 'CETAK' | 'BINGKAI';
 
@@ -81,6 +123,7 @@ interface ExtraCheckoutModalProps {
   selectedMuaStudio: 'Studio 1' | 'Studio 2';
   onSelectStudio?: (studio: 'Studio 1' | 'Studio 2') => void;
   onSubmit: (payload: {
+    invoiceNo?: string;
     items: ExtraCartItem[];
     selectedStudio?: 'Studio 1' | 'Studio 2';
     selectedDate: string;
@@ -153,6 +196,57 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
   const [paymentProofFileName, setPaymentProofFileName] = useState<string>('');
   const [honeypotWebsite, setHoneypotWebsite] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDownloadingInvoice, setIsDownloadingInvoice] = useState(false);
+  const [invoiceDownloaded, setInvoiceDownloaded] = useState(false);
+  const [extraWaReadyOverlay, setExtraWaReadyOverlay] = useState<{
+    waUrl: string;
+    sheetSaved: boolean;
+    proofUploading: boolean;
+    proofUploaded: boolean;
+    customerName: string;
+    packageName: string;
+    scheduleText: string;
+    studioName: string;
+    invoiceData: BookingInvoiceData;
+  } | null>(null);
+
+  // Auto-flush antrean extra booking tertunda jika sebelumnya sinyal HP sempat terputus
+  useEffect(() => {
+    let active = true;
+    const flushExtraQueue = async () => {
+      const queue = readPendingExtraQueue();
+      if (queue.length === 0) return;
+      const now = Date.now();
+      for (const item of queue) {
+        if (!active) break;
+        if (item._queuedAt && now - item._queuedAt > 24 * 60 * 60 * 1000) {
+          writePendingExtraQueue(readPendingExtraQueue().filter((q) => q && q.booking_id !== item.booking_id));
+          continue;
+        }
+        try {
+          const { _queuedAt, _hp, website_url, ...cleanPayload } = item;
+          const res = await fetchBookingApi('', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(cleanPayload),
+            keepalive: true,
+          });
+          if (res.ok) {
+            const data = await res.json().catch(() => ({} as any));
+            if (data?.status === 'SUCCESS' || data?.code === 'DUPLICATE') {
+              writePendingExtraQueue(readPendingExtraQueue().filter((q) => q && q.booking_id !== item.booking_id));
+            }
+          }
+        } catch {}
+      }
+    };
+    void flushExtraQueue();
+    window.addEventListener('online', flushExtraQueue);
+    return () => {
+      active = false;
+      window.removeEventListener('online', flushExtraQueue);
+    };
+  }, []);
 
   // Sync studio if selectedMuaStudio changes and no local choice was explicitly made
   useEffect(() => {
@@ -163,6 +257,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
 
   // Persist form data on changes
   useEffect(() => {
+    if (extraWaReadyOverlay || items.length === 0) return;
     try {
       const dataToSave: PersistedExtraForm = {
         step,
@@ -334,8 +429,8 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     }
   };
 
-  const submitExtraBookingToSheets = async () => {
-    const rincianItem = items
+  const submitExtraBookingToSheets = async (itemsToSave: ExtraCartItem[]) => {
+    const rincianItem = itemsToSave
       .map((item) => `- ${item.qty}x ${item.itemName}${item.vendor ? ` ${item.vendor}` : ''}`)
       .join('\n');
 
@@ -346,7 +441,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     const extraSuffix = extraBookingId.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(-5) || String(Date.now()).slice(-5);
     const extraInvoiceNo = `INV-EXT-${compactDate}-${extraSuffix}`;
 
-    // Fase 1: Kirim data teks ringan (< 2 KB) terlebih dahulu agar pasti tersimpan sebelum WA dibuka
+    // Fase 1: Kirim data teks ringan (< 2 KB) terlebih dahulu agar pasti tersimpan ke Spreadsheet
     const lightPayload = {
       action: 'extra_booking',
       booking_id: extraBookingId,
@@ -367,7 +462,12 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       paymentProofFileName: paymentProofFileName || '',
     };
 
+    // Simpan ke antrean lokal terlebih dahulu (crash-proof)
+    const prevQueue = readPendingExtraQueue().filter((q) => q && q.booking_id !== extraBookingId);
+    writePendingExtraQueue([...prevQueue, { ...lightPayload, _queuedAt: Date.now() }]);
+
     const hasInlineProof = Boolean(paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 750000);
+    const hasSafeProofToUpload = Boolean(paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 1100000);
 
     const tryPostExtra = async (payloadObj: Record<string, any>, timeoutMs: number, useKeepalive: boolean) => {
       const controller = new AbortController();
@@ -382,7 +482,11 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
         });
         if (!res.ok) return { ok: false, row: 0, proofUrl: '' };
         const data = await res.json().catch(() => ({} as any));
-        return { ok: data?.status === 'SUCCESS', row: Number(data?.row) || 0, proofUrl: String(data?.proofUrl || '') };
+        return {
+          ok: data?.status === 'SUCCESS' || data?.code === 'DUPLICATE',
+          row: Number(data?.row) || 0,
+          proofUrl: String(data?.proofUrl || ''),
+        };
       } catch {
         return { ok: false, row: 0, proofUrl: '' };
       } finally {
@@ -402,7 +506,9 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       saveRes = await tryPostExtra(lightPayload, 12000, true);
     }
 
-    if (!saveRes.ok) {
+    if (saveRes.ok) {
+      writePendingExtraQueue(readPendingExtraQueue().filter((q) => q && q.booking_id !== extraBookingId));
+    } else {
       // Fallback darurat langsung ke Google Apps Script via sendBeacon / no-cors keepalive
       try {
         const blob = new Blob([JSON.stringify(lightPayload)], { type: 'text/plain;charset=utf-8' });
@@ -420,48 +526,45 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       } catch {}
     }
 
-    // Fase 2 (Hanya jika Percobaan 1 belum menyertakan link Drive): tunggu selesai sebelum pindah ke WA di HP
-    const alreadyUploadedProof = Boolean(saveRes.proofUrl && /^https?:\/\//i.test(saveRes.proofUrl));
-    if (!alreadyUploadedProof && paymentProofImage && paymentProofImage.length > 50 && paymentProofImage.length < 1100000) {
-      const proofPayload = {
-        action: 'upload_proof',
-        target_type: 'extra_booking',
-        booking_id: extraBookingId,
-        row: saveRes.row || 0,
-        name: customerName || 'Extra',
-        time: selectedTime || 'extra',
-        image_base64: paymentProofImage,
-        image_name: paymentProofFileName || `bukti_extra_${Date.now()}.jpg`,
-      };
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
-      try {
-        await fetchBookingApi('', {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(proofPayload),
-          signal: controller.signal,
-        });
-      } catch {} finally {
-        clearTimeout(timer);
-      }
-    }
+    const proofUploadedInPhase1 = Boolean(saveRes.proofUrl && /^https?:\/\//i.test(saveRes.proofUrl));
+    const needsPhase2ProofUpload = saveRes.ok && !proofUploadedInPhase1 && hasSafeProofToUpload;
+
+    return {
+      extraBookingId,
+      extraInvoiceNo,
+      sheetSaved: saveRes.ok,
+      savedRow: saveRes.row || 0,
+      proofUploadedInPhase1,
+      needsPhase2ProofUpload,
+    };
   };
 
   const handleSubmit = async () => {
     if (!canSubmit || isSubmitting) return;
 
     setIsSubmitting(true);
+    const itemsSnapshot = [...items];
+    const proofSnapshot = paymentProofImage;
+    const proofNameSnapshot = paymentProofFileName || `bukti_extra_${Date.now()}.jpg`;
 
-    // 1. SIMPAN KE GOOGLE SPREADSHEET TERLEBIH DAHULU (Fase 1 ringan ~1.5 KB) sebelum membuka WhatsApp
+    // 1. SIMPAN KE GOOGLE SPREADSHEET TERLEBIH DAHULU
+    let sheetResult = {
+      extraBookingId: `extra-${Date.now()}`,
+      extraInvoiceNo: `INV-EXT-${String(selectedDate || getTodayJakartaYmd()).replace(/[^0-9]/g, '').slice(0, 8)}-${String(Date.now()).slice(-5)}`,
+      sheetSaved: false,
+      savedRow: 0,
+      proofUploadedInPhase1: false,
+      needsPhase2ProofUpload: false,
+    };
     try {
-      await submitExtraBookingToSheets();
+      sheetResult = await submitExtraBookingToSheets(itemsSnapshot);
     } catch (error) {
       console.error('Gagal menyimpan extra booking ke Google Sheets:', error);
     }
 
     const checkoutPayload = {
-      items,
+      invoiceNo: sheetResult.extraInvoiceNo,
+      items: itemsSnapshot,
       selectedStudio,
       selectedDate,
       selectedTime,
@@ -473,28 +576,158 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       paymentMethod,
       paymentAmount,
       total: totalWithFee,
-      paymentProofImage: paymentProofImage || undefined,
-      paymentProofFileName: paymentProofFileName || undefined,
+      paymentProofImage: proofSnapshot || undefined,
+      paymentProofFileName: proofNameSnapshot || undefined,
     };
 
-    const whatsappUrl = onSubmit(checkoutPayload);
+    const whatsappUrl = onSubmit(checkoutPayload) || '';
+
+    // Susun data E-Invoice Resmi untuk layanan MUA, Kebaya, Hairdo / Cetak
+    const totalQty = itemsSnapshot.reduce((acc, it) => acc + it.qty, 0);
+    const hasMuaItems = itemsSnapshot.some((it) => it.category === 'MUA');
+    const summaryTitle =
+      itemsSnapshot.length === 1
+        ? `${itemsSnapshot[0].qty}x ${itemsSnapshot[0].itemName}${itemsSnapshot[0].vendor ? ` (${itemsSnapshot[0].vendor})` : ''}`
+        : hasMuaItems
+          ? `MUA, Kebaya & Hairdo (${totalQty} Layanan)`
+          : `Layanan Cetak & Bingkai (${totalQty} Item)`;
+
+    const muaItemsText = itemsSnapshot
+      .filter((it) => it.category === 'MUA')
+      .map((it) => `${it.qty}x ${it.itemName}${it.vendor ? ` (${it.vendor})` : ''}`)
+      .join(', ');
+    const printFrameItemsText = itemsSnapshot
+      .filter((it) => it.category !== 'MUA')
+      .map((it) => `${it.qty}x ${it.itemName}`)
+      .join(', ');
+
+    const studioFullName =
+      selectedStudio === 'Studio 2'
+        ? 'Alviero Studio – Studio 2'
+        : 'Alviero Studio – Studio 1';
+    const studioAddress =
+      selectedStudio === 'Studio 2'
+        ? 'Ruko Gajayana, Jl. Simpang Gajayana No.Kav.P, Dinoyo, Kota Malang'
+        : 'Ruko Hijau, Jl. Ir. Soekarno No.2, Dadaprejo, Junrejo, Kota Batu';
+    const studioWhatsappDisplay =
+      selectedStudio === 'Studio 2' ? '0851-6887-9214' : '0877-7753-8164';
+
+    const formattedSchedule = `${formatIndonesianExtraDate(selectedDate)} • ${selectedTime} WIB`;
+    const appliedQrisFee = paymentMethod === 'qris' ? Math.round(qrisFee) : 0;
+    const roundedTotal = Math.round(totalWithFee);
+    const paidNow = Math.round(paymentAmount);
+    const remainingDue = Math.max(0, roundedTotal - paidNow);
+    const issuedTimestamp =
+      new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date()) + ' WIB';
+
+    const frozenInvoiceData: BookingInvoiceData = {
+      invoiceNo: sheetResult.extraInvoiceNo,
+      issuedAt: issuedTimestamp,
+      customerName: customerName || 'Pelanggan',
+      customerPhone: customerPhone || '-',
+      instagram: customerInstagram.trim().replace(/^@/, '') || undefined,
+      studioName: studioFullName,
+      studioAddress,
+      studioWhatsappDisplay,
+      packageName: summaryTitle,
+      scheduleText: formattedSchedule,
+      backdropText: pickupNote.trim() || `Di ${studioFullName}`,
+      muaSummary: muaItemsText || undefined,
+      addonsSummary: printFrameItemsText || undefined,
+      packagePrice: Math.round(subtotal),
+      addonsTotal: 0,
+      muaTotal: 0,
+      overtimeFee: 0,
+      discountValue: 0,
+      qrisFee: appliedQrisFee,
+      grandTotal: roundedTotal,
+      paymentOption: paymentType,
+      paidAmount: paidNow,
+      remainingAmount: remainingDue,
+      paymentMethodLabel:
+        paymentMethod === 'bca'
+          ? `Transfer BCA ${paymentConfig.accountNumber || paymentConfig.bcaAccountNumber || '0113324021'}`
+          : 'QRIS Alviero (Fee 1%)',
+      proofUploaded: sheetResult.proofUploadedInPhase1,
+    };
+
+    // Simpan otomatis E-Invoice ke riwayat perangkat (tombol 🧾 E-Invoice Saya)
+    saveClientInvoiceToHistory(frozenInvoiceData, whatsappUrl);
+
+    setInvoiceDownloaded(false);
     setIsSubmitting(false);
-    if (whatsappUrl) {
-      try {
-        const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-        if (!opened || opened.closed) {
-          window.location.href = whatsappUrl;
-        }
-      } catch {
-        window.location.href = whatsappUrl;
-      }
-    }
-    // Clear local storage after successful checkout
+
+    // Tampilkan Pop-up E-Invoice (klien wajib menekan Unduh E-Invoice terlebih dahulu sebelum tombol Buka WhatsApp terbuka!)
+    setExtraWaReadyOverlay({
+      waUrl: whatsappUrl,
+      sheetSaved: sheetResult.sheetSaved,
+      proofUploading: sheetResult.needsPhase2ProofUpload,
+      proofUploaded: sheetResult.proofUploadedInPhase1,
+      customerName: customerName || 'Pelanggan',
+      packageName: summaryTitle,
+      scheduleText: formattedSchedule,
+      studioName: studioFullName,
+      invoiceData: frozenInvoiceData,
+    });
+
+    // Clear form draft storage setelah tersimpan
     try {
       localStorage.removeItem(FORM_STORAGE_KEY);
       localStorage.removeItem('alviero_extra_cart');
-      localStorage.removeItem('alviero_extra_checkout_open');
     } catch {}
+
+    // Fase 2 (di latar belakang jika Percobaan 1 belum menyertakan link Drive)
+    if (sheetResult.needsPhase2ProofUpload && proofSnapshot) {
+      void (async () => {
+        const proofPayload = {
+          action: 'upload_proof',
+          target_type: 'extra_booking',
+          booking_id: sheetResult.extraBookingId,
+          row: sheetResult.savedRow || 0,
+          name: customerName || 'Extra',
+          time: selectedTime || 'extra',
+          image_base64: proofSnapshot,
+          image_name: proofNameSnapshot,
+        };
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+          const pRes = await fetchBookingApi('', {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(proofPayload),
+            signal: controller.signal,
+          });
+          if (pRes.ok) {
+            const pData = await pRes.json().catch(() => ({} as any));
+            if (pData?.status === 'SUCCESS') {
+              const updatedInv = { ...frozenInvoiceData, proofUploaded: true };
+              saveClientInvoiceToHistory(updatedInv, whatsappUrl);
+              setExtraWaReadyOverlay((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      proofUploading: false,
+                      proofUploaded: true,
+                      invoiceData: updatedInv,
+                    }
+                  : prev
+              );
+              return;
+            }
+          }
+        } catch {} finally {
+          clearTimeout(timer);
+        }
+        setExtraWaReadyOverlay((prev) => (prev ? { ...prev, proofUploading: false } : prev));
+      })();
+    }
   };
 
   const handleCopyBankAccount = async () => {
@@ -563,7 +796,185 @@ Apakah slot dan layanan di atas tersedia?`
     window.open(`https://api.whatsapp.com/send?phone=${recipientWaNumber}&text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
-  if (!isOpen) return null;
+  if (!isOpen && !extraWaReadyOverlay) return null;
+
+  if (extraWaReadyOverlay) {
+    return (
+      <div className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="relative max-w-md w-full max-h-[92vh] overflow-y-auto bg-[#FDFBF7] rounded-3xl shadow-2xl border border-[#E8DDD6] p-5 sm:p-6 space-y-4 text-center animate-in zoom-in-95 duration-200">
+          <div
+            className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl shadow-sm border ${
+              extraWaReadyOverlay.sheetSaved
+                ? 'bg-[#EBF2EA] text-[#2D452B] border-[#CDE0CB]'
+                : 'bg-amber-50 text-amber-800 border-amber-200'
+            }`}
+          >
+            {extraWaReadyOverlay.sheetSaved ? '✅' : '⏳'}
+          </div>
+
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2E9E4] border border-[#E8DDD6] text-[10px] font-mono font-bold text-[#5C725A] tracking-wider uppercase">
+              E-INVOICE • {extraWaReadyOverlay.invoiceData.invoiceNo}
+            </div>
+            <h3 className="font-serif font-bold text-lg text-[#2A2A2A]">
+              {extraWaReadyOverlay.sheetSaved
+                ? 'Pesanan Berhasil Tersimpan!'
+                : 'Melanjutkan Konfirmasi WhatsApp'}
+            </h3>
+            <p className="text-xs text-stone-600 font-century leading-relaxed">
+              {extraWaReadyOverlay.sheetSaved
+                ? 'Data pesanan Anda sudah masuk ke sistem jadwal Alviero Studio. Wajib unduh E-Invoice resmi terlebih dahulu untuk membuka tombol konfirmasi WhatsApp Admin.'
+                : 'Koneksi sedang kurang stabil — data pesanan Anda otomatis antre kirim ulang di latar belakang. Wajib unduh E-Invoice terlebih dahulu untuk membuka tombol WhatsApp Admin.'}
+            </p>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#E8DDD6] p-3.5 text-left text-xs space-y-1.5 font-century">
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Pemesan:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{extraWaReadyOverlay.customerName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Layanan:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{extraWaReadyOverlay.packageName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Jadwal:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{extraWaReadyOverlay.scheduleText}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">Studio:</span>
+              <span className="font-bold text-[#3A3A3A] text-right">{extraWaReadyOverlay.studioName}</span>
+            </div>
+            <div className="pt-1.5 border-t border-stone-100 flex justify-between gap-2">
+              <span className="text-stone-500">Total Tagihan:</span>
+              <span className="font-bold text-[#2A2A2A] text-right">
+                Rp {extraWaReadyOverlay.invoiceData.grandTotal.toLocaleString('id-ID')}
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-stone-500">
+                {extraWaReadyOverlay.invoiceData.paymentOption === 'dp' ? 'Nominal DP 50%:' : 'Dibayar (Lunas):'}
+              </span>
+              <span className="font-extrabold text-[#5C725A] text-right">
+                Rp {extraWaReadyOverlay.invoiceData.paidAmount.toLocaleString('id-ID')}
+              </span>
+            </div>
+            {extraWaReadyOverlay.sheetSaved && (
+              <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-stone-500">Bukti Transfer:</span>
+                {extraWaReadyOverlay.proofUploaded ? (
+                  <span className="text-xs sm:text-sm font-extrabold text-[#2D452B] bg-[#EEF4EE] border border-[#A9BCA7] px-2.5 py-1 rounded-lg">
+                    ✓ Terunggah ke Drive
+                  </span>
+                ) : extraWaReadyOverlay.proofUploading ? (
+                  <span className="text-xs sm:text-sm font-bold text-amber-800">
+                    ⏳ Mengunggah di latar...
+                  </span>
+                ) : (
+                  <span className="text-sm sm:text-base font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl shadow-2xs tracking-tight">
+                    ✓ Lampirkan di chat WA
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              disabled={isDownloadingInvoice}
+              onClick={async () => {
+                if (isDownloadingInvoice) return;
+                setIsDownloadingInvoice(true);
+                try {
+                  await downloadBookingInvoicePng(extraWaReadyOverlay.invoiceData);
+                  setInvoiceDownloaded(true);
+                } catch {
+                  alert('Gagal membuat file E-Invoice. Silakan coba lagi atau screenshot layar ini.');
+                } finally {
+                  setIsDownloadingInvoice(false);
+                }
+              }}
+              className={`w-full py-3 px-5 rounded-2xl font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer border ${
+                invoiceDownloaded
+                  ? 'bg-[#EEF4EE] text-[#2D452B] border-[#A9BCA7] hover:bg-[#E2EDE1]'
+                  : 'bg-[#3A3A3A] hover:bg-[#2A2A2A] text-white border-[#3A3A3A]'
+              } disabled:opacity-60`}
+            >
+              {isDownloadingInvoice ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin shrink-0" />
+                  <span>Menyiapkan E-Invoice...</span>
+                </>
+              ) : invoiceDownloaded ? (
+                <>
+                  <Check className="w-4.5 h-4.5 text-[#2D452B] shrink-0" />
+                  <span>E-Invoice Terunduh (Klik untuk Unduh Ulang)</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-4.5 h-4.5 text-[#A9BCA7] shrink-0" />
+                  <span>Unduh E-Invoice Resmi (PNG)</span>
+                </>
+              )}
+            </button>
+
+            {invoiceDownloaded ? (
+              <a
+                href={extraWaReadyOverlay.waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 animate-in fade-in duration-200"
+              >
+                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white shrink-0" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                </svg>
+                <span>Buka WhatsApp Admin Sekarang →</span>
+              </a>
+            ) : (
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title="Unduh E-Invoice terlebih dahulu untuk membuka WhatsApp"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-stone-200 text-stone-400 border border-stone-300 font-serif font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-not-allowed select-none"
+                >
+                  <Lock className="w-4 h-4 shrink-0" />
+                  <span>Buka WhatsApp Admin Sekarang →</span>
+                </button>
+                <p className="text-[11px] font-century font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 leading-snug">
+                  🔒 Silakan tekan tombol <strong>Unduh E-Invoice Resmi (PNG)</strong> di atas terlebih dahulu agar tombol WhatsApp terbuka.
+                </p>
+              </div>
+            )}
+
+            <p className="text-[11px] font-century font-semibold text-[#5C725A] bg-[#EEF4EE] border border-[#CDE0CB] rounded-xl px-3 py-2 leading-snug">
+              ✓ E-Invoice otomatis tersimpan di HP ini. Anda tetap bisa membukanya kembali kapan saja lewat tombol <strong>🧾 E-Invoice Saya</strong> meski halaman di-refresh.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setExtraWaReadyOverlay(null);
+                setStep(1);
+                setIsScheduleConfirmed(false);
+                setPaymentProofImage(null);
+                setPaymentProofFileName('');
+                try {
+                  localStorage.removeItem(FORM_STORAGE_KEY);
+                  localStorage.removeItem('alviero_extra_checkout_open');
+                } catch {}
+                onClose();
+              }}
+              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F2E9E4] text-stone-600 border border-[#E8DDD6] font-century font-bold text-xs cursor-pointer transition-colors"
+            >
+              Tutup Jendela Ini
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const steps = [
     { id: 1, label: 'Pesanan' },

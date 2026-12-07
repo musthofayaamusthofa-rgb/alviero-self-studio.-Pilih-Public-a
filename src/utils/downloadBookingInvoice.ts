@@ -155,16 +155,21 @@ export async function renderBookingInvoiceDataUrl(data: BookingInvoiceData): Pro
   measureCanvas.height = 100;
   const mCtx = measureCanvas.getContext('2d')!;
 
+  const isExtraServiceInvoice = String(data.invoiceNo || '').toUpperCase().startsWith('INV-EXT-');
+
   // Siapkan baris detail sesi
   const sessionRows: Array<{ label: string; value: string }> = [
-    { label: 'Paket Foto', value: data.packageName },
+    { label: isExtraServiceInvoice ? 'Layanan Pesanan' : 'Paket Foto', value: data.packageName },
     {
-      label: 'Jadwal Sesi',
+      label: isExtraServiceInvoice ? 'Jadwal Layanan' : 'Jadwal Sesi',
       value: data.durationLabel ? `${data.scheduleText} (${data.durationLabel})` : data.scheduleText
     }
   ];
   if (data.backdropText && data.backdropText !== '-') {
-    sessionRows.push({ label: 'Background / Warna', value: data.backdropText });
+    sessionRows.push({
+      label: isExtraServiceInvoice ? 'Lokasi / Pengambilan' : 'Background / Warna',
+      value: data.backdropText
+    });
   }
   if (data.outdoorScheduleText) {
     sessionRows.push({ label: 'Jadwal Outdoor', value: data.outdoorScheduleText });
@@ -176,10 +181,16 @@ export async function renderBookingInvoiceDataUrl(data: BookingInvoiceData): Pro
     sessionRows.push({ label: 'Frame / Layout', value: data.frameText });
   }
   if (data.addonsSummary && data.addonsSummary !== '-') {
-    sessionRows.push({ label: 'Tambahan (Add-Ons)', value: data.addonsSummary });
+    sessionRows.push({
+      label: isExtraServiceInvoice ? 'Item Cetak / Bingkai' : 'Tambahan (Add-Ons)',
+      value: data.addonsSummary
+    });
   }
   if (data.muaSummary && data.muaSummary !== '-') {
-    sessionRows.push({ label: 'Layanan MUA', value: data.muaSummary });
+    sessionRows.push({
+      label: isExtraServiceInvoice ? 'Rincian Layanan' : 'Layanan MUA',
+      value: data.muaSummary
+    });
   }
   if (data.notes && data.notes.trim()) {
     sessionRows.push({ label: 'Catatan Klien', value: data.notes.trim() });
@@ -187,7 +198,11 @@ export async function renderBookingInvoiceDataUrl(data: BookingInvoiceData): Pro
 
   // Siapkan baris rincian biaya
   const billingRows: BookingInvoiceLineItem[] = [
-    { label: `Harga Paket (${data.packageName})`, amountText: formatRupiah(data.packagePrice), highlight: 'normal' }
+    {
+      label: isExtraServiceInvoice ? `Subtotal Layanan (${data.packageName})` : `Harga Paket (${data.packageName})`,
+      amountText: formatRupiah(data.packagePrice),
+      highlight: 'normal'
+    }
   ];
   if (data.addonsTotal > 0) {
     billingRows.push({ label: 'Tambahan Add-Ons', amountText: formatRupiah(data.addonsTotal), highlight: 'normal' });
@@ -318,7 +333,11 @@ export async function renderBookingInvoiceDataUrl(data: BookingInvoiceData): Pro
 
   ctx.fillStyle = '#2D452B';
   ctx.font = `700 22px ${SANS}`;
-  ctx.fillText('✓  JADWAL TERDAFTAR DI SISTEM STUDIO', PAD + 26, cursorY + 45);
+  ctx.fillText(
+    isExtraServiceInvoice ? '✓  PESANAN TERDAFTAR DI SISTEM STUDIO' : '✓  JADWAL TERDAFTAR DI SISTEM STUDIO',
+    PAD + 26,
+    cursorY + 45
+  );
 
   ctx.textAlign = 'right';
   ctx.fillStyle = data.proofUploaded ? '#2D452B' : '#92400E';

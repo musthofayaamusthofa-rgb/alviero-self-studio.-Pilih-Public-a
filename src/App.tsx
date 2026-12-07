@@ -200,6 +200,7 @@ export default function App() {
   };
 
   const handleExtraCheckoutSubmit = (payload: {
+    invoiceNo?: string;
     items: ExtraCartItem[];
     selectedStudio?: 'Studio 1' | 'Studio 2';
     selectedDate: string;
@@ -217,7 +218,7 @@ export default function App() {
     const cartDetailsString = payload.items
       .map((item) => `- ${item.qty}x ${item.itemName}${item.vendor ? ` ${item.vendor}` : ''}`)
       .join('\n');
-    const paymentOption = payload.paymentType === 'dp' ? 'DP 50%' : 'Lunas/Full';
+    const paymentOption = payload.paymentType === 'dp' ? `DP 50% (Rp ${payload.paymentAmount.toLocaleString('id-ID')})` : `Lunas/Full (Rp ${payload.total.toLocaleString('id-ID')})`;
     const paymentMethod = payload.paymentMethod.toUpperCase();
     const branches = Array.isArray((studioConfig as any)?.branches) ? (studioConfig as any).branches : [];
     const studio1Wa = branches.find((b: any) => b.id === 'cabang-1')?.whatsappNumber || ADMIN_STUDIO_1_WA;
@@ -225,7 +226,10 @@ export default function App() {
     const targetWaNumber = targetStudio === 'Studio 2' ? studio2Wa : studio1Wa;
 
     const lines: string[] = [];
-    lines.push(`Halo Admin ${targetStudio} Alviero, saya ingin memproses pesanan layanan ekstra (Non-Studio Booking).`);
+    lines.push(`Halo Admin ${targetStudio} Alviero, saya ingin memproses pesanan layanan ekstra (MUA, Kebaya, Hairdo / Cetak).`);
+    if (payload.invoiceNo) {
+      lines.push(`*NO. INVOICE:* *${payload.invoiceNo}*`);
+    }
     lines.push('');
     lines.push('*DATA PEMESAN:*');
     lines.push(`• Nama: ${payload.customerName}`);
@@ -238,24 +242,24 @@ export default function App() {
     lines.push('*JADWAL & PENGAMBILAN:*');
     lines.push(`• Studio Tujuan: ${targetStudio}`);
     lines.push(`• Tanggal: ${payload.selectedDate}`);
-    lines.push(`• Jam: ${payload.selectedTime}`);
+    lines.push(`• Jam: ${payload.selectedTime} WIB`);
     lines.push(`• Catatan/Lokasi: ${payload.pickupNote || 'Belum diisi'}`);
     lines.push('');
     lines.push('*RINCIAN PEMBAYARAN:*');
-    lines.push(`• Total Estimasi: Rp ${payload.total.toLocaleString('id-ID')}`);
+    lines.push(`• Total Tagihan: *Rp ${payload.total.toLocaleString('id-ID')}*`);
     lines.push(`• Pembayaran: ${paymentOption}`);
     lines.push(`• Metode: ${paymentMethod}`);
     lines.push('');
-    lines.push('Berikut saya lampirkan bukti transfer pembayarannya. Mohon dikonfirmasi ya min. Terima kasih!');
+    lines.push('Berikut saya lampirkan E-Invoice & bukti transfer pembayarannya. Mohon dikonfirmasi ya min. Terima kasih!');
 
     const encodedText = encodeURIComponent(lines.join('\n'));
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${targetWaNumber}&text=${encodedText}`;
     setExtraCart([]);
-    setIsExtraCheckoutOpen(false);
+    setIsBeautyModalOpen(false);
+    // JANGAN tutup isExtraCheckoutOpen di sini agar pop-up E-Invoice (wajib unduh sebelum buka WA) tetap tampil!
     try {
       localStorage.removeItem('alviero_extra_cart');
       localStorage.removeItem('alviero_extra_checkout_form');
-      localStorage.removeItem('alviero_extra_checkout_open');
     } catch {}
     return whatsappUrl;
   };
@@ -582,7 +586,7 @@ export default function App() {
       )}
 
       {/* Tombol Akses Cepat E-Invoice Tersimpan (otomatis muncul jika perangkat memiliki riwayat booking, tahan refresh) */}
-      {savedInvoiceCount > 0 && !isBookingOpen && !isInvoiceHistoryOpen && (
+      {savedInvoiceCount > 0 && !isBookingOpen && !isExtraCheckoutOpen && !isBeautyModalOpen && !isInvoiceHistoryOpen && (
         <button
           type="button"
           onClick={() => setIsInvoiceHistoryOpen(true)}
