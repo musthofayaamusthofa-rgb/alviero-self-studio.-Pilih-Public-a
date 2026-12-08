@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-07T14:05:34.893Z",
+  "lastUpdated": "2026-12-08T09:18:23.665Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -11245,7 +11245,15 @@
       "imageUrl": "/images/qris-alviero.png",
       "feePercent": 1,
       "active": true
-    }
+    },
+    "bcaAccountNumber": "0113324021",
+    "bcaAccountName": "Muhammad Azzam Fakhri",
+    "bcaBankName": "Bank Central Asia (BCA)",
+    "qrisImageUrl": "/images/qris-alviero.png",
+    "bcaEnabled": true,
+    "qrisEnabled": false,
+    "dpEnabled": true,
+    "fullPaymentEnabled": true
   },
   "categories": [
     {
