@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-08T09:52:26.904Z",
+  "lastUpdated": "2026-12-08T10:07:02.996Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -11244,7 +11244,7 @@
       "name": "QRIS Nasional Alviero Studio",
       "imageUrl": "/images/qris-alviero.png",
       "feePercent": 1,
-      "active": true
+      "active": false
     },
     "bcaAccountNumber": "0113324021",
     "bcaAccountName": "Muhammad Azzam Fakhri",
@@ -11253,7 +11253,8 @@
     "bcaEnabled": true,
     "qrisEnabled": false,
     "dpEnabled": true,
-    "fullPaymentEnabled": true
+    "fullPaymentEnabled": true,
+    "qrisFeePercent": 1
   },
   "categories": [
     {
