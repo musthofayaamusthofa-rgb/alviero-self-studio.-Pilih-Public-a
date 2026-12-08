@@ -11,7 +11,7 @@ import {
 } from '../src/components/BookingCalculator';
 import studioConfigData from '../src/data/studioConfig.json';
 import { PACKAGES } from '../src/data/pricelistData';
-import { getActivePackages, getSlotEffectiveMaxCapacity, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
+import { getActivePackages, getPaymentConfig, getSlotEffectiveMaxCapacity, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
 
 const slots = ['10:00', '10:30', '11:00', '11:30'];
 const outdoorSlots = generateOutdoorTimeSlots();
@@ -797,6 +797,16 @@ assert(
   gasSource.includes('params.indoor_max_capacity') &&
   gasSource.includes('effectiveIndoorMaxCapacity'),
   'Jadwal Khusus Tanggal Tertentu (14 Des, 08:00-21:00) membatasi kapasitas ke 1 klien (tanggal lain tetap reguler 3/2) & Apps Script menerima indoor_max_capacity'
+);
+
+// Kasus 15: Pengaturan Biaya Layanan QRIS (%) Dinamis dari Dashboard
+assert(
+  getPaymentConfig({ paymentConfig: { qrisFeePercent: 0 } }).qrisFeePercent === 0 &&
+  getPaymentConfig({ paymentConfig: { qrisFeePercent: 0.7 } }).qrisFeePercent === 0.7 &&
+  getPaymentConfig({ paymentConfig: { qrisFeePercent: 1.5 } }).qrisFeePercent === 1.5 &&
+  getPaymentConfig({ paymentConfig: { qris: { feePercent: 2.5 } } }).qrisFeePercent === 2.5 &&
+  getPaymentConfig({ paymentConfig: {} }).qrisFeePercent === 1,
+  'getPaymentConfig membaca biaya QRIS (%) dinamis (0%, 0.7%, 1.5%, fallback nested qris.feePercent & default 1%)'
 );
 
 console.log('Production booking logic tests passed.');

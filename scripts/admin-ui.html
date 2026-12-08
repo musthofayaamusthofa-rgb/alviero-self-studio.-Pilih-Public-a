@@ -4714,6 +4714,35 @@
               </div>
 
               <div id="paymentQrisFieldsWrap" style="transition: opacity 0.2s;">
+                <div style="background: #FAF8F5; border: 1px solid #E8DDD6; border-radius: 12px; padding: 0.8rem 0.9rem; margin-bottom: 0.9rem;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                    <label class="form-label" for="paymentQrisFeePercentInput" style="margin: 0; font-size: 0.78rem; font-weight: 800; color: var(--charcoal);">
+                      💸 Biaya Layanan QRIS (%)
+                    </label>
+                    <span id="paymentQrisFeePreviewBadge" style="font-size: 0.68rem; font-weight: 800; padding: 0.15rem 0.55rem; border-radius: 999px; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">
+                      +1% Biaya
+                    </span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <div style="position: relative; width: 130px;">
+                      <input type="number" id="paymentQrisFeePercentInput" class="form-control" min="0" max="20" step="0.1" value="1"
+                        placeholder="1" style="padding-right: 2rem; font-weight: 800;"
+                        oninput="updatePaymentQrisFeePreview()" onchange="handlePaymentQrisFeeChange()">
+                      <span style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); font-weight: 800; color: #71717A; font-size: 0.82rem; pointer-events: none;">%</span>
+                    </div>
+                    <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
+                      <button type="button" class="btn btn-preview" style="padding: 0.3rem 0.55rem; font-size: 0.7rem;" onclick="setPaymentQrisFeePreset(0)">0% (Gratis)</button>
+                      <button type="button" class="btn btn-preview" style="padding: 0.3rem 0.55rem; font-size: 0.7rem;" onclick="setPaymentQrisFeePreset(0.7)">0.7%</button>
+                      <button type="button" class="btn btn-preview" style="padding: 0.3rem 0.55rem; font-size: 0.7rem;" onclick="setPaymentQrisFeePreset(1)">1%</button>
+                      <button type="button" class="btn btn-preview" style="padding: 0.3rem 0.55rem; font-size: 0.7rem;" onclick="setPaymentQrisFeePreset(1.5)">1.5%</button>
+                      <button type="button" class="btn btn-preview" style="padding: 0.3rem 0.55rem; font-size: 0.7rem;" onclick="setPaymentQrisFeePreset(2)">2%</button>
+                    </div>
+                  </div>
+                  <div id="paymentQrisFeeSimText" style="font-size: 0.7rem; color: #71717A; margin-top: 0.45rem;">
+                    Contoh transaksi Rp 100.000 → Biaya QRIS +Rp 1.000 (Total Rp 101.000). Isi <strong>0</strong> untuk bebas biaya.
+                  </div>
+                </div>
+
                 <label class="form-label">Foto / Barcode QRIS Nasional Alviero</label>
                 <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
                   <input type="text" id="paymentQrisUrlInput" class="form-control" placeholder="/images/qris-alviero.png"
@@ -4946,7 +4975,7 @@
                 <label class="form-label">Metode Pembayaran</label>
                 <select id="invPaymentMethodSelect" class="form-control" onchange="renderAdminInvoicePreview()">
                   <option value="Transfer BCA 0113324021">Transfer BCA 0113324021</option>
-                  <option value="QRIS Alviero (Fee 1%)">QRIS Alviero (Fee 1%)</option>
+                  <option id="invPaymentMethodQrisOpt" value="QRIS Alviero (Fee 1%)">QRIS Alviero (Fee 1%)</option>
                   <option value="Tunai / Cash di Studio">Tunai / Cash di Studio</option>
                 </select>
               </div>
@@ -4973,7 +5002,7 @@
               <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end; padding-bottom: 0.45rem;">
                 <label class="checkbox-item" style="font-size: 0.8rem; font-weight: 700; color: var(--charcoal);">
                   <input type="checkbox" id="invIncludeQrisFeeCheckbox" onchange="renderAdminInvoicePreview()">
-                  <span>Tambahkan Biaya QRIS 1%</span>
+                  <span id="invIncludeQrisFeeLabel">Tambahkan Biaya QRIS 1%</span>
                 </label>
               </div>
             </div>
@@ -13138,12 +13167,97 @@
       );
     }
 
+    function getConfiguredQrisFeePercent() {
+      const p = appConfig?.paymentConfig || {};
+      const raw = (typeof p.qrisFeePercent === 'number' && Number.isFinite(p.qrisFeePercent))
+        ? p.qrisFeePercent
+        : ((typeof p.qris?.feePercent === 'number' && Number.isFinite(p.qris.feePercent)) ? p.qris.feePercent : 1);
+      return Math.min(20, Math.max(0, Math.round(Number(raw) * 100) / 100));
+    }
+
+    function formatQrisFeePercentAdmin(val) {
+      const n = Math.min(20, Math.max(0, Math.round((Number(val) || 0) * 100) / 100));
+      return Number.isInteger(n) ? String(n) : String(n);
+    }
+
+    function syncAdminInvoiceQrisFeeLabels(pctVal) {
+      const pct = Math.min(20, Math.max(0, Math.round((Number(pctVal) || 0) * 100) / 100));
+      const pctLabel = formatQrisFeePercentAdmin(pct);
+      const cbLabel = document.getElementById('invIncludeQrisFeeLabel');
+      if (cbLabel) {
+        cbLabel.textContent = pct > 0 ? `Tambahkan Biaya QRIS ${pctLabel}%` : 'Biaya QRIS (0% — Bebas Biaya)';
+      }
+      const qrisOpt = document.getElementById('invPaymentMethodQrisOpt');
+      if (qrisOpt) {
+        const txt = pct > 0 ? `QRIS Alviero (Fee ${pctLabel}%)` : 'QRIS Alviero';
+        qrisOpt.value = txt;
+        qrisOpt.textContent = txt;
+      }
+    }
+
+    function updatePaymentQrisFeePreview() {
+      const inputEl = document.getElementById('paymentQrisFeePercentInput');
+      const badgeEl = document.getElementById('paymentQrisFeePreviewBadge');
+      const simEl = document.getElementById('paymentQrisFeeSimText');
+      if (!inputEl) return;
+      const rawVal = parseFloat(String(inputEl.value || '0').replace(',', '.'));
+      const pct = Number.isFinite(rawVal) ? Math.min(20, Math.max(0, Math.round(rawVal * 100) / 100)) : 0;
+      const pctLabel = formatQrisFeePercentAdmin(pct);
+
+      if (badgeEl) {
+        if (pct > 0) {
+          badgeEl.textContent = `+${pctLabel}% Biaya`;
+          badgeEl.style.background = '#FEF3C7';
+          badgeEl.style.color = '#92400E';
+          badgeEl.style.borderColor = '#FDE68A';
+        } else {
+          badgeEl.textContent = 'Bebas Biaya (0%)';
+          badgeEl.style.background = '#DCFCE7';
+          badgeEl.style.color = '#166534';
+          badgeEl.style.borderColor = '#BBF7D0';
+        }
+      }
+      if (simEl) {
+        if (pct > 0) {
+          const sampleFee = Math.round(100000 * (pct / 100));
+          const sampleTotal = 100000 + sampleFee;
+          simEl.innerHTML = `Contoh transaksi Rp 100.000 → Biaya QRIS <strong>+Rp ${sampleFee.toLocaleString('id-ID')}</strong> (Total Rp ${sampleTotal.toLocaleString('id-ID')}). Isi <strong>0</strong> untuk bebas biaya.`;
+        } else {
+          simEl.innerHTML = `Klien yang membayar via QRIS <strong>tidak dikenakan biaya layanan tambahan (Rp 0)</strong>.`;
+        }
+      }
+      syncAdminInvoiceQrisFeeLabels(pct);
+    }
+
+    function setPaymentQrisFeePreset(pct) {
+      const inputEl = document.getElementById('paymentQrisFeePercentInput');
+      if (inputEl) {
+        inputEl.value = formatQrisFeePercentAdmin(pct);
+      }
+      updatePaymentQrisFeePreview();
+      savePaymentInfo(true);
+      const label = pct > 0 ? `+${formatQrisFeePercentAdmin(pct)}%` : '0% (Bebas Biaya)';
+      showToast(`✅ Biaya layanan QRIS diatur ke ${label}!`, '💸');
+    }
+
+    function handlePaymentQrisFeeChange() {
+      const inputEl = document.getElementById('paymentQrisFeePercentInput');
+      if (inputEl) {
+        const rawVal = parseFloat(String(inputEl.value || '0').replace(',', '.'));
+        const clamped = Number.isFinite(rawVal) ? Math.min(20, Math.max(0, Math.round(rawVal * 100) / 100)) : 0;
+        inputEl.value = formatQrisFeePercentAdmin(clamped);
+      }
+      updatePaymentQrisFeePreview();
+      savePaymentInfo(true);
+    }
+
     function renderPaymentConfig() {
       const p = appConfig.paymentConfig || {
         bcaAccountNumber: '0113324021',
         bcaAccountName: 'Muhammad Azzam Fakhri',
         bcaBankName: 'Bank Central Asia (BCA)',
         qrisImageUrl: '/images/qris-alviero.png',
+        qrisFeePercent: 1,
         bcaEnabled: true,
         qrisEnabled: true,
         dpEnabled: true,
@@ -13154,6 +13268,7 @@
       const bankEl = document.getElementById('paymentBcaBankInput');
       const qrisUrlEl = document.getElementById('paymentQrisUrlInput');
       const qrisImgEl = document.getElementById('paymentQrisImg');
+      const qrisFeeEl = document.getElementById('paymentQrisFeePercentInput');
       const bcaToggle = document.getElementById('paymentBcaEnabledToggle');
       const qrisToggle = document.getElementById('paymentQrisEnabledToggle');
       const dpToggle = document.getElementById('paymentDpEnabledToggle');
@@ -13164,6 +13279,10 @@
       if (bankEl) bankEl.value = p.bcaBankName || 'Bank Central Asia (BCA)';
       if (qrisUrlEl) qrisUrlEl.value = p.qrisImageUrl || '/images/qris-alviero.png';
       if (qrisImgEl) qrisImgEl.src = p.qrisImageUrl || '/images/qris-alviero.png';
+
+      const feeVal = getConfiguredQrisFeePercent();
+      if (qrisFeeEl) qrisFeeEl.value = formatQrisFeePercentAdmin(feeVal);
+      updatePaymentQrisFeePreview();
 
       let bcaOn = p.bcaEnabled !== false;
       let qrisOn = p.qrisEnabled !== false;
@@ -13217,10 +13336,19 @@
       const name = (document.getElementById('paymentBcaNameInput')?.value || '').trim();
       const bank = (document.getElementById('paymentBcaBankInput')?.value || '').trim();
       const qris = (document.getElementById('paymentQrisUrlInput')?.value || '').trim();
+      const qrisFeeInput = document.getElementById('paymentQrisFeePercentInput');
       const bcaT = document.getElementById('paymentBcaEnabledToggle');
       const qrisT = document.getElementById('paymentQrisEnabledToggle');
       const dpT = document.getElementById('paymentDpEnabledToggle');
       const fullT = document.getElementById('paymentFullEnabledToggle');
+
+      let qrisFeePercent = getConfiguredQrisFeePercent();
+      if (qrisFeeInput && qrisFeeInput.value !== '') {
+        const parsedFee = parseFloat(String(qrisFeeInput.value).replace(',', '.'));
+        if (Number.isFinite(parsedFee)) {
+          qrisFeePercent = Math.min(20, Math.max(0, Math.round(parsedFee * 100) / 100));
+        }
+      }
 
       let bcaEnabled = bcaT ? bcaT.checked : (prev.bcaEnabled !== false);
       let qrisEnabled = qrisT ? qrisT.checked : (prev.qrisEnabled !== false);
@@ -13230,17 +13358,26 @@
       let fullPaymentEnabled = fullT ? fullT.checked : (prev.fullPaymentEnabled !== false);
       if (!dpEnabled && !fullPaymentEnabled) dpEnabled = true;
 
+      const finalQrisImg = qris || prev.qrisImageUrl || '/images/qris-alviero.png';
       appConfig.paymentConfig = {
         ...prev,
+        qris: {
+          ...(prev.qris || { name: 'QRIS Nasional Alviero Studio', active: true }),
+          imageUrl: finalQrisImg,
+          feePercent: qrisFeePercent,
+          active: qrisEnabled
+        },
         bcaAccountNumber: acc || prev.bcaAccountNumber || '0113324021',
         bcaAccountName: name || prev.bcaAccountName || 'Muhammad Azzam Fakhri',
         bcaBankName: bank || prev.bcaBankName || 'Bank Central Asia (BCA)',
-        qrisImageUrl: qris || prev.qrisImageUrl || '/images/qris-alviero.png',
+        qrisImageUrl: finalQrisImg,
+        qrisFeePercent,
         bcaEnabled,
         qrisEnabled,
         dpEnabled,
         fullPaymentEnabled
       };
+      syncAdminInvoiceQrisFeeLabels(qrisFeePercent);
     }
 
     function savePaymentInfo(silent = false) {
@@ -21932,7 +22069,8 @@
       const subtotal = packagePrice + addonsTotal + muaTotal + overtimeFee;
       const baseTotal = Math.max(0, subtotal - discountValue);
       const includeQris = Boolean(document.getElementById('invIncludeQrisFeeCheckbox')?.checked);
-      const qrisFee = includeQris ? Math.round(baseTotal * 0.01) : 0;
+      const qrisFeePercent = getConfiguredQrisFeePercent();
+      const qrisFee = includeQris && qrisFeePercent > 0 ? Math.round(baseTotal * (qrisFeePercent / 100)) : 0;
       const grandTotal = baseTotal + qrisFee;
 
       const paymentOption = document.getElementById('invPaymentOptionSelect')?.value || 'dp';
@@ -21981,6 +22119,7 @@
         discountValue,
         includeQris,
         qrisFee,
+        qrisFeePercent,
         grandTotal,
         paymentOption,
         paidAmount,
@@ -22061,7 +22200,10 @@
       if (data.muaTotal > 0) billingRows.push({ label: 'Layanan Make Up (MUA)', amountText: fmtRpAdmin(data.muaTotal), highlight: 'normal' });
       if (data.overtimeFee > 0) billingRows.push({ label: data.overtimeLabel, amountText: fmtRpAdmin(data.overtimeFee), highlight: 'fee' });
       if (data.discountValue > 0) billingRows.push({ label: data.promoCode ? `Diskon Kode Promo (${data.promoCode})` : 'Diskon Promo', amountText: '- ' + fmtRpAdmin(data.discountValue), highlight: 'discount' });
-      if (data.qrisFee > 0) billingRows.push({ label: 'Biaya Layanan QRIS (1%)', amountText: fmtRpAdmin(data.qrisFee), highlight: 'fee' });
+      if (data.qrisFee > 0) {
+        const pctLabel = formatQrisFeePercentAdmin(data.qrisFeePercent ?? getConfiguredQrisFeePercent());
+        billingRows.push({ label: `Biaya Layanan QRIS (${pctLabel}%)`, amountText: fmtRpAdmin(data.qrisFee), highlight: 'fee' });
+      }
 
       mCtx.font = `400 18px ${SANS}`;
       const addrLines = wrapAdminInvText(mCtx, data.studioAddress, (INNER_W - 80) / 2);

@@ -25,12 +25,19 @@ const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   bankName: 'Bank Central Asia (BCA)',
   accountNumber: '0113324021',
   accountHolder: 'Muhammad Azzam Fakhri',
-  qrisFeePercent: 0,
+  qrisFeePercent: 1,
   bcaEnabled: true,
   qrisEnabled: true,
   dpEnabled: true,
   fullPaymentEnabled: true,
 };
+
+export function formatQrisFeePercent(percent?: number): string {
+  const num = Number(percent);
+  if (!Number.isFinite(num) || num <= 0) return '0';
+  const rounded = Math.round(num * 100) / 100;
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+}
 
 // In-memory active configuration
 let currentConfig: any = (() => {
@@ -306,13 +313,21 @@ export function getPaymentConfig(cfg?: any): PaymentConfig {
   const safeDpEnabled = !rawDpEnabled && !rawFullEnabled ? true : rawDpEnabled;
   const safeFullEnabled = rawFullEnabled;
 
+  const rawQrisFee =
+    typeof p.qrisFeePercent === 'number' && Number.isFinite(p.qrisFeePercent)
+      ? p.qrisFeePercent
+      : (typeof p.qris?.feePercent === 'number' && Number.isFinite(p.qris.feePercent)
+        ? p.qris.feePercent
+        : (DEFAULT_PAYMENT_CONFIG.qrisFeePercent ?? 1));
+  const safeQrisFeePercent = Math.min(100, Math.max(0, Math.round(Number(rawQrisFee) * 100) / 100));
+
   return {
     ...DEFAULT_PAYMENT_CONFIG,
     ...p,
     bankName: p.bankName || p.bcaBankName || DEFAULT_PAYMENT_CONFIG.bcaBankName,
     accountNumber: p.accountNumber || p.bcaAccountNumber || DEFAULT_PAYMENT_CONFIG.bcaAccountNumber,
     accountHolder: p.accountHolder || p.bcaAccountName || DEFAULT_PAYMENT_CONFIG.bcaAccountName,
-    qrisFeePercent: typeof p.qrisFeePercent === 'number' ? p.qrisFeePercent : 0,
+    qrisFeePercent: safeQrisFeePercent,
     bcaEnabled: safeBcaEnabled,
     qrisEnabled: safeQrisEnabled,
     dpEnabled: safeDpEnabled,

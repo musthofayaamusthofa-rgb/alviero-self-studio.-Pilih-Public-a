@@ -340,7 +340,9 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
     () => items.reduce((sum, item) => sum + item.price * item.qty, 0),
     [items]
   );
-  const qrisFee = subtotal * ((paymentConfig.qrisFeePercent ?? 1) / 100);
+  const qrisFeePercent = Math.min(100, Math.max(0, Math.round((Number(paymentConfig.qrisFeePercent ?? 1) || 0) * 100) / 100));
+  const qrisFeePercentLabel = String(qrisFeePercent);
+  const qrisFee = qrisFeePercent > 0 ? Math.round(subtotal * (qrisFeePercent / 100)) : 0;
   const totalWithFee = subtotal + (paymentMethod === 'qris' ? qrisFee : 0);
   const paymentAmount = Math.round(paymentType === 'dp' ? totalWithFee / 2 : totalWithFee);
 
@@ -673,6 +675,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       overtimeFee: 0,
       discountValue: 0,
       qrisFee: appliedQrisFee,
+      qrisFeePercent,
       grandTotal: roundedTotal,
       paymentOption: paymentType,
       paidAmount: paidNow,
@@ -680,7 +683,7 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
       paymentMethodLabel:
         paymentMethod === 'bca'
           ? `Transfer BCA ${paymentConfig.accountNumber || paymentConfig.bcaAccountNumber || '0113324021'}`
-          : 'QRIS Alviero (Fee 1%)',
+          : (qrisFeePercent > 0 ? `QRIS Alviero (Fee ${qrisFeePercentLabel}%)` : 'QRIS Alviero'),
       proofUploaded: sheetResult.proofUploadedInPhase1,
     };
 
@@ -1501,7 +1504,9 @@ Apakah slot dan layanan di atas tersedia?`
                       </div>
                       <div className="min-w-0">
                         <span className="block font-serif text-[10.5px] font-bold text-[#2E2E2E]">QRIS Resmi</span>
-                        <span className="text-[8.5px] font-mono text-stone-500">+{paymentConfig.qrisFeePercent ?? 1}% Biaya</span>
+                        <span className="text-[8.5px] font-mono text-stone-500">
+                          {qrisFeePercent > 0 ? `+${qrisFeePercentLabel}% Biaya` : 'Bebas Biaya'}
+                        </span>
                       </div>
                     </button>
                     )}

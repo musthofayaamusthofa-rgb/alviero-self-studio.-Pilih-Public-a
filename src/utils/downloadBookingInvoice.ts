@@ -40,6 +40,7 @@ export interface BookingInvoiceData {
   promoCode?: string;
   discountValue: number;
   qrisFee: number;
+  qrisFeePercent?: number;
   grandTotal: number;
   paymentOption: 'dp' | 'full';
   paidAmount: number;
@@ -225,8 +226,12 @@ export async function renderBookingInvoiceDataUrl(data: BookingInvoiceData): Pro
     });
   }
   if (data.qrisFee > 0) {
+    const rawPct = typeof data.qrisFeePercent === 'number' && Number.isFinite(data.qrisFeePercent) && data.qrisFeePercent > 0
+      ? Math.round(data.qrisFeePercent * 100) / 100
+      : 1;
+    const pctLabel = Number.isInteger(rawPct) ? String(rawPct) : String(rawPct);
     billingRows.push({
-      label: 'Biaya Layanan QRIS (1%)',
+      label: `Biaya Layanan QRIS (${pctLabel}%)`,
       amountText: formatRupiah(data.qrisFee),
       highlight: 'fee'
     });

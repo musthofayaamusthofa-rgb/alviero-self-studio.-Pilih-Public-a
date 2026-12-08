@@ -3394,7 +3394,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const discountValue = calculatePromoDiscountAmount(appliedPromo, subtotal);
 
   const baseTotal = Math.max(0, subtotal - discountValue);
-  const qrisFee = paymentMethod === 'qris' ? Math.round(baseTotal * 0.01) : 0;
+  const qrisFeePercent = Math.min(100, Math.max(0, Number(paymentConfig.qrisFeePercent ?? 1) || 0));
+  const qrisFeePercentLabel = Number.isInteger(Math.round(qrisFeePercent * 100) / 100)
+    ? String(Math.round(qrisFeePercent * 100) / 100)
+    : String(Math.round(qrisFeePercent * 100) / 100);
+  const qrisFee = paymentMethod === 'qris' && qrisFeePercent > 0 ? Math.round(baseTotal * (qrisFeePercent / 100)) : 0;
   const grandTotal = baseTotal + qrisFee;
   const dpAmount = Math.round(grandTotal * 0.5);
 
@@ -3581,7 +3585,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
     if (paymentMethod === 'qris' && qrisFee > 0) {
       lines.push('');
-      lines.push(`*BIAYA LAYANAN QRIS (1%):* +Rp ${qrisFee.toLocaleString('id-ID')}`);
+      lines.push(`*BIAYA LAYANAN QRIS (${qrisFeePercentLabel}%):* +Rp ${qrisFee.toLocaleString('id-ID')}`);
     }
 
     if (notes.trim()) {
@@ -3780,7 +3784,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       print_grid: hasFreePrint ? gridCetak : '',
       total: grandTotal,
       dp: dpAmount,
-      paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? `Transfer BCA ${paymentConfig.bcaAccountNumber || '0113324021'}` : 'QRIS (Fee 1%)'}`,
+      paymentMethod: `${paymentOption.toUpperCase()} via ${paymentMethod === 'bca' ? `Transfer BCA ${paymentConfig.bcaAccountNumber || '0113324021'}` : (qrisFeePercent > 0 ? `QRIS (Fee ${qrisFeePercentLabel}%)` : 'QRIS (Bebas Biaya)')}`,
       notes: notes.trim(),
       kritik_saran: kritikSaran.trim(),
       _hp: honeypotWebsite,
@@ -3941,11 +3945,14 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       promoCode: appliedPromo?.code,
       discountValue,
       qrisFee,
+      qrisFeePercent,
       grandTotal,
       paymentOption,
       paidAmount: paidNowAmount,
       remainingAmount: remainingDueAmount,
-      paymentMethodLabel: paymentMethod === 'bca' ? `Transfer BCA ${paymentConfig.bcaAccountNumber || '0113324021'}` : 'QRIS Alviero (Fee 1%)',
+      paymentMethodLabel: paymentMethod === 'bca'
+        ? `Transfer BCA ${paymentConfig.bcaAccountNumber || '0113324021'}`
+        : (qrisFeePercent > 0 ? `QRIS Alviero (Fee ${qrisFeePercentLabel}%)` : 'QRIS Alviero'),
       proofUploaded: proofUploadedInPhase1
     };
 
@@ -6761,7 +6768,11 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         <div className="font-serif font-bold text-xs uppercase text-[#3A3A3A] flex items-center gap-1.5 flex-wrap">
                           <span>QRIS Resmi</span>
                           <span className="text-[9px] font-mono bg-[#EBF2EA] text-[#6E856C] px-1.5 py-0.2 rounded border border-[#A9BCA7]/60">Semua Bank</span>
-                          <span className="text-[9px] font-mono font-bold bg-amber-50 text-amber-800 px-1.5 py-0.2 rounded border border-amber-300 shadow-2xs">+1% Biaya</span>
+                          {qrisFeePercent > 0 ? (
+                            <span className="text-[9px] font-mono font-bold bg-amber-50 text-amber-800 px-1.5 py-0.2 rounded border border-amber-300 shadow-2xs">+{qrisFeePercentLabel}% Biaya</span>
+                          ) : (
+                            <span className="text-[9px] font-mono font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.2 rounded border border-emerald-200 shadow-2xs">Bebas Biaya</span>
+                          )}
                         </div>
                       </div>
                     </button>
@@ -6873,7 +6884,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
                     {paymentMethod === 'qris' && qrisFee > 0 && (
                       <div className="flex justify-between text-amber-300 font-medium">
-                        <span>Biaya Layanan QRIS (1%)</span>
+                        <span>Biaya Layanan QRIS ({qrisFeePercentLabel}%)</span>
                         <span>+ Rp {qrisFee.toLocaleString('id-ID')}</span>
                       </div>
                     )}
