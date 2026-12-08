@@ -177,12 +177,39 @@ export const ExtraCheckoutModal: React.FC<ExtraCheckoutModalProps> = ({
   const [customerInstagram, setCustomerInstagram] = useState<string>(() => {
     return savedData.customerInstagram || '';
   });
+  const isQrisEnabled = paymentConfig.qrisEnabled !== false;
+  const isBcaEnabled = paymentConfig.bcaEnabled !== false;
+  const isDpEnabled = paymentConfig.dpEnabled !== false;
+  const isFullPaymentEnabled = paymentConfig.fullPaymentEnabled !== false;
+
   const [paymentType, setPaymentType] = useState<'dp' | 'full'>(() => {
-    return savedData.paymentType || 'dp';
+    const preferred = savedData.paymentType || 'dp';
+    if (preferred === 'dp' && paymentConfig.dpEnabled === false && paymentConfig.fullPaymentEnabled !== false) return 'full';
+    if (preferred === 'full' && paymentConfig.fullPaymentEnabled === false && paymentConfig.dpEnabled !== false) return 'dp';
+    return preferred;
   });
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'bca'>(() => {
-    return savedData.paymentMethod || 'qris';
+    const preferred = savedData.paymentMethod || 'qris';
+    if (preferred === 'qris' && paymentConfig.qrisEnabled === false && paymentConfig.bcaEnabled !== false) return 'bca';
+    if (preferred === 'bca' && paymentConfig.bcaEnabled === false && paymentConfig.qrisEnabled !== false) return 'qris';
+    return preferred;
   });
+
+  useEffect(() => {
+    if (paymentType === 'dp' && !isDpEnabled && isFullPaymentEnabled) {
+      setPaymentType('full');
+    } else if (paymentType === 'full' && !isFullPaymentEnabled && isDpEnabled) {
+      setPaymentType('dp');
+    }
+  }, [paymentType, isDpEnabled, isFullPaymentEnabled]);
+
+  useEffect(() => {
+    if (paymentMethod === 'qris' && !isQrisEnabled && isBcaEnabled) {
+      setPaymentMethod('bca');
+    } else if (paymentMethod === 'bca' && !isBcaEnabled && isQrisEnabled) {
+      setPaymentMethod('qris');
+    }
+  }, [paymentMethod, isQrisEnabled, isBcaEnabled]);
 
   const [isScheduleConfirmed, setIsScheduleConfirmed] = useState<boolean>(() => {
     return Boolean(savedData.isScheduleConfirmed);
@@ -1399,14 +1426,67 @@ Apakah slot dan layanan di atas tersedia?`
                   </div>
                 </div>
 
+                {/* Pilihan Skema Pembayaran (DP 50% vs Lunas 100%) */}
+                {(isDpEnabled || isFullPaymentEnabled) && (
+                <div className="mt-3 border-t border-[#E8DDD6]/70 pt-2.5">
+                  <label className="mb-1.5 flex items-center gap-1 text-[9px] font-mono font-bold uppercase text-stone-600">
+                    <CreditCard className="h-3 w-3 text-[#6E856C]" />
+                    Opsi Pembayaran
+                  </label>
+                  <div className={`grid ${isDpEnabled && isFullPaymentEnabled ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+                    {isDpEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentType('dp')}
+                      className={`flex items-center justify-between gap-2 rounded-lg border p-2 text-left transition-all cursor-pointer ${
+                        paymentType === 'dp'
+                          ? 'border-[#2D2D2D] bg-[#F2E9E4]/60 ring-1 ring-[#2D2D2D] shadow-2xs'
+                          : 'border-[#E8DDD6] bg-[#FDFBF7] hover:bg-[#F2E9E4]/30'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="block font-serif text-[10.5px] font-bold text-[#2E2E2E]">Bayar DP 50%</span>
+                        <span className="text-[9px] font-mono font-bold text-[#5C725A]">
+                          Rp {Math.round(totalWithFee / 2).toLocaleString('id-ID')}
+                        </span>
+                      </div>
+                      <span className="text-[8.5px] font-mono font-bold bg-[#EBF2EA] text-[#5C725A] px-1.5 py-0.5 rounded border border-[#A9BCA7]">DP</span>
+                    </button>
+                    )}
+
+                    {isFullPaymentEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentType('full')}
+                      className={`flex items-center justify-between gap-2 rounded-lg border p-2 text-left transition-all cursor-pointer ${
+                        paymentType === 'full'
+                          ? 'border-[#2D2D2D] bg-[#F2E9E4]/60 ring-1 ring-[#2D2D2D] shadow-2xs'
+                          : 'border-[#E8DDD6] bg-[#FDFBF7] hover:bg-[#F2E9E4]/30'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="block font-serif text-[10.5px] font-bold text-[#2E2E2E]">Bayar Lunas</span>
+                        <span className="text-[9px] font-mono font-bold text-[#2E2E2E]">
+                          Rp {Math.round(totalWithFee).toLocaleString('id-ID')}
+                        </span>
+                      </div>
+                      <span className="text-[8.5px] font-mono font-bold bg-[#F2E9E4] text-stone-700 px-1.5 py-0.5 rounded border border-[#E8DDD6]">100%</span>
+                    </button>
+                    )}
+                  </div>
+                </div>
+                )}
+
                 {/* Pilihan Metode Bayar */}
+                {(isQrisEnabled || isBcaEnabled) && (
                 <div className="mt-3 border-t border-[#E8DDD6]/70 pt-2.5">
                   <label className="mb-1.5 flex items-center gap-1 text-[9px] font-mono font-bold uppercase text-stone-600">
                     <CreditCard className="h-3 w-3 text-[#6E856C]" />
                     Metode Pembayaran
                   </label>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className={`grid ${isQrisEnabled && isBcaEnabled ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+                    {isQrisEnabled && (
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('qris')}
@@ -1424,7 +1504,9 @@ Apakah slot dan layanan di atas tersedia?`
                         <span className="text-[8.5px] font-mono text-stone-500">+{paymentConfig.qrisFeePercent ?? 1}% Biaya</span>
                       </div>
                     </button>
+                    )}
 
+                    {isBcaEnabled && (
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('bca')}
@@ -1442,8 +1524,10 @@ Apakah slot dan layanan di atas tersedia?`
                         <span className="text-[8.5px] font-mono text-stone-500">{paymentConfig.accountNumber || '0113324021'}</span>
                       </div>
                     </button>
+                    )}
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Rincian Total Bayar & Rekening / QRIS */}

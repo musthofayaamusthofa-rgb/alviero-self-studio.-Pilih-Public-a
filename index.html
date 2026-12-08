@@ -101,6 +101,18 @@
 
 <body>
   <div id="root"></div>
+  <script>
+    window.addEventListener('vite:preloadError', function () {
+      try {
+        var k = 'alviero_vite_preload_reload_ts';
+        var last = Number(sessionStorage.getItem(k) || '0');
+        if (Date.now() - last > 10000) {
+          sessionStorage.setItem(k, String(Date.now()));
+          window.location.reload();
+        }
+      } catch (e) {}
+    });
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

@@ -1960,7 +1960,7 @@ export const PricelistViewer: React.FC<PricelistViewerProps> = ({
 
     // Jika belum ada foto asli yang diupload untuk kategori ini, jangan tampilkan carousel dummy/broken
     return [];
-  }, [activeMenuCategory, activeMenuInfo.title, selectedWeddingSubTab, selectedEventDocSubTab]);
+  }, [activeMenuCategory, activeMenuInfo.title, selectedWeddingSubTab, selectedEventDocSubTab, studioConfig]);
 
   const birthdayDecorPreview: StudioGalleryPhoto = {
     id: 'birthday-decor-preview',

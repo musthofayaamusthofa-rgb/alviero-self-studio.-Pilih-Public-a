@@ -2388,8 +2388,34 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromoState | null>(null);
   const lastInitialPromoAppliedRef = useRef<string>('');
 
-  const [paymentOption, setPaymentOption] = useState<'dp' | 'full'>('dp');
-  const [paymentMethod, setPaymentMethod] = useState<'qris' | 'bca'>('qris');
+  const isQrisEnabled = paymentConfig.qrisEnabled !== false;
+  const isBcaEnabled = paymentConfig.bcaEnabled !== false;
+  const isDpEnabled = paymentConfig.dpEnabled !== false;
+  const isFullPaymentEnabled = paymentConfig.fullPaymentEnabled !== false;
+
+  const [paymentOption, setPaymentOption] = useState<'dp' | 'full'>(() =>
+    paymentConfig.dpEnabled !== false ? 'dp' : 'full'
+  );
+  const [paymentMethod, setPaymentMethod] = useState<'qris' | 'bca'>(() =>
+    paymentConfig.qrisEnabled !== false ? 'qris' : 'bca'
+  );
+
+  // Sinkronkan pilihan pembayaran klien secara otomatis bila salah satu opsi dinonaktifkan oleh Admin di Dashboard
+  useEffect(() => {
+    if (paymentOption === 'dp' && !isDpEnabled && isFullPaymentEnabled) {
+      setPaymentOption('full');
+    } else if (paymentOption === 'full' && !isFullPaymentEnabled && isDpEnabled) {
+      setPaymentOption('dp');
+    }
+  }, [paymentOption, isDpEnabled, isFullPaymentEnabled]);
+
+  useEffect(() => {
+    if (paymentMethod === 'qris' && !isQrisEnabled && isBcaEnabled) {
+      setPaymentMethod('bca');
+    } else if (paymentMethod === 'bca' && !isBcaEnabled && isQrisEnabled) {
+      setPaymentMethod('qris');
+    }
+  }, [paymentMethod, isQrisEnabled, isBcaEnabled]);
   const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
   const [copiedAccount, setCopiedAccount] = useState<boolean>(false);
 
@@ -6637,13 +6663,15 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                 </div>
 
                 {/* OPSI PEMBAYARAN: BAYAR DP 50% vs BAYAR LUNAS */}
+                {(isDpEnabled || isFullPaymentEnabled) && (
                 <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
                   <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
                     <CreditCard className="w-3.5 h-3.5 text-[#6E856C]" />
                     OPSI PEMBAYARAN BOOKING:
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs">
+                  <div className={`grid grid-cols-1 ${isDpEnabled && isFullPaymentEnabled ? 'sm:grid-cols-2' : ''} gap-2 sm:gap-3 text-xs`}>
                     {/* Opsi 1: Bayar DP 50% */}
+                    {isDpEnabled && (
                     <button
                       type="button"
                       onClick={() => setPaymentOption('dp')}
@@ -6672,8 +6700,10 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         ✓
                       </div>
                     </button>
+                    )}
 
                     {/* Opsi 2: Bayar Lunas */}
+                    {isFullPaymentEnabled && (
                     <button
                       type="button"
                       onClick={() => setPaymentOption('full')}
@@ -6702,16 +6732,20 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         ✓
                       </div>
                     </button>
+                    )}
                   </div>
                 </div>
+                )}
 
                 {/* PILIH METODE PEMBAYARAN: QRIS vs TRANSFER BCA */}
+                {(isQrisEnabled || isBcaEnabled) && (
                 <div className="pt-2 border-t border-[#E8DDD6] space-y-2">
                   <label className="text-xs font-serif font-bold text-[#3A3A3A] uppercase tracking-wider flex items-center gap-1.5">
                     <CreditCard className="w-3.5 h-3.5 text-[#6E856C]" />
                     PILIH METODE PEMBAYARAN:
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className={`grid grid-cols-1 ${isQrisEnabled && isBcaEnabled ? 'sm:grid-cols-2' : ''} gap-3 text-xs`}>
+                    {isQrisEnabled && (
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('qris')}
@@ -6731,7 +6765,9 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         </div>
                       </div>
                     </button>
+                    )}
 
+                    {isBcaEnabled && (
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('bca')}
@@ -6750,8 +6786,10 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                         </div>
                       </div>
                     </button>
+                    )}
                   </div>
                 </div>
+                )}
 
                 {/* RINCIAN RESERVASI & ESTIMASI BIAYA (Ditempatkan di bawah Opsi & Metode Pembayaran) */}
                 <div className="bg-[#2A2A2A] text-white p-4 sm:p-5 rounded-2xl border border-[#3A3A3A] space-y-3 shadow-md">

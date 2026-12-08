@@ -11,6 +11,10 @@ export interface PaymentConfig {
   accountNumber?: string;
   accountHolder?: string;
   qrisFeePercent?: number;
+  bcaEnabled?: boolean;
+  qrisEnabled?: boolean;
+  dpEnabled?: boolean;
+  fullPaymentEnabled?: boolean;
 }
 
 const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
@@ -22,6 +26,10 @@ const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   accountNumber: '0113324021',
   accountHolder: 'Muhammad Azzam Fakhri',
   qrisFeePercent: 0,
+  bcaEnabled: true,
+  qrisEnabled: true,
+  dpEnabled: true,
+  fullPaymentEnabled: true,
 };
 
 // In-memory active configuration
@@ -286,6 +294,18 @@ export function useStudioConfig(): any {
 export function getPaymentConfig(cfg?: any): PaymentConfig {
   const activeCfg = cfg || currentConfig;
   const p = activeCfg?.paymentConfig || {};
+  const rawBcaEnabled = p.bcaEnabled !== false;
+  const rawQrisEnabled = p.qrisEnabled !== false;
+  // Pengaman anti-deadlock: minimal 1 metode pembayaran harus tetap aktif
+  const safeQrisEnabled = !rawBcaEnabled && !rawQrisEnabled ? true : rawQrisEnabled;
+  const safeBcaEnabled = rawBcaEnabled;
+
+  const rawDpEnabled = p.dpEnabled !== false;
+  const rawFullEnabled = p.fullPaymentEnabled !== false;
+  // Pengaman anti-deadlock: minimal 1 skema pembayaran (DP atau Lunas) harus tetap aktif
+  const safeDpEnabled = !rawDpEnabled && !rawFullEnabled ? true : rawDpEnabled;
+  const safeFullEnabled = rawFullEnabled;
+
   return {
     ...DEFAULT_PAYMENT_CONFIG,
     ...p,
@@ -293,6 +313,10 @@ export function getPaymentConfig(cfg?: any): PaymentConfig {
     accountNumber: p.accountNumber || p.bcaAccountNumber || DEFAULT_PAYMENT_CONFIG.bcaAccountNumber,
     accountHolder: p.accountHolder || p.bcaAccountName || DEFAULT_PAYMENT_CONFIG.bcaAccountName,
     qrisFeePercent: typeof p.qrisFeePercent === 'number' ? p.qrisFeePercent : 0,
+    bcaEnabled: safeBcaEnabled,
+    qrisEnabled: safeQrisEnabled,
+    dpEnabled: safeDpEnabled,
+    fullPaymentEnabled: safeFullEnabled,
   };
 }
 

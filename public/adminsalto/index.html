@@ -4612,8 +4612,7 @@
                 <span>💳</span> <span>Pengaturan Rekening Bank & QRIS Alviero Studio</span>
               </h3>
               <p style="font-size: 0.78rem; color: #71717A; margin: 0.25rem 0 0 0;">
-                Atur nomor rekening BCA, nama pemilik, dan barcode QRIS resmi yang tampil otomatis pada Formulir
-                Pemesanan & Kalkulator Booking.
+                Atur aktif/nonaktif metode pembayaran (Transfer Bank & QRIS), skema pembayaran (DP 50% & Bayar Lunas), nomor rekening, serta barcode QRIS pada Formulir Pemesanan & Kalkulator Booking.
               </p>
             </div>
             <button class="btn btn-save-local" onclick="savePaymentInfo()">
@@ -4621,40 +4620,116 @@
             </button>
           </div>
 
+          <!-- Baris Kontrol Aktif / Nonaktif Skema Pembayaran (DP 50% vs Bayar Lunas) -->
+          <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; padding: 0.95rem 1.15rem; margin-bottom: 1.25rem;">
+            <div style="font-size: 0.76rem; font-weight: 800; color: var(--charcoal); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 0.4rem;">
+              <span>⚡</span> <span>Status Skema Pembayaran Booking (DP 50% & Bayar Lunas)</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: #FAF8F5; border: 1px solid #E8DDD6;">
+                <div>
+                  <div style="font-size: 0.84rem; font-weight: 800; color: var(--charcoal); display: flex; align-items: center; gap: 0.45rem;">
+                    <span>💠 Opsi Bayar DP 50%</span>
+                    <span id="paymentDpStatusBadge" style="font-size: 0.65rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; background: #DCFCE7; color: #166534;">AKTIF</span>
+                  </div>
+                  <div style="font-size: 0.72rem; color: #71717A; margin-top: 0.15rem;">Izinkan klien membayar uang muka 50% saat reservasi</div>
+                </div>
+                <label class="toggle-label-wrap" style="margin: 0;">
+                  <div class="switch">
+                    <input type="checkbox" id="paymentDpEnabledToggle" checked onchange="handlePaymentOptionToggle('dp')">
+                    <span class="slider"></span>
+                  </div>
+                </label>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: #FAF8F5; border: 1px solid #E8DDD6;">
+                <div>
+                  <div style="font-size: 0.84rem; font-weight: 800; color: var(--charcoal); display: flex; align-items: center; gap: 0.45rem;">
+                    <span>💎 Opsi Bayar Lunas (100%)</span>
+                    <span id="paymentFullStatusBadge" style="font-size: 0.65rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; background: #DCFCE7; color: #166534;">AKTIF</span>
+                  </div>
+                  <div style="font-size: 0.72rem; color: #71717A; margin-top: 0.15rem;">Izinkan klien melunasi pembayaran 100% langsung saat booking</div>
+                </div>
+                <label class="toggle-label-wrap" style="margin: 0;">
+                  <div class="switch">
+                    <input type="checkbox" id="paymentFullEnabledToggle" checked onchange="handlePaymentOptionToggle('full')">
+                    <span class="slider"></span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
           <div
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; align-items: start;">
-            <div>
-              <div class="form-group">
-                <label class="form-label">Nomor Rekening Bank BCA *</label>
-                <input type="text" id="paymentBcaAccountInput" class="form-control" placeholder="Contoh: 0113324021">
+            <div style="background: #FFFFFF; padding: 1.15rem; border-radius: 14px; border: 1px solid var(--border);">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.8rem; margin-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+                <div>
+                  <div style="font-size: 0.88rem; font-weight: 800; color: var(--charcoal); display: flex; align-items: center; gap: 0.45rem;">
+                    <span>🏦 Transfer Rekening Bank</span>
+                    <span id="paymentBcaStatusBadge" style="font-size: 0.65rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; background: #DCFCE7; color: #166534;">AKTIF</span>
+                  </div>
+                  <div style="font-size: 0.72rem; color: #71717A; margin-top: 0.12rem;">Tampilkan opsi pembayaran Transfer Bank di checkout</div>
+                </div>
+                <label class="toggle-label-wrap" style="margin: 0;">
+                  <div class="switch">
+                    <input type="checkbox" id="paymentBcaEnabledToggle" checked onchange="handlePaymentOptionToggle('bca')">
+                    <span class="slider"></span>
+                  </div>
+                </label>
               </div>
-              <div class="form-group">
-                <label class="form-label">Nama Pemilik Rekening BCA *</label>
-                <input type="text" id="paymentBcaNameInput" class="form-control"
-                  placeholder="Contoh: Muhammad Azzam Fakhri">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Nama Bank</label>
-                <input type="text" id="paymentBcaBankInput" class="form-control" placeholder="Bank Central Asia (BCA)">
+
+              <div id="paymentBcaFieldsWrap" style="transition: opacity 0.2s;">
+                <div class="form-group">
+                  <label class="form-label">Nomor Rekening Bank BCA *</label>
+                  <input type="text" id="paymentBcaAccountInput" class="form-control" placeholder="Contoh: 0113324021">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nama Pemilik Rekening BCA *</label>
+                  <input type="text" id="paymentBcaNameInput" class="form-control"
+                    placeholder="Contoh: Muhammad Azzam Fakhri">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Nama Bank</label>
+                  <input type="text" id="paymentBcaBankInput" class="form-control" placeholder="Bank Central Asia (BCA)">
+                </div>
               </div>
             </div>
 
             <div style="background: #FFFFFF; padding: 1.15rem; border-radius: 14px; border: 1px solid var(--border);">
-              <label class="form-label">Foto / Barcode QRIS Nasional Alviero</label>
-              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <input type="text" id="paymentQrisUrlInput" class="form-control" placeholder="/images/qris-alviero.png"
-                  oninput="updatePaymentQrisPreview(this.value)">
-                <label class="btn btn-preview" style="cursor: pointer; margin: 0; white-space: nowrap;">
-                  📸 Upload QRIS
-                  <input type="file" accept="image/*" style="display: none;" onchange="handlePaymentQrisUpload(event)">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.8rem; margin-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
+                <div>
+                  <div style="font-size: 0.88rem; font-weight: 800; color: var(--charcoal); display: flex; align-items: center; gap: 0.45rem;">
+                    <span>📱 Pembayaran QRIS Nasional</span>
+                    <span id="paymentQrisStatusBadge" style="font-size: 0.65rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 999px; background: #DCFCE7; color: #166534;">AKTIF</span>
+                  </div>
+                  <div style="font-size: 0.72rem; color: #71717A; margin-top: 0.12rem;">Tampilkan opsi pembayaran Barcode QRIS di checkout</div>
+                </div>
+                <label class="toggle-label-wrap" style="margin: 0;">
+                  <div class="switch">
+                    <input type="checkbox" id="paymentQrisEnabledToggle" checked onchange="handlePaymentOptionToggle('qris')">
+                    <span class="slider"></span>
+                  </div>
                 </label>
               </div>
-              <div id="paymentQrisPreviewBox"
-                style="text-align: center; padding: 1rem; background: #FAF8F5; border-radius: 12px; border: 1px dashed var(--border);">
-                <img id="paymentQrisImg" src="/images/qris-alviero.png" alt="QRIS Alviero"
-                  style="max-height: 180px; max-width: 100%; margin: 0 auto; object-fit: contain; border-radius: 8px;">
-                <div style="font-size: 0.72rem; color: #71717A; margin-top: 0.5rem;">Pratinjau barcode QRIS yang dilihat
-                  klien saat checkout</div>
+
+              <div id="paymentQrisFieldsWrap" style="transition: opacity 0.2s;">
+                <label class="form-label">Foto / Barcode QRIS Nasional Alviero</label>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                  <input type="text" id="paymentQrisUrlInput" class="form-control" placeholder="/images/qris-alviero.png"
+                    oninput="updatePaymentQrisPreview(this.value)">
+                  <label class="btn btn-preview" style="cursor: pointer; margin: 0; white-space: nowrap;">
+                    📸 Upload QRIS
+                    <input type="file" accept="image/*" style="display: none;" onchange="handlePaymentQrisUpload(event)">
+                  </label>
+                </div>
+                <div id="paymentQrisPreviewBox"
+                  style="text-align: center; padding: 1rem; background: #FAF8F5; border-radius: 12px; border: 1px dashed var(--border);">
+                  <img id="paymentQrisImg" src="/images/qris-alviero.png" alt="QRIS Alviero"
+                    style="max-height: 180px; max-width: 100%; margin: 0 auto; object-fit: contain; border-radius: 8px;">
+                  <div style="font-size: 0.72rem; color: #71717A; margin-top: 0.5rem;">Pratinjau barcode QRIS yang dilihat
+                    klien saat checkout</div>
+                </div>
               </div>
             </div>
           </div>
@@ -13003,24 +13078,106 @@
       showToast('✅ Informasi cabang studio berhasil disimpan! Web di port 3000 langsung update.', '🏢');
     }
 
+    function updatePaymentStatusBadgesUI() {
+      const setBadge = (toggleId, badgeId, wrapId) => {
+        const t = document.getElementById(toggleId);
+        const b = document.getElementById(badgeId);
+        const w = wrapId ? document.getElementById(wrapId) : null;
+        const on = t ? t.checked : true;
+        if (b) {
+          b.textContent = on ? 'AKTIF' : 'NONAKTIF';
+          b.style.background = on ? '#DCFCE7' : '#F4F4F5';
+          b.style.color = on ? '#166534' : '#71717A';
+        }
+        if (w) {
+          w.style.opacity = on ? '1' : '0.52';
+        }
+      };
+      setBadge('paymentBcaEnabledToggle', 'paymentBcaStatusBadge', 'paymentBcaFieldsWrap');
+      setBadge('paymentQrisEnabledToggle', 'paymentQrisStatusBadge', 'paymentQrisFieldsWrap');
+      setBadge('paymentDpEnabledToggle', 'paymentDpStatusBadge', null);
+      setBadge('paymentFullEnabledToggle', 'paymentFullStatusBadge', null);
+    }
+
+    function handlePaymentOptionToggle(changedType) {
+      const bcaT = document.getElementById('paymentBcaEnabledToggle');
+      const qrisT = document.getElementById('paymentQrisEnabledToggle');
+      const dpT = document.getElementById('paymentDpEnabledToggle');
+      const fullT = document.getElementById('paymentFullEnabledToggle');
+
+      if ((changedType === 'bca' || changedType === 'qris') && bcaT && qrisT && !bcaT.checked && !qrisT.checked) {
+        if (changedType === 'bca') bcaT.checked = true;
+        else qrisT.checked = true;
+        updatePaymentStatusBadgesUI();
+        alert('⚠️ Minimal 1 metode pembayaran (Transfer Bank atau QRIS) wajib tetap aktif agar klien dapat menyelesaikan booking.');
+        return;
+      }
+
+      if ((changedType === 'dp' || changedType === 'full') && dpT && fullT && !dpT.checked && !fullT.checked) {
+        if (changedType === 'dp') dpT.checked = true;
+        else fullT.checked = true;
+        updatePaymentStatusBadgesUI();
+        alert('⚠️ Minimal 1 skema pembayaran (Bayar DP 50% atau Bayar Lunas) wajib tetap aktif.');
+        return;
+      }
+
+      updatePaymentStatusBadgesUI();
+      savePaymentInfo(true);
+      const labelMap = {
+        bca: 'Transfer Rekening Bank',
+        qris: 'Pembayaran QRIS Nasional',
+        dp: 'Opsi Bayar DP 50%',
+        full: 'Opsi Bayar Lunas (100%)'
+      };
+      const targetToggle =
+        changedType === 'bca' ? bcaT : changedType === 'qris' ? qrisT : changedType === 'dp' ? dpT : fullT;
+      const isNowOn = targetToggle ? targetToggle.checked : true;
+      showToast(
+        `${isNowOn ? '✅ Diaktifkan:' : '⚪ Dinonaktifkan:'} ${labelMap[changedType] || 'Opsi Pembayaran'}`,
+        '💳'
+      );
+    }
+
     function renderPaymentConfig() {
       const p = appConfig.paymentConfig || {
         bcaAccountNumber: '0113324021',
         bcaAccountName: 'Muhammad Azzam Fakhri',
         bcaBankName: 'Bank Central Asia (BCA)',
-        qrisImageUrl: '/images/qris-alviero.png'
+        qrisImageUrl: '/images/qris-alviero.png',
+        bcaEnabled: true,
+        qrisEnabled: true,
+        dpEnabled: true,
+        fullPaymentEnabled: true
       };
       const accEl = document.getElementById('paymentBcaAccountInput');
       const nameEl = document.getElementById('paymentBcaNameInput');
       const bankEl = document.getElementById('paymentBcaBankInput');
       const qrisUrlEl = document.getElementById('paymentQrisUrlInput');
       const qrisImgEl = document.getElementById('paymentQrisImg');
+      const bcaToggle = document.getElementById('paymentBcaEnabledToggle');
+      const qrisToggle = document.getElementById('paymentQrisEnabledToggle');
+      const dpToggle = document.getElementById('paymentDpEnabledToggle');
+      const fullToggle = document.getElementById('paymentFullEnabledToggle');
 
       if (accEl) accEl.value = p.bcaAccountNumber || '';
       if (nameEl) nameEl.value = p.bcaAccountName || '';
       if (bankEl) bankEl.value = p.bcaBankName || 'Bank Central Asia (BCA)';
       if (qrisUrlEl) qrisUrlEl.value = p.qrisImageUrl || '/images/qris-alviero.png';
       if (qrisImgEl) qrisImgEl.src = p.qrisImageUrl || '/images/qris-alviero.png';
+
+      let bcaOn = p.bcaEnabled !== false;
+      let qrisOn = p.qrisEnabled !== false;
+      if (!bcaOn && !qrisOn) qrisOn = true;
+
+      let dpOn = p.dpEnabled !== false;
+      let fullOn = p.fullPaymentEnabled !== false;
+      if (!dpOn && !fullOn) dpOn = true;
+
+      if (bcaToggle) bcaToggle.checked = bcaOn;
+      if (qrisToggle) qrisToggle.checked = qrisOn;
+      if (dpToggle) dpToggle.checked = dpOn;
+      if (fullToggle) fullToggle.checked = fullOn;
+      updatePaymentStatusBadgesUI();
     }
 
     function updatePaymentQrisPreview(url) {
@@ -13053,22 +13210,46 @@
       }
     }
 
-    function savePaymentInfo() {
+    function syncPaymentDomToConfigObj() {
       if (!appConfig) return;
+      const prev = appConfig.paymentConfig || {};
       const acc = (document.getElementById('paymentBcaAccountInput')?.value || '').trim();
       const name = (document.getElementById('paymentBcaNameInput')?.value || '').trim();
       const bank = (document.getElementById('paymentBcaBankInput')?.value || '').trim();
       const qris = (document.getElementById('paymentQrisUrlInput')?.value || '').trim();
+      const bcaT = document.getElementById('paymentBcaEnabledToggle');
+      const qrisT = document.getElementById('paymentQrisEnabledToggle');
+      const dpT = document.getElementById('paymentDpEnabledToggle');
+      const fullT = document.getElementById('paymentFullEnabledToggle');
+
+      let bcaEnabled = bcaT ? bcaT.checked : (prev.bcaEnabled !== false);
+      let qrisEnabled = qrisT ? qrisT.checked : (prev.qrisEnabled !== false);
+      if (!bcaEnabled && !qrisEnabled) qrisEnabled = true;
+
+      let dpEnabled = dpT ? dpT.checked : (prev.dpEnabled !== false);
+      let fullPaymentEnabled = fullT ? fullT.checked : (prev.fullPaymentEnabled !== false);
+      if (!dpEnabled && !fullPaymentEnabled) dpEnabled = true;
 
       appConfig.paymentConfig = {
-        bcaAccountNumber: acc || '0113324021',
-        bcaAccountName: name || 'Muhammad Azzam Fakhri',
-        bcaBankName: bank || 'Bank Central Asia (BCA)',
-        qrisImageUrl: qris || '/images/qris-alviero.png'
+        ...prev,
+        bcaAccountNumber: acc || prev.bcaAccountNumber || '0113324021',
+        bcaAccountName: name || prev.bcaAccountName || 'Muhammad Azzam Fakhri',
+        bcaBankName: bank || prev.bcaBankName || 'Bank Central Asia (BCA)',
+        qrisImageUrl: qris || prev.qrisImageUrl || '/images/qris-alviero.png',
+        bcaEnabled,
+        qrisEnabled,
+        dpEnabled,
+        fullPaymentEnabled
       };
+    }
 
-      saveConfigLocally();
-      showToast('✅ Rekening bank & QRIS berhasil disimpan! Langsung aktif di kalkulator booking.', '💳');
+    function savePaymentInfo(silent = false) {
+      if (!appConfig) return;
+      syncPaymentDomToConfigObj();
+      saveConfigLocally(silent);
+      if (!silent) {
+        showToast('✅ Pengaturan opsi pembayaran, rekening bank & QRIS berhasil disimpan!', '💳');
+      }
     }
 
 
@@ -13154,6 +13335,10 @@
             event: document.getElementById('qsCardEvent') ? document.getElementById('qsCardEvent').checked : true,
             mua: document.getElementById('qsCardMua') ? document.getElementById('qsCardMua').checked : true
           };
+        }
+        // 5B. Pengaturan Rekening Bank, QRIS & Toggle Opsi Pembayaran
+        if (typeof syncPaymentDomToConfigObj === 'function' && document.getElementById('paymentBcaAccountInput')) {
+          syncPaymentDomToConfigObj();
         }
         // 6. Jika modal editor paket MUA sedang terbuka, sinkronkan nilai input DOM terkini
         const muaPkgModal = document.getElementById('muaPackageEditorModal');
