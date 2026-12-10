@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-10T09:36:37.607Z",
+  "lastUpdated": "2026-12-10T09:37:44.655Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -30,8 +30,7 @@
       "mapsUrl": "https://maps.app.goo.gl/Jk52HH9ZxmBads9q6",
       "reviewUrl": "https://www.google.com/maps/place/Alviero+Studio+Foto/@-7.8935471,112.5930502,17z/data=!4m18!1m9!3m8!1s0x2e788121b3705f25:0xed1add8fb06fdc8!2sAlviero+Studio+Foto!8m2!3d-7.8935471!4d112.5956251!9m1!1b1!16s%2Fg%2F11q9m93g86!3m7!1s0x2e788121b3705f25:0xed1add8fb06fdc8!8m2!3d-7.8935471!4d112.5956251!9m1!1b1!16s%2Fg%2F11q9m93g86?entry=ttu",
       "whatsappNumber": "6287777538164",
-      "whatsappDisplay": "0877-7753-8164",
-      "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB"
+      "whatsappDisplay": "0877-7753-8164"
     },
     {
       "id": "cabang-2",
@@ -45,8 +44,7 @@
       "mapsUrl": "https://maps.app.goo.gl/W4Jojd1B9TBZxWWP9",
       "reviewUrl": "https://www.google.com/maps/place/Alviero+Studio+Foto+2/@-7.9465117,112.6053447,17z/data=!3m1!4b1!4m6!3m5!1s0x2e78830048878fc5:0x90e97fc84d555935!8m2!3d-7.946517!4d112.6079196!16s%2Fg%2F11yqbx4j72?entry=ttu&g_ep=EgoyMDI2MDkyMy4wIKXMDSoASAFQAw%3D%3D",
       "whatsappNumber": "6285168879214",
-      "whatsappDisplay": "0851-6887-9214",
-      "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB"
+      "whatsappDisplay": "0851-6887-9214"
     }
   ],
   "backgrounds": [
@@ -1409,15 +1407,7 @@
     "quote": {
       "text": "-\"Perfecting Happiness in Every Moment\"-",
       "author": ""
-    },
-    "headerTag": "Dokumentasi Resmi Alviero Studio",
-    "headerTitle": "Sejarah & Perjalanan Alviero Studio",
-    "prologueBadge": "Awal Mula Pendirian",
-    "prologueTitle": "Dedikasi Mengabadikan Setiap Detik Berharga Tanpa Batas Rasa Kaku",
-    "prologueP1": "Alviero Studio Foto didirikan pada hari Selasa, 1 September 2020, di Kota Malang oleh Muhammad Azzam Fakhri. Berawal dari kecintaan terhadap seni visual dan visi untuk  menghadirkan layanan fotografi yang modern serta mudah diakses, Alviero Studio memulai perjalanannya sebagai ruang kreatif yang mengutamakan kenyamanan dan kualitas estetika. Di tengah berbagai dinamika sejak awal berdirinya, komitmen untuk mengabadikan setiap momen berharga dengan tulus menjadi fondasi utama yang membawa studio ini terus tumbuh dan dipercaya oleh masyarakat Malang.",
-    "prologueP2": "Seiring berkembangnya kebutuhan pelanggan, Alviero Studio terus berinovasi dengan memperluas jangkauan studionya serta menghadirkan pilihan layanan yang semakin lengkap mulai dari self-photo studio dengan beragam backdrop estetik, sesi foto indoor dan outdoor, hingga layanan pendukung seperti tata rias (MUA), hairdo/hijabdo, dan penyewaan busana. Berpegang teguh pada moto \"Perfecting Happiness in Every Moment\", Alviero Studio hingga kini tetap konsisten menjadi mitra terpercaya dalam merekam berbagai cerita spesial dari wisuda, potret keluarga, hingga dokumentasi acara dengan sentuhan visual yang elegan dan tak lekang oleh waktu.",
-    "quoteText": "-\"Perfecting Happiness in Every Moment\"-",
-    "quoteAuthor": ""
+    }
   },
   "pricelistSection": {
     "tag": "RESERVASI JADWAL ONLINE",
@@ -13293,95 +13283,118 @@
       "active": true
     },
     {
-      "id": "date-ov-2026-12-11-cabang-1-1796895383223",
-      "date": "2026-12-11",
+      "id": "date-ov-2026-12-19-cabang-2-1796873421555",
+      "date": "2026-12-19",
       "branches": [
-        "cabang-1"
+        "cabang-2"
+      ],
+      "mode": "custom_slots",
+      "note": "fg cuma 1",
+      "closedSlots": [
+        "12:00",
+        "12:30"
+      ],
+      "openedSlots": [],
+      "slotOverrides": {
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-18-cabang-2-1796873508426",
+      "date": "2026-12-18",
+      "branches": [
+        "cabang-2"
       ],
       "mode": "custom_slots",
       "note": "",
       "closedSlots": [],
       "openedSlots": [],
+      "slotOverrides": {},
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-25-cabang-2-1796874339075",
+      "date": "2026-12-25",
+      "branches": [
+        "cabang-2"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {},
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-26-cabang-2-1796874527533",
+      "date": "2026-12-26",
+      "branches": [
+        "cabang-2"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [
+        "12:00",
+        "12:30"
+      ],
+      "openedSlots": [],
       "slotOverrides": {
-        "08:00": {
-          "maxCapacity": 1
-        },
-        "08:30": {
-          "maxCapacity": 1
-        },
-        "09:00": {
-          "maxCapacity": 1
-        },
-        "09:30": {
-          "maxCapacity": 1
-        },
-        "10:00": {
-          "maxCapacity": 1
-        },
-        "10:30": {
-          "maxCapacity": 1
-        },
-        "11:00": {
-          "maxCapacity": 1
-        },
-        "11:30": {
-          "maxCapacity": 1
-        },
         "12:00": {
           "maxCapacity": 1
         },
         "12:30": {
-          "maxCapacity": 2
-        },
-        "13:00": {
-          "maxCapacity": 2
-        },
-        "13:30": {
-          "maxCapacity": 2
-        },
-        "14:00": {
-          "maxCapacity": 2
-        },
-        "14:30": {
-          "maxCapacity": 2
-        },
-        "15:00": {
-          "maxCapacity": 2
-        },
-        "15:30": {
-          "maxCapacity": 2
-        },
-        "16:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-18-cabang-2-1796878744112",
+      "date": "2026-12-18",
+      "branches": [
+        "cabang-2"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [
+        "12:00",
+        "12:30"
+      ],
+      "openedSlots": [],
+      "slotOverrides": {
+        "12:00": {
           "maxCapacity": 1
         },
-        "16:30": {
+        "12:30": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-25-cabang-2-1796878929047",
+      "date": "2026-12-25",
+      "branches": [
+        "cabang-2"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [
+        "12:00",
+        "12:30"
+      ],
+      "openedSlots": [],
+      "slotOverrides": {
+        "12:00": {
           "maxCapacity": 1
         },
-        "17:00": {
-          "maxCapacity": 1
-        },
-        "17:30": {
-          "maxCapacity": 1
-        },
-        "18:00": {
-          "maxCapacity": 1
-        },
-        "18:30": {
-          "maxCapacity": 1
-        },
-        "19:00": {
-          "maxCapacity": 1
-        },
-        "19:30": {
-          "maxCapacity": 1
-        },
-        "20:00": {
-          "maxCapacity": 1
-        },
-        "20:30": {
-          "maxCapacity": 1
-        },
-        "21:00": {
+        "12:30": {
           "maxCapacity": 1
         }
       },
