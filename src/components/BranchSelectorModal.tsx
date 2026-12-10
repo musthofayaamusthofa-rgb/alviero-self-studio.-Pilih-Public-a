@@ -1623,17 +1623,17 @@ export const PromoSpecialSection: React.FC<{
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1.5 bg-[#EBF2EA] text-[#6E856C] border border-[#A9BCA7] px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-mono font-bold uppercase tracking-wider">
               <Gift className="w-3 h-3 text-[#6E856C]" />
-              PROMO & INFORMASI
+              {(studioConfig as any)?.promoSection?.tag || 'PROMO & INFORMASI'}
             </span>
             <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-              Terbatas
+              {(studioConfig as any)?.promoSection?.badge || 'Terbatas'}
             </span>
           </div>
           <h3 className="font-serif font-black text-xl sm:text-2xl text-[#3A3A3A] uppercase tracking-wide">
-            Promo dan Informasi Alviero Studio
+            {(studioConfig as any)?.promoSection?.title || 'Promo dan Informasi Alviero Studio'}
           </h3>
           <p className="text-xs sm:text-sm text-stone-600 font-sans">
-            Geser ke samping untuk melihat promo, berita terbaru, dan tim Alviero Studio:
+            {(studioConfig as any)?.promoSection?.subtitle || 'Geser ke samping untuk melihat promo, berita terbaru, dan tim Alviero Studio:'}
           </p>
         </div>
 

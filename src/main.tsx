@@ -93,6 +93,26 @@ export class GlobalErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoun
   }
 }
 
+// Global fallback untuk gambar baru yang baru saja diupload dari Dashboard Cloud (selama Vercel masih build ~30-45 detik)
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const RAW_GH_IMG_BASE =
+    'https://raw.githubusercontent.com/musthofayaamusthofa-rgb/alviero-self-studio.-Pilih-Public-a/main/public';
+  document.addEventListener(
+    'error',
+    (event) => {
+      const target = event.target as HTMLImageElement | null;
+      if (!target || target.tagName !== 'IMG') return;
+      if (target.dataset.ghFallbackTried === '1') return;
+      const rawSrc = target.getAttribute('src') || '';
+      if (rawSrc.startsWith('/images/')) {
+        target.dataset.ghFallbackTried = '1';
+        target.src = `${RAW_GH_IMG_BASE}${rawSrc}`;
+      }
+    },
+    true
+  );
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <GlobalErrorBoundary>

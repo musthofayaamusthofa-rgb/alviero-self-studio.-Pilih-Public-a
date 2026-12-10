@@ -302,6 +302,14 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    @media (min-width: 768px) {
+      .tabs-wrapper {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        row-gap: 0.4rem;
+      }
+    }
+
     .tabs-wrapper::-webkit-scrollbar {
       height: 6px;
     }
@@ -7681,6 +7689,37 @@
     const GITHUB_REPO_NAME = 'alviero-self-studio.-Pilih-Public-a';
     const GITHUB_BRANCH = 'main';
 
+    // Global instant image fallback untuk mode Cloud Vercel:
+    // Jika foto baru diunggah ke GitHub dan Vercel masih build (~30-45 detik), langsung tampilkan dari cache memori lokal atau raw.githubusercontent.com!
+    (function setupAdminInstantImageFallback() {
+      const RAW_GH_BASE = `https://raw.githubusercontent.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/${GITHUB_BRANCH}/public`;
+      document.addEventListener('error', function (evt) {
+        const img = evt.target;
+        if (!img || img.tagName !== 'IMG') return;
+        const origAttr = img.getAttribute('src') || '';
+        if (!origAttr.startsWith('/images/')) return;
+        const step = Number(img.dataset.adminImgFallbackStep || '0');
+        if (step === 0) {
+          const cachedDataUrl = window.__alvieroUploadedPreviewMap && window.__alvieroUploadedPreviewMap[origAttr];
+          if (cachedDataUrl) {
+            evt.stopImmediatePropagation();
+            img.dataset.adminImgFallbackStep = '1';
+            img.src = cachedDataUrl;
+            return;
+          }
+          evt.stopImmediatePropagation();
+          img.dataset.adminImgFallbackStep = '2';
+          img.src = RAW_GH_BASE + origAttr;
+          return;
+        }
+        if (step === 1) {
+          evt.stopImmediatePropagation();
+          img.dataset.adminImgFallbackStep = '2';
+          img.src = RAW_GH_BASE + origAttr;
+        }
+      }, true);
+    })();
+
     // Deteksi apakah sedang dibuka di Cloud Vercel atau Server Lokal Laptop
     const isLocalHost = window.location.hostname === 'localhost' ||
       window.location.hostname === '127.0.0.1' ||
@@ -7860,6 +7899,10 @@
 
           const data = await safeParseJsonResponse(res);
           if (res.ok && data && data.success && data.url) {
+            if (typeof window !== 'undefined') {
+              window.__alvieroUploadedPreviewMap = window.__alvieroUploadedPreviewMap || {};
+              window.__alvieroUploadedPreviewMap[data.url] = finalDataUrl;
+            }
             return data;
           }
         } catch (e) {
@@ -7870,6 +7913,10 @@
         try {
           const ghData = await uploadDirectToGitHubClient({ dataUrl: finalDataUrl, fileName, folder, token: ghToken });
           if (ghData && ghData.success && ghData.url) {
+            if (typeof window !== 'undefined') {
+              window.__alvieroUploadedPreviewMap = window.__alvieroUploadedPreviewMap || {};
+              window.__alvieroUploadedPreviewMap[ghData.url] = finalDataUrl;
+            }
             return ghData;
           }
         } catch (ghErr) {
@@ -11329,7 +11376,16 @@
         'cabang-1': appConfig.operationalHours || 'Buka Setiap Hari: 08:00 - 21:00 WIB',
         'cabang-2': appConfig.operationalHours || 'Buka Setiap Hari: 08:00 - 21:00 WIB'
       };
-      document.getElementById('operationalHoursInput').value = appConfig.operationalHours || 'Buka Setiap Hari: 08:00 - 21:00 WIB';
+      const opHoursInputEl = document.getElementById('operationalHoursInput');
+      if (opHoursInputEl) {
+        if (typeof currentSlotBranchFilter !== 'undefined' && currentSlotBranchFilter === 'cabang-1') {
+          opHoursInputEl.value = appConfig.operationalHoursByBranch['cabang-1'] || appConfig.operationalHours || 'Buka Setiap Hari: 08:00 - 21:00 WIB';
+        } else if (typeof currentSlotBranchFilter !== 'undefined' && currentSlotBranchFilter === 'cabang-2') {
+          opHoursInputEl.value = appConfig.operationalHoursByBranch['cabang-2'] || appConfig.operationalHours || 'Buka Setiap Hari: 08:00 - 21:00 WIB';
+        } else {
+          opHoursInputEl.value = appConfig.operationalHours || 'Buka Setiap Hari: 08:00 - 21:00 WIB';
+        }
+      }
       appConfig.heroBannerSlides = appConfig.heroBannerSlides || [];
       appConfig.showcaseImages = appConfig.showcaseImages || [];
       appConfig.facilityItems = appConfig.facilityItems || [];
@@ -13476,6 +13532,81 @@
         // 5B. Pengaturan Rekening Bank, QRIS & Toggle Opsi Pembayaran
         if (typeof syncPaymentDomToConfigObj === 'function' && document.getElementById('paymentBcaAccountInput')) {
           syncPaymentDomToConfigObj();
+        }
+        // 5C. Kontak & Info Cabang Studio (inline tab-branches)
+        if (Array.isArray(appConfig.branches)) {
+          appConfig.operationalHoursByBranch = appConfig.operationalHoursByBranch || {};
+          appConfig.branches.forEach((b, idx) => {
+            const nameEl = document.getElementById(`branch_${idx}_name`);
+            if (!nameEl) return;
+            const shortNameEl = document.getElementById(`branch_${idx}_shortName`);
+            const taglineEl = document.getElementById(`branch_${idx}_tagline`);
+            const opHoursEl = document.getElementById(`branch_${idx}_opHours`);
+            const waEl = document.getElementById(`branch_${idx}_whatsappNumber`);
+            const waDispEl = document.getElementById(`branch_${idx}_whatsappDisplay`);
+            const addrEl = document.getElementById(`branch_${idx}_address`);
+            const mapsEl = document.getElementById(`branch_${idx}_mapsUrl`);
+            const reviewEl = document.getElementById(`branch_${idx}_reviewUrl`);
+            if (nameEl.value.trim()) b.name = nameEl.value.trim();
+            if (shortNameEl) b.shortName = shortNameEl.value.trim();
+            if (taglineEl) b.tagline = taglineEl.value.trim();
+            if (opHoursEl && opHoursEl.value.trim()) {
+              b.operationalHours = opHoursEl.value.trim();
+              appConfig.operationalHoursByBranch[b.id] = opHoursEl.value.trim();
+            }
+            if (waEl) b.whatsappNumber = waEl.value.trim();
+            if (waDispEl) b.whatsappDisplay = waDispEl.value.trim();
+            if (addrEl) b.address = addrEl.value.trim();
+            if (mapsEl) b.mapsUrl = mapsEl.value.trim();
+            if (reviewEl) b.reviewUrl = reviewEl.value.trim();
+          });
+        }
+        // 5D. Ringkasan Rating Google Review (inline tab-promos)
+        const gr1Rating = document.getElementById('gReviewBranch1Rating');
+        if (gr1Rating) {
+          appConfig.googleReviewSummary = appConfig.googleReviewSummary || {};
+          appConfig.googleReviewSummary.branch1Rating = gr1Rating.value.trim() || '4.9';
+          const gr1Cnt = document.getElementById('gReviewBranch1Count');
+          const gr1Url = document.getElementById('gReviewBranch1Url');
+          const gr2Rating = document.getElementById('gReviewBranch2Rating');
+          const gr2Cnt = document.getElementById('gReviewBranch2Count');
+          const gr2Url = document.getElementById('gReviewBranch2Url');
+          if (gr1Cnt) appConfig.googleReviewSummary.branch1ReviewCount = gr1Cnt.value.trim() || '775+ Ulasan';
+          if (gr1Url && gr1Url.value.trim()) appConfig.googleReviewSummary.branch1ReviewUrl = gr1Url.value.trim();
+          if (gr2Rating) appConfig.googleReviewSummary.branch2Rating = gr2Rating.value.trim() || '5.0';
+          if (gr2Cnt) appConfig.googleReviewSummary.branch2ReviewCount = gr2Cnt.value.trim() || 'Google Review';
+          if (gr2Url && gr2Url.value.trim()) appConfig.googleReviewSummary.branch2ReviewUrl = gr2Url.value.trim();
+        }
+        // 5E. Sejarah & Filosofi Studio (inline tab-history)
+        const histTitleEl = document.getElementById('histHeaderTitleInput');
+        if (histTitleEl && histTitleEl.value.trim()) {
+          appConfig.history = appConfig.history || {};
+          const getH = (id, fb) => (document.getElementById(id)?.value || '').trim() || fb;
+          appConfig.history.headerTag = getH('histHeaderTagInput', appConfig.history.headerTag || '');
+          appConfig.history.headerTitle = histTitleEl.value.trim();
+          appConfig.history.prologueBadge = getH('histPrologueBadgeInput', appConfig.history.prologueBadge || '');
+          appConfig.history.prologueTitle = getH('histPrologueTitleInput', appConfig.history.prologueTitle || '');
+          appConfig.history.prologueP1 = getH('histPrologueP1Input', appConfig.history.prologueP1 || '');
+          appConfig.history.prologueP2 = getH('histPrologueP2Input', appConfig.history.prologueP2 || '');
+          appConfig.history.milestonesSectionTitle = getH('histMilestonesSectionTitleInput', appConfig.history.milestonesSectionTitle || '');
+          appConfig.history.valuesSectionTitle = getH('histValuesSectionTitleInput', appConfig.history.valuesSectionTitle || '');
+          appConfig.history.quoteText = getH('histQuoteTextInput', appConfig.history.quoteText || '');
+          appConfig.history.quoteAuthor = getH('histQuoteAuthorInput', appConfig.history.quoteAuthor || '');
+        }
+        // 5F. Photo Strip & Grid Cetak (inline tab-photo-strip)
+        const stripTitleEl = document.getElementById('stripTitleInput');
+        if (stripTitleEl && typeof ensurePhotoStripConfig === 'function') {
+          const scfg = ensurePhotoStripConfig();
+          const stToggle = document.getElementById('stripActiveToggle');
+          if (stToggle) scfg.active = Boolean(stToggle.checked);
+          const getS = (id, fb) => (document.getElementById(id)?.value || '').trim() || fb;
+          scfg.navLabel = getS('stripNavLabelInput', scfg.navLabel || 'Photo Strip');
+          scfg.mobileNavLabel = getS('stripMobileNavLabelInput', scfg.mobileNavLabel || 'Strip');
+          scfg.badgeText = getS('stripBadgeTextInput', scfg.badgeText || '');
+          scfg.title = getS('stripTitleInput', scfg.title || '');
+          scfg.subtitle = getS('stripSubtitleInput', scfg.subtitle || '');
+          scfg.instructionText = getS('stripInstructionInput', scfg.instructionText || '');
+          scfg.footerNote = getS('stripFooterNoteInput', scfg.footerNote || '');
         }
         // 6. Jika modal editor paket MUA sedang terbuka, sinkronkan nilai input DOM terkini
         const muaPkgModal = document.getElementById('muaPackageEditorModal');
