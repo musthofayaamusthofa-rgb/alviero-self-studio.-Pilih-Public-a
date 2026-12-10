@@ -12749,6 +12749,13 @@
       const capDesc = capMode === 'reset' ? 'Kapasitas Reguler' : (capMode !== 'keep' ? `Maks. ${capMode} Klien` : '');
       const statusDesc = statusMode === 'open' ? 'Buka' : (statusMode === 'close' ? 'Tutup' : '');
       const summaryParts = [statusDesc, capDesc, chargeRaw !== '' ? `+Rp${Number(chargeRaw).toLocaleString('id-ID')}` : ''].filter(Boolean);
+      // Reset pilihan bulk setelah diterapkan agar tidak double-apply saat klik Simpan Jadwal Tanggal Ini
+      const stEl = document.getElementById('dateOvBulkStatusSelect');
+      const cpEl = document.getElementById('dateOvBulkCapSelect');
+      const chEl = document.getElementById('dateOvBulkChargeInput');
+      if (stEl) stEl.value = 'keep';
+      if (cpEl) cpEl.value = 'keep';
+      if (chEl) chEl.value = '';
       showToast(`Berhasil diterapkan ke ${targetTimes.length} slot (${startTime}–${endTime})${summaryParts.length ? ': ' + summaryParts.join(', ') : ''}!`, '⚡');
     }
 
@@ -12870,6 +12877,9 @@
 
       dateOvDraftOpenMap = {};
       dateOvDraftSlotOverrides = {};
+      if (document.getElementById('dateOvBulkStatusSelect')) document.getElementById('dateOvBulkStatusSelect').value = 'keep';
+      if (document.getElementById('dateOvBulkCapSelect')) document.getElementById('dateOvBulkCapSelect').value = 'keep';
+      if (document.getElementById('dateOvBulkChargeInput')) document.getElementById('dateOvBulkChargeInput').value = '';
       closeDateOvSlotDetail();
       setDateOverrideMode('custom_slots');
       openModal('dateOverrideModal');
@@ -12897,6 +12907,9 @@
         else dateOvDraftOpenMap[t] = baselineMap[t]?.active !== false;
       });
       dateOvDraftSlotOverrides = ov.slotOverrides ? JSON.parse(JSON.stringify(ov.slotOverrides)) : {};
+      if (document.getElementById('dateOvBulkStatusSelect')) document.getElementById('dateOvBulkStatusSelect').value = 'keep';
+      if (document.getElementById('dateOvBulkCapSelect')) document.getElementById('dateOvBulkCapSelect').value = 'keep';
+      if (document.getElementById('dateOvBulkChargeInput')) document.getElementById('dateOvBulkChargeInput').value = '';
       closeDateOvSlotDetail();
       setDateOverrideMode(ov.mode || 'custom_slots');
       openModal('dateOverrideModal');
@@ -12941,6 +12954,19 @@
       let slotOverrides = {};
 
       if (dateOvDraftMode === 'custom_slots') {
+        // 1. Jika kotak detail slot (⚙️) sedang terbuka, otomatis terapkan dulu agar editan tidak hilang saat langsung klik Simpan!
+        const detailBox = document.getElementById('dateOvSlotDetailBox');
+        if (detailBox && detailBox.style.display !== 'none') {
+          saveDateOvSlotDetail();
+        }
+        // 2. Jika user sudah memilih opsi di "Atur Rentang Jam Sekaligus" tapi lupa menekan tombol "⚡ Terapkan Rentang", otomatis terapkan sebelum simpan!
+        const pendingBulkStatus = document.getElementById('dateOvBulkStatusSelect')?.value || 'keep';
+        const pendingBulkCap = document.getElementById('dateOvBulkCapSelect')?.value || 'keep';
+        const pendingBulkCharge = (document.getElementById('dateOvBulkChargeInput')?.value || '').trim();
+        if (pendingBulkStatus !== 'keep' || pendingBulkCap !== 'keep' || pendingBulkCharge !== '') {
+          applyDateOvBulkRange();
+        }
+
         const { times, map: baselineMap } = getRegularSlotBaselineForBranches(branches);
         times.forEach(t => {
           const baseActive = baselineMap[t]?.active !== false;
@@ -12974,10 +13000,20 @@
 
       if (idx >= 0 && idx < appConfig.dateScheduleOverrides.length) {
         appConfig.dateScheduleOverrides[idx] = newObj;
-        showToast(`Jadwal tanggal ${dateVal} berhasil diperbarui!`, '📅');
+        showToast(
+          isCloudStaticMode
+            ? `✅ Jadwal tanggal ${dateVal} diperbarui di draft! Klik "🚀 Publikasikan ke Web Internet" untuk mengunggah permanen.`
+            : `Jadwal tanggal ${dateVal} berhasil diperbarui!`,
+          '📅'
+        );
       } else {
         appConfig.dateScheduleOverrides.push(newObj);
-        showToast(`Jadwal khusus tanggal ${dateVal} berhasil ditambahkan!`, '📅');
+        showToast(
+          isCloudStaticMode
+            ? `✅ Jadwal khusus tanggal ${dateVal} ditambahkan ke draft! Klik "🚀 Publikasikan ke Web Internet" untuk mengunggah permanen.`
+            : `Jadwal khusus tanggal ${dateVal} berhasil ditambahkan!`,
+          '📅'
+        );
       }
 
       closeModal('dateOverrideModal');

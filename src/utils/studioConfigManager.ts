@@ -1172,10 +1172,63 @@ export function getDateScheduleOverride(
   if (matching.length === 0) return null;
 
   // Prioritaskan override spesifik untuk 1 cabang dibanding override global semua cabang
-  const branchSpecific = matching.find(
+  const branchSpecificList = matching.filter(
     (item: any) => Array.isArray(item.branches) && item.branches.length === 1 && item.branches[0] === branch
   );
-  return (branchSpecific || matching[0]) as DateScheduleOverride;
+  const globalList = matching.filter(
+    (item: any) => !(Array.isArray(item.branches) && item.branches.length === 1 && item.branches[0] === branch)
+  );
+  // Gabungkan dari prioritas rendah (global) ke tinggi (spesifik cabang) agar beberapa kartu di tanggal yang sama (misal shift 12:00-16:00 & shift 16:30-21:00) seluruhnya aktif!
+  const ordered = [...globalList, ...branchSpecificList];
+  if (ordered.length === 1) {
+    return ordered[0] as DateScheduleOverride;
+  }
+
+  const closedAllDayItem = [...ordered].reverse().find((it: any) => it.mode === 'closed_all_day');
+  if (closedAllDayItem) {
+    return closedAllDayItem as DateScheduleOverride;
+  }
+
+  const mergedClosed = new Set<string>();
+  const mergedOpened = new Set<string>();
+  const mergedSlotOverrides: Record<string, any> = {};
+  const mergedNotes: string[] = [];
+
+  ordered.forEach((it: any) => {
+    if (Array.isArray(it.closedSlots)) {
+      it.closedSlots.forEach((t: string) => {
+        mergedClosed.add(t);
+        mergedOpened.delete(t);
+      });
+    }
+    if (Array.isArray(it.openedSlots)) {
+      it.openedSlots.forEach((t: string) => {
+        mergedOpened.add(t);
+        mergedClosed.delete(t);
+      });
+    }
+    if (it.slotOverrides && typeof it.slotOverrides === 'object') {
+      Object.entries(it.slotOverrides).forEach(([timeKey, detail]: [string, any]) => {
+        if (detail && typeof detail === 'object') {
+          mergedSlotOverrides[timeKey] = { ...(mergedSlotOverrides[timeKey] || {}), ...detail };
+        }
+      });
+    }
+    const cleanNote = String(it.note || '').trim();
+    if (cleanNote && !mergedNotes.includes(cleanNote)) {
+      mergedNotes.push(cleanNote);
+    }
+  });
+
+  const last = ordered[ordered.length - 1];
+  return {
+    ...last,
+    mode: 'custom_slots',
+    note: mergedNotes.join(' • '),
+    closedSlots: Array.from(mergedClosed),
+    openedSlots: Array.from(mergedOpened),
+    slotOverrides: mergedSlotOverrides,
+  } as DateScheduleOverride;
 }
 
 /**
