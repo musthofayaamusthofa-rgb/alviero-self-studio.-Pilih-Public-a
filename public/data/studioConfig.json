@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-10T10:59:22.209Z",
+  "lastUpdated": "2026-12-10T11:25:39.373Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -13658,6 +13658,1146 @@
         },
         "15:30": {
           "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-15-cabang-1-1796900916062",
+      "date": "2026-12-15",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-17-cabang-1-1796901760574",
+      "date": "2026-12-17",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-16-cabang-1-1796901768751",
+      "date": "2026-12-16",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-18-cabang-1-1796901779927",
+      "date": "2026-12-18",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-21-cabang-1-1796901791520",
+      "date": "2026-12-21",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-22-cabang-1-1796901802100",
+      "date": "2026-12-22",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-23-cabang-1-1796901811687",
+      "date": "2026-12-23",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-26-cabang-1-1796901827145",
+      "date": "2026-12-26",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-27-cabang-1-1796901835261",
+      "date": "2026-12-27",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-29-cabang-1-1796901853010",
+      "date": "2026-12-29",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-30-cabang-1-1796901856720",
+      "date": "2026-12-30",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 2
+        },
+        "13:00": {
+          "maxCapacity": 2
+        },
+        "13:30": {
+          "maxCapacity": 2
+        },
+        "14:00": {
+          "maxCapacity": 2
+        },
+        "14:30": {
+          "maxCapacity": 2
+        },
+        "15:00": {
+          "maxCapacity": 2
+        },
+        "15:30": {
+          "maxCapacity": 2
+        },
+        "16:00": {
+          "maxCapacity": 1
+        },
+        "16:30": {
+          "maxCapacity": 1
+        },
+        "17:00": {
+          "maxCapacity": 1
+        },
+        "17:30": {
+          "maxCapacity": 1
+        },
+        "18:00": {
+          "maxCapacity": 1
+        },
+        "18:30": {
+          "maxCapacity": 1
+        },
+        "19:00": {
+          "maxCapacity": 1
+        },
+        "19:30": {
+          "maxCapacity": 1
+        },
+        "20:00": {
+          "maxCapacity": 1
+        },
+        "20:30": {
+          "maxCapacity": 1
+        },
+        "21:00": {
+          "maxCapacity": 1
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "date-ov-2026-12-28-cabang-1-1796901874459",
+      "date": "2026-12-28",
+      "branches": [
+        "cabang-1"
+      ],
+      "mode": "custom_slots",
+      "note": "Hanya 1 FG",
+      "closedSlots": [],
+      "openedSlots": [],
+      "slotOverrides": {
+        "08:00": {
+          "maxCapacity": 1
+        },
+        "08:30": {
+          "maxCapacity": 1
+        },
+        "09:00": {
+          "maxCapacity": 1
+        },
+        "09:30": {
+          "maxCapacity": 1
+        },
+        "10:00": {
+          "maxCapacity": 1
+        },
+        "10:30": {
+          "maxCapacity": 1
+        },
+        "11:00": {
+          "maxCapacity": 1
+        },
+        "11:30": {
+          "maxCapacity": 1
+        },
+        "12:00": {
+          "maxCapacity": 1
+        },
+        "12:30": {
+          "maxCapacity": 1
+        },
+        "13:00": {
+          "maxCapacity": 1
+        },
+        "13:30": {
+          "maxCapacity": 1
+        },
+        "14:00": {
+          "maxCapacity": 1
+        },
+        "14:30": {
+          "maxCapacity": 1
+        },
+        "15:00": {
+          "maxCapacity": 1
+        },
+        "15:30": {
+          "maxCapacity": 1
         },
         "16:00": {
           "maxCapacity": 1
