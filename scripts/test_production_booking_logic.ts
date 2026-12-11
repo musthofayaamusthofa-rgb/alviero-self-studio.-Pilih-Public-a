@@ -12,6 +12,13 @@ import {
 import studioConfigData from '../src/data/studioConfig.json';
 import { PACKAGES } from '../src/data/pricelistData';
 import { getActivePackages, getPaymentConfig, getSlotEffectiveMaxCapacity, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
+import {
+  resolveActiveSharedFloorRule,
+  isRestrictedSharedFloorPackage,
+  isAllowedBackdropForRestrictedPackage,
+  evaluateGroup34ReverseSlotAvailability,
+  evaluateBlockedByGroup34AtSlots
+} from '../src/config/studioRulesConfig';
 
 const slots = ['10:00', '10:30', '11:00', '11:30'];
 const outdoorSlots = generateOutdoorTimeSlots();
@@ -807,6 +814,250 @@ assert(
   getPaymentConfig({ paymentConfig: { qris: { feePercent: 2.5 } } }).qrisFeePercent === 2.5 &&
   getPaymentConfig({ paymentConfig: {} }).qrisFeePercent === 1,
   'getPaymentConfig membaca biaya QRIS (%) dinamis (0%, 0.7%, 1.5%, fallback nested qris.feePercent & default 1%)'
+);
+
+// Kasus 16: Pembatasan Background & Room-Blocking Dinamis 2-Arah Studio 2 (Dinoyo)
+const activeRuleS2 = resolveActiveSharedFloorRule(studioConfigData, 'cabang-2');
+const ruleS1 = resolveActiveSharedFloorRule(studioConfigData, 'cabang-1');
+const disabledRuleS2 = resolveActiveSharedFloorRule(
+  { ...(studioConfigData as any), sharedFloorBlocking: { enableSharedFloorBlocking: false } },
+  'cabang-2'
+);
+
+assert(activeRuleS2 !== null && activeRuleS2.enableSharedFloorBlocking === true, 'Studio 2 Shared Floor rule aktif secara default');
+assert(ruleS1 === null, 'Studio 1 (cabang-1) tidak terpengaruh sama sekali oleh aturan Shared Floor Studio 2');
+assert(disabledRuleS2 === null, 'Master flag enableSharedFloorBlocking=false mematikan aturan Studio 2 dengan bersih');
+
+// 16a. Package-to-Background Mapping
+const pkgGroup1 = { id: 'group-friendly-frame', name: 'Friendly Frame', subtitle: 'Group 1' };
+const pkgGroup2 = { id: 'group-signature-squad', name: 'Signature Squad', subtitle: 'Group 2' };
+const pkgGroup3 = { id: 'group-royal-ensemble', name: 'Royal Ensemble', subtitle: 'Group 3' };
+const pkgGroup4 = { id: 'group-imperial-union', name: 'Imperial Union', subtitle: 'Group 4' };
+
+assert(!isRestrictedSharedFloorPackage(activeRuleS2, pkgGroup1), 'Studio 2 Group Paket 1 (Friendly Frame) tetap bebas semua background');
+assert(!isRestrictedSharedFloorPackage(activeRuleS2, pkgGroup2), 'Studio 2 Group Paket 2 (Signature Squad) tetap bebas semua background');
+assert(isRestrictedSharedFloorPackage(activeRuleS2, pkgGroup3), 'Studio 2 Group Paket 3 (Royal Ensemble) terdeteksi restricted');
+assert(isRestrictedSharedFloorPackage(activeRuleS2, pkgGroup4), 'Studio 2 Group Paket 4 (Imperial Union) terdeteksi restricted');
+
+assert(isAllowedBackdropForRestrictedPackage(activeRuleS2, { id: 'c2-putih', name: 'List White Panel' }), 'Group Paket 3 & 4 mengizinkan List White Panel');
+assert(!isAllowedBackdropForRestrictedPackage(activeRuleS2, { id: 'c2-hitam', name: 'Black Noir' }), 'Group Paket 3 & 4 menolak Black Noir');
+assert(!isAllowedBackdropForRestrictedPackage(activeRuleS2, { id: 'c2-coklat-jendela', name: 'Classic Brown Window' }), 'Group Paket 3 & 4 menolak Classic Brown Window');
+assert(!isAllowedBackdropForRestrictedPackage(activeRuleS2, { id: 'c2-tematik-cream', name: 'Cozy Cream Corner' }), 'Group Paket 3 & 4 menolak Cozy Cream Corner');
+assert(!isAllowedBackdropForRestrictedPackage(activeRuleS2, { id: 'c2-abu', name: 'Misty Grey' }), 'Group Paket 3 & 4 menolak Misty Grey');
+
+// 16b. Arah 1 (Jika sudah ada booking Group 3/4 di 14:00-15:00)
+const group34Occupancy = { '14:00': 1, '14:30': 1 };
+assert(
+  evaluateBlockedByGroup34AtSlots({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00'],
+    slotSharedFloorGroupBookings: group34Occupancy,
+    isSelfStudio: false,
+    candidateBackdrop: { id: 'c2-coklat-jendela', name: 'Classic Brown Window' }
+  }).isAvailable === false,
+  'Arah 1: Classic Brown Window terblokir saat Group 3/4 aktif'
+);
+assert(
+  evaluateBlockedByGroup34AtSlots({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:30'],
+    slotSharedFloorGroupBookings: group34Occupancy,
+    isSelfStudio: false,
+    candidateBackdrop: { id: 'c2-tematik-cream', name: 'Cozy Cream Corner' }
+  }).isAvailable === false,
+  'Arah 1: Cozy Cream Corner terblokir di slot lanjutan (14:30) saat Group 3/4 aktif'
+);
+assert(
+  evaluateBlockedByGroup34AtSlots({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00'],
+    slotSharedFloorGroupBookings: group34Occupancy,
+    isSelfStudio: false,
+    candidateBackdrop: { id: 'c2-abu', name: 'Misty Grey' }
+  }).isAvailable === false,
+  'Arah 1: Misty Grey terblokir saat Group 3/4 aktif'
+);
+assert(
+  evaluateBlockedByGroup34AtSlots({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00'],
+    slotSharedFloorGroupBookings: group34Occupancy,
+    isSelfStudio: true,
+    candidateBackdrop: { id: 'c2-self-abu', name: 'Abu-abu Self' }
+  }).isAvailable === false,
+  'Arah 1: Semua kategori Self-Photo terblokir saat Group 3/4 aktif'
+);
+assert(
+  evaluateBlockedByGroup34AtSlots({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00'],
+    slotSharedFloorGroupBookings: group34Occupancy,
+    isSelfStudio: false,
+    candidateBackdrop: { id: 'c2-hitam', name: 'Black Noir' }
+  }).isAvailable === true,
+  'Arah 1 Pengecualian: Black Noir (non-Self) tetap TERBUKA saat Group 3/4 aktif'
+);
+
+// 16c. Arah 2 (Reverse Check: klien mau booking Group 3/4 di 14:00-15:00)
+assert(
+  evaluateGroup34ReverseSlotAvailability({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00', '14:30'],
+    slotBackdrops: { '14:00': ['Black Noir'], '14:30': ['Black Noir'] },
+    slotSelfStudioBookings: {}
+  }).isAvailable === true,
+  'Arah 2 Pengecualian: Group 3/4 tetap BISA dibooking jika yang terisi hanya Black Noir (non-Self)'
+);
+assert(
+  evaluateGroup34ReverseSlotAvailability({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00', '14:30'],
+    slotBackdrops: { '14:30': ['Classic Brown Window'] },
+    slotSelfStudioBookings: {}
+  }).isAvailable === false,
+  'Arah 2: Group 3/4 terblokir jika slot kedua (14:30) ada Classic Brown Window'
+);
+assert(
+  evaluateGroup34ReverseSlotAvailability({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00', '14:30'],
+    slotBackdrops: { '14:00': ['Cozy Cream Corner'] },
+    slotSelfStudioBookings: {}
+  }).isAvailable === false,
+  'Arah 2: Group 3/4 terblokir jika ada Cozy Cream Corner'
+);
+assert(
+  evaluateGroup34ReverseSlotAvailability({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00', '14:30'],
+    slotBackdrops: { '14:00': ['Misty Grey'] },
+    slotSelfStudioBookings: {}
+  }).isAvailable === false,
+  'Arah 2: Group 3/4 terblokir jika ada Misty Grey'
+);
+assert(
+  evaluateGroup34ReverseSlotAvailability({
+    rule: activeRuleS2,
+    occupiedSlots: ['14:00', '14:30'],
+    slotBackdrops: {},
+    slotSelfStudioBookings: { '14:00': 1 }
+  }).isAvailable === false,
+  'Arah 2: Group 3/4 terblokir jika ada Self-Photo'
+);
+
+// 16d. Backend Google Apps Script v5.4 Parity Check (getBookingAvailability)
+const makeMockSheetRow = (opts: {
+  studioLabel: string;
+  date: string;
+  timeRange: string;
+  backdrop: string;
+  pkg: string;
+  status?: string;
+}) => {
+  const row = new Array(21).fill('');
+  row[1] = opts.studioLabel;
+  row[4] = opts.date;
+  row[6] = opts.timeRange;
+  row[7] = opts.backdrop;
+  row[11] = opts.pkg;
+  row[20] = opts.status || 'BOOKED';
+  return row;
+};
+
+const headerRow = new Array(21).fill('H');
+const sheetWithGroup3 = [
+  headerRow,
+  makeMockSheetRow({
+    studioLabel: 'Studio Foto Profesional',
+    date: '2026-12-20',
+    timeRange: '14:00 - 15:00',
+    backdrop: 'List White Panel',
+    pkg: 'Royal Ensemble'
+  })
+];
+const sheetWithBlackNoirOnly = [
+  headerRow,
+  makeMockSheetRow({
+    studioLabel: 'Studio Foto Profesional',
+    date: '2026-12-20',
+    timeRange: '14:00 - 14:30',
+    backdrop: 'Black Noir',
+    pkg: 'Friendly Frame'
+  })
+];
+const sheetWithMistyGrey = [
+  headerRow,
+  makeMockSheetRow({
+    studioLabel: 'Studio Foto Profesional',
+    date: '2026-12-20',
+    timeRange: '14:30 - 15:00',
+    backdrop: 'Misty Grey',
+    pkg: 'Friendly Frame'
+  })
+];
+
+// Package-to-Background Mapping di Apps Script
+assert(
+  gasSandbox.getBookingAvailability(
+    [headerRow], [], 'Cabang 2', '2026-12-20', 'studio_foto', ['14:00', '14:30'],
+    'Classic Brown Window', '', 0, 3, 'Royal Ensemble', { enableSharedFloorBlocking: true }
+  ).available === false,
+  'Apps Script v5.4 menolak Group 3 (Royal Ensemble) jika memilih Classic Brown Window di Studio 2'
+);
+assert(
+  gasSandbox.getBookingAvailability(
+    [headerRow], [], 'Cabang 1', '2026-12-20', 'studio_foto', ['14:00', '14:30'],
+    'Amber Wood', '', 0, 3, 'Royal Ensemble', { enableSharedFloorBlocking: true }
+  ).available === true,
+  'Apps Script v5.4 tidak membatasi Group 3 (Royal Ensemble) di Studio 1 (Cabang 1)'
+);
+
+// Arah 1 di Apps Script
+assert(
+  gasSandbox.getBookingAvailability(
+    sheetWithGroup3, [[]], 'Cabang 2', '2026-12-20', 'studio_foto', ['14:00'],
+    'Black Noir', '', 0, 3, 'Friendly Frame', { enableSharedFloorBlocking: true }
+  ).available === true,
+  'Apps Script v5.4 Arah 1: Black Noir (non-Self) TETAP TERBUKA saat Royal Ensemble aktif di Studio 2'
+);
+assert(
+  gasSandbox.getBookingAvailability(
+    sheetWithGroup3, [[]], 'Cabang 2', '2026-12-20', 'studio_foto', ['14:30'],
+    'Classic Brown Window', '', 0, 3, 'Friendly Frame', { enableSharedFloorBlocking: true }
+  ).available === false,
+  'Apps Script v5.4 Arah 1: Classic Brown Window TERBLOKIR di 14:30 saat Royal Ensemble (14:00-15:00) aktif'
+);
+assert(
+  gasSandbox.getBookingAvailability(
+    sheetWithGroup3, [[]], 'Cabang 2', '2026-12-20', 'selfstudio', ['14:00'],
+    'Abu-abu Self', '', 0, 3, 'Self Studio Paket 1', { enableSharedFloorBlocking: true }
+  ).available === false,
+  'Apps Script v5.4 Arah 1: Self-Photo TERBLOKIR saat Royal Ensemble aktif di Studio 2'
+);
+
+// Arah 2 di Apps Script
+assert(
+  gasSandbox.getBookingAvailability(
+    sheetWithBlackNoirOnly, [[]], 'Cabang 2', '2026-12-20', 'studio_foto', ['14:00', '14:30'],
+    'List White Panel', '', 0, 3, 'Imperial Union', { enableSharedFloorBlocking: true }
+  ).available === true,
+  'Apps Script v5.4 Arah 2: Imperial Union (Group 4) TETAP BISA dibooking saat hanya Black Noir non-Self yang terisi'
+);
+assert(
+  gasSandbox.getBookingAvailability(
+    sheetWithMistyGrey, [[]], 'Cabang 2', '2026-12-20', 'studio_foto', ['14:00', '14:30'],
+    'List White Panel', '', 0, 3, 'Imperial Union', { enableSharedFloorBlocking: true }
+  ).available === false,
+  'Apps Script v5.4 Arah 2: Imperial Union (Group 4) TERBLOKIR saat 14:30 ada Misty Grey'
+);
+
+// Toggle OFF di Apps Script
+assert(
+  gasSandbox.getBookingAvailability(
+    sheetWithMistyGrey, [[]], 'Cabang 2', '2026-12-20', 'studio_foto', ['14:00', '14:30'],
+    'List White Panel', '', 0, 3, 'Imperial Union', { enableSharedFloorBlocking: false }
+  ).available === true,
+  'Apps Script v5.4 Toggle OFF (enableSharedFloorBlocking=false) mengembalikan perilaku normal tanpa error'
 );
 
 console.log('Production booking logic tests passed.');

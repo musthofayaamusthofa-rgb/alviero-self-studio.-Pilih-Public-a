@@ -175,7 +175,7 @@ function handleRequest(e) {
 
     return jsonResponse({
       status: 'OK',
-      version: '5.3',
+      version: '5.4',
       message: 'Server Alviero Studio aktif'
     });
   } catch (error) {
@@ -224,6 +224,7 @@ function handleCheckSlots(params) {
   var outdoorSlotCounts = {};
   var slotBackdrops = {};
   var slotSelfStudioCounts = {};
+  var slotSharedFloorGroupCounts = {};
   var ivoryConflictSlots = {};
   var selfStudioConflictSlots = {};
   var maxCap = 3;
@@ -233,6 +234,7 @@ function handleCheckSlots(params) {
     var data = sheet.getDataRange().getValues();
     var allNotes = sheet.getRange(2, 15, lastRow - 1, 1).getNotes();
     var isStudio1 = sheetName === 'Cabang 1';
+    var isStudio2 = sheetName === 'Cabang 2';
 
     for (var i = 1; i < data.length; i++) {
       var row = data[i];
@@ -271,6 +273,13 @@ function handleCheckSlots(params) {
         for (var sfIdx = 0; sfIdx < occupiedSlots.length; sfIdx++) {
           var selfSlot = occupiedSlots[sfIdx];
           if (selfSlot) selfStudioConflictSlots[selfSlot] = (selfStudioConflictSlots[selfSlot] || 0) + 1;
+        }
+      }
+      // Tracking Shared Floor Blocking Studio 2 (Dinoyo): Foto Group Paket 3 & 4
+      if (isStudio2 && !isSelfStudioBooking && isStudio2Group34Package(rowPackage)) {
+        for (var grpIdx = 0; grpIdx < occupiedSlots.length; grpIdx++) {
+          var grpSlot = occupiedSlots[grpIdx];
+          if (grpSlot) slotSharedFloorGroupCounts[grpSlot] = (slotSharedFloorGroupCounts[grpSlot] || 0) + 1;
         }
       }
 
@@ -334,6 +343,7 @@ function handleCheckSlots(params) {
     outdoorSlotCounts: outdoorSlotCounts,
     slotBackdrops: slotBackdrops,
     slotSelfStudioCounts: slotSelfStudioCounts,
+    slotSharedFloorGroupCounts: slotSharedFloorGroupCounts,
     ivoryConflictSlots: ivoryConflictSlots,
     selfStudioConflictSlots: selfStudioConflictSlots
   });
@@ -597,7 +607,10 @@ function handleBookSlot(params) {
         .map(function (k) { return String(k || '').trim().toLowerCase(); })
         .filter(Boolean),
       explicitMaxBackdrops: Number(params.max_backdrops) || 0,
-      explicitOutdoorMaxCapacity: Number(params.outdoor_max_capacity) || 0
+      explicitOutdoorMaxCapacity: Number(params.outdoor_max_capacity) || 0,
+      enableSharedFloorBlocking: params.enable_shared_floor_blocking !== undefined
+        ? String(params.enable_shared_floor_blocking).toLowerCase() !== 'false'
+        : STUDIO2_SHARED_FLOOR_DEFAULT_ENABLED
     };
 
     var explicitIndoorCap = Number(params.indoor_max_capacity) || 0;
@@ -918,7 +931,12 @@ function getBookingAvailability(
 
   var isStudio1 = sheetName === 'Cabang 1';
   var isStudio2 = sheetName === 'Cabang 2';
+  var enableSharedFloorBlocking = (rotationOptions && typeof rotationOptions.enableSharedFloorBlocking === 'boolean')
+    ? rotationOptions.enableSharedFloorBlocking
+    : STUDIO2_SHARED_FLOOR_DEFAULT_ENABLED;
+  var sharedFloorGroupCountsBySlot = {};
   var isReqPassFoto = isPassFotoBooking(packageName, backdrop);
+  var isReqGroup34 = isStudio2 && enableSharedFloorBlocking && studioType !== 'selfstudio' && !isReqPassFoto && isStudio2Group34Package(packageName);
   var normalizedBackdrop = String(backdrop || '').trim().toLowerCase();
   var requestedBackdropCount = isReqPassFoto ? 1 : splitBackdropNames(backdrop).length;
   var explicitMaxBg = (rotationOptions && Number(rotationOptions.explicitMaxBackdrops)) || 0;
@@ -930,6 +948,20 @@ function getBookingAvailability(
       message: 'Paket ini maksimal menggunakan ' + maxBackdrops + ' background.',
       occupiedSlots: requestedSlots
     };
+  }
+
+  // Aturan Package-to-Background Studio 2 (Dinoyo): Foto Group Paket 3 & 4 hanya boleh List White Panel
+  if (isReqGroup34 && requestedSlots.length > 0) {
+    var reqBdNamesForRule = splitBackdropNames(backdrop);
+    for (var g34Idx = 0; g34Idx < reqBdNamesForRule.length; g34Idx++) {
+      if (!isStudio2AllowedGroup34Backdrop(reqBdNamesForRule[g34Idx])) {
+        return {
+          available: false,
+          message: 'Khusus Foto Group Paket 3 & 4 di Studio 2 (Dinoyo) hanya boleh menggunakan background List White Panel.',
+          occupiedSlots: requestedSlots
+        };
+      }
+    }
   }
 
   for (var i = 1; i < data.length; i++) {
@@ -1019,6 +1051,9 @@ function getBookingAvailability(
       if (isRowIvory && rowStudioType === 'studio_foto') {
         ivoryConflictBySlot[slot] = (ivoryConflictBySlot[slot] || 0) + 1;
       }
+      if (isStudio2 && !isRowSelfStudio && isStudio2Group34Package(rowPackage)) {
+        sharedFloorGroupCountsBySlot[slot] = (sharedFloorGroupCountsBySlot[slot] || 0) + 1;
+      }
 
       // Kapasitas & backdrop untuk tipe studio yang sama
       if (rowStudioType === studioType) {
@@ -1053,6 +1088,13 @@ function getBookingAvailability(
       }
       // Aturan Studio 2: Self Studio hanya boleh jika Putih, Abu-abu, Cream, Coklat = 0 (Hitam tetap boleh!)
       if (isStudio2) {
+        if (enableSharedFloorBlocking && (sharedFloorGroupCountsBySlot[requestedSlot] || 0) > 0) {
+          return {
+            available: false,
+            message: 'Self Studio Studio 2 tidak tersedia pada slot ' + requestedSlot + ' karena area lantai sedang dipakai Foto Group Paket 3/4.',
+            occupiedSlots: [requestedSlot]
+          };
+        }
         var usedAtSlot = allBranchBackdropsBySlot[requestedSlot] || [];
         var blockingBackdrop = usedAtSlot.some(function (name) {
           return (
@@ -1086,6 +1128,45 @@ function getBookingAvailability(
           message: 'Background Ivory Mediterania tidak tersedia karena Self Studio sedang aktif pada slot ' + requestedSlot + '.',
           occupiedSlots: [requestedSlot]
         };
+      }
+      // Aturan Shared Floor Blocking 2-Arah Studio 2 (Dinoyo)
+      if (isStudio2 && enableSharedFloorBlocking && !isReqPassFoto) {
+        // Arah 1: Jika slot sudah dipakai Foto Group Paket 3/4 -> hanya Black Noir (non-Self) yang terbuka
+        if ((sharedFloorGroupCountsBySlot[requestedSlot] || 0) > 0) {
+          var reqBdListDir1 = splitBackdropNames(backdrop);
+          for (var d1Idx = 0; d1Idx < reqBdListDir1.length; d1Idx++) {
+            if (!isStudio2BlackNoirBackdrop(reqBdListDir1[d1Idx])) {
+              return {
+                available: false,
+                message: 'Background ' + reqBdListDir1[d1Idx] + ' tidak tersedia pada slot ' + requestedSlot + ' karena area lantai Studio 2 sedang dipakai Foto Group Paket 3/4 (hanya Black Noir non-Self yang tersedia).',
+                occupiedSlots: [requestedSlot]
+              };
+            }
+          }
+        }
+        // Arah 2 (Reverse Check): Jika klien memilih Foto Group Paket 3/4 -> blokir jika ada
+        // Classic Brown Window, Cozy Cream Corner, Misty Grey, List White Panel, atau Self-Photo
+        // (Black Noir non-Self tetap diizinkan!)
+        if (isReqGroup34) {
+          if ((selfStudioCountsBySlot[requestedSlot] || 0) > 0) {
+            return {
+              available: false,
+              message: 'Foto Group Paket 3/4 tidak tersedia pada slot ' + requestedSlot + ' karena area lantai Studio 2 sedang dipakai Self-Photo.',
+              occupiedSlots: [requestedSlot]
+            };
+          }
+          var existingAtSlotForGroup34 = allBranchBackdropsBySlot[requestedSlot] || [];
+          for (var d2Idx = 0; d2Idx < existingAtSlotForGroup34.length; d2Idx++) {
+            var existingBdName = existingAtSlotForGroup34[d2Idx];
+            if (isStudio2SharedFloorBlockedBackdrop(existingBdName)) {
+              return {
+                available: false,
+                message: 'Foto Group Paket 3/4 tidak tersedia pada slot ' + requestedSlot + ' karena area lantai Studio 2 sedang dipakai (' + existingBdName + ').',
+                occupiedSlots: [requestedSlot]
+              };
+            }
+          }
+        }
       }
     }
   }
@@ -1124,6 +1205,52 @@ function getBookingAvailability(
     requestedBackdrop: normalizedBackdrop,
     occupiedSlots: requestedSlots
   };
+}
+
+// =========================================================================
+// KONFIGURASI & HELPER SHARED FLOOR BLOCKING STUDIO 2 (DINOYO)
+// Ubah STUDIO2_SHARED_FLOOR_DEFAULT_ENABLED ke false untuk menonaktifkan
+// secara default di sisi backend (frontend juga mengirim flag dinamis).
+// =========================================================================
+var STUDIO2_SHARED_FLOOR_DEFAULT_ENABLED = true;
+
+function isStudio2Group34Package(packageName) {
+  var p = String(packageName || '').toLowerCase().trim();
+  if (!p) return false;
+  return (
+    p.indexOf('royal ensemble') !== -1 ||
+    p.indexOf('imperial union') !== -1 ||
+    p.indexOf('group-royal-ensemble') !== -1 ||
+    p.indexOf('group-imperial-union') !== -1 ||
+    p.indexOf('foto group paket 3') !== -1 ||
+    p.indexOf('foto group paket 4') !== -1 ||
+    p.indexOf('paket 3 group') !== -1 ||
+    p.indexOf('paket 4 group') !== -1 ||
+    p === 'group 3' ||
+    p === 'group 4'
+  );
+}
+
+function isStudio2AllowedGroup34Backdrop(backdropName) {
+  return hasBackdropKeyword(backdropName, ['list white panel', 'c2-putih', 'putih', 'white panel']);
+}
+
+function isStudio2BlackNoirBackdrop(backdropName) {
+  return hasBackdropKeyword(backdropName, ['black noir', 'blacknoir', 'c2-hitam', 'hitam', 'black']);
+}
+
+function isStudio2SharedFloorBlockedBackdrop(backdropName) {
+  var lower = String(backdropName || '').toLowerCase().trim();
+  if (!lower || lower === '-' || lower.indexOf('pass foto') !== -1 || lower.indexOf('passfoto') !== -1) {
+    return false;
+  }
+  return (
+    hasBackdropKeyword(lower, ['classic brown window', 'c2-coklat-jendela', 'coklat', 'cokelat', 'brown', 'window', 'jendela']) ||
+    hasBackdropKeyword(lower, ['cozy cream corner', 'c2-tematik-cream', 'cream', 'krem', 'cozy']) ||
+    hasBackdropKeyword(lower, ['misty grey', 'c2-abu', 'abu', 'grey', 'gray', 'misty']) ||
+    hasBackdropKeyword(lower, ['list white panel', 'c2-putih', 'putih', 'white panel']) ||
+    hasBackdropKeyword(lower, ['self', 'biru', 'blue'])
+  );
 }
 
 function getBackendMaxBackdrops(packageName, explicitMaxBackdrops) {

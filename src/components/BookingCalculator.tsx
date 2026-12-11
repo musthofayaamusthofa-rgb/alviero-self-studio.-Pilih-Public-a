@@ -1,5 +1,12 @@
 import studioConfig from '../data/studioConfig.json';
 import {
+  resolveActiveSharedFloorRule,
+  isRestrictedSharedFloorPackage,
+  isAllowedBackdropForRestrictedPackage,
+  evaluateGroup34ReverseSlotAvailability,
+  evaluateBlockedByGroup34AtSlots
+} from '../config/studioRulesConfig';
+import {
   useStudioConfig,
   getPaymentConfig,
   getActivePackages,
@@ -2370,6 +2377,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   const [slotSelfStudioBookings, setSlotSelfStudioBookings] = useState<{ [slot: string]: number }>({});
   const [ivoryConflictSlots, setIvoryConflictSlots] = useState<{ [slot: string]: number }>({});
   const [selfStudioConflictSlots, setSelfStudioConflictSlots] = useState<{ [slot: string]: number }>({});
+  const [slotSharedFloorGroupBookings, setSlotSharedFloorGroupBookings] = useState<{ [slot: string]: number }>({});
   const [, setIsLoadingSlots] = useState<boolean>(false);
 
   // Customer Data & Notes
@@ -2633,6 +2641,14 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
   // Durasi Self Studio mengikuti sub-paket (1 slot). Studio Foto 2 BG atau durasi > 30 menit (40-55m) dialokasikan 2 slot (60 menit).
   const sessionSlotsCount: 1 | 2 = (isSelfStudio || isOutdoorOnly) ? 1 : getPackageIndoorSlotsCount(currentPackage);
   const isTwoSlotIndoor = !isSelfStudio && !isOutdoorOnly && sessionSlotsCount === 2;
+  const activeSharedFloorRule = useMemo(
+    () => resolveActiveSharedFloorRule(studioConfig, selectedBranch),
+    [studioConfig, selectedBranch]
+  );
+  const isCurrentPkgGroup34 = useMemo(
+    () => !isSelfStudio && !isOutdoorOnly && isRestrictedSharedFloorPackage(activeSharedFloorRule, currentPackage),
+    [activeSharedFloorRule, currentPackage, isSelfStudio, isOutdoorOnly]
+  );
   const sessionDurationMinutes = isSelfStudio || isOutdoorOnly
     ? (currentPackage?.durationMinutes || (parseInt(String(currentPackage?.duration || '').replace(/[^0-9]/g, ''), 10) || 60))
     : (isTwoSlotIndoor ? 60 : 30);
@@ -2776,6 +2792,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     setSlotSelfStudioBookings({});
     setIvoryConflictSlots({});
     setSelfStudioConflictSlots({});
+    setSlotSharedFloorGroupBookings({});
 
     const typeKey = selectedBranch === 'cabang-2' ? 'all' : (isSelfStudio ? 'selfstudio' : 'studio_foto');
 
@@ -2848,6 +2865,16 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           } else {
             setSelfStudioConflictSlots({});
           }
+          if (data.slotSharedFloorGroupCounts && typeof data.slotSharedFloorGroupCounts === 'object') {
+            const counts: { [s: string]: number } = {};
+            Object.entries(data.slotSharedFloorGroupCounts).forEach(([slotRaw, count]) => {
+              const sNorm = normalizeSlotTime(slotRaw);
+              if (sNorm) counts[sNorm] = Number(count) || 0;
+            });
+            setSlotSharedFloorGroupBookings(counts);
+          } else {
+            setSlotSharedFloorGroupBookings({});
+          }
         }
       })
       .catch(err => {
@@ -2860,6 +2887,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
           setSlotSelfStudioBookings({});
           setIvoryConflictSlots({});
           setSelfStudioConflictSlots({});
+          setSlotSharedFloorGroupBookings({});
         }
       })
       .finally(() => {
@@ -3033,6 +3061,38 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       }
     }
 
+    // =========================================================================
+    // ATURAN SHARED FLOOR BLOCKING 2-ARAH STUDIO 2 (DINOYO) — CONFIGURABLE
+    // =========================================================================
+    if (activeSharedFloorRule) {
+      // Arah 1: Jika sudah ada Group Paket 3/4 di slot ini -> Self-Photo otomatis terblokir
+      if (isSelfStudio) {
+        const sfGroupBlock = evaluateBlockedByGroup34AtSlots({
+          rule: activeSharedFloorRule,
+          occupiedSlots: neededSlots,
+          slotSharedFloorGroupBookings,
+          isSelfStudio: true
+        });
+        if (!sfGroupBlock.isAvailable) {
+          return sfGroupBlock;
+        }
+      }
+
+      // Arah 2 (Reverse Check): Jika klien memilih Group Paket 3/4 -> terblokir jika ada Classic Brown Window,
+      // Cozy Cream Corner, Misty Grey, List White Panel, atau Self-Photo. Black Noir (non-Self) tetap diizinkan.
+      if (isCurrentPkgGroup34) {
+        const reverseCheck = evaluateGroup34ReverseSlotAvailability({
+          rule: activeSharedFloorRule,
+          occupiedSlots: neededSlots,
+          slotBackdrops,
+          slotSelfStudioBookings
+        });
+        if (!reverseCheck.isAvailable) {
+          return { isAvailable: false, reason: reverseCheck.reason };
+        }
+      }
+    }
+
     // Aturan Jarak Waktu Minimal 90 Menit jika paket memiliki sesi Outdoor (Bundling)
     if (hasOutdoorSession && !isOutdoorOnly && outdoorTimeSlot) {
       const [slotStatus] = getAvailableSecondSessionTimes(outdoorTimeSlot, [startSlot], 90);
@@ -3119,7 +3179,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
         setTimeSlot(activeTimeSlots[0]);
       }
     }
-  }, [slotClientCounts, slotBackdrops, slotSelfStudioBookings, ivoryConflictSlots, selfStudioConflictSlots, activeTimeSlots, timeSlot, sessionSlotsCount, selectedPackageId, maxBackdrops, selectedBranch, outdoorTimeSlot, hasOutdoorSession, isOutdoorOnly]);
+  }, [slotClientCounts, slotBackdrops, slotSelfStudioBookings, ivoryConflictSlots, selfStudioConflictSlots, slotSharedFloorGroupBookings, activeSharedFloorRule, isCurrentPkgGroup34, activeTimeSlots, timeSlot, sessionSlotsCount, selectedPackageId, maxBackdrops, selectedBranch, outdoorTimeSlot, hasOutdoorSession, isOutdoorOnly]);
 
   useEffect(() => {
     if (!hasOutdoorSession) return;
@@ -3166,6 +3226,29 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     const normTime = normalizeSlotTime(timeSlot);
     const bookedForSlot = (slotBackdrops[normTime] || []).map(b => String(b).toLowerCase());
     const bdIdLower = bdObj.id.toLowerCase();
+    const occupiedForSlot = getOccupiedSlotsForStart(normTime);
+
+    // 0. Pembatasan Package-to-Background & Reverse Check (Studio 2 Dinoyo — Foto Group Paket 3 & 4)
+    if (activeSharedFloorRule && isCurrentPkgGroup34) {
+      if (!isAllowedBackdropForRestrictedPackage(activeSharedFloorRule, bdObj)) {
+        return {
+          isAvailable: false,
+          reason: activeSharedFloorRule.restrictionReason
+        };
+      }
+      const reverseCheck = evaluateGroup34ReverseSlotAvailability({
+        rule: activeSharedFloorRule,
+        occupiedSlots: occupiedForSlot,
+        slotBackdrops,
+        slotSelfStudioBookings
+      });
+      if (!reverseCheck.isAvailable) {
+        return {
+          isAvailable: false,
+          reason: reverseCheck.reason
+        };
+      }
+    }
 
     // 1. Pembatasan Khusus 1 Klien yang Mengambil Paket 2 Background (cek terlebih dahulu agar alasan bentrok 1 sesi jelas)
     if (maxBackdrops > 1 && selectedBackdropIds.length > 0) {
@@ -3181,6 +3264,21 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
 
     // 2. Validasi Self Studio (tetap single-use 1 klien per bilik/latar)
     if (isSelfStudio) {
+      if (activeSharedFloorRule) {
+        const sfGroupBlock = evaluateBlockedByGroup34AtSlots({
+          rule: activeSharedFloorRule,
+          occupiedSlots: occupiedForSlot,
+          slotSharedFloorGroupBookings,
+          isSelfStudio: true,
+          candidateBackdrop: bdObj
+        });
+        if (!sfGroupBlock.isAvailable) {
+          return {
+            isAvailable: false,
+            reason: sfGroupBlock.reason
+          };
+        }
+      }
       if (selectedBranch === 'cabang-2') {
         const isAlreadyBooked = bookedForSlot.some(b => {
           const lower = b.toLowerCase();
@@ -3217,6 +3315,25 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       };
     }
 
+    // 3b. Validasi Arah 1 Studio 2 (Dinoyo): Jika slot sedang dipakai Foto Group Paket 3/4,
+    // blokir Classic Brown Window, Cozy Cream Corner, Misty Grey, dan List White Panel.
+    // Pengecualian: Black Noir tetap TERBUKA untuk paket non-Self-Photo.
+    if (activeSharedFloorRule) {
+      const forwardGroupBlock = evaluateBlockedByGroup34AtSlots({
+        rule: activeSharedFloorRule,
+        occupiedSlots: occupiedForSlot,
+        slotSharedFloorGroupBookings,
+        isSelfStudio: false,
+        candidateBackdrop: bdObj
+      });
+      if (!forwardGroupBlock.isAvailable) {
+        return {
+          isAvailable: false,
+          reason: forwardGroupBlock.reason
+        };
+      }
+    }
+
     // 4. Validasi Studio Foto (Studio 1 & Studio 2) dengan Sistem Penjadwalan Bergantian (Rotasi 30 Menit + 30 Menit) sesuai pengaturan Admin Dashboard
     const rotationSettings = getBackdropRotationSettings(studioConfig, selectedBranch);
     return evaluateAlternatingBackdropAvailability({
@@ -3241,6 +3358,17 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       return isApplicable && avail.isAvailable;
     });
 
+    if (validIds.length === 0 && isCurrentPkgGroup34 && activeSharedFloorRule) {
+      const allowedBd = availableBackdrops.find(b =>
+        isAllowedBackdropForRestrictedPackage(activeSharedFloorRule, b) &&
+        getBackdropAvailability(b.id).isAvailable
+      );
+      if (allowedBd) {
+        setSelectedBackdropIds([allowedBd.id]);
+        return;
+      }
+    }
+
     if (validIds.length === 0 && selectedBackdropIds.length > 0) {
       setSelectedBackdropIds([]);
     } else if (maxBackdrops === 1 && validIds.length > 1) {
@@ -3248,7 +3376,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
     } else if (validIds.length !== selectedBackdropIds.length && validIds.length > 0) {
       setSelectedBackdropIds(validIds);
     }
-  }, [selectedPackageId, selectedBranch, timeSlot, isSelfStudio, isPassFoto, availableBackdrops, maxBackdrops, slotBackdrops, ivoryConflictSlots, selfStudioConflictSlots, selectedBackdropIds]);
+  }, [selectedPackageId, selectedBranch, timeSlot, isSelfStudio, isPassFoto, availableBackdrops, maxBackdrops, slotBackdrops, ivoryConflictSlots, selfStudioConflictSlots, slotSharedFloorGroupBookings, activeSharedFloorRule, isCurrentPkgGroup34, selectedBackdropIds]);
 
   const handleSelectBackdrop = (id: string) => {
     const avail = getBackdropAvailability(id);
@@ -3648,6 +3776,19 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       return;
     }
 
+    // Validasi pre-submit background (mencegah double-booking & menegakkan aturan Studio 2 Group 3/4)
+    if (!isOutdoorOnly && !isPassFoto && selectedBackdropIds.length > 0) {
+      for (const bdId of selectedBackdropIds) {
+        const bdAvail = getBackdropAvailability(bdId);
+        if (!bdAvail.isAvailable) {
+          const bdName = availableBackdrops.find(b => b.id === bdId)?.name || BACKDROPS.find(b => b.id === bdId)?.name || 'Background';
+          alert(`⚠️ ${bdName} tidak tersedia: ${bdAvail.reason || 'bentrok dengan jadwal studio.'}`);
+          goToStep(1);
+          return;
+        }
+      }
+    }
+
     if (!customerName.trim()) {
       alert('⚠️ Mohon masukkan Nama Pemesan terlebih dahulu.');
       return;
@@ -3758,6 +3899,7 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
       allow_rotation: activeRotationCfg.enabled ? 'true' : 'false',
       allow_paket1_rotation: activeRotationCfg.allowPaket1WithPaket2 ? 'true' : 'false',
       rotation_excluded_keys: rotationExcludedKeys.join(','),
+      enable_shared_floor_blocking: activeSharedFloorRule ? 'true' : 'false',
       date: bookingDate,
       time: isOutdoorOnly ? outdoorTimeSlot : timeSlot,
       indoor_time: isOutdoorOnly ? '' : formattedIndoorTime,
@@ -5306,6 +5448,16 @@ export const BookingCalculator: React.FC<BookingCalculatorProps> = ({
                           )}
                         </div>
                       </div>
+
+                      {isCurrentPkgGroup34 && activeSharedFloorRule && (
+                        <div className="mb-2.5 px-3.5 py-2.5 rounded-2xl border border-[#A9BCA7]/60 bg-[#EBF2EA]/70 text-[#3A3A3A] text-[11px] leading-relaxed flex items-start gap-2">
+                          <span className="shrink-0 mt-0.5">🏢</span>
+                          <span>
+                            <strong className="font-bold text-[#5C725A]">Aturan Khusus Studio 2 (Dinoyo):</strong>{' '}
+                            {activeSharedFloorRule.restrictionReason}. Ketersediaan jam otomatis menyesuaikan okupansi lantai studio (kecuali Black Noir non-Self).
+                          </span>
+                        </div>
+                      )}
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {availableBackdrops.map((backdrop) => {
