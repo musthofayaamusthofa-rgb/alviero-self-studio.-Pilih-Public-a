@@ -3265,13 +3265,20 @@
         </div>
 
         <!-- Filter Bar Promos -->
-        <div class="filter-panel">
+        <div class="filter-panel" style="flex-wrap: wrap; gap: 0.75rem;">
           <div class="filter-group">
             <span class="filter-label">Jenis Kartu:</span>
             <button class="pill-btn active" onclick="filterPromosKind('all', this)">Semua Kartu</button>
             <button class="pill-btn" onclick="filterPromosKind('promo', this)">🏷️ Promo Diskon</button>
             <button class="pill-btn" onclick="filterPromosKind('berita', this)">📰 Berita Terbaru</button>
             <button class="pill-btn" onclick="filterPromosKind('tim', this)">👥 Tim Studio</button>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Studio:</span>
+            <button class="pill-btn active" onclick="filterPromosBranch('all', this)">🌐 Semua</button>
+            <button class="pill-btn" onclick="filterPromosBranch('cabang-1', this)">🏛️ Studio 1</button>
+            <button class="pill-btn" onclick="filterPromosBranch('cabang-2', this)">🏢 Studio 2</button>
           </div>
 
           <div class="search-box">
@@ -5687,6 +5694,42 @@
           </div>
         </div>
 
+        <div class="form-group" style="background: #FAF8F5; border: 1.5px solid #D9CEBE; border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.55rem; flex-wrap: wrap;">
+            <label class="form-label" style="margin: 0; font-size: 0.84rem; font-weight: 800; color: var(--charcoal);">
+              📍 Tampil &amp; Berlaku Khusus di Studio *
+            </label>
+            <span id="promoBranchTargetBadge" style="font-size: 0.7rem; font-weight: 800; padding: 0.16rem 0.55rem; border-radius: 999px; background: #F5F5F4; color: #44403C; border: 1px solid #E7E5E4;">
+              🌐 Semua Studio (1 &amp; 2)
+            </span>
+          </div>
+          <select id="promoApplicableBranchesSelect" style="display: none;">
+            <option value="all">Semua Studio (Studio 1 &amp; Studio 2)</option>
+            <option value="cabang-1">Khusus Studio 1 (Junrejo)</option>
+            <option value="cabang-2">Khusus Studio 2 (Dinoyo)</option>
+          </select>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem;">
+            <button type="button" id="promoBranchBtn_all" onclick="selectPromoTargetBranch('all')"
+              style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 2px solid #3A3A3A; background: #3A3A3A; color: #FFFFFF; font-weight: 700; font-size: 0.78rem; cursor: pointer; text-align: left; transition: all 0.15s;">
+              <div>🌐 Semua Studio</div>
+              <div style="font-size: 0.68rem; font-weight: 500; opacity: 0.82; margin-top: 2px;">Tampil di Studio 1 &amp; 2</div>
+            </button>
+            <button type="button" id="promoBranchBtn_cabang-1" onclick="selectPromoTargetBranch('cabang-1')"
+              style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--charcoal); font-weight: 700; font-size: 0.78rem; cursor: pointer; text-align: left; transition: all 0.15s;">
+              <div>🏛️ Khusus Studio 1</div>
+              <div style="font-size: 0.68rem; font-weight: 500; opacity: 0.75; margin-top: 2px;">Hanya Junrejo (Batu)</div>
+            </button>
+            <button type="button" id="promoBranchBtn_cabang-2" onclick="selectPromoTargetBranch('cabang-2')"
+              style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--charcoal); font-weight: 700; font-size: 0.78rem; cursor: pointer; text-align: left; transition: all 0.15s;">
+              <div>🏢 Khusus Studio 2</div>
+              <div style="font-size: 0.68rem; font-weight: 500; opacity: 0.75; margin-top: 2px;">Hanya Dinoyo (Malang)</div>
+            </button>
+          </div>
+          <div style="font-size: 0.71rem; color: #5C725A; margin-top: 0.45rem; font-weight: 600;">
+            Kartu &amp; kode promo yang dikhususkan untuk 1 studio hanya akan tampil di halaman studio tersebut dan otomatis ditolak jika dipakai di studio lain.
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label">Judul Utama Kartu *</label>
           <input type="text" id="promoTitleInput" class="form-control"
@@ -5764,23 +5807,13 @@
             </div>
           </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Berlaku di Studio</label>
-              <select id="promoApplicableBranchesSelect" class="form-control">
-                <option value="all">Semua Studio (Studio 1 &amp; Studio 2)</option>
-                <option value="cabang-1">Khusus Studio 1 (Junrejo)</option>
-                <option value="cabang-2">Khusus Studio 2 (Dinoyo)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Cakupan Paket Berlaku *</label>
-              <select id="promoApplicableScopeSelect" class="form-control" onchange="handlePromoScopeChange(this.value)">
-                <option value="packages">🎯 Paket Spesifik (Pilih Paket)</option>
-                <option value="categories">📂 Kategori Paket Tertentu</option>
-                <option value="all">🌐 Semua Paket di Katalog</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label class="form-label">Cakupan Paket Berlaku *</label>
+            <select id="promoApplicableScopeSelect" class="form-control" onchange="handlePromoScopeChange(this.value)">
+              <option value="packages">🎯 Paket Spesifik (Pilih Paket)</option>
+              <option value="categories">📂 Kategori Paket Tertentu</option>
+              <option value="all">🌐 Semua Paket di Katalog</option>
+            </select>
           </div>
 
           <div class="form-row">
@@ -8226,6 +8259,7 @@
     }
 
     let currentPromoKindFilter = 'all';
+    let currentPromoBranchFilter = 'all';
 
     function escapeHtml(str) {
       if (!str) return '';
@@ -9805,6 +9839,10 @@
       const promos = (appConfig.promos || []).filter((p, idx) => {
         p._origIndex = idx;
         if (currentPromoKindFilter !== 'all' && p.kind !== currentPromoKindFilter) return false;
+        if (currentPromoBranchFilter !== 'all') {
+          const pBranch = Array.isArray(p.applicableBranches) ? (p.applicableBranches[0] || 'all') : (p.applicableBranches || 'all');
+          if (pBranch !== 'all' && pBranch !== currentPromoBranchFilter) return false;
+        }
         if (search) {
           const matchTitle = (p.title || '').toLowerCase().includes(search);
           const matchDesc = (p.shortDesc || '').toLowerCase().includes(search);
@@ -9832,6 +9870,17 @@
         const kindIcon = p.kind === 'berita' ? '📰' : p.kind === 'tim' ? '👥' : '🏷️';
         const tagCodePrefix = p.kind === 'berita' ? 'INFO:' : p.kind === 'tim' ? 'PROFIL:' : 'KODE:';
 
+        const normalizedBr = Array.isArray(p.applicableBranches) ? (p.applicableBranches[0] || 'all') : (p.applicableBranches || 'all');
+        const brBadgeStyle = normalizedBr === 'cabang-1'
+          ? 'color: #166534; background: #DCFCE7; border: 1px solid #86EFAC;'
+          : (normalizedBr === 'cabang-2'
+            ? 'color: #92400E; background: #FEF3C7; border: 1px solid #FCD34D;'
+            : 'color: #44403C; background: #F5F5F4; border: 1px solid #E7E5E4;');
+        const brBadgeLabel = normalizedBr === 'cabang-1'
+          ? '🏛️ Khusus Studio 1'
+          : (normalizedBr === 'cabang-2' ? '🏢 Khusus Studio 2' : '🌐 Semua Studio');
+        const brBadgeHtml = `<span style="font-size: 0.68rem; font-weight: 800; ${brBadgeStyle} padding: 0.14rem 0.48rem; border-radius: 999px;">${brBadgeLabel}</span>`;
+
         let promoRuleBadgesHtml = '';
         if (!p.kind || p.kind === 'promo') {
           const dSpec = inferPromoDiscountForAdmin(p);
@@ -9854,18 +9903,20 @@
               : '⚠️ Belum pilih kategori';
           }
 
-          const brLabel = p.applicableBranches === 'cabang-1'
-            ? '🏢 Studio 1'
-            : (p.applicableBranches === 'cabang-2' ? '🏢 Studio 2' : '🏢 Semua Studio');
-
           const expLabel = p.validUntil ? `<span style="font-size: 0.68rem; font-weight: 700; color: #92400E; background: #FEF3C7; border: 1px solid #FDE68A; padding: 0.14rem 0.45rem; border-radius: 999px;">📅 s.d. ${escapeHtml(p.validUntil)}</span>` : '';
 
           promoRuleBadgesHtml = `
             <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; margin-bottom: 0.35rem;">
+              ${brBadgeHtml}
               <span style="font-size: 0.68rem; font-weight: 700; color: #166534; background: #DCFCE7; border: 1px solid #BBF7D0; padding: 0.14rem 0.45rem; border-radius: 999px;">${escapeHtml(discLabel)}</span>
               <span style="font-size: 0.68rem; font-weight: 700; color: #3F553D; background: #EBF2EA; border: 1px solid #C6D8C4; padding: 0.14rem 0.45rem; border-radius: 999px;">${escapeHtml(scopeLabel)}</span>
-              <span style="font-size: 0.68rem; font-weight: 700; color: #44403C; background: #F5F5F4; border: 1px solid #E7E5E4; padding: 0.14rem 0.45rem; border-radius: 999px;">${escapeHtml(brLabel)}</span>
               ${expLabel}
+            </div>
+          `;
+        } else {
+          promoRuleBadgesHtml = `
+            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; margin-bottom: 0.35rem;">
+              ${brBadgeHtml}
             </div>
           `;
         }
@@ -9918,6 +9969,61 @@
         btn.classList.add('active');
       }
       renderPromos();
+    }
+
+    function filterPromosBranch(branch, btn) {
+      currentPromoBranchFilter = branch || 'all';
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderPromos();
+    }
+
+    function selectPromoTargetBranch(branchVal) {
+      const normalized = (branchVal === 'cabang-1' || branchVal === 'cabang-2') ? branchVal : 'all';
+      const sel = document.getElementById('promoApplicableBranchesSelect');
+      if (sel) sel.value = normalized;
+
+      const styles = {
+        all: {
+          activeBg: '#3A3A3A', activeBorder: '#3A3A3A', activeColor: '#FFFFFF',
+          badgeText: '🌐 Semua Studio (1 & 2)', badgeBg: '#F5F5F4', badgeColor: '#44403C', badgeBorder: '#E7E5E4'
+        },
+        'cabang-1': {
+          activeBg: '#166534', activeBorder: '#166534', activeColor: '#FFFFFF',
+          badgeText: '🏛️ Khusus Studio 1 (Junrejo)', badgeBg: '#DCFCE7', badgeColor: '#166534', badgeBorder: '#86EFAC'
+        },
+        'cabang-2': {
+          activeBg: '#92400E', activeBorder: '#92400E', activeColor: '#FFFFFF',
+          badgeText: '🏢 Khusus Studio 2 (Dinoyo)', badgeBg: '#FEF3C7', badgeColor: '#92400E', badgeBorder: '#FCD34D'
+        }
+      };
+
+      ['all', 'cabang-1', 'cabang-2'].forEach(key => {
+        const btn = document.getElementById('promoBranchBtn_' + key);
+        if (!btn) return;
+        if (key === normalized) {
+          btn.style.background = styles[key].activeBg;
+          btn.style.borderColor = styles[key].activeBorder;
+          btn.style.borderWidth = '2px';
+          btn.style.color = styles[key].activeColor;
+        } else {
+          btn.style.background = '#FFFFFF';
+          btn.style.borderColor = 'var(--border)';
+          btn.style.borderWidth = '1.5px';
+          btn.style.color = 'var(--charcoal)';
+        }
+      });
+
+      const badge = document.getElementById('promoBranchTargetBadge');
+      if (badge) {
+        const st = styles[normalized];
+        badge.textContent = st.badgeText;
+        badge.style.background = st.badgeBg;
+        badge.style.color = st.badgeColor;
+        badge.style.borderColor = st.badgeBorder;
+      }
     }
 
     function togglePromoActive(index) {
@@ -10910,7 +11016,7 @@
       document.getElementById('promoDiscountValueInput').value = '10';
       document.getElementById('promoMaxDiscountInput').value = '';
       document.getElementById('promoMinTransactionInput').value = '';
-      document.getElementById('promoApplicableBranchesSelect').value = 'all';
+      selectPromoTargetBranch('all');
       document.getElementById('promoApplicableScopeSelect').value = 'packages';
       document.getElementById('promoValidFromInput').value = '';
       document.getElementById('promoValidUntilInput').value = '';
@@ -10961,7 +11067,7 @@
       document.getElementById('promoMaxDiscountInput').value = Number(p.maxDiscountAmount) > 0 ? String(p.maxDiscountAmount) : '';
       document.getElementById('promoMinTransactionInput').value = Number(p.minTransaction) > 0 ? String(p.minTransaction) : '';
       const branchVal = Array.isArray(p.applicableBranches) ? (p.applicableBranches[0] || 'all') : (p.applicableBranches || 'all');
-      document.getElementById('promoApplicableBranchesSelect').value = branchVal;
+      selectPromoTargetBranch(branchVal);
       document.getElementById('promoValidFromInput').value = p.validFrom || '';
       document.getElementById('promoValidUntilInput').value = p.validUntil || '';
 
@@ -11112,7 +11218,7 @@
       let discountValue = 0;
       let maxDiscountAmount = 0;
       let minTransaction = 0;
-      let applicableBranches = 'all';
+      let applicableBranches = document.getElementById('promoApplicableBranchesSelect')?.value || 'all';
       let applicableScope = 'packages';
       let validFrom = '';
       let validUntil = '';
@@ -11126,7 +11232,6 @@
         discountValue = Number(document.getElementById('promoDiscountValueInput')?.value || 0);
         maxDiscountAmount = Number(document.getElementById('promoMaxDiscountInput')?.value || 0);
         minTransaction = Number(document.getElementById('promoMinTransactionInput')?.value || 0);
-        applicableBranches = document.getElementById('promoApplicableBranchesSelect')?.value || 'all';
         applicableScope = document.getElementById('promoApplicableScopeSelect')?.value || 'packages';
         validFrom = (document.getElementById('promoValidFromInput')?.value || '').trim();
         validUntil = (document.getElementById('promoValidUntilInput')?.value || '').trim();
@@ -11169,6 +11274,7 @@
         images: validPhotos,
         terms,
         howToUse,
+        applicableBranches,
         active
       };
 

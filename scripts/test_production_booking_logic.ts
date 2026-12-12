@@ -11,7 +11,7 @@ import {
 } from '../src/components/BookingCalculator';
 import studioConfigData from '../src/data/studioConfig.json';
 import { PACKAGES } from '../src/data/pricelistData';
-import { getActivePackages, getPaymentConfig, getSlotEffectiveMaxCapacity, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
+import { getActivePackages, getPaymentConfig, getPromoBranchRestrictionLabel, getSlotEffectiveMaxCapacity, isPromoApplicableToBranch, parsePackageBackdropCount, validatePromoCodeForBooking } from '../src/utils/studioConfigManager';
 import {
   resolveActiveSharedFloorRule,
   isRestrictedSharedFloorPackage,
@@ -1058,6 +1058,83 @@ assert(
     'List White Panel', '', 0, 3, 'Imperial Union', { enableSharedFloorBlocking: false }
   ).available === true,
   'Apps Script v5.4 Toggle OFF (enableSharedFloorBlocking=false) mengembalikan perilaku normal tanpa error'
+);
+
+// Kasus 17: Promo / Informasi Khusus Studio 1 atau Studio 2 (Visibilitas Kartu & Validasi Checkout)
+const promoStudio1Only = {
+  id: 'promo-st1',
+  kind: 'promo',
+  code: 'BATU15',
+  title: 'Promo Khusus Studio 1',
+  active: true,
+  discountType: 'percent',
+  discountValue: 15,
+  applicableBranches: 'cabang-1',
+  applicableScope: 'all'
+};
+const promoStudio2Only = {
+  id: 'promo-st2',
+  kind: 'promo',
+  code: 'DINOYO20',
+  title: 'Promo Khusus Studio 2',
+  active: true,
+  discountType: 'percent',
+  discountValue: 20,
+  applicableBranches: 'cabang-2',
+  applicableScope: 'all'
+};
+const promoAllStudios = {
+  id: 'promo-all',
+  kind: 'berita',
+  code: 'INFO',
+  title: 'Info Umum',
+  active: true,
+  applicableBranches: 'all'
+};
+assert(
+  isPromoApplicableToBranch(promoStudio1Only, 'cabang-1') === true &&
+  isPromoApplicableToBranch(promoStudio1Only, 'cabang-2') === false &&
+  isPromoApplicableToBranch(promoStudio2Only, 'cabang-2') === true &&
+  isPromoApplicableToBranch(promoStudio2Only, 'cabang-1') === false &&
+  isPromoApplicableToBranch(promoAllStudios, 'cabang-1') === true &&
+  isPromoApplicableToBranch(promoAllStudios, 'cabang-2') === true &&
+  getPromoBranchRestrictionLabel(promoStudio1Only) === 'Khusus Studio 1 (Junrejo)' &&
+  getPromoBranchRestrictionLabel(promoStudio2Only) === 'Khusus Studio 2 (Dinoyo)' &&
+  getPromoBranchRestrictionLabel(promoAllStudios) === null,
+  'Filter visibilitas & badge promo per studio memisahkan Studio 1, Studio 2, dan Semua Studio dengan tepat'
+);
+
+const mockBranchPromoCfg = { promos: [promoStudio1Only, promoStudio2Only] };
+assert(
+  validatePromoCodeForBooking({
+    cfg: mockBranchPromoCfg,
+    code: 'BATU15',
+    branch: 'cabang-1',
+    packageId: 'paket-1',
+    subtotal: 200000
+  }).valid === true &&
+  validatePromoCodeForBooking({
+    cfg: mockBranchPromoCfg,
+    code: 'BATU15',
+    branch: 'cabang-2',
+    packageId: 'paket-1',
+    subtotal: 200000
+  }).valid === false &&
+  validatePromoCodeForBooking({
+    cfg: mockBranchPromoCfg,
+    code: 'DINOYO20',
+    branch: 'cabang-2',
+    packageId: 'paket-1',
+    subtotal: 200000
+  }).valid === true &&
+  validatePromoCodeForBooking({
+    cfg: mockBranchPromoCfg,
+    code: 'DINOYO20',
+    branch: 'cabang-1',
+    packageId: 'paket-1',
+    subtotal: 200000
+  }).valid === false,
+  'Validasi checkout promo menolak kode khusus Studio 1 di Studio 2 dan menolak kode khusus Studio 2 di Studio 1'
 );
 
 console.log('Production booking logic tests passed.');

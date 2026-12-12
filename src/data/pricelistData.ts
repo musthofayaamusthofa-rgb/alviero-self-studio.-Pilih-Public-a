@@ -1269,7 +1269,7 @@ export const PACKAGES: PackageItem[] = DEFAULT_PACKAGES.map((bp) => {
 
 export const OPERATIONAL_HOURS = studioConfig.operationalHours || "Buka Setiap Hari: 08:00 - 21:00 WIB";
 
-export const STUDIO_BRANCHES: BranchInfo[] = (studioConfig.branches as BranchInfo[]);
+export const STUDIO_BRANCHES: BranchInfo[] = (studioConfig.branches as unknown as BranchInfo[]);
 
 
 export const SELF_STUDIO_1_BACKGROUNDS: BackgroundOption[] = (studioConfig.backgrounds.filter(b => b.applicableBranches?.includes('cabang-1') && b.applicableTo?.includes('self-studio') && b.active !== false) as BackgroundOption[]);

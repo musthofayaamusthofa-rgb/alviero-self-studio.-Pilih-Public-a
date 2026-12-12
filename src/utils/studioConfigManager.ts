@@ -1716,6 +1716,48 @@ export function calculatePromoDiscountAmount(
   return Math.max(0, Math.min(subtotal, rawDiscount));
 }
 
+function getAllowedPromoBranchKeys(
+  promo: { applicableBranches?: string | string[] } | null | undefined
+): string[] {
+  const rawBranches = promo?.applicableBranches;
+  if (!rawBranches) return [];
+  if (Array.isArray(rawBranches)) {
+    const normalized = rawBranches.map(b => normalizeBranchKeyForPromo(String(b)));
+    if (normalized.includes('all')) return [];
+    return Array.from(new Set(normalized.filter(b => b === 'cabang-1' || b === 'cabang-2')));
+  }
+  const single = normalizeBranchKeyForPromo(String(rawBranches));
+  if (single === 'all') return [];
+  return (single === 'cabang-1' || single === 'cabang-2') ? [single] : [];
+}
+
+/**
+ * Mengecek apakah kartu / kode promo berlaku & boleh tampil di studio tertentu.
+ */
+export function isPromoApplicableToBranch(
+  promo: { applicableBranches?: string | string[] } | null | undefined,
+  branch?: string
+): boolean {
+  const currentBranchKey = normalizeBranchKeyForPromo(branch);
+  if (currentBranchKey === 'all') return true;
+  const allowedBranches = getAllowedPromoBranchKeys(promo);
+  if (allowedBranches.length === 0) return true;
+  return allowedBranches.includes(currentBranchKey);
+}
+
+/**
+ * Label eksklusif studio untuk badge promo (null jika berlaku untuk Semua Studio).
+ */
+export function getPromoBranchRestrictionLabel(
+  promo: { applicableBranches?: string | string[] } | null | undefined
+): string | null {
+  const allowedBranches = getAllowedPromoBranchKeys(promo);
+  if (allowedBranches.length !== 1) return null;
+  return allowedBranches[0] === 'cabang-1'
+    ? 'Khusus Studio 1 (Junrejo)'
+    : 'Khusus Studio 2 (Dinoyo)';
+}
+
 function getTodayYmdJakarta(): string {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -1796,24 +1838,12 @@ export function validatePromoCodeForBooking(input: PromoValidationInput): PromoV
 
   // 3. Validasi Studio / Cabang yang berlaku
   const currentBranchKey = normalizeBranchKeyForPromo(input.branch);
-  const rawBranches = matchedPromo.applicableBranches;
-  if (rawBranches && currentBranchKey !== 'all') {
-    const allowedBranches = Array.isArray(rawBranches)
-      ? rawBranches.map(b => normalizeBranchKeyForPromo(String(b))).filter(b => b !== 'all')
-      : (() => {
-        const single = normalizeBranchKeyForPromo(String(rawBranches));
-        return single === 'all' ? [] : [single];
-      })();
-
-    if (allowedBranches.length > 0 && !allowedBranches.includes(currentBranchKey)) {
-      const studioNames = allowedBranches.map(b =>
-        b === 'cabang-1' ? 'Studio 1 (Junrejo)' : 'Studio 2 (Dinoyo)'
-      );
-      return {
-        valid: false,
-        error: `Kode promo '${cleanedCode}' hanya berlaku untuk ${studioNames.join(' & ')}.`
-      };
-    }
+  if (!isPromoApplicableToBranch(matchedPromo, currentBranchKey)) {
+    const restrictionLabel = getPromoBranchRestrictionLabel(matchedPromo) || 'studio tertentu';
+    return {
+      valid: false,
+      error: `Kode promo '${cleanedCode}' hanya berlaku untuk ${restrictionLabel.replace(/^Khusus\s+/i, '')}.`
+    };
   }
 
   // 4. Validasi Cakupan Paket / Kategori (wajib sesuai paket yang ada & dipilih)

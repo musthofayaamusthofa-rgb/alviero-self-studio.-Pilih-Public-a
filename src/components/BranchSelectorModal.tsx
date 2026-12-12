@@ -1,5 +1,5 @@
 import studioConfig from '../data/studioConfig.json';
-import { useStudioConfig, getActiveReviews, getGoogleReviewSummary } from '../utils/studioConfigManager';
+import { useStudioConfig, getActiveReviews, getGoogleReviewSummary, isPromoApplicableToBranch, getPromoBranchRestrictionLabel } from '../utils/studioConfigManager';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { StudioBranch } from '../types';
 import { STUDIO_BRANCHES } from '../data/pricelistData';
@@ -1566,18 +1566,28 @@ const DISPLAY_STUDIO_PROMOS = activePromos.length > 0 ? activePromos : sourcePro
  * Komponen Bagian Promo Spesial Alviero Studio (Geser ke Samping / Horizontal Carousel)
  */
 export const PromoSpecialSection: React.FC<{
+  selectedBranch?: StudioBranch;
   onSelectPromo: (promo: StudioPromo) => void;
-}> = ({ onSelectPromo }) => {
+}> = ({ selectedBranch, onSelectPromo }) => {
   const studioConfig = useStudioConfig();
   const displayPromos = useMemo(() => {
     const raw = (studioConfig as any)?.promos as StudioPromo[];
-    if (Array.isArray(raw)) {
-      return raw.filter(p => (p as any)?.active !== false);
-    }
-    return STUDIO_PROMOS.filter(p => (p as any)?.active !== false);
-  }, [studioConfig]);
+    const list = Array.isArray(raw) ? raw : STUDIO_PROMOS;
+    return list.filter(p => (p as any)?.active !== false && isPromoApplicableToBranch(p, selectedBranch));
+  }, [studioConfig, selectedBranch]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [activePromoIdx, setActivePromoIdx] = useState<number>(0);
+
+  useEffect(() => {
+    setActivePromoIdx(0);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+  }, [selectedBranch]);
+
+  if (displayPromos.length === 0) {
+    return null;
+  }
 
   const scrollToIndex = (index: number) => {
     if (!scrollContainerRef.current) return;
@@ -1666,7 +1676,9 @@ export const PromoSpecialSection: React.FC<{
           className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 sm:gap-5 pb-3 scroll-smooth no-scrollbar overscroll-x-contain"
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
         >
-          {displayPromos.map((promo) => (
+          {displayPromos.map((promo) => {
+            const branchRestrictionLabel = getPromoBranchRestrictionLabel(promo);
+            return (
             <div
               key={promo.id}
               onClick={() => onSelectPromo(promo)}
@@ -1689,11 +1701,17 @@ export const PromoSpecialSection: React.FC<{
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
                 {/* Floating Badge Diskon di Gambar */}
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[75%]">
                   <span className="inline-flex items-center gap-1 bg-[#2A2A2A]/90 backdrop-blur-xs text-[#A9BCA7] border border-[#A9BCA7]/40 px-2.5 py-1 rounded-full text-[10px] font-mono font-black tracking-wider uppercase shadow-md">
                     <Tag className="w-3 h-3 text-[#A9BCA7]" />
                     {promo.badge}
                   </span>
+                  {branchRestrictionLabel && (
+                    <span className="inline-flex items-center gap-1 bg-white/95 backdrop-blur-xs text-[#3A3A3A] border border-[#A9BCA7] px-2 py-0.5 rounded-full text-[9.5px] font-sans font-bold shadow-md">
+                      <MapPin className="w-2.5 h-2.5 text-[#5C725A]" />
+                      {branchRestrictionLabel.replace(/\s*\([^)]*\)/, '')}
+                    </span>
+                  )}
                 </div>
 
                 {/* Multi-Photo Badge jika foto lebih dari 1 */}
@@ -1755,7 +1773,8 @@ export const PromoSpecialSection: React.FC<{
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Pagination Dots Indicator & Mobile Swipe Guide */}
@@ -1968,6 +1987,12 @@ export const PromoDetailModal: React.FC<{
                 <span className="text-[10px] text-stone-600 block mt-0.5">
                   {promo.discountHighlight}
                 </span>
+                {getPromoBranchRestrictionLabel(promo) && (
+                  <span className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full bg-white text-[#5C725A] border border-[#A9BCA7] text-[10px] font-sans font-bold shadow-2xs">
+                    <MapPin className="w-3 h-3 text-[#5C725A]" />
+                    <span>Berlaku {getPromoBranchRestrictionLabel(promo)}</span>
+                  </span>
+                )}
               </div>
 
               <button
@@ -2723,6 +2748,7 @@ export const BranchSelectorLanding: React.FC<BranchSelectorViewProps> = ({
           {/* 3.5. Promo Spesial & Voucher Diskon (Gaya Aplikasi PLN Mobile) */}
           <div className="pt-6 sm:pt-8 border-t border-[#E8DDD6]">
             <PromoSpecialSection
+              selectedBranch={selectedBranch}
               onSelectPromo={(promo) => setSelectedPromoModal(promo)}
             />
           </div>
