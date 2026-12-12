@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-12-11T05:34:27.396Z",
+  "lastUpdated": "2026-12-12T08:21:54.676Z",
   "operationalHours": "Buka Setiap Hari: 08:00 - 21:00 WIB",
   "announcement": "",
   "landingQuickServices": {
@@ -8388,7 +8388,7 @@
               "id": "novita-pf-1",
               "name": "Paket 1 — Basic Touch Look",
               "price": 125000,
-              "duration": "30 Menit",
+              "duration": "60 Menit",
               "features": [
                 "Maku Up simple untuk Pass Foto"
               ],
@@ -8399,7 +8399,7 @@
               "id": "subpkg-1796640708533",
               "name": "Paket 2 —Basic Touch Look dengan Bulu Mata",
               "price": 150000,
-              "duration": "45 Menit",
+              "duration": "60 Menit",
               "features": [
                 "Maku Up simple + Bulu Mata untuk Pass Foto"
               ],
@@ -8419,7 +8419,7 @@
               "id": "novita-wd-1",
               "name": "Paket 1 — Akad / Simple Wedding Look",
               "price": 1025000,
-              "duration": "90 Menit",
+              "duration": "60 Menit",
               "features": [
                 "Only Makup tahan lama",
                 "No longsor",
@@ -8432,7 +8432,7 @@
               "id": "novita-wd-2",
               "name": "Paket 2 — Akad / Simple Wedding Look + Baju",
               "price": 1525003,
-              "duration": "120 Menit",
+              "duration": "60 Menit",
               "badge": "Favorit Pengantin",
               "features": [
                 "Makeup tahan lama",
@@ -8479,7 +8479,7 @@
               "id": "novita-gi-1",
               "name": "Paket 1 — Soft Wisuda Fresh Indoor",
               "price": 225000,
-              "duration": "45 Menit",
+              "duration": "60 Menit",
               "features": [
                 "Makeup tahan lama",
                 "No longsor",
@@ -8533,7 +8533,7 @@
               "id": "novita-pwi-2",
               "name": "Paket 2 — Outdoor Concept Natural",
               "price": 225000,
-              "duration": "90 Menit",
+              "duration": "60 Menit",
               "badge": "Recommended",
               "features": [
                 "Makeup tahan lama",
@@ -8584,7 +8584,8 @@
                 "Termasuk Jarik Batik Span / Rok Lilit Premium",
                 "Tersedia Ukuran Lengkap: S, M, L, XL, XXL",
                 "Fitting Langsung di Ruang Ganti Studio Alviero"
-              ]
+              ],
+              "duration": ""
             },
             {
               "id": "novita-kb-2",
@@ -8610,7 +8611,8 @@
                 "Pilihan Warna Eksklusif (Navy, Gold, Silver, Sage, Nude)",
                 "Termasuk Selendang Organza, Manset & Jarik Eksklusif",
                 "Free Inner Hijab / Kemben Warna Senada"
-              ]
+              ],
+              "duration": ""
             }
           ],
           "portfolioImage": "",
@@ -8647,7 +8649,7 @@
               "id": "pkg-1792772217326",
               "name": "Paket 1 — Birthday",
               "price": 225000,
-              "duration": "45 Menit",
+              "duration": "60 Menit",
               "features": [
                 "Makeup tahan lama",
                 "No longsor",
